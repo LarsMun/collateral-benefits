@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://props/destructible.gd" id="1"]
 [ext_resource type="Script" path="res://components/health.gd" id="2"]
+[ext_resource type="Script" path="res://components/hit_flash.gd" id="3"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(1.2, 1.2, 1.2)
@@ -29,3 +30,7 @@ mesh = SubResource("mesh")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")
 max_health = 75.0
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("mesh")]
+script = ExtResource("3")
+mesh = NodePath("../Mesh")

@@ -3,7 +3,7 @@ extends Node3D
 ## Vliegt langs zijn eigen -Z-as. Gebruikt per physics-stap een raycast, zodat
 ## snelle kogels niet door dunne objecten heen schieten.
 
-@export_flags_3d_physics var hit_mask: int = 5 # world + props
+@export_flags_3d_physics var hit_mask: int = 15 # world, player, props, enemies
 
 var weapon: WeaponData
 var shooter: CollisionObject3D

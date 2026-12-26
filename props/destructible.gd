@@ -8,24 +8,11 @@ extends StaticBody3D
 ## Korte vertraging, zodat een rij vaten na elkaar afgaat.
 @export var explosion_delay: float = 0.12
 
-var _flash := StandardMaterial3D.new()
-
 @onready var health: Health = $Health
-@onready var mesh: MeshInstance3D = $Mesh
 
 
 func _ready() -> void:
-	_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_flash.albedo_color = Color(1, 1, 1, 0)
-	mesh.material_overlay = _flash
-	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-
-
-func _on_damaged(_amount: float) -> void:
-	_flash.albedo_color.a = 0.8
-	create_tween().tween_property(_flash, "albedo_color:a", 0.0, 0.12)
 
 
 func _on_died() -> void:

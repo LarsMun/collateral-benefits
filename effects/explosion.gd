@@ -4,7 +4,7 @@ extends Node3D
 
 @export var radius: float = 3.5
 @export var damage: float = 120.0
-@export_flags_3d_physics var hit_mask: int = 6 # player + props
+@export_flags_3d_physics var hit_mask: int = 14 # player, props, enemies
 @export_flags_3d_physics var blocker_mask: int = 1 # world
 
 @onready var _mesh: MeshInstance3D = $Mesh
