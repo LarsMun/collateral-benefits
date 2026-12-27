@@ -42,7 +42,7 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) en **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
 - **RoomView** en **AccidentView** (`office/view/`): zet er van elk één in een level. Muren in `nav_static` zakken als ze in de weg staan. OfficeRoom-maten lopen tot het midden van de muren.
 - **OfficeRound** (`office/office_round.gd`): voegt alles samen tot een ronde. Speelbaar level: `office/play_office.tscn`.
-- **Ongevallen** (`office/accidents/`): losse scène als kind van een Workstation, met `REPORTS` voor de melding.
+- **Ongevallen** (`office/accidents/`): losse scène als kind van het meubel waar het gebeurt (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), met `cause` en `REPORTS` voor de melding. `OfficeRound` hangt ze op hun plek. `Spot.user()` geeft wie ergens echt iets doet. Wie uitglijdend (`person.is_slipping()`) in een scherp ongeval belandt, is meteen raak via `strike_now`.
 - **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
 - Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
 

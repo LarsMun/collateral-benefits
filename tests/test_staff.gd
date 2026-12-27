@@ -257,12 +257,18 @@ func test_onbruikbare_werkplek_wordt_overgeslagen() -> void:
 		await steps(60)
 		for person: Person in done:
 			var routine := Routine.of(person)
-			check(not person.is_seated, "%s zit toch" % person.name)
+			# Bij overleg en lunch mag hij wel zitten.
+			var at_desk := _flat_distance(person, _desk_of(person)) < 1.0
+			check(not (person.is_seated and at_desk), "%s zit toch" % person.name)
 			if routine.state == Routine.State.BUSY:
 				done[person][routine.activity] = true
 	for person: Person in done:
 		check(done[person].size() >= 2 and not done[person].has(Routine.WORK),
 				"%s deed %s" % [person.name, done[person].keys()])
+
+
+func _flat_distance(one: Node3D, other: Node3D) -> float:
+	return Vector2(one.global_position.x - other.global_position.x, one.global_position.z - other.global_position.z).length()
 
 
 func _desk_of(person: Person) -> Spot:

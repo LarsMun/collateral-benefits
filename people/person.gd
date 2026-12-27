@@ -52,6 +52,8 @@ var _slide_left: float = 0.0
 var _slide_from: Transform3D
 var _slide_to: Transform3D
 var _seat: Transform3D
+## Hij zit in de stoel, ook als iemand anders is_seated al heeft uitgezet.
+var _in_seat: bool = false
 var _seat_action := CharacterLook.Action.SIT
 ## Hij loopt naar zijn stoel.
 var _seat_pending: bool = false
@@ -130,6 +132,7 @@ func sit_at(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
 	stop()
 	_slide = Slide.NONE
 	is_seated = true
+	_in_seat = true
 	velocity = Vector3.ZERO
 	_seat = place.orthonormalized()
 	global_transform = _seat
@@ -202,6 +205,7 @@ func slip() -> void:
 	_slip_left = SLIP_TIME
 	var left_seat := is_seated or _slide == Slide.STANDING_UP
 	is_seated = false
+	_in_seat = false
 	_slide = Slide.NONE
 	look.play(CharacterLook.Action.SLIP)
 	if left_seat:
@@ -275,9 +279,14 @@ func _next_step(delta: float) -> Vector3:
 
 
 func _leave_seat(toward: Vector3) -> void:
-	if not is_seated and _slide != Slide.SITTING_DOWN:
+	# Wie schrikt, staat volgens is_seated al, maar moet nog wel de stoel uit.
+	var stuck_in_seat := _in_seat and global_position.distance_to(_seat.origin) < 0.3
+	if not is_seated and not stuck_in_seat and _slide != Slide.SITTING_DOWN:
+		return
+	if _slide == Slide.STANDING_UP:
 		return
 	is_seated = false
+	_in_seat = false
 	var place := free_place_beside(_seat, toward)
 	_start_slide(Slide.STANDING_UP, Transform3D(global_basis, place))
 
@@ -302,6 +311,7 @@ func _do_slide(delta: float) -> void:
 	_slide = Slide.NONE
 	if finished == Slide.SITTING_DOWN:
 		is_seated = true
+		_in_seat = true
 		sat_down.emit()
 	elif finished == Slide.STANDING_UP:
 		stood_up.emit()

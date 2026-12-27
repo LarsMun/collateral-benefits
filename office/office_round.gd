@@ -5,9 +5,19 @@ extends Node
 
 const CHAIR := preload("res://office/accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://office/accidents/computer/computer_accident.tscn")
+## Ongevallen die maar op één plek kunnen: meubel in het level en de scène.
+const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
+	^"Floor/Rooms/Kantoortuin/OpenOffice/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
+	^"Floor/Rooms/Kopieerruimte/Furniture/Copier": preload("res://office/accidents/copier/copier_accident.tscn"),
+	^"Floor/Rooms/Kantine/Furniture/CoffeeMachine": preload("res://office/accidents/coffee/coffee_accident.tscn"),
+	^"Floor/Rooms/Kantine/Furniture/Cake": preload("res://office/accidents/cake/cake_accident.tscn"),
+	^"Floor/Rooms/Toiletten/Furniture/Bucket": preload("res://office/accidents/suds/suds_bucket.tscn"),
+}
 ## Zo lang blijft het beeld na de klap bij het ongeval.
 const REPORT_DELAY := 5.0
 const END_DELAY := 9.0
+## Doden door hetzelfde binnen deze tijd horen bij één melding.
+const GROUP_TIME := 6.0
 const TARGET_POINTS := 1000
 const BYSTANDER_COST := 250
 const ALARM_COST := 150
@@ -15,15 +25,22 @@ const ALARM_COST := 150
 const METHODS: Dictionary[StringName, String] = {
 	&"office_chair": "bureaustoel",
 	&"computer": "computer",
+	&"window": "raam",
+	&"cake": "traktatie",
+	&"coffee": "koffieautomaat",
+	&"copier": "kopieerapparaat",
 	&"electrocution": "natte vloer onder stroom",
 }
 
 @export var assignment: Assignment
+## Uit voor tests die zelf één ongeval ophangen.
+@export var with_furniture_accidents: bool = true
 
 var alarms: int = 0
 var is_over: bool = false
 
 var _elapsed: float = 0.0
+var _last_reported: Dictionary[StringName, float] = {}
 var _method: String = "onbekend"
 
 
@@ -57,6 +74,14 @@ static func report(cause: StringName, person_name: String) -> String:
 			texts = ChairAccident.REPORTS
 		&"computer", &"electrocution":
 			texts = ComputerAccident.REPORTS
+		&"coffee":
+			texts = CoffeeAccident.REPORTS
+		&"cake":
+			texts = CakeAccident.REPORTS
+		&"window":
+			texts = WindowAccident.REPORTS
+		&"copier":
+			texts = CopierAccident.REPORTS
 	var text: String = texts.pick_random()
 	return text.format({"naam": person_name})
 
@@ -67,10 +92,18 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
 		desk.add_child(CHAIR.instantiate())
 		desk.add_child(COMPUTER.instantiate())
+	if with_furniture_accidents:
+		for path in ON_FURNITURE:
+			get_parent().get_node(path).add_child(ON_FURNITURE[path].instantiate())
+		add_child(TreatBreak.new())
 	_announce("Welkom, consultant. Uw dossier ligt op uw klembord. Druk op Tab.")
 
 
 func _on_person_died(person: Person, cause: StringName) -> void:
+	# Valt er een hele groep, dan volstaat één melding.
+	if _last_reported.get(cause, -INF) > _elapsed - GROUP_TIME:
+		return
+	_last_reported[cause] = _elapsed
 	var text := report(cause, person.display_name)
 	await get_tree().create_timer(REPORT_DELAY).timeout
 	_announce(text)

@@ -15,6 +15,8 @@ const PATROL := &"patrol"
 const CLEAN := &"clean"
 const GUARD_POST := &"guard_post"
 const FLEE := &"flee"
+## Uitgenodigd bij de taart, zie TreatBreak.
+const TREAT := &"treat"
 
 ## Uitstapjes naar een Spot: soort, duur in seconden en wat hij daar doet.
 const ERRANDS: Dictionary[StringName, Dictionary] = {
@@ -65,9 +67,14 @@ class Stop:
 	var action := CharacterLook.Action.IDLE
 	var seconds: float = 0.0
 	var seat: Workstation
+	## Gewone stoel bij een Spot (kind "Seat"), zoals bij overleg en lunch.
+	var chair: Node3D
 	var colleague: Routine
 	## Vaste bezigheid (of de vervanging daarvan), geen uitstapje.
 	var is_base: bool = false
+
+	func is_sitting() -> bool:
+		return seat != null or chair != null
 
 
 ## Versnelt wachten en behoeften, voor tests. Lopen blijft even snel.
@@ -173,7 +180,34 @@ func start_at_base(part: float = 1.0) -> void:
 ## Staat of zit hij ergens rustig, zodat een collega hem kan aanspreken?
 func can_chat() -> bool:
 	return state == State.BUSY and _person.controller == self \
-			and not _person.is_changing_seat() and activity != &"toilet"
+			and not _person.is_changing_seat() and activity not in [&"toilet", TREAT]
+
+
+## Roept hem weg voor een groepsmoment. Hij loopt naar `point`, kijkt naar `angle`
+## en blijft daar tot dismiss(). Onwaar als hij nu niet weg kan.
+func invite(point: Vector3, angle: float) -> bool:
+	if _person.health.is_dead or _person.controller != self or state == State.FLEEING:
+		return false
+	if not _can_reach(point):
+		return false
+	_drop()
+	var stop := Stop.new()
+	stop.activity = TREAT
+	stop.point = point
+	stop.angle = angle
+	stop.seconds = INF
+	return _begin(stop)
+
+
+## Het groepsmoment is voorbij: weer aan het werk.
+func dismiss() -> void:
+	if activity == TREAT:
+		_finish()
+
+
+## Staat hij op zijn plek bij het groepsmoment?
+func is_attending() -> bool:
+	return activity == TREAT and state == State.BUSY and _person.controller == self
 
 
 ## Een collega begint een gesprek. Daarna gaat hij verder waar hij was.
@@ -293,6 +327,10 @@ func _spot_stop(id: StringName, spot: Spot, seconds: float, action: CharacterLoo
 	stop.seat = _workstation_at(spot)
 	if stop.seat != null:
 		stop.action = CharacterLook.Action.TYPE
+		return stop
+	stop.chair = spot.get_node_or_null("Seat") as Node3D
+	if stop.chair != null:
+		stop.action = CharacterLook.Action.SIT
 	return stop
 
 
@@ -315,10 +353,20 @@ func _is_usable(spot: Spot) -> bool:
 			var node := workstation.get_node_or_null(part)
 			if node == null or node.is_in_group("broken"):
 				return false
+	return not _has_body(spot.global_position, 0.8) and _is_chair_free(spot)
+
+
+func _has_body(point: Vector3, radius: float) -> bool:
 	for person: Person in get_tree().get_nodes_in_group("people"):
-		if person.health.is_dead and _flat(person.global_position - spot.global_position) < 0.8:
-			return false
-	return true
+		if person.health.is_dead and _flat(person.global_position - point) < radius:
+			return true
+	return false
+
+
+## Op een stoel waar een dode in hangt, gaat niemand zitten.
+func _is_chair_free(spot: Spot) -> bool:
+	var chair := spot.get_node_or_null("Seat") as Node3D
+	return chair == null or not _has_body(chair.global_position, 0.7)
 
 
 ## De dichtstbijzijnde vrije plek. Waar hij al staat telt niet mee, dan wisselt
@@ -327,7 +375,7 @@ func _free_spot(spots: Array[Spot]) -> Spot:
 	var here := _stop.spot if _stop != null else null
 	var best: Spot = null
 	for spot in spots:
-		if spot == here or not spot.is_free():
+		if spot == here or not spot.is_free() or not _is_chair_free(spot):
 			continue
 		if best == null or _distance(spot.global_position) < _distance(best.global_position):
 			best = spot
@@ -425,6 +473,8 @@ func _approach() -> void:
 func _go() -> void:
 	if _stop.seat != null:
 		_person.sit_down(_stop.seat.occupy(), _stop.action)
+	elif _stop.chair != null:
+		_person.sit_down(_stop.chair.global_transform, _stop.action)
 	else:
 		_person.walk_to(_stop.point)
 
@@ -438,7 +488,7 @@ func _walk(delta: float) -> void:
 	if _stop.is_base and _stop.spot != null and not _person.is_seated and not _is_usable(_stop.spot):
 		_fail() # onderweg kapotgegaan
 		return
-	if _stop.seat != null:
+	if _stop.is_sitting():
 		if _person.is_seated:
 			_settle()
 			return
@@ -480,7 +530,7 @@ func _settle() -> void:
 		return
 	state = State.BUSY
 	_fidget_left = 0.6
-	if _stop.seat != null:
+	if _stop.is_sitting():
 		return
 	if not is_nan(_stop.angle):
 		_person.face(_stop.angle)
@@ -489,12 +539,14 @@ func _settle() -> void:
 
 
 func _be_busy(delta: float) -> void:
-	if _stop.seat != null:
+	if _stop.is_sitting():
 		if not _person.is_seated:
 			_approach()
 		return
 	if _distance(_stop.point) > 1.0: # weggeduwd of uitgegleden
 		_approach()
+		return
+	if activity == TREAT:
 		return
 	_fidget_left -= delta
 	if _fidget_left > 0.0 or _person.look.is_busy():

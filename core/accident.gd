@@ -48,6 +48,13 @@ func trigger(victim: Node3D) -> void:
 	_strike(victim)
 
 
+## Meteen raak, zonder aanloop of bijna-moment. Voor wie er uitglijdend in
+## belandt, of als een ander ongeval dit in gang zet.
+func strike_now(victim: Node3D) -> void:
+	if phase in [Phase.ARMED, Phase.BUILDUP] and _is_alive(victim):
+		_strike(victim)
+
+
 # --- In te vullen per ongeval ---
 
 func _on_buildup(_victim: Node3D) -> void:

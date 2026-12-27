@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/accidents/coffee/coffee_accident.gd" id="1"]
+[ext_resource type="Script" path="res://core/accident.gd" id="2"]
+[ext_resource type="Script" path="res://core/sabotage.gd" id="3"]
+[ext_resource type="Script" path="res://office/accidents/computer/ai_popup.gd" id="4"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/coffee_cup.res" id="5"]
+[ext_resource type="Material" path="res://office/furniture/materials/accent_teal.tres" id="6"]
+[ext_resource type="Material" path="res://office/furniture/materials/accent_mustard.tres" id="7"]
+[ext_resource type="Material" path="res://office/furniture/materials/paper.tres" id="8"]
+
+[sub_resource type="Gradient" id="puff_shape"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_texture"]
+gradient = SubResource("puff_shape")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="puff_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("puff_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("puff_material")
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="StandardMaterial3D" id="green_bubble"]
+albedo_color = Color(0.45, 0.95, 0.35, 0.7)
+roughness = 0.05
+transparency = 1
+
+[sub_resource type="SphereMesh" id="bubble"]
+material = SubResource("green_bubble")
+radius = 0.045
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="purple"]
+albedo_color = Color(0.5, 0.14, 0.8, 1)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.45, 0.1, 0.8, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="CylinderMesh" id="surface"]
+material = SubResource("purple")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.006
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="can_body"]
+material = ExtResource("6")
+size = Vector3(0.2, 0.26, 0.15)
+
+[sub_resource type="CylinderMesh" id="can_neck"]
+material = ExtResource("7")
+top_radius = 0.035
+bottom_radius = 0.045
+height = 0.09
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="can_label"]
+material = ExtResource("8")
+size = Vector3(0.17, 0.15, 0.004)
+
+[sub_resource type="BoxMesh" id="note"]
+material = ExtResource("8")
+size = Vector3(0.17, 0.12, 0.006)
+
+[node name="CoffeeAccident" type="Node3D"]
+script = ExtResource("1")
+cause = &"coffee"
+
+[node name="Cup" type="Node3D" parent="."]
+script = ExtResource("2")
+cause = &"coffee"
+
+[node name="CupSabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.95, 0.2)
+script = ExtResource("3")
+label = "kopje klaarzetten"
+work_time = 0.9
+accident = NodePath("../Cup")
+
+[node name="DescaleSabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.05, 0.12)
+script = ExtResource("3")
+label = "automaat ontkalken"
+work_time = 2.4
+accident = NodePath("..")
+
+[node name="Can" type="Node3D" parent="."]
+transform = Transform3D(0.97, 0, 0.243, 0, 1, 0, -0.243, 0, 0.97, -0.63, 0.86, 0.14)
+
+[node name="Body" type="MeshInstance3D" parent="Can"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("can_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Can"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.3, 0)
+mesh = SubResource("can_neck")
+
+[node name="Label" type="MeshInstance3D" parent="Can"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.076)
+mesh = SubResource("can_label")
+
+[node name="Text" type="Label3D" parent="Can"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.08)
+pixel_size = 0.0006
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+outline_size = 0
+font_size = 44
+text = "ONTKALKER
+extra sterk"
+
+[node name="Gift" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.862, 0.2)
+visible = false
+
+[node name="Mug" type="MeshInstance3D" parent="Gift"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+mesh = ExtResource("5")
+
+[node name="Surface" type="MeshInstance3D" parent="Gift"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0.11, 0)
+mesh = SubResource("surface")
+
+[node name="Note" type="MeshInstance3D" parent="Gift"]
+transform = Transform3D(0.94, 0, 0.34, 0.09, 0.96, -0.25, -0.33, 0.27, 0.9, -0.14, 0.06, 0.05)
+mesh = SubResource("note")
+
+[node name="Text" type="Label3D" parent="Gift/Note"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.005)
+pixel_size = 0.0006
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+outline_size = 0
+font_size = 64
+text = "voor u"
+
+[node name="Vapor" type="CPUParticles3D" parent="Gift"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+physics_interpolation_mode = 2
+cast_shadow = 0
+mesh = SubResource("puff")
+amount = 20
+lifetime = 1.6
+preprocess = 1.6
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.55
+color = Color(0.62, 0.22, 0.95, 1)
+scale_amount_curve = SubResource("grow")
+color_ramp = SubResource("fade")
+
+[node name="TapVapor" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.2, 0.3)
+physics_interpolation_mode = 2
+cast_shadow = 0
+emitting = false
+mesh = SubResource("puff")
+amount = 34
+lifetime = 2.0
+preprocess = 2.0
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.35, 0.05)
+direction = Vector3(0, 1, 0.3)
+spread = 20.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.6
+scale_amount_min = 1.0
+scale_amount_max = 1.7
+color = Color(0.35, 0.95, 0.25, 1)
+scale_amount_curve = SubResource("grow")
+color_ramp = SubResource("fade")
+
+[node name="Bubbles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 2.0, 0.1)
+physics_interpolation_mode = 2
+cast_shadow = 0
+emitting = false
+mesh = SubResource("bubble")
+amount = 14
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.95
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0.3)
+spread = 35.0
+gravity = Vector3(0, 0.4, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.0
+scale_amount_min = 0.5
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("grow")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.4, 0.7)
+visible = false
+light_color = Color(0.4, 0.95, 0.3, 1)
+light_specular = 0.2
+omni_range = 2.2
+
+[node name="Popup" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 2.75, 0)
+script = ExtResource("4")

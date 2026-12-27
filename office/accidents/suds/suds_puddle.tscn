@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/accidents/suds/suds_puddle.gd" id="1"]
+[ext_resource type="Shader" path="res://office/accidents/suds/bubble.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="bubble"]
+shader = ExtResource("2")
+
+[sub_resource type="SphereMesh" id="dome"]
+material = SubResource("bubble")
+radius = 1.0
+height = 1.0
+radial_segments = 16
+rings = 6
+is_hemisphere = true
+
+[sub_resource type="MultiMesh" id="domes"]
+transform_format = 1
+mesh = SubResource("dome")
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("bubble")
+radius = 0.06
+height = 0.12
+radial_segments = 14
+rings = 8
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.96, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="SudsPuddle" type="Area3D"]
+script = ExtResource("1")
+traits = Array[int]([1])
+radius = 1.6
+color = Color(0.13, 0.36, 0.44, 0.68)
+foam = 0.8
+flow_time = 1.0
+lifetime = 60.0
+max_slips = 3
+
+[node name="Domes" type="MultiMeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+multimesh = SubResource("domes")
+
+[node name="Floating" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+amount = 9
+lifetime = 3.2
+randomness = 0.6
+mesh = SubResource("ball")
+emission_shape = 3
+emission_box_extents = Vector3(1, 0, 1)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0.03, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.4
+scale_amount_min = 0.4
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("grow")

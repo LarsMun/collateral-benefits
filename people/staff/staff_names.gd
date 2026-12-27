@@ -11,8 +11,8 @@ const FIRST_NAMES: Dictionary[StringName, Array] = {
 }
 const LAST_NAMES: Array[String] = ["Klaphek", "Hoogendam", "Postmaat", "Bolderman", "Kwakernaak",
 		"Vredeveld", "Lammertink", "Haverkort", "Blijleven", "Schuddeboom", "Nagelhout",
-		"Pannekoek", "Bouzid", "Ramdin", "Terwijn", "Van der Meulenbelt", "Kruimelaar", "Yildirim",
-		"Drentel", "Zuurbier-Pels", "Oudolf", "Spijkerman", "Van Tussenbroek", "Tjoe-A-Fat",
+		"Pannekoek", "Bouzid", "Ramdin", "Terwijn", "van der Meulenbelt", "Kruimelaar", "Yildirim",
+		"Drentel", "Zuurbier-Pels", "Oudolf", "Spijkerman", "van Tussenbroek", "Tjoe-A-Fat",
 		"Wiebenga", "Karremans", "Ten Napel", "Boterblom", "Dral", "Hazelhorst"]
 const TITLES: Array[String] = [
 	"junior synergiecoördinator",
