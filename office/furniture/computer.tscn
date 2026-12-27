@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/computer_monitor.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/computer_screen.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/computer_keyboard.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/computer_mouse.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/computer_cable.res" id="5"]
+
+[node name="Computer" type="Node3D"]
+
+[node name="Monitor" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Keyboard" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="Mouse" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="Cable" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5")

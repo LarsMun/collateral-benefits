@@ -199,5 +199,6 @@ common/physics_interpolation=true
 
 [rendering]
 
+anti_aliasing/quality/msaa_3d=2
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true

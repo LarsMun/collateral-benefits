@@ -1,0 +1,9 @@
+[gd_resource type="BoxMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="slat"]
+albedo_color = Color(0.62, 0.61, 0.54, 1)
+roughness = 0.55
+
+[resource]
+material = SubResource("slat")
+size = Vector3(1, 0.006, 0.07)

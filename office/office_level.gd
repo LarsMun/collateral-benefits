@@ -1,16 +1,12 @@
 extends Node3D
 ## Ruwe versie van de kantoorverdieping. Een testpersoon loopt alle ruimtes af.
 
-@onready var player: Player = $Player
 @onready var tester: Person = $Tester
 
 var _stops: Array[Spot] = []
 
 
 func _ready() -> void:
-	# Het pistool verdwijnt in taak 6 echt; tot die tijd is het leeg en onzichtbaar.
-	player.gun.ammo = 0
-	player.get_node("GunMesh").hide()
 	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
 		if not room.spots().is_empty():
 			_stops.append(room.spots()[0])

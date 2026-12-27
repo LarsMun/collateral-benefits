@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.13, 0.15, 0.155, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="sill"]
+albedo_color = Color(0.52, 0.52, 0.46, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+transparency = 1
+cull_mode = 0
+albedo_color = Color(0.45, 0.6, 0.6, 0.1)
+roughness = 0.08
+metallic_specular = 0.6
+
+[sub_resource type="StandardMaterial3D" id="radiator"]
+albedo_color = Color(0.56, 0.56, 0.5, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="radiator_rib"]
+albedo_color = Color(0.4, 0.41, 0.37, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="box_1"]
+material = SubResource("frame")
+size = Vector3(0.07, 1.85, 0.1)
+
+[sub_resource type="BoxMesh" id="box_2"]
+material = SubResource("frame")
+size = Vector3(1.66, 0.07, 0.1)
+
+[sub_resource type="BoxMesh" id="box_3"]
+material = SubResource("frame")
+size = Vector3(0.045, 1.71, 0.08)
+
+[sub_resource type="BoxMesh" id="box_4"]
+material = SubResource("glass")
+size = Vector3(1.66, 1.71, 0.02)
+
+[sub_resource type="BoxMesh" id="box_5"]
+material = SubResource("sill")
+size = Vector3(1.92, 0.05, 0.3)
+
+[sub_resource type="BoxMesh" id="box_6"]
+material = SubResource("radiator")
+size = Vector3(1.4, 0.52, 0.09)
+
+[sub_resource type="BoxMesh" id="box_7"]
+material = SubResource("radiator_rib")
+size = Vector3(0.03, 0.44, 0.012)
+
+[node name="WindowBay" type="Node3D"]
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.865, 0.925, 0)
+mesh = SubResource("box_1")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.865, 0.925, 0)
+mesh = SubResource("box_1")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+mesh = SubResource("box_2")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.815, 0)
+mesh = SubResource("box_2")
+
+[node name="Mullion" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+mesh = SubResource("box_3")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+cast_shadow = 0
+mesh = SubResource("box_4")
+
+[node name="Sill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.24)
+mesh = SubResource("box_5")
+
+[node name="Radiator" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0.19)
+
+[node name="Body" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("box_6")
+
+[node name="Rib1" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")
+
+[node name="Rib2" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.345, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")
+
+[node name="Rib3" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")
+
+[node name="Rib4" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")
+
+[node name="Rib5" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.345, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")
+
+[node name="Rib6" type="MeshInstance3D" parent="Radiator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("box_7")

@@ -29,6 +29,9 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Sabotage** (`core/sabotage.gd`): wat de speler kan doen. `perform(actor)` en `restore()`.
 - **Accident** (`core/accident.gd`): basis voor elk ongeval. `arm()`, `trigger(victim)`, `disarm()`. Vul in een subklasse de `_on_`-functies, `_in_reach` en `_find_victims` in.
 - **Person** (`people/person.tscn`): personeel. `walk_to(punt)`, `stop()`, `slip()`, signals `arrived` en `slipped`.
+- **CharacterLook** en **Appearance** (`people/look/`): uiterlijk en bewegingen. Gebruik voor een afdeling `Appearance.random_group`, dan lijkt niemand op een ander. Personen doen iets met `person.act(actie)`, `person.face(hoek)` en `person.sit_at(plek, actie)`.
+- **Consultant** (`people/consultant.tscn`): de speler.
+- **Meubels** (`office/furniture/`): `workstation.tscn` is een complete werkplek; `occupy()` geeft de zitplek. Meshes zijn vooraf gebakken; pas `furniture_meshes.gd` aan en draai `bake_meshes.gd`.
 - **Spot** en **OfficeRoom** (`office/`): plekken en ruimtes. `Spot.of_kind(tree, soort)`, `claim`, `release`, `OfficeRoom.at(tree, punt)`.
 - **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
 - Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
@@ -39,6 +42,11 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - Systemen praten via signals en deze interfaces, niet rechtstreeks met elkaar.
 - Eén taak per branch. Een `.tscn` heeft één eigenaar tegelijk.
 - `office/office_floor.tscn` hoort bij wie het level samenvoegt. Lever een ongeval aan als losse scène.
+
+## Look
+
+- `office/open_office_demo.tscn` is het voorbeeld voor de stijl. Buiten het gebouw is alles zwart, achter ramen alleen een egale gloed.
+- Fel rood is voor bloed. Gebruik het nergens anders.
 
 ## Valkuilen
 

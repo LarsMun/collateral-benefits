@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://office/look/open_office_shell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://office/furniture/workstation.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://office/furniture/filing_cabinet.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://office/furniture/plant_large.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://office/furniture/printer_small.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://office/furniture/water_cooler.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://office/furniture/trash_bin.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://office/furniture/whiteboard.tscn" id="8"]
+
+[node name="OpenOffice" type="Node3D"]
+
+[node name="Shell" parent="." instance=ExtResource("1")]
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Workstation1" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -2.45)
+clutter = 2
+seed = 17
+
+[node name="Workstation2" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 1.25)
+clutter = 1
+seed = 34
+
+[node name="Workstation3" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.45)
+clutter = 0
+seed = 51
+
+[node name="Workstation4" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 1.25)
+clutter = 0
+seed = 68
+
+[node name="Workstation5" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -2.45)
+clutter = 2
+seed = 85
+
+[node name="Workstation6" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 1.25)
+clutter = 1
+seed = 102
+
+[node name="Workstation7" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -2.45)
+clutter = 0
+seed = 119
+
+[node name="Workstation8" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 1.25)
+clutter = 0
+seed = 136
+
+[node name="Workstation9" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -2.45)
+clutter = 2
+seed = 153
+
+[node name="Workstation10" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 1.25)
+clutter = 1
+seed = 170
+
+[node name="Cabinet1" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.6, 0, 2.9)
+
+[node name="Cabinet2" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.6, 0, 2.3)
+
+[node name="Plant1" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, -3.2)
+
+[node name="Plant2" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 10.1, 0, -3.1)
+
+[node name="Printer" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, 1.2)
+
+[node name="WaterCooler" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.6, 0, 3.2)
+
+[node name="Bin1" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -7.3, 0, -2.2)
+
+[node name="Bin2" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 0.7, 0, 1.5)
+
+[node name="Bin3" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 4.7, 0, -2.3)
+
+[node name="Whiteboard" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, -10.3, 0, -0.6)
+
