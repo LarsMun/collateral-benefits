@@ -8,6 +8,8 @@ extends Node3D
 @export var follow_speed: float = 8.0
 ## Zover schuift het beeld mee in de richting van de muis.
 @export var look_ahead: float = 0.0
+## Hoe ver het beeld naar een gebeurtenis toe schuift: 0 is niet, 1 is helemaal.
+@export_range(0.0, 1.0, 0.05) var watch_weight: float = 0.7
 
 @export_group("Overzicht bij start")
 ## Midden van het overzicht. Leeg: geen overzicht, meteen dichtbij.
@@ -25,6 +27,8 @@ var _zoom: float = 1.0 # 0 = overzicht, 1 = dichtbij
 var _overview_left: float = 0.0
 var _follow: Vector3
 var _shake: float = 0.0
+var _watch_point: Vector3
+var _watch_left: float = 0.0
 
 @onready var _camera: Camera3D = $Camera
 
@@ -50,7 +54,12 @@ func _process(delta: float) -> void:
 	else:
 		_zoom = move_toward(_zoom, 1.0, delta / zoom_time)
 
-	var goal := target.get_global_transform_interpolated().origin + _mouse_offset()
+	var goal := target.get_global_transform_interpolated().origin
+	if _watch_left > 0.0:
+		_watch_left -= delta
+		goal = goal.lerp(_watch_point, watch_weight)
+	else:
+		goal += _mouse_offset()
 	_follow = _follow.lerp(goal, 1.0 - exp(-follow_speed * delta))
 	_shake = move_toward(_shake, 0.0, delta)
 	_place()
@@ -67,6 +76,12 @@ func _add_listener() -> void:
 ## Laat het beeld kort trillen, bijvoorbeeld bij een klap.
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
+
+
+## Kijkt even mee met iets dat elders gebeurt. Blijf dit aanroepen om te volgen.
+func watch(point: Vector3, time: float) -> void:
+	_watch_point = Vector3(point.x, 0.0, point.z)
+	_watch_left = maxf(_watch_left, time)
 
 
 func _place() -> void:

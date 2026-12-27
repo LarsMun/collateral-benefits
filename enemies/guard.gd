@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## Bewaker: patrouilleert, schrikt op als hij de speler ziet, valt aan en
 ## zoekt op de laatst bekende plek als hij hem kwijt is.
 
-enum State { PATROL, ALERT, ATTACK, SEARCH }
+enum State { PATROL, ALERT, ATTACK, SEARCH, HELD }
 
 @export_group("Patrouille")
 ## Node met Marker3D's als kinderen, in loopvolgorde. Leeg: hij blijft op zijn post.
@@ -29,26 +29,36 @@ enum State { PATROL, ALERT, ATTACK, SEARCH }
 const EYE_HEIGHT := 1.0
 const ACCELERATION := 30.0
 const MAX_TRAVEL_TIME := 12.0
+## Na zoveel seconden laten bewakers een verdachte collega weer met rust.
+const GRUDGE_TIME := 15.0
 
 var state := State.PATROL
+## Op wie hij het gemunt heeft: de speler, of een collega na een hack.
+var target: CharacterBody3D
+## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
+var carried: Vector3
 
 var _timer: float = 0.0 # tijd in de huidige toestand of wachtfase
 var _travel_time: float = 0.0
 var _unseen_time: float = 0.0
 var _last_seen: Vector3
 var _point_index: int = 0
+var _grudge: float = 0.0
+var _screamed: bool = false
 var _post: Transform3D
 
 @onready var health: Health = $Health
 @onready var gun: Gun = $Gun
 @onready var agent: NavigationAgent3D = $Agent
 @onready var state_label: Label3D = $StateLabel
+@onready var mark_label: Label3D = $MarkLabel
 @onready var player: Player = get_tree().get_first_node_in_group("player")
 @onready var alarm: Alarm = get_tree().get_first_node_in_group("alarm")
 
 
 func _ready() -> void:
 	_post = global_transform
+	target = player
 	health.damaged.connect(_on_damaged.unbind(1))
 	health.died.connect(_on_died)
 	if alarm:
@@ -57,9 +67,13 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var sees := _can_see_player()
-	if sees:
-		_last_seen = player.global_position
+	if state == State.HELD:
+		return
+	_check_target(delta)
+	var sees := _can_see_target()
+	# Van een verdachte collega geeft de centrale de positie door.
+	if sees or _is_hunting():
+		_last_seen = target.global_position
 
 	var move := Vector3.ZERO
 	match state:
@@ -108,9 +122,15 @@ func _patrol(sees: bool, delta: float) -> Vector3:
 		return _walk_to(goal, patrol_speed, delta)
 
 	_timer += delta
+	var wait := wait_at_point
 	if points == 0:
 		_turn_to(-_post.basis.z, delta)
-	elif _timer >= wait_at_point:
+	elif route.get_child(_point_index % points) is RoutePoint:
+		var point: RoutePoint = route.get_child(_point_index % points)
+		wait = point.wait_time
+		if point.look:
+			_turn_to(-point.global_basis.z, delta)
+	if points > 0 and _timer >= wait:
 		_point_index = (_point_index + 1) % points
 		_timer = 0.0
 		_travel_time = 0.0
@@ -127,7 +147,7 @@ func _alert(delta: float) -> Vector3:
 
 func _attack(sees: bool, delta: float) -> Vector3:
 	_unseen_time = 0.0 if sees else _unseen_time + delta
-	if sees and alarm:
+	if sees and alarm and target == player:
 		alarm.report(_last_seen)
 	if _unseen_time > memory_time:
 		_enter(State.SEARCH)
@@ -168,22 +188,23 @@ func _search(sees: bool, delta: float) -> Vector3:
 
 # --- Zicht ---
 
-func _can_see_player() -> bool:
-	if not is_instance_valid(player) or player.health.is_dead:
+func _can_see_target() -> bool:
+	if not _is_alive(target):
 		return false
-	var to_player := player.global_position - global_position
+	var to_player := target.global_position - global_position
 	to_player.y = 0.0
 
 	# Tijdens een gevecht let hij beter op: rondom en verder.
-	var fighting := state == State.ATTACK or state == State.ALERT
-	if to_player.length() > sight_range * (1.5 if fighting else 1.0):
+	var hunting := _is_hunting()
+	var fighting := hunting or state == State.ATTACK or state == State.ALERT
+	if to_player.length() > (30.0 if hunting else sight_range * (1.5 if fighting else 1.0)):
 		return false
 	if not fighting and (-global_basis.z).angle_to(to_player) > deg_to_rad(sight_angle / 2.0):
 		return false
 
 	var eye := Vector3.UP * EYE_HEIGHT
 	var ray := PhysicsRayQueryParameters3D.create(
-			global_position + eye, player.global_position + eye, sight_blockers)
+			global_position + eye, target.global_position + eye, sight_blockers)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
@@ -228,19 +249,28 @@ func _turn_to(direction: Vector3, delta: float) -> void:
 
 
 func _apply_movement(move: Vector3, delta: float) -> void:
+	if not is_on_floor():
+		move = Vector3(velocity.x, 0.0, velocity.z) # in de lucht valt er niets te sturen
+		if global_position.y < -0.6 and not _screamed:
+			_screamed = true
+			Sfx.play(self, &"scream", global_position)
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(move, ACCELERATION * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	velocity += carried
 	move_and_slide()
+	velocity.x = flat.x
+	velocity.z = flat.z
+	carried = Vector3.ZERO
 
 
 # --- Geluid ---
 
 ## Gaat kijken waar een geluid vandaan kwam, tenzij hij al iets beters te doen heeft.
 func hear_noise(at: Vector3, radius: float) -> void:
-	if state != State.PATROL and state != State.SEARCH:
+	if _is_hunting() or (state != State.PATROL and state != State.SEARCH):
 		return
 	if global_position.distance_to(at) > radius:
 		return
@@ -250,10 +280,66 @@ func hear_noise(at: Vector3, radius: float) -> void:
 	_enter(State.SEARCH)
 
 
+# --- Collega's tegen elkaar ---
+
+## Wordt aangewezen als indringer: alle andere bewakers keren zich tegen hem.
+func mark_as_intruder() -> void:
+	mark_label.visible = true
+	get_tree().call_group("guards", "turn_on", self)
+
+
+func turn_on(other: Guard) -> void:
+	if other == self or state == State.HELD or _is_hunting():
+		return
+	target = other
+	_grudge = GRUDGE_TIME
+	_last_seen = other.global_position
+	_enter(State.SEARCH)
+
+
+func _is_hunting() -> bool:
+	return is_instance_valid(target) and target != player
+
+
+func _check_target(delta: float) -> void:
+	if target == player:
+		return
+	_grudge -= delta
+	if _is_alive(target) and _grudge > 0.0:
+		return
+	if is_instance_valid(target):
+		target.mark_label.visible = false
+	target = player
+	mark_label.visible = get_tree().get_nodes_in_group("guards").any(
+			func(other: Guard) -> bool: return other.target == self)
+	_enter(State.PATROL)
+
+
+## Zonder type, want de ander kan al opgeruimd zijn.
+func _is_alive(body: Variant) -> bool:
+	return is_instance_valid(body) and not Health.of(body).is_dead
+
+
+# --- Opgepakt worden ---
+
+func grab() -> void:
+	velocity = Vector3.ZERO
+	target = player
+	_enter(State.HELD)
+	state_label.text = "?!"
+
+
+func release() -> void:
+	rotation = Vector3(0.0, rotation.y, 0.0)
+	velocity = Vector3.ZERO
+	_last_seen = global_position
+	_enter(State.SEARCH)
+
+
 # --- Alarm ---
 
 func _on_alarm_sighted(at: Vector3) -> void:
-	if state != State.PATROL and state != State.SEARCH:
+	if _is_hunting() or (state != State.PATROL and state != State.SEARCH):
 		return
 	# Iedere bewaker krijgt een eigen plek in de buurt, zodat ze niet
 	# allemaal op hetzelfde punt staan te dringen.
@@ -266,6 +352,13 @@ func _on_alarm_sighted(at: Vector3) -> void:
 # --- Schade ---
 
 func _on_damaged() -> void:
+	if state == State.HELD or _is_hunting():
+		return
+	# Beschoten door een collega? Dan schiet hij terug.
+	for other: Guard in get_tree().get_nodes_in_group("guards"):
+		if other != self and other.target == self:
+			turn_on(other)
+			return
 	# Geraakt zonder je te zien: hij gaat kijken waar het vandaan kwam.
 	if state == State.PATROL or state == State.SEARCH:
 		if is_instance_valid(player):
@@ -276,8 +369,10 @@ func _on_damaged() -> void:
 func _on_died() -> void:
 	var level := get_tree().current_scene
 	var crushed := health.last_cause == Press.CAUSE
-	Gore.pool(level, global_position, 1.3 if crushed else 0.8)
-	if not crushed: # de pers regelt zijn eigen resten en geluid
+	var shredded := health.last_cause == Shredder.CAUSE
+	if not shredded:
+		Gore.pool(level, global_position, 1.3 if crushed else 0.8)
+	if not crushed and not shredded: # die machines regelen hun eigen resten en geluid
 		Sfx.play(self, &"squish", global_position)
 		Gore.chunks(level, global_position + Vector3.UP, 12)
 	queue_free()

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/tiles.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/tile_color = Color(0.5, 0.5, 0.44, 1)
+shader_parameter/alt_color = Color(0.2, 0.27, 0.24, 1)
+shader_parameter/grout_color = Color(0.08, 0.08, 0.07, 1)
+shader_parameter/tile_size = 0.9
+shader_parameter/grout = 0.03
+shader_parameter/dirt = 0.55
+shader_parameter/roughness = 0.3

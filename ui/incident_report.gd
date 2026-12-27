@@ -20,6 +20,22 @@ const EMPLOYEE_TEXTS: Dictionary[StringName, Array] = {
 		"Medewerker heeft het pand verlaten. Zijn lichaam volgt later.",
 		"Medewerker is doorgeschoten in zijn functie.",
 	],
+	&"shredder": [
+		"Medewerker is conform de AVG vernietigd.",
+		"Medewerker is opgesplitst in kleinere, beter beheersbare onderdelen.",
+	],
+	&"fall": [
+		"Medewerker is een paar niveaus gezakt.",
+		"Medewerker is in een gat in de begroting gevallen.",
+	],
+	&"coffee": [
+		"Medewerker heeft zijn pauze niet overleefd. Pauze wordt ingehouden.",
+		"Koffie was aan de sterke kant. Medewerker niet.",
+	],
+	&"colleague": [
+		"Medewerker kreeg directe feedback van collega's.",
+		"Medewerker paste niet meer in het team. Het team was unaniem.",
+	],
 	&"explosion": [
 		"Medewerker is per direct uit elkaar gegaan met de organisatie.",
 		"Medewerker is op meerdere afdelingen tegelijk inzetbaar.",
@@ -35,6 +51,15 @@ const PLAYER_TEXTS: Dictionary[StringName, Array] = {
 		"Indringer is conform protocol 9 mm verwelkomd.",
 		"Bezoeker had geen afspraak.",
 	],
+	&"shredder": [
+		"Indringer is verwerkt bij het oud papier.",
+	],
+	&"fall": [
+		"Indringer heeft het souterrain gevonden.",
+	],
+	&"coffee": [
+		"Indringer had om decaf moeten vragen.",
+	],
 	&"explosion": [
 		"Indringer heeft zich breed gemaakt.",
 	],
@@ -49,10 +74,12 @@ const UNKNOWN := "Oorzaak onbekend. Dossier gesloten wegens lunch."
 
 
 func show_success(cause: StringName, bullets_used: int, seconds: float,
-		has_next: bool) -> void:
+		has_next: bool, closing_note: String = "") -> void:
 	_title.text = "ONGEVALLENMELDING"
 	_body.text = "Betreft: %s\n\n%s\n\nMunitie verbruikt: %d\nVerloren arbeidstijd: %d sec." % [
 		EMPLOYEES.pick_random(), _pick(EMPLOYEE_TEXTS, cause), bullets_used, roundi(seconds)]
+	if closing_note:
+		_body.text += "\n\n" + closing_note
 	_stamp.text = "VACATURE GEOPEND"
 	_hint.text = "E: volgende kamer   |   R: opnieuw" if has_next else "R: opnieuw"
 	_open()

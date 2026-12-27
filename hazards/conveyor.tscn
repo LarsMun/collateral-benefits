@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hazards/conveyor.gd" id="1"]
+[ext_resource type="Shader" path="res://effects/belt.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="mat"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="mesh"]
+size = Vector2(6, 2)
+
+[node name="Conveyor" type="MeshInstance3D"]
+material_override = SubResource("mat")
+cast_shadow = 0
+mesh = SubResource("mesh")
+script = ExtResource("1")

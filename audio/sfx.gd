@@ -19,6 +19,15 @@ const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 	&"squish": preload("res://audio/squish.wav"),
 	&"stamp": preload("res://audio/stamp.wav"),
 	&"step": preload("res://audio/step.wav"),
+	&"belt": preload("res://audio/belt.wav"),
+	&"magnet": preload("res://audio/magnet.wav"),
+	&"clang": preload("res://audio/clang.wav"),
+	&"scream": preload("res://audio/scream.wav"),
+	&"hack": preload("res://audio/hack.wav"),
+	&"denied": preload("res://audio/denied.wav"),
+	&"slurp": preload("res://audio/slurp.wav"),
+	&"rattle": preload("res://audio/rattle.wav"),
+	&"grind": preload("res://audio/grind.wav"),
 }
 
 

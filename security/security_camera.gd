@@ -38,7 +38,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if health.is_dead:
 		return
-	var sees := _can_see_player()
+	var sees := _can_see(_player)
 	if sees:
 		_detection = minf(_detection + delta, detection_time)
 		if _detection >= detection_time and _alarm:
@@ -49,6 +49,25 @@ func _physics_process(delta: float) -> void:
 	_draw_cone()
 
 
+## Zet de bewaker die nu in beeld is te boek als indringer. Voor een hackterminal.
+func hack() -> void:
+	var best: Guard = null
+	var best_angle := INF
+	for guard: Guard in get_tree().get_nodes_in_group("guards"):
+		if not _can_see(guard):
+			continue
+		var angle := (-_head.global_basis.z).angle_to(guard.global_position - global_position)
+		if angle < best_angle:
+			best = guard
+			best_angle = angle
+	if best == null or health.is_dead:
+		Sfx.play_ui(self, &"denied", -4.0)
+		return
+	Sfx.play_ui(self, &"hack", -2.0)
+	best.mark_as_intruder()
+	get_tree().call_group("camera_rig", "watch", best.global_position, 2.0)
+
+
 func _sweep(delta: float) -> void:
 	var limit := deg_to_rad(sweep_angle / 2.0)
 	_head.rotation.y += _sweep_direction * deg_to_rad(sweep_speed_degrees) * delta
@@ -57,16 +76,16 @@ func _sweep(delta: float) -> void:
 		_sweep_direction = -signf(_head.rotation.y)
 
 
-func _can_see_player() -> bool:
-	if not is_instance_valid(_player):
+func _can_see(body: Node3D) -> bool:
+	if not is_instance_valid(body):
 		return false
-	var to_player := _player.global_position - global_position
+	var to_player := body.global_position - global_position
 	to_player.y = 0.0
 	if to_player.length() > sight_range:
 		return false
 	if (-_head.global_basis.z).angle_to(to_player) > deg_to_rad(sight_angle / 2.0):
 		return false
-	return _look(_player.global_position + Vector3.UP * EYE_HEIGHT).is_empty()
+	return _look(body.global_position + Vector3.UP * EYE_HEIGHT).is_empty()
 
 
 func _look(target: Vector3) -> Dictionary:

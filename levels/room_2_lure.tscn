@@ -39,7 +39,7 @@ size = Vector3(0.5, 0.22, 0.1)
 script = ExtResource("1")
 title = "Kamer 2: Aandacht trekken"
 instruction = "Werkinstructie: personeel komt af op lawaai. Schiet op de rode lamp achter de pers."
-next_level = "res://levels/press_room.tscn"
+next_level = "res://levels/room_3_conveyor.tscn"
 bullets = 2
 weapon = ExtResource("9")
 

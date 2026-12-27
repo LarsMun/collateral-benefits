@@ -37,7 +37,7 @@ size = Vector3(0.5, 0.22, 0.1)
 
 [node name="PressRoom" type="Node3D"]
 script = ExtResource("1")
-title = "Kamer 3: Zelfstandig werken"
+title = "Extra kamer: Zelfstandig werken"
 instruction = "Werkinstructie: geen. U bent nu volledig ingewerkt."
 weapon = ExtResource("9")
 

@@ -1,13 +1,27 @@
 class_name PuzzleLevel
 extends Node3D
 ## Regelt een puzzelkamer: munitie, HUD, winnen, verliezen en opnieuw beginnen.
-## Gewonnen als alle bewakers in het level dood zijn.
+## Gewonnen als er niet meer bewakers leven dan survivors_allowed.
+
+## Volgorde van de kamers. In de editor spring je er met 1, 2, 3... naartoe.
+const ROOMS: Array[String] = [
+	"res://levels/room_1_timing.tscn",
+	"res://levels/room_2_lure.tscn",
+	"res://levels/room_3_conveyor.tscn",
+	"res://levels/room_4_coffee.tscn",
+	"res://levels/room_5_crane.tscn",
+	"res://levels/room_6_hack.tscn",
+]
 
 @export var title: String = "Kamer"
 ## Korte uitleg onder de titel. Leeg laten mag.
 @export_multiline var instruction: String = ""
 ## Kamer die na een geslaagde ronde komt. Leeg: dit is de laatste.
 @export_file("*.tscn") var next_level: String = ""
+## Zoveel bewakers mogen er overblijven.
+@export var survivors_allowed: int = 0
+## Extra zin onderaan de melding.
+@export var closing_note: String = ""
 @export var bullets: int = 3
 @export var weapon: WeaponData
 ## Pauze tussen de laatste dode en de melding, zodat je het kunt zien gebeuren.
@@ -47,6 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene.call_deferred()
 	elif event.is_action_pressed("interact") and _won and next_level:
 		get_tree().change_scene_to_file.call_deferred(next_level)
+	elif OS.is_debug_build() and event is InputEventKey and event.is_pressed():
+		var number: int = event.keycode - KEY_1
+		if number >= 0 and number < ROOMS.size():
+			get_tree().change_scene_to_file.call_deferred(ROOMS[number])
 
 
 func _update_bullets() -> void:
@@ -56,7 +74,7 @@ func _update_bullets() -> void:
 
 func _on_guard_died(health: Health) -> void:
 	_guards_left -= 1
-	if _guards_left > 0 or _finished:
+	if _guards_left > survivors_allowed or _finished:
 		return
 	_finished = true
 	var cause := health.last_cause
@@ -64,7 +82,7 @@ func _on_guard_died(health: Health) -> void:
 	await get_tree().create_timer(report_delay).timeout
 	if not player.health.is_dead:
 		_won = true
-		report.show_success(cause, used, _time, not next_level.is_empty())
+		report.show_success(cause, used, _time, not next_level.is_empty(), closing_note)
 
 
 func _on_player_died() -> void:

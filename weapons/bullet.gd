@@ -24,7 +24,8 @@ func _physics_process(delta: float) -> void:
 	if hit:
 		var health := Health.of(hit.collider)
 		if health:
-			health.take_damage(weapon.damage, &"bullet")
+			var by_colleague := is_instance_valid(shooter) and shooter is Guard and hit.collider is Guard
+			health.take_damage(weapon.damage, &"colleague" if by_colleague else &"bullet")
 		var fleshy := hit.collider is CharacterBody3D
 		Sfx.play(self, &"squish" if fleshy else &"impact", hit.position, -6.0 if fleshy else 0.0)
 		Flash.burst(self, hit.position + hit.normal * 0.2, Color(1.0, 0.8, 0.5), 2.0, 2.5)

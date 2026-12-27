@@ -6,6 +6,8 @@ signal keys_changed
 @export var speed: float = 6.0
 @export var acceleration: float = 60.0
 
+## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
+var carried: Vector3
 var keys: Array[Keycard.Type] = []
 
 @onready var health: Health = $Health
@@ -33,7 +35,11 @@ func _move(delta: float) -> void:
 	velocity.z = flat.z
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	velocity += carried
 	move_and_slide()
+	velocity.x = flat.x
+	velocity.z = flat.z
+	carried = Vector3.ZERO
 
 
 func _aim() -> void:

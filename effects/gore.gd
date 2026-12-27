@@ -3,19 +3,21 @@ extends RefCounted
 ## Bloed en resten. Alles blijft liggen tot het level opnieuw begint.
 
 const BLOOD := Color(0.36, 0.012, 0.012)
+const COFFEE := Color(0.16, 0.07, 0.025)
 const FLESH := Color(0.5, 0.05, 0.05)
 
-static var _material: StandardMaterial3D
+static var _materials: Dictionary[Color, StandardMaterial3D] = {}
 
 
 ## Plas op de vloer die langzaam groter wordt, met losse druppels eromheen.
-static func pool(parent: Node, at: Vector3, radius: float, droplets: int = 14) -> void:
-	_blob(parent, at, radius, 1.6)
+static func pool(parent: Node, at: Vector3, radius: float, droplets: int = 14,
+		color: Color = BLOOD) -> void:
+	_blob(parent, at, radius, 1.6, color)
 	for i in droplets:
 		var angle := randf() * TAU
 		var distance := radius * randf_range(1.0, 2.4)
 		var spot := at + Vector3(cos(angle), 0.0, sin(angle)) * distance
-		_blob(parent, spot, radius * randf_range(0.05, 0.2), 0.15)
+		_blob(parent, spot, radius * randf_range(0.05, 0.2), 0.15, color)
 
 
 ## Brokstukken die rondvliegen en blijven liggen.
@@ -23,12 +25,14 @@ static func chunks(parent: Node, at: Vector3, count: int) -> void:
 	Debris.burst(parent, at, FLESH, count, true)
 
 
-static func _blob(parent: Node, at: Vector3, radius: float, grow_time: float) -> void:
-	if _material == null:
-		_material = StandardMaterial3D.new()
-		_material.albedo_color = BLOOD
-		_material.roughness = 0.15
-		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+static func _blob(parent: Node, at: Vector3, radius: float, grow_time: float,
+		color: Color) -> void:
+	if not _materials.has(color):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = 0.15
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materials[color] = material
 
 	# Onregelmatige vorm: een waaier van driehoeken met wisselende straal.
 	const POINTS := 28
@@ -40,7 +44,7 @@ static func _blob(parent: Node, at: Vector3, radius: float, grow_time: float) ->
 		rim.append(Vector3(cos(angle), 0.0, sin(angle)) * radius * wobble)
 
 	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material)
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _materials[color])
 	for i in POINTS:
 		for vertex: Vector3 in [Vector3.ZERO, rim[i], rim[(i + 1) % POINTS]]:
 			mesh.surface_set_normal(Vector3.UP)
