@@ -18,16 +18,20 @@ func _ready() -> void:
 	NavigationServer3D.map_set_use_async_iterations(get_navigation_map(), false)
 	_settings = navigation_mesh.duplicate()
 	props.child_exiting_tree.connect(func(_node: Node) -> void: _dirty = true)
-	# Wacht tot de CSG-blokken hun vorm hebben opgebouwd.
-	await get_tree().physics_frame
-	_static_geometry = _parse(&"nav_static")
 	_dirty = true
 
 
 func _process(_delta: float) -> void:
-	if _dirty and not _baking and _static_geometry:
-		_dirty = false
-		_bake()
+	if not _dirty or _baking:
+		return
+	# De CSG-blokken bouwen hun vorm pas na het laden op. Probeer het elke frame
+	# opnieuw tot ze er zijn, anders ontbreekt de vloer in de looproutes.
+	if _static_geometry == null or not _static_geometry.has_data():
+		_static_geometry = _parse(&"nav_static")
+		if not _static_geometry.has_data():
+			return
+	_dirty = false
+	_bake()
 
 
 func _parse(group: StringName) -> NavigationMeshSourceGeometryData3D:
@@ -49,7 +53,3 @@ func _bake() -> void:
 func _on_baked(result: NavigationMesh) -> void:
 	navigation_mesh = result
 	_baking = false
-	# Leeg resultaat: de CSG-blokken waren nog niet klaar. Lees ze opnieuw in.
-	if result.get_polygon_count() == 0:
-		_static_geometry = _parse(&"nav_static")
-		_dirty = true
