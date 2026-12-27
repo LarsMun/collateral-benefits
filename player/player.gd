@@ -1,8 +1,12 @@
 class_name Player
 extends CharacterBody3D
 
+signal keys_changed
+
 @export var speed: float = 6.0
 @export var acceleration: float = 60.0
+
+var keys: Array[Keycard.Type] = []
 
 @onready var health: Health = $Health
 @onready var gun: Gun = $Gun
@@ -11,7 +15,9 @@ extends CharacterBody3D
 func _physics_process(delta: float) -> void:
 	_move(delta)
 	_aim()
-	if Input.is_action_pressed("fire"):
+	# Met beperkte munitie telt elke klik, anders kun je blijven schieten.
+	var limited := gun.ammo >= 0
+	if Input.is_action_just_pressed("fire") if limited else Input.is_action_pressed("fire"):
 		gun.try_fire(self)
 
 
@@ -43,3 +49,13 @@ func _aim() -> void:
 	to_target.y = 0.0
 	if to_target.length() > 0.3:
 		rotation.y = atan2(-to_target.x, -to_target.z)
+
+
+func add_key(key: Keycard.Type) -> void:
+	if not has_key(key):
+		keys.append(key)
+		keys_changed.emit()
+
+
+func has_key(key: Keycard.Type) -> bool:
+	return key in keys

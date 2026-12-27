@@ -37,7 +37,7 @@ func _apply_damage() -> void:
 		if space.intersect_ray(ray):
 			continue
 		var distance := global_position.distance_to(target)
-		health.take_damage(damage * clampf(1.0 - distance / (radius * 1.25), 0.2, 1.0))
+		health.take_damage(damage * clampf(1.0 - distance / (radius * 1.25), 0.2, 1.0), &"explosion")
 
 
 func _animate() -> void:

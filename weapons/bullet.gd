@@ -24,7 +24,9 @@ func _physics_process(delta: float) -> void:
 	if hit:
 		var health := Health.of(hit.collider)
 		if health:
-			health.take_damage(weapon.damage)
+			health.take_damage(weapon.damage, &"bullet")
+		if weapon.noise_radius > 0.0:
+			get_tree().call_group("guards", "hear_noise", hit.position, weapon.noise_radius)
 		queue_free()
 		return
 

@@ -10,15 +10,18 @@ signal died
 
 var current: float
 var is_dead: bool = false
+## Oorzaak van de laatste schade, bijvoorbeeld &"bullet" of &"press".
+var last_cause: StringName
 
 
 func _ready() -> void:
 	current = max_health
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, cause: StringName = &"") -> void:
 	if is_dead or amount <= 0.0:
 		return
+	last_cause = cause
 	current = maxf(current - amount, 0.0)
 	damaged.emit(amount)
 	if current == 0.0:

@@ -4,12 +4,17 @@ extends RigidBody3D
 
 const LIFETIME := 2.5
 
+## Blijft liggen in plaats van te verdwijnen.
+var permanent: bool = false
 
-static func burst(parent: Node, origin: Vector3, color: Color, count: int) -> void:
+
+static func burst(parent: Node, origin: Vector3, color: Color, count: int,
+		stay: bool = false) -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	for i in count:
 		var piece := Debris.new()
+		piece.permanent = stay
 		var size := Vector3.ONE * randf_range(0.12, 0.3)
 
 		var box := BoxMesh.new()
@@ -39,6 +44,8 @@ static func burst(parent: Node, origin: Vector3, color: Color, count: int) -> vo
 
 
 func _ready() -> void:
+	if permanent:
+		return
 	var tween := create_tween()
 	tween.tween_interval(LIFETIME)
 	tween.tween_property($Mesh, "scale", Vector3.ONE * 0.01, 0.4)

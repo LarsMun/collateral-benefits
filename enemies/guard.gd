@@ -43,13 +43,16 @@ var _post: Transform3D
 @onready var gun: Gun = $Gun
 @onready var agent: NavigationAgent3D = $Agent
 @onready var state_label: Label3D = $StateLabel
-@onready var player: Node3D = get_tree().get_first_node_in_group("player")
+@onready var player: Player = get_tree().get_first_node_in_group("player")
+@onready var alarm: Alarm = get_tree().get_first_node_in_group("alarm")
 
 
 func _ready() -> void:
 	_post = global_transform
 	health.damaged.connect(_on_damaged.unbind(1))
 	health.died.connect(_on_died)
+	if alarm:
+		alarm.sighted.connect(_on_alarm_sighted)
 	_enter(State.PATROL)
 
 
@@ -120,6 +123,8 @@ func _alert(delta: float) -> Vector3:
 
 func _attack(sees: bool, delta: float) -> Vector3:
 	_unseen_time = 0.0 if sees else _unseen_time + delta
+	if sees and alarm:
+		alarm.report(_last_seen)
 	if _unseen_time > memory_time:
 		_enter(State.SEARCH)
 		return Vector3.ZERO
@@ -149,9 +154,10 @@ func _search(sees: bool, delta: float) -> Vector3:
 		return _walk_to(_last_seen, chase_speed, delta)
 
 	# Ter plekke: kijk om je heen, daarna terug naar de route.
+	# Zolang het alarm loopt blijft hij zoeken.
 	_timer += delta
 	rotation.y += cos(_timer * 2.5) * 2.5 * delta
-	if _timer >= search_time:
+	if _timer >= search_time and not (alarm and alarm.active):
 		_enter(State.PATROL)
 	return Vector3.ZERO
 
@@ -159,7 +165,7 @@ func _search(sees: bool, delta: float) -> Vector3:
 # --- Zicht ---
 
 func _can_see_player() -> bool:
-	if not is_instance_valid(player):
+	if not is_instance_valid(player) or player.health.is_dead:
 		return false
 	var to_player := player.global_position - global_position
 	to_player.y = 0.0
@@ -179,11 +185,14 @@ func _can_see_player() -> bool:
 
 # --- Bewegen ---
 
-## Waar als het doel bereikt is, of als hij er te lang over doet.
+## Waar als het doel bereikt is, als hij niet dichterbij kan komen, of als hij
+## er te lang over doet.
 func _arrived(goal: Vector3, delta: float) -> bool:
 	var offset := goal - global_position
 	offset.y = 0.0
 	if offset.length() < 0.7 or _travel_time > MAX_TRAVEL_TIME:
+		return true
+	if agent.target_position.is_equal_approx(goal) and agent.is_navigation_finished():
 		return true
 	_travel_time += delta
 	return false
@@ -223,6 +232,33 @@ func _apply_movement(move: Vector3, delta: float) -> void:
 	move_and_slide()
 
 
+# --- Geluid ---
+
+## Gaat kijken waar een geluid vandaan kwam, tenzij hij al iets beters te doen heeft.
+func hear_noise(at: Vector3, radius: float) -> void:
+	if state != State.PATROL and state != State.SEARCH:
+		return
+	if global_position.distance_to(at) > radius:
+		return
+	# Op vloerhoogte zoeken, anders kiest hij soms de bovenkant van een krat.
+	var on_floor := Vector3(at.x, global_position.y, at.z)
+	_last_seen = NavigationServer3D.map_get_closest_point(agent.get_navigation_map(), on_floor)
+	_enter(State.SEARCH)
+
+
+# --- Alarm ---
+
+func _on_alarm_sighted(at: Vector3) -> void:
+	if state != State.PATROL and state != State.SEARCH:
+		return
+	# Iedere bewaker krijgt een eigen plek in de buurt, zodat ze niet
+	# allemaal op hetzelfde punt staan te dringen.
+	var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(0.5, 2.0)
+	_last_seen = NavigationServer3D.map_get_closest_point(
+			agent.get_navigation_map(), at + offset)
+	_enter(State.SEARCH)
+
+
 # --- Schade ---
 
 func _on_damaged() -> void:
@@ -234,6 +270,9 @@ func _on_damaged() -> void:
 
 
 func _on_died() -> void:
-	Debris.burst(get_tree().current_scene, global_position + Vector3.UP,
-			Color(0.7, 0.15, 0.15), 12)
+	var level := get_tree().current_scene
+	var crushed := health.last_cause == Press.CAUSE
+	Gore.pool(level, global_position, 1.3 if crushed else 0.8)
+	if not crushed: # de pers regelt zijn eigen resten
+		Gore.chunks(level, global_position + Vector3.UP, 12)
 	queue_free()

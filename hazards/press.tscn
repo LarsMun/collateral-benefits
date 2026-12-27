@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hazards/press.gd" id="1"]
+[ext_resource type="Shader" path="res://effects/hazard_stripes.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="mat_stripes"]
+shader = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="mat_steel"]
+albedo_color = Color(0.3, 0.29, 0.28, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="mat_blood"]
+albedo_color = Color(0.36, 0.012, 0.012, 1)
+roughness = 0.15
+
+[sub_resource type="PlaneMesh" id="mesh_floor"]
+material = SubResource("mat_stripes")
+size = Vector2(2.8, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="mat_floor_inner"]
+albedo_color = Color(0.13, 0.13, 0.13, 1)
+metallic = 0.4
+roughness = 0.55
+
+[sub_resource type="PlaneMesh" id="mesh_floor_inner"]
+material = SubResource("mat_floor_inner")
+size = Vector2(2.3, 2.3)
+
+[sub_resource type="BoxShape3D" id="shape_plate"]
+size = Vector3(2.3, 0.8, 2.3)
+
+[sub_resource type="BoxMesh" id="mesh_plate"]
+material = SubResource("mat_steel")
+size = Vector3(2.3, 0.55, 2.3)
+
+[sub_resource type="BoxMesh" id="mesh_edge"]
+material = SubResource("mat_stripes")
+size = Vector3(2.32, 0.25, 2.32)
+
+[sub_resource type="BoxMesh" id="mesh_rim"]
+material = SubResource("mat_blood")
+size = Vector3(2.34, 0.14, 2.34)
+
+[sub_resource type="CylinderMesh" id="mesh_piston"]
+material = SubResource("mat_steel")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 3.0
+
+[sub_resource type="BoxMesh" id="mesh_post"]
+material = SubResource("mat_steel")
+size = Vector3(0.14, 3.6, 0.14)
+
+[sub_resource type="BoxShape3D" id="shape_zone"]
+size = Vector3(1.9, 1.6, 1.9)
+
+[node name="Press" type="Node3D"]
+script = ExtResource("1")
+
+[node name="FloorStripes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
+mesh = SubResource("mesh_floor")
+
+[node name="FloorPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+mesh = SubResource("mesh_floor_inner")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.8, -1.3)
+mesh = SubResource("mesh_post")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.8, -1.3)
+mesh = SubResource("mesh_post")
+
+[node name="Plate" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("shape_plate")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+mesh = SubResource("mesh_plate")
+
+[node name="Edge" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("mesh_edge")
+
+[node name="BloodRim" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+visible = false
+mesh = SubResource("mesh_rim")
+
+[node name="Piston" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+mesh = SubResource("mesh_piston")
+
+[node name="KillZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 10
+monitorable = false
+
+[node name="Collision" type="CollisionShape3D" parent="KillZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape_zone")
