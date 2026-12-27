@@ -2,10 +2,12 @@ class_name Consultant
 extends CharacterBody3D
 ## De speler: een onopvallend mannetje met een klembord en een potlood.
 
-@export var speed: float = 3.6
-@export var acceleration: float = 40.0
+## Gewone wandelpas. Met `hurry` (Shift) gaat hij snelwandelen; rennen doet hij niet.
+@export var speed: float = 1.8
+@export var acceleration: float = 12.0
 
-const TURN_SPEED := 12.0
+const HURRY := 1.65
+const TURN_SPEED := 9.0
 
 ## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
 var carried: Vector3
@@ -37,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	is_steering = direction.length() > 0.1
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
-	flat = flat.move_toward(direction * speed, acceleration * delta)
+	flat = flat.move_toward(direction * speed * (HURRY if Input.is_action_pressed("hurry") else 1.0), acceleration * delta)
 	velocity = Vector3(flat.x, velocity.y, flat.z)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -78,8 +80,8 @@ func _animate(pace: float) -> void:
 	# Breekt hij af, dan loopt de beweging niet door: INTERACT hoort bij het werk.
 	if look.is_busy() and look.action != CharacterLook.Action.INTERACT:
 		return
-	if pace > 2.4:
-		look.play(CharacterLook.Action.RUN, pace / CharacterLook.RUN_PACE)
+	if pace > 2.1:
+		look.play(CharacterLook.Action.HURRY, pace / CharacterLook.HURRY_PACE)
 	elif pace > 0.2:
 		look.play(CharacterLook.Action.WALK, pace / CharacterLook.WALK_PACE)
 	else:

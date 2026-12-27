@@ -77,6 +77,8 @@ static func _clips() -> Dictionary:
 	return {
 		&"idle_clipboard": {"base": "Idle_Neutral", "loops": true, "length": 5.0, "keys": _writing()},
 		&"walk_clipboard": {"base": "Walk", "loops": true, "length": 1.3333, "keys": [[0.0, HOLD_BOARD]]},
+		&"hurry": {"base": "Walk", "loops": true, "length": 1.3333, "keys": _hurrying(false)},
+		&"hurry_clipboard": {"base": "Walk", "loops": true, "length": 1.3333, "keys": _hurrying(true)},
 		&"run_clipboard": {"base": "Run", "loops": true, "length": 0.8, "keys": [[0.0, HOLD_BOARD]]},
 		&"interact_clipboard": {"base": "Interact", "length": 1.2667, "keys": [[0.0, HOLD_BOARD]]},
 		&"sit": {"room": true, "loops": true, "length": 4.0, "keys": [
@@ -102,6 +104,27 @@ static func _clips() -> Dictionary:
 			[0.9, {"spine": Vector3(-53, 0, 6), "head": Vector3(-32, 25, 8)}],
 		]},
 	}
+
+
+## Snelwandelen: iets voorover, ellebogen gebogen, armen pompen, heupen draaien mee.
+static func _hurrying(has_board: bool) -> Array:
+	var bent := {"curl_l": 0.7, "curl_r": 0.7, "arm_l": 1.0, "arm_r": 1.0,
+		"palm_l": Vector3(1, 0, 0), "palm_r": Vector3(-1, 0, 0),
+		"elbow_l": Vector3(-0.5, -0.3, 1), "elbow_r": Vector3(0.5, -0.3, 1),
+		"head": Vector3(5, 0, 0)}
+	var ahead := Vector3(-0.17, 1.2, -0.3)
+	var behind := Vector3(-0.27, 1.02, 0.02)
+	var mirror := Vector3(-1, 1, 1)
+	var left_ahead := bent.merged({"spine": Vector3(-9, -9, 0),
+		"hand_l": ahead, "fingers_l": Vector3(0.3, 0.5, -1),
+		"hand_r": behind * mirror, "fingers_r": Vector3(0, -0.4, -1)})
+	var right_ahead := bent.merged({"spine": Vector3(-9, 9, 0),
+		"hand_l": behind, "fingers_l": Vector3(0, -0.4, -1),
+		"hand_r": ahead * mirror, "fingers_r": Vector3(-0.3, 0.5, -1)})
+	if has_board:
+		left_ahead.merge(HOLD_BOARD, true)
+		right_ahead.merge(HOLD_BOARD, true)
+	return [[0.0, right_ahead], [0.6667, left_ahead], [1.3333, right_ahead]]
 
 
 static func _writing() -> Array:

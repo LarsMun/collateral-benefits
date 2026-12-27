@@ -5,13 +5,13 @@ extends Watcher
 
 enum State { OFF, GO_LOOK, CHASE, LOOK_AROUND, CAUGHT }
 
-## Iets langzamer dan de consultant (3,6).
-const CHASE_SPEED := 3.2
+## Iets langzamer dan de consultant die snelwandelt (3,0).
+const CHASE_SPEED := 2.65
 ## Na zoveel seconden achtervolgen is hij buiten adem. Zo kun je hem kwijtraken,
 ## want anders blijft hij je om elke hoek net zien.
 const BREATH_TIME := 6.0
-const TIRED_SPEED := 2.0
-const SEARCH_SPEED := 2.2
+const TIRED_SPEED := 1.65
+const SEARCH_SPEED := 1.8
 const CATCH_DISTANCE := 1.1
 const HUNT_RANGE := 10.0
 const HUNT_ANGLE := 170.0

@@ -6,7 +6,7 @@ extends Node3D
 ## Een eenmalige actie is klaar. Daarna gaat hij vanzelf naar IDLE, behalve DEAD.
 signal action_finished(action: Action)
 
-enum Action { IDLE, WALK, RUN, SIT, TYPE, TALK, DRINK, STARTLE, SLIP, INTERACT, DEAD }
+enum Action { IDLE, WALK, RUN, SIT, TYPE, TALK, DRINK, STARTLE, SLIP, INTERACT, DEAD, HURRY }
 
 const CLIPS: Dictionary = {
 	Action.IDLE: &"idle",
@@ -20,6 +20,7 @@ const CLIPS: Dictionary = {
 	Action.SLIP: &"slip",
 	Action.INTERACT: &"interact",
 	Action.DEAD: &"dead",
+	Action.HURRY: &"hurry",
 }
 const SEATED: Array[Action] = [Action.SIT, Action.TYPE]
 const ONE_SHOTS: Array[Action] = [Action.STARTLE, Action.SLIP, Action.INTERACT]
@@ -28,6 +29,7 @@ const REACH := AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, 2.4, 2.4))
 ## Loopsnelheid (m/s) waarbij de voeten bij `speed` 1 niet glijden.
 const WALK_PACE := 1.35
 const RUN_PACE := 2.9
+const HURRY_PACE := 1.65
 const BLEND := 0.2
 const SEAT_BLEND := 0.35
 ## Tussen deze tijden (s) ligt hij bij SLIP op de grond.

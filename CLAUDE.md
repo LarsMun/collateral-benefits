@@ -35,7 +35,7 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Spot** en **OfficeRoom** (`office/`): plekken en ruimtes. `Spot.of_kind(tree, soort)`, `claim`, `release`, `OfficeRoom.at(tree, punt)`.
 - **Besturing van personeel**: wie een Person iets laat doen, vraagt eerst `person.take_control(self, voorrang)` (dagritme 0, ongeval 10, schrik 20) en geeft hem terug met `release_control(self)`. Luister naar `control_changed`: ben jij het niet meer, stop dan direct.
 - **StaffProfile** (`people/staff_profile.gd`): naam, functie, persoonlijkheid en uiterlijk. `person.profile` en `profile.person` verwijzen naar elkaar.
-- **Toetsen**: WASD lopen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
+- **Toetsen**: WASD lopen, `hurry` (Shift) snelwandelen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
 - **Personeel** (`people/staff/`): `StaffSpawner` zet iedereen neer en stuurt `Events.staff_ready`; `Routine` is het dagritme. `sit_down(plek, actie)` loopt naar een stoel, `sit_at` plaatst direct. Groepen: `staff`, `workstations`, `broken` (kapotte stoel of computer).
 - **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `dossier_texts.gd`.
 - **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`. Hoort bij het nieuwe spel.

@@ -6,7 +6,7 @@ extends Watcher
 enum State { WATCHING, STARTLED, RUNNING, REPORTING, UNHEARD, CALMED }
 
 const CALM_REACH := 1.6
-const RUN_SPEED := 2.7
+const RUN_SPEED := 2.5
 const STARTLE_TIME := 0.9
 const REPORT_TIME := 2.0
 const UNHEARD_TIME := 3.0

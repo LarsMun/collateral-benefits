@@ -102,7 +102,7 @@ func _walk_player(points: Array[Vector3]) -> void:
 	for point in points:
 		while _player.global_position.distance_to(point) > 0.05 and not _log.has(&"caught"):
 			_player.global_position = _player.global_position.move_toward(
-					point, _player.speed / 60.0)
+					point, _player.speed * Consultant.HURRY / 60.0)
 			await get_tree().physics_frame
 
 
@@ -271,7 +271,7 @@ func test_bewaker_pakt_stilstaande_speler() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
-	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed, "sneller dan lopen, langzamer dan de speler")
+	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "sneller dan lopen, langzamer dan de speler")
 	check(await until(_logged(&"caught"), 15.0), "gepakt")
 	check(guard.global_position.distance_to(_player.global_position) <= 1.15, "vlakbij")
 	await steps(120)
