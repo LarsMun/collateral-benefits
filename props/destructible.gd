@@ -21,6 +21,8 @@ func _on_died() -> void:
 		var blast: Node3D = explosion.instantiate()
 		blast.position = global_position + Vector3.UP * 0.5
 		get_tree().current_scene.add_child(blast)
+	else:
+		Sfx.play(self, &"break", global_position)
 	Debris.burst(get_tree().current_scene, global_position + Vector3.UP * 0.5,
 			debris_color, debris_count)
 	queue_free()

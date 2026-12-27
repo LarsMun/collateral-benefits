@@ -45,13 +45,16 @@ const UNKNOWN := "Oorzaak onbekend. Dossier gesloten wegens lunch."
 @onready var _title: Label = $Margin/Lines/Title
 @onready var _body: Label = $Margin/Lines/Body
 @onready var _stamp: Label = $Margin/Lines/Stamp
+@onready var _hint: Label = $Margin/Lines/Hint
 
 
-func show_success(cause: StringName, bullets_used: int, seconds: float) -> void:
+func show_success(cause: StringName, bullets_used: int, seconds: float,
+		has_next: bool) -> void:
 	_title.text = "ONGEVALLENMELDING"
 	_body.text = "Betreft: %s\n\n%s\n\nMunitie verbruikt: %d\nVerloren arbeidstijd: %d sec." % [
 		EMPLOYEES.pick_random(), _pick(EMPLOYEE_TEXTS, cause), bullets_used, roundi(seconds)]
 	_stamp.text = "VACATURE GEOPEND"
+	_hint.text = "E: volgende kamer   |   R: opnieuw" if has_next else "R: opnieuw"
 	_open()
 
 
@@ -59,6 +62,7 @@ func show_failure(cause: StringName) -> void:
 	_title.text = "BEZOEKERSREGISTRATIE"
 	_body.text = "Betreft: onbekende bezoeker\n\n%s" % _pick(PLAYER_TEXTS, cause)
 	_stamp.text = "AFGEHANDELD"
+	_hint.text = "R: opnieuw"
 	_open()
 
 
@@ -68,5 +72,6 @@ func _pick(texts: Dictionary[StringName, Array], cause: StringName) -> String:
 
 func _open() -> void:
 	visible = true
+	Sfx.play_ui(self, &"stamp")
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)

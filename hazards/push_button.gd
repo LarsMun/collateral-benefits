@@ -25,6 +25,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func press() -> void:
 	pressed.emit()
+	Sfx.play(self, &"button", global_position)
 	var tween := create_tween()
 	tween.tween_property(_knob, "position:y", 1.02, 0.05)
 	tween.tween_property(_knob, "position:y", 1.08, 0.2)

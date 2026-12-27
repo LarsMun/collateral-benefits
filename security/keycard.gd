@@ -37,4 +37,5 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		body.add_key(type)
+		Sfx.play(self, &"pickup", global_position)
 		queue_free()

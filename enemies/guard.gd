@@ -75,6 +75,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _enter(new_state: State) -> void:
+	var was := state
 	state = new_state
 	_timer = 0.0
 	_travel_time = 0.0
@@ -84,8 +85,11 @@ func _enter(new_state: State) -> void:
 			state_label.text = ""
 		State.ALERT, State.SEARCH:
 			state_label.text = "?"
+			if was == State.PATROL:
+				Sfx.play(self, &"question", global_position)
 		State.ATTACK:
 			state_label.text = "!"
+			Sfx.play(self, &"exclaim", global_position, -4.0)
 
 
 # --- Toestanden: geven elk de gewenste snelheid terug ---
@@ -273,6 +277,7 @@ func _on_died() -> void:
 	var level := get_tree().current_scene
 	var crushed := health.last_cause == Press.CAUSE
 	Gore.pool(level, global_position, 1.3 if crushed else 0.8)
-	if not crushed: # de pers regelt zijn eigen resten
+	if not crushed: # de pers regelt zijn eigen resten en geluid
+		Sfx.play(self, &"squish", global_position)
 		Gore.chunks(level, global_position + Vector3.UP, 12)
 	queue_free()

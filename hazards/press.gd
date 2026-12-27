@@ -39,12 +39,14 @@ func _physics_process(delta: float) -> void:
 				_crush()
 			if _plate.position.y == pressed_height:
 				get_tree().call_group("camera_rig", "shake", 0.35)
+				Sfx.play(self, &"slam", global_position, 5.0)
 				_timer = hold_time
 				_state = State.HOLDING
 		State.HOLDING:
 			_timer -= delta
 			if _timer <= 0.0:
 				_state = State.RISING
+				Sfx.play(self, &"rise", global_position, -5.0)
 		State.RISING:
 			_move_plate(raised_height, rise_speed * delta)
 			if _plate.position.y == raised_height:
@@ -62,6 +64,7 @@ func _crush() -> void:
 			continue
 		health.take_damage(INF, CAUSE)
 		_blood_rim.visible = true
+		Sfx.play(self, &"squish", global_position, 4.0, 0.8)
 		# De resten spuiten er aan de voorkant onderuit.
 		for side: float in [-0.8, 0.0, 0.8]:
 			Gore.chunks(get_tree().current_scene, to_global(Vector3(side, 0.4, 1.6)), 5)

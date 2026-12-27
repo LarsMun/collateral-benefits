@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="steam_curve"]
+_data = [Vector2(0, 0.3), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="steam_fade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.7, 0.75, 0.72, 0, 0.7, 0.75, 0.72, 0.12, 0.7, 0.75, 0.72, 0)
+
+[sub_resource type="Gradient" id="steam_shape"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="steam_tex"]
+gradient = SubResource("steam_shape")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mat_steam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("steam_tex")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="mesh_steam"]
+material = SubResource("mat_steam")
+size = Vector2(1.4, 1.4)
+
+[node name="Steam" type="CPUParticles3D"]
+amount = 14
+lifetime = 3.0
+preprocess = 3.0
+mesh = SubResource("mesh_steam")
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.0
+scale_amount_curve = SubResource("steam_curve")
+color_ramp = SubResource("steam_fade")

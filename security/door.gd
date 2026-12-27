@@ -8,6 +8,8 @@ extends Node3D
 @export var open_distance: float = 2.3
 @export var speed: float = 5.0
 
+var _was_open: bool = false
+
 @onready var _panel: AnimatableBody3D = $Panel
 @onready var _strip: MeshInstance3D = $Panel/Strip
 @onready var _sensor: Area3D = $Sensor
@@ -35,6 +37,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			refused = true
 	_label.visible = refused and not open
+	if open != _was_open:
+		_was_open = open
+		Sfx.play(self, &"door", global_position, -4.0)
 	var goal := open_distance if open else 0.0
 	_panel.position.x = move_toward(_panel.position.x, goal, speed * delta)
 

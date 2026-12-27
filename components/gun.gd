@@ -8,6 +8,8 @@ signal fired
 const BULLET_SCENE := preload("res://weapons/bullet.tscn")
 
 @export var weapon: WeaponData
+## Lager is zwaarder.
+@export var sound_pitch: float = 1.0
 ## Aantal kogels. -1 is onbeperkt.
 @export var ammo: int = -1
 
@@ -36,4 +38,6 @@ func try_fire(shooter: CollisionObject3D) -> void:
 	bullet.rotation.y = shooter.global_rotation.y + randf_range(-spread, spread)
 	get_tree().current_scene.add_child(bullet)
 	bullet.reset_physics_interpolation()
+	Sfx.play(self, &"shot", global_position, -4.0, sound_pitch)
+	Flash.burst(self, global_position, Color(1.0, 0.75, 0.4), 3.0, 4.0)
 	fired.emit()

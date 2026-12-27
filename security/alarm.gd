@@ -25,6 +25,7 @@ var _since_sighting: float = 0.0
 var _pulse: float = 0.0
 var _ambient_color: Color
 var _sun_color: Color
+var _siren: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _physics_process(delta: float) -> void:
 	if time_left <= 0.0:
 		active = false
 		_tint(0.0)
+		_siren.queue_free()
 		stopped.emit()
 
 
@@ -57,6 +59,7 @@ func trigger(at: Vector3) -> void:
 		active = true
 		_pulse = 0.0
 		_since_sighting = SIGHTING_INTERVAL
+		_siren = Sfx.loop(self, &"alarm", -16.0)
 		started.emit()
 	report(at)
 

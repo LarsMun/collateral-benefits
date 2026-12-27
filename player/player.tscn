@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://components/health.gd" id="3"]
 [ext_resource type="Script" path="res://components/gun.gd" id="4"]
 [ext_resource type="Script" path="res://components/hit_flash.gd" id="5"]
+[ext_resource type="Script" path="res://components/footsteps.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -54,3 +55,7 @@ max_health = 100.0
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("mesh")]
 script = ExtResource("5")
 mesh = NodePath("../Body")
+
+[node name="Footsteps" type="Node" parent="."]
+script = ExtResource("6")
+volume_db = -14.0

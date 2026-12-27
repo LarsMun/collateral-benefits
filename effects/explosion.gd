@@ -13,6 +13,7 @@ extends Node3D
 
 func _ready() -> void:
 	_animate()
+	Sfx.play(self, &"explosion", global_position, 4.0)
 	# Wacht op de physics-stap: dan is de physics-wereld veilig te bevragen.
 	await get_tree().physics_frame
 	_apply_damage()

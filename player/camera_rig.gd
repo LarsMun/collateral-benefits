@@ -31,6 +31,7 @@ var _shake: float = 0.0
 
 func _ready() -> void:
 	add_to_group("camera_rig")
+	_add_listener()
 	_close_size = _camera.size
 	_follow = target.global_position
 	if overview:
@@ -42,8 +43,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _overview_left > 0.0:
 		_overview_left -= delta
+		# Nieuwe toetsaanslagen tellen; een toets die je nog vasthield niet.
 		for action in SKIP_ACTIONS:
-			if Input.is_action_pressed(action):
+			if Input.is_action_just_pressed(action):
 				_overview_left = 0.0
 	else:
 		_zoom = move_toward(_zoom, 1.0, delta / zoom_time)
@@ -52,6 +54,14 @@ func _process(delta: float) -> void:
 	_follow = _follow.lerp(goal, 1.0 - exp(-follow_speed * delta))
 	_shake = move_toward(_shake, 0.0, delta)
 	_place()
+
+
+## De camera hangt ver weg; luister daarom op de plek waar je naar kijkt.
+func _add_listener() -> void:
+	var listener := AudioListener3D.new()
+	add_child(listener)
+	listener.global_basis = _camera.global_basis
+	listener.make_current()
 
 
 ## Laat het beeld kort trillen, bijvoorbeeld bij een klap.

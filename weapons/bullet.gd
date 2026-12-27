@@ -25,6 +25,9 @@ func _physics_process(delta: float) -> void:
 		var health := Health.of(hit.collider)
 		if health:
 			health.take_damage(weapon.damage, &"bullet")
+		var fleshy := hit.collider is CharacterBody3D
+		Sfx.play(self, &"squish" if fleshy else &"impact", hit.position, -6.0 if fleshy else 0.0)
+		Flash.burst(self, hit.position + hit.normal * 0.2, Color(1.0, 0.8, 0.5), 2.0, 2.5)
 		if weapon.noise_radius > 0.0:
 			get_tree().call_group("guards", "hear_noise", hit.position, weapon.noise_radius)
 		queue_free()

@@ -9,61 +9,12 @@
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="7"]
 [ext_resource type="Script" path="res://levels/navigation.gd" id="8"]
 [ext_resource type="Resource" path="res://weapons/pistol.tres" id="9"]
-[ext_resource type="Script" path="res://ui/incident_report.gd" id="10"]
+[ext_resource type="PackedScene" path="res://ui/puzzle_hud.tscn" id="10"]
 [ext_resource type="Script" path="res://effects/flicker_light.gd" id="11"]
-
-[sub_resource type="FastNoiseLite" id="noise_floor"]
-frequency = 0.012
-fractal_octaves = 5
-
-[sub_resource type="Gradient" id="grad_floor"]
-offsets = PackedFloat32Array(0.25, 0.5, 0.62, 0.8)
-colors = PackedColorArray(0.15, 0.15, 0.145, 1, 0.19, 0.19, 0.18, 1, 0.215, 0.21, 0.195, 1, 0.21, 0.175, 0.14, 1)
-
-[sub_resource type="NoiseTexture2D" id="tex_floor"]
-seamless = true
-color_ramp = SubResource("grad_floor")
-noise = SubResource("noise_floor")
-
-[sub_resource type="StandardMaterial3D" id="mat_floor"]
-albedo_texture = SubResource("tex_floor")
-roughness = 0.55
-uv1_scale = Vector3(0.16, 0.16, 0.16)
-uv1_triplanar = true
-uv1_world_triplanar = true
-
-[sub_resource type="FastNoiseLite" id="noise_wall"]
-frequency = 0.01
-fractal_octaves = 5
-
-[sub_resource type="Gradient" id="grad_wall"]
-offsets = PackedFloat32Array(0.25, 0.5, 0.62, 0.8)
-colors = PackedColorArray(0.18, 0.19, 0.175, 1, 0.24, 0.25, 0.23, 1, 0.27, 0.275, 0.25, 1, 0.27, 0.2, 0.14, 1)
-
-[sub_resource type="NoiseTexture2D" id="tex_wall"]
-seamless = true
-color_ramp = SubResource("grad_wall")
-noise = SubResource("noise_wall")
-
-[sub_resource type="StandardMaterial3D" id="mat_wall"]
-albedo_texture = SubResource("tex_wall")
-roughness = 0.85
-uv1_scale = Vector3(0.2, 0.2, 0.2)
-uv1_triplanar = true
-uv1_world_triplanar = true
-
-[sub_resource type="Environment" id="env"]
-background_mode = 1
-background_color = Color(0.008, 0.01, 0.01, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.6, 0.57, 1)
-ambient_light_energy = 0.3
-tonemap_mode = 2
-ssao_enabled = true
-ssao_radius = 1.2
-ssao_intensity = 3.0
-glow_enabled = true
-glow_intensity = 0.6
+[ext_resource type="Material" path="res://materials/concrete_floor.tres" id="12"]
+[ext_resource type="Material" path="res://materials/concrete_wall.tres" id="13"]
+[ext_resource type="Environment" path="res://materials/grim_environment.tres" id="14"]
+[ext_resource type="PackedScene" path="res://effects/steam.tscn" id="15"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -84,51 +35,14 @@ emission_energy_multiplier = 2.0
 material = SubResource("mat_lamp")
 size = Vector3(0.5, 0.22, 0.1)
 
-[sub_resource type="Curve" id="steam_curve"]
-_data = [Vector2(0, 0.3), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Gradient" id="steam_fade"]
-offsets = PackedFloat32Array(0, 0.2, 1)
-colors = PackedColorArray(0.7, 0.75, 0.72, 0, 0.7, 0.75, 0.72, 0.12, 0.7, 0.75, 0.72, 0)
-
-[sub_resource type="Gradient" id="steam_shape"]
-offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="steam_tex"]
-gradient = SubResource("steam_shape")
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="mat_steam"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_texture = SubResource("steam_tex")
-billboard_mode = 3
-
-[sub_resource type="QuadMesh" id="mesh_steam"]
-material = SubResource("mat_steam")
-size = Vector2(1.4, 1.4)
-
-[sub_resource type="StyleBoxFlat" id="paper"]
-bg_color = Color(0.8, 0.77, 0.67, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.18, 0.14, 1)
-shadow_color = Color(0, 0, 0, 0.6)
-shadow_size = 18
-
 [node name="PressRoom" type="Node3D"]
 script = ExtResource("1")
+title = "Kamer 3: Zelfstandig werken"
+instruction = "Werkinstructie: geen. U bent nu volledig ingewerkt."
 weapon = ExtResource("9")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
+environment = ExtResource("14")
 
 [node name="Room" type="Node3D" parent="." groups=["nav_static"]]
 
@@ -136,43 +50,43 @@ environment = SubResource("env")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 1)
 use_collision = true
 size = Vector3(14.5, 0.5, 10.5)
-material = SubResource("mat_floor")
+material = ExtResource("12")
 
 [node name="WallNorth" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -4.25)
 use_collision = true
 size = Vector3(15, 3.2, 0.5)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="WallWest" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 1.6, 1)
 use_collision = true
 size = Vector3(0.5, 3.2, 10)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="WallSouth" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 6.25)
 use_collision = true
 size = Vector3(15, 0.5, 0.5)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="WallEast" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0.25, 1)
 use_collision = true
 size = Vector3(0.5, 0.5, 10)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="OfficeWallNorth" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.7, 1.5)
 use_collision = true
 size = Vector3(4.3, 1.4, 0.3)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="OfficeWallWest" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.7, 2.95)
 use_collision = true
 size = Vector3(0.3, 1.4, 2.9)
-material = SubResource("mat_wall")
+material = ExtResource("13")
 
 [node name="Props" type="Node3D" parent="." groups=["nav_dynamic"]]
 
@@ -243,19 +157,8 @@ omni_range = 2.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, -3.96)
 mesh = SubResource("mesh_lamp")
 
-[node name="Steam" type="CPUParticles3D" parent="."]
+[node name="Steam" parent="." instance=ExtResource("15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.1, -3.5)
-amount = 14
-lifetime = 3.0
-preprocess = 3.0
-mesh = SubResource("mesh_steam")
-direction = Vector3(0, 1, 0)
-spread = 12.0
-gravity = Vector3(0, 0, 0)
-initial_velocity_min = 0.6
-initial_velocity_max = 1.0
-scale_amount_curve = SubResource("steam_curve")
-color_ramp = SubResource("steam_fade")
 
 [node name="Navigation" type="NavigationRegion3D" parent="." node_paths=PackedStringArray("props")]
 navigation_mesh = SubResource("navmesh")
@@ -313,66 +216,6 @@ current = true
 size = 9.0
 far = 100.0
 
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Bullets" type="Label" parent="HUD"]
-offset_left = 20.0
-offset_top = 14.0
-offset_right = 260.0
-offset_bottom = 46.0
-theme_override_font_sizes/font_size = 24
-text = "Kogels: 3"
-
-[node name="Help" type="Label" parent="HUD"]
-offset_left = 20.0
-offset_top = 50.0
-offset_right = 700.0
-offset_bottom = 76.0
-theme_override_colors/font_color = Color(1, 1, 1, 0.55)
-text = "WASD lopen  |  muis richten en schieten  |  E knop  |  R opnieuw"
-
-[node name="Report" type="PanelContainer" parent="HUD"]
-visible = false
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -500.0
-offset_top = -280.0
-offset_right = -28.0
-offset_bottom = -28.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_styles/panel = SubResource("paper")
-script = ExtResource("10")
-
-[node name="Margin" type="MarginContainer" parent="HUD/Report"]
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 24
-
-[node name="Lines" type="VBoxContainer" parent="HUD/Report/Margin"]
-theme_override_constants/separation = 14
-
-[node name="Title" type="Label" parent="HUD/Report/Margin/Lines"]
-theme_override_colors/font_color = Color(0.12, 0.1, 0.08, 1)
-theme_override_font_sizes/font_size = 28
-
-[node name="Body" type="Label" parent="HUD/Report/Margin/Lines"]
-theme_override_colors/font_color = Color(0.16, 0.14, 0.11, 1)
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="Stamp" type="Label" parent="HUD/Report/Margin/Lines"]
-theme_override_colors/font_color = Color(0.65, 0.08, 0.05, 1)
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 2
-
-[node name="Hint" type="Label" parent="HUD/Report/Margin/Lines"]
-theme_override_colors/font_color = Color(0.35, 0.32, 0.27, 1)
-theme_override_font_sizes/font_size = 15
-text = "R: opnieuw"
+[node name="HUD" parent="." instance=ExtResource("10")]
 
 [connection signal="pressed" from="Props/Button" to="Press" method="activate"]
