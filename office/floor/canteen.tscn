@@ -1,0 +1,321 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/office_room.gd" id="1"]
+[ext_resource type="Script" path="res://office/spot.gd" id="2"]
+[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="3"]
+[ext_resource type="PackedScene" path="res://office/furniture/coffee_machine.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://office/furniture/fridge.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://office/furniture/kitchen_counter.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://office/furniture/vending_machine.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://office/furniture/waste_station.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://office/furniture/canteen_table.tscn" id="9"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/lunch_a.res" id="10"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/lunch_b.res" id="11"]
+[ext_resource type="PackedScene" path="res://office/furniture/canteen_chair_teal.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://office/furniture/canteen_chair_mustard.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://office/furniture/treat_table.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://office/furniture/cake.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://office/furniture/bar_table.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://office/furniture/chair_stack.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://office/furniture/plant_large.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://office/furniture/garland.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://office/furniture/kitchen_wall_units.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://office/furniture/menu_board.tscn" id="21"]
+[ext_resource type="Shader" path="res://office/look/floor_poster.gdshader" id="22"]
+[ext_resource type="PackedScene" path="res://office/furniture/pendant_lamp.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://office/look/tube_fixture.tscn" id="24"]
+
+[sub_resource type="StandardMaterial3D" id="standard_material3d_1"]
+albedo_color = Color(0.67, 0.5, 0.17, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="box_mesh_2"]
+material = SubResource("standard_material3d_1")
+size = Vector3(2.5, 0.42, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="standard_material3d_3"]
+albedo_color = Color(0.1, 0.145, 0.145, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="box_mesh_4"]
+material = SubResource("standard_material3d_3")
+size = Vector3(1.5, 0.26, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.03, 0.033, 0.035, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="box_mesh_6"]
+material = SubResource("black")
+size = Vector3(1.08, 1.4133, 0.03)
+
+[sub_resource type="ShaderMaterial" id="poster_coffee"]
+shader = ExtResource("22")
+shader_parameter/motif = 0
+
+[sub_resource type="QuadMesh" id="quad_mesh_8"]
+material = SubResource("poster_coffee")
+size = Vector2(1, 1.3333)
+
+[sub_resource type="BoxMesh" id="box_mesh_9"]
+material = SubResource("black")
+size = Vector3(1.03, 1.3467, 0.03)
+
+[sub_resource type="ShaderMaterial" id="poster_lunch"]
+shader = ExtResource("22")
+shader_parameter/motif = 5
+
+[sub_resource type="QuadMesh" id="quad_mesh_11"]
+material = SubResource("poster_lunch")
+size = Vector2(0.95, 1.2667)
+
+[node name="Kantine" type="Node3D"]
+script = ExtResource("1")
+display_name = "Kantine"
+size = Vector2(16.25, 8.25)
+
+[node name="Coffee1" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.2, 0, 0)
+script = ExtResource("2")
+kind = 8
+
+[node name="Lunch1" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.4, 0, -0.32)
+script = ExtResource("2")
+kind = 9
+
+[node name="Seat" type="Marker3D" parent="Lunch1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -0.3)
+
+[node name="Lunch2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 1.88)
+script = ExtResource("2")
+kind = 9
+
+[node name="Seat" type="Marker3D" parent="Lunch2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -0.3)
+
+[node name="Lunch3" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.2, 0, -0.32)
+script = ExtResource("2")
+kind = 9
+
+[node name="Seat" type="Marker3D" parent="Lunch3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -0.3)
+
+[node name="Lunch4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 1.88)
+script = ExtResource("2")
+kind = 9
+
+[node name="Seat" type="Marker3D" parent="Lunch4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -0.3)
+
+[node name="Cake1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, -2.15)
+script = ExtResource("2")
+kind = 10
+
+[node name="Cake2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 0, -2.15)
+script = ExtResource("2")
+kind = 10
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="CoffeeMachine" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.6, 0, 0)
+
+[node name="Fridge" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0, -3.6)
+
+[node name="KitchenCounter" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, -3.65)
+
+[node name="VendingMachine" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -3.55)
+
+[node name="WasteStation" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -3.72)
+
+[node name="Table1" parent="Furniture" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0.78)
+
+[node name="Lunch" type="MeshInstance3D" parent="Furniture/Table1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.746, 0)
+mesh = ExtResource("10")
+
+[node name="Table2" parent="Furniture" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 0.78)
+
+[node name="Lunch" type="MeshInstance3D" parent="Furniture/Table2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.746, 0)
+mesh = ExtResource("11")
+
+[node name="Chair1" parent="Furniture" instance=ExtResource("12")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, -0.02)
+
+[node name="Chair2" parent="Furniture" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 1.58)
+
+[node name="Chair3" parent="Furniture" instance=ExtResource("13")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.6, 0, -0.02)
+
+[node name="Chair4" parent="Furniture" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 1.58)
+
+[node name="TreatTable" parent="Furniture" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3.35)
+
+[node name="Cake" parent="Furniture" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.762, -3.4)
+
+[node name="BarTable1" parent="Furniture" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 1.5)
+
+[node name="BarTable2" parent="Furniture" instance=ExtResource("16")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -5.2, 0, 2.7)
+
+[node name="ChairStack1" parent="Furniture" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.5, 0, 3.25)
+
+[node name="ChairStack2" parent="Furniture" instance=ExtResource("17")]
+transform = Transform3D(0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, 0.06976, -6.85, 0, 3.35)
+
+[node name="Plant1" parent="Furniture" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 3.3)
+
+[node name="Plant2" parent="Furniture" instance=ExtResource("18")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -7.4, 0, -3.3)
+
+[node name="Garland1" parent="Decor" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.75, -3.9)
+
+[node name="Garland2" parent="Decor" instance=ExtResource("19")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.88, 2.75, 2.35)
+
+[node name="WallUnits" parent="Decor" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.95, -3.82)
+
+[node name="Menu" parent="Decor" instance=ExtResource("21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 1.85, -3.97)
+
+[node name="CakeSign" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.95, -3.97)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/CakeSign"]
+mesh = SubResource("box_mesh_2")
+
+[node name="Text" type="Label3D" parent="Decor/CakeSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "GEFELICITEERD, [NAAM]!"
+font_size = 72
+outline_size = 0
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -6
+
+[node name="VendingSign" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.18, -3.97)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/VendingSign"]
+mesh = SubResource("box_mesh_4")
+
+[node name="Text" type="Label3D" parent="Decor/VendingSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "BETALEN MET VAKANTIEDAGEN"
+font_size = 36
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="PosterCoffee" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.97, 1.85, -2.1)
+
+[node name="Frame" type="MeshInstance3D" parent="Decor/PosterCoffee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("box_mesh_6")
+
+[node name="Picture" type="MeshInstance3D" parent="Decor/PosterCoffee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_8")
+
+[node name="Text" type="Label3D" parent="Decor/PosterCoffee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3876, 0.014)
+pixel_size = 0.00194
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "KOFFIE IS EEN RECHT.
+PAUZE NIET."
+font_size = 46
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="PosterLunch" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.97, 1.62, 1.75)
+
+[node name="Frame" type="MeshInstance3D" parent="Decor/PosterLunch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("box_mesh_9")
+
+[node name="Picture" type="MeshInstance3D" parent="Decor/PosterLunch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_11")
+
+[node name="Text" type="Label3D" parent="Decor/PosterLunch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36822, 0.014)
+pixel_size = 0.00184
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "EET SAMEN.
+DAT IS ÉÉN
+SCHOONMAAKBEURT."
+font_size = 46
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="Pendant1" parent="Lights" instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 2.3, 0.78)
+
+[node name="Pendant2" parent="Lights" instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 2.3, 0.78)
+
+[node name="Pendant3" parent="Lights" instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 2.3, 0.78)
+
+[node name="Pendant4" parent="Lights" instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 2.3, 0.78)
+
+[node name="Fixture1" parent="Lights" instance=ExtResource("24")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 2.72, 0.3)
+
+[node name="Fixture2" parent="Lights" instance=ExtResource("24")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.4, 2.72, 0.2)
+
+[node name="WarmLight1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.35, -0.2)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 3
+omni_range = 9.5
+omni_attenuation = 0.9
+
+[node name="WarmLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.35, -0.4)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 3
+omni_range = 9.5
+omni_attenuation = 0.9

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="smoke_curve"]
+_data = [Vector2(0, 0.3), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="smoke_fade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.7, 0.75, 0.72, 0, 0.7, 0.75, 0.72, 0.3, 0.7, 0.75, 0.72, 0)
+
+[sub_resource type="Gradient" id="smoke_shape"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="smoke_tex"]
+gradient = SubResource("smoke_shape")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mat_smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("smoke_tex")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="mesh_smoke"]
+material = SubResource("mat_smoke")
+size = Vector2(0.4, 0.4)
+
+[node name="CigaretteSmoke" type="CPUParticles3D"]
+emitting = false
+amount = 9
+lifetime = 2.4
+mesh = SubResource("mesh_smoke")
+direction = Vector3(0, 1, 0)
+spread = 14.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.4
+scale_amount_min = 0.6
+scale_amount_curve = SubResource("smoke_curve")
+color_ramp = SubResource("smoke_fade")

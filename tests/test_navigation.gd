@@ -10,8 +10,8 @@ func test_looproutes_na_elke_keer_laden() -> void:
 		var level: Node3D = load(LEVELS[round_number % LEVELS.size()]).instantiate()
 		level.set_script(null) # alleen de ruimte, niet de spelregels
 		stage.add_child(level)
-		var walker: Node3D = level.get_node_or_null("Tester")
-		if walker == null:
+		var walker: Node3D = level.get_node_or_null("Player")
+		if level.has_node("Guard"):
 			walker = level.get_node("Guard")
 		var region: NavigationRegion3D = level.get_node("Navigation")
 		var found := await until(func() -> bool:

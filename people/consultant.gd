@@ -9,21 +9,32 @@ const TURN_SPEED := 12.0
 
 ## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
 var carried: Vector3
+## Waar zolang de speler een looptoets vasthoudt.
+var is_steering: bool = false
+
+var _is_caught: bool = false
 
 @onready var health: Health = $Health
 @onready var look: CharacterLook = $Look
+@onready var pencil: Pencil = $Pencil
+@onready var notebook: Notebook = $Notebook
+@onready var _call_out: CallOut = $CallOut
 
 
 func _ready() -> void:
 	look.apply(Appearance.consultant())
 	health.died.connect(_on_died)
+	Events.player_caught.connect(_on_caught)
+
+
+## Onwaar als hij dood is of is opgepakt: dan doet hij niets meer.
+func is_active() -> bool:
+	return not health.is_dead and not _is_caught
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	# Draai de invoer mee met de camera, zodat W altijd "omhoog op het scherm" is.
-	var yaw := get_viewport().get_camera_3d().global_rotation.y
-	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	var direction := _steering()
+	is_steering = direction.length() > 0.1
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(direction * speed, acceleration * delta)
@@ -36,14 +47,36 @@ func _physics_process(delta: float) -> void:
 	velocity.z = flat.z
 	carried = Vector3.ZERO
 
-	if direction.length() > 0.1:
-		var angle := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, angle, 1.0 - exp(-TURN_SPEED * delta))
+	if is_steering:
+		_turn_to(direction, delta)
+	elif pencil.is_working():
+		_turn_to(pencil.focus - global_position, delta)
 	_animate(flat.length())
 
 
+func _steering() -> Vector3:
+	if _is_caught:
+		return Vector3.ZERO
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# Draai de invoer mee met de camera, zodat W altijd "omhoog op het scherm" is.
+	var camera := get_viewport().get_camera_3d()
+	var yaw := camera.global_rotation.y if camera != null else 0.0
+	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+
+
+func _turn_to(direction: Vector3, delta: float) -> void:
+	if Vector2(direction.x, direction.z).length() > 0.05:
+		var angle := atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, angle, 1.0 - exp(-TURN_SPEED * delta))
+
+
 func _animate(pace: float) -> void:
-	if look.is_busy():
+	if pencil.is_working():
+		if not look.is_busy():
+			look.play(CharacterLook.Action.INTERACT)
+		return
+	# Breekt hij af, dan loopt de beweging niet door: INTERACT hoort bij het werk.
+	if look.is_busy() and look.action != CharacterLook.Action.INTERACT:
 		return
 	if pace > 2.4:
 		look.play(CharacterLook.Action.RUN, pace / CharacterLook.RUN_PACE)
@@ -54,6 +87,19 @@ func _animate(pace: float) -> void:
 
 
 func _on_died() -> void:
+	_drop_everything()
 	set_physics_process(false)
 	collision_layer = 0
 	look.play(CharacterLook.Action.DEAD)
+
+
+func _on_caught(_guard: Person) -> void:
+	if is_active():
+		_drop_everything()
+		_is_caught = true
+
+
+func _drop_everything() -> void:
+	pencil.cancel()
+	_call_out.let_go()
+	get_tree().call_group("clipboard", "close")

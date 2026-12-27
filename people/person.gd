@@ -5,28 +5,56 @@ extends CharacterBody3D
 
 signal arrived
 signal slipped
+## Iets anders bestuurt hem nu (of null: niemand). Zie take_control.
+signal control_changed(holder: Object)
+## Hij zit echt (na sit_down) of staat weer naast zijn stoel.
+signal sat_down
+signal stood_up
 
 @export var display_name: String = "Medewerker"
 @export var walk_speed: float = 1.6
 ## Leeg: een willekeurig uiterlijk.
 @export var appearance: Appearance
+## Gezet door wie hem op de verdieping zet; mag leeg zijn.
+@export var profile: StaffProfile
 
 const ACCELERATION := 20.0
 const TURN_SPEED := 8.0
 const ARRIVE_DISTANCE := 0.35
 const SLIP_SPEED := 5.0
 const SLIP_TIME := 0.7
+## Zo lang duurt het om op een stoel te schuiven of ervan op te staan.
+const SEAT_TIME := 0.4
+## Plekken om naast een stoel te staan, gezien vanaf de zitting. Liefst opzij,
+## want achter hem staat de rugleuning.
+const BESIDE_SEAT: Array[Array] = [
+	[Vector3(-0.75, 0, 0.15), Vector3(0.75, 0, 0.15)],
+	[Vector3(-0.65, 0, 0.7), Vector3(0.65, 0, 0.7), Vector3(0, 0, 0.95)],
+]
+
+enum Slide { NONE, SITTING_DOWN, STANDING_UP, SHIFTING }
 
 ## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
 var carried: Vector3
 var is_walking: bool = false
 var is_seated: bool = false
+## Wie hem bestuurt. Alleen die mag hem laten lopen, zitten of iets doen.
+var controller: Object
 
+var _control_priority: int = -1
 var _goal: Vector3
 var _slip_left: float = 0.0
 var _slip_direction: Vector3
 var _activity := CharacterLook.Action.IDLE
 var _facing: float = NAN
+var _slide := Slide.NONE
+var _slide_left: float = 0.0
+var _slide_from: Transform3D
+var _slide_to: Transform3D
+var _seat: Transform3D
+var _seat_action := CharacterLook.Action.SIT
+## Hij loopt naar zijn stoel.
+var _seat_pending: bool = false
 
 @onready var health: Health = $Health
 @onready var agent: NavigationAgent3D = $Agent
@@ -42,22 +70,49 @@ func _ready() -> void:
 	look.apply(appearance)
 
 
+## Vraagt de besturing. Hogere voorrang wint: dagritme 0, ongeval 10, schrik 20.
+## Wie hem verliest, merkt dat aan control_changed en stopt zelf.
+func take_control(holder: Object, priority: int) -> bool:
+	if health.is_dead:
+		return false
+	if is_instance_valid(controller) and controller != holder and priority <= _control_priority:
+		return false
+	_control_priority = priority
+	if controller != holder:
+		controller = holder
+		control_changed.emit(holder)
+	return true
+
+
+## Geeft de besturing terug. Het dagritme pakt hem daarna zelf weer op.
+func release_control(holder: Object) -> void:
+	if controller == holder:
+		controller = null
+		_control_priority = -1
+		control_changed.emit(null)
+
+
 func walk_to(point: Vector3) -> void:
 	_goal = point
 	agent.target_position = point
 	is_walking = true
-	is_seated = false
+	_seat_pending = false
 	_facing = NAN
 	_activity = CharacterLook.Action.IDLE
+	_leave_seat(point)
 
 
 func stop() -> void:
 	is_walking = false
+	_seat_pending = false
 
 
-## Wat hij doet als hij stilstaat, bijvoorbeeld praten of drinken.
+## Wat hij doet als hij stilstaat, bijvoorbeeld praten of drinken. Zit hij, dan
+## staat hij er eerst voor op, behalve bij SIT en TYPE.
 func act(action: CharacterLook.Action) -> void:
-	is_walking = false
+	stop()
+	if action not in CharacterLook.SEATED:
+		_leave_seat(global_position)
 	if action in CharacterLook.ONE_SHOTS:
 		look.play(action)
 	else:
@@ -69,14 +124,69 @@ func face(angle: float) -> void:
 	_facing = angle
 
 
-## Gaat op een stoel zitten. De plek ligt op de vloer, midden onder de zitting.
+## Zet hem direct op een stoel, bijvoorbeeld bij het laden. De plek ligt op de
+## vloer, midden onder de zitting. Gebruik in het spel sit_down.
 func sit_at(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
-	is_walking = false
+	stop()
+	_slide = Slide.NONE
 	is_seated = true
 	velocity = Vector3.ZERO
-	global_transform = place
+	_seat = place.orthonormalized()
+	global_transform = _seat
 	reset_physics_interpolation()
 	_activity = action
+
+
+## Loopt naar de stoel en gaat zitten. Daarna komt sat_down (en geen arrived).
+func sit_down(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
+	var seat := place.orthonormalized()
+	_seat_action = action
+	if is_seated and _seat.origin.distance_to(seat.origin) < 0.1:
+		_activity = action
+		return
+	var beside := free_place_beside(seat, global_position)
+	walk_to(beside)
+	_seat = seat
+	_seat_pending = true
+
+
+## Staat op en gaat naast de stoel staan. Daarna komt stood_up.
+func stand_up() -> void:
+	stop()
+	_activity = CharacterLook.Action.IDLE
+	_leave_seat(global_position)
+
+
+## Schuift hem in SEAT_TIME naar een punt vlakbij, dwars door obstakels heen.
+## Alleen om iemand los te krijgen die klem staat.
+func shift_to(point: Vector3) -> void:
+	if not is_seated and _slide == Slide.NONE:
+		_start_slide(Slide.SHIFTING, Transform3D(global_basis, point))
+
+
+## Is hij aan het gaan zitten of opstaan?
+func is_changing_seat() -> bool:
+	return _slide != Slide.NONE
+
+
+## Vrije plek om naast een stoel te staan, zo dicht mogelijk bij `toward`.
+func free_place_beside(seat: Transform3D, toward: Vector3) -> Vector3:
+	for places: Array in BESIDE_SEAT:
+		var best := Vector3.INF
+		for offset: Vector3 in places:
+			var place := seat * offset
+			if place.distance_to(toward) < best.distance_to(toward) and _is_free(place, seat.origin):
+				best = place
+		if best.is_finite():
+			return best
+	return nearest_walkable(seat.origin)
+
+
+## Dichtstbijzijnde punt waar gelopen kan worden, op dezelfde hoogte. Zonder
+## (berekende) looproutes is dat het punt zelf.
+func nearest_walkable(point: Vector3) -> Vector3:
+	var nearest := NavigationServer3D.map_get_closest_point(agent.get_navigation_map(), point)
+	return point if nearest == Vector3.ZERO else Vector3(nearest.x, point.y, nearest.z)
 
 
 func is_slipping() -> bool:
@@ -90,14 +200,22 @@ func slip() -> void:
 	var direction := Vector3(velocity.x, 0.0, velocity.z)
 	_slip_direction = direction.normalized() if direction.length() > 0.2 else -global_basis.z
 	_slip_left = SLIP_TIME
+	var left_seat := is_seated or _slide == Slide.STANDING_UP
 	is_seated = false
+	_slide = Slide.NONE
 	look.play(CharacterLook.Action.SLIP)
+	if left_seat:
+		stood_up.emit()
 	slipped.emit()
 
 
 func _physics_process(delta: float) -> void:
+	if _slide != Slide.NONE:
+		_do_slide(delta)
+		return
 	if is_seated:
-		look.play(_activity)
+		if not look.is_busy():
+			look.play(_activity)
 		return
 	var move := Vector3.ZERO
 	if is_slipping():
@@ -136,17 +254,78 @@ func _next_step(delta: float) -> Vector3:
 	offset.y = 0.0
 	if offset.length() < ARRIVE_DISTANCE:
 		is_walking = false
-		arrived.emit()
+		if _seat_pending:
+			_seat_pending = false
+			_activity = _seat_action
+			_start_slide(Slide.SITTING_DOWN, _seat)
+		else:
+			arrived.emit()
 		return Vector3.ZERO
 	var next := agent.get_next_path_position()
 	# Het laatste stukje gaat rechtstreeks, zodat hij precies uitkomt.
 	var direction := offset if agent.is_navigation_finished() else next - global_position
 	direction.y = 0.0
 	if direction.length() < 0.01:
-		return Vector3.ZERO
+		if not NavigationServer3D.map_get_regions(agent.get_navigation_map()).is_empty():
+			return Vector3.ZERO
+		direction = offset # ruimte zonder looproutes: rechtuit
 	direction = direction.normalized()
 	rotation.y = rotate_toward(rotation.y, atan2(-direction.x, -direction.z), TURN_SPEED * delta)
 	return direction
+
+
+func _leave_seat(toward: Vector3) -> void:
+	if not is_seated and _slide != Slide.SITTING_DOWN:
+		return
+	is_seated = false
+	var place := free_place_beside(_seat, toward)
+	_start_slide(Slide.STANDING_UP, Transform3D(global_basis, place))
+
+
+func _start_slide(kind: Slide, target: Transform3D) -> void:
+	_slide = kind
+	_slide_left = SEAT_TIME
+	_slide_from = global_transform.orthonormalized()
+	_slide_to = target
+	velocity = Vector3.ZERO
+
+
+func _do_slide(delta: float) -> void:
+	_slide_left -= delta
+	var progress := smoothstep(0.0, 1.0, 1.0 - _slide_left / SEAT_TIME)
+	global_transform = _slide_from.interpolate_with(_slide_to, progress)
+	if not look.is_busy():
+		look.play(_activity)
+	if _slide_left > 0.0:
+		return
+	var finished := _slide
+	_slide = Slide.NONE
+	if finished == Slide.SITTING_DOWN:
+		is_seated = true
+		sat_down.emit()
+	elif finished == Slide.STANDING_UP:
+		stood_up.emit()
+
+
+## Kan hier iemand staan, en kan hij er vanaf de stoel komen?
+func _is_free(place: Vector3, from: Vector3) -> bool:
+	for other: Node3D in get_tree().get_nodes_in_group("people"):
+		if other != self and other.global_position.distance_to(place) < 0.6:
+			return false
+	if nearest_walkable(place).distance_to(place) > 0.25:
+		return false
+	var space := get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP, place + Vector3.UP, collision_mask)
+	if not space.intersect_ray(ray).is_empty():
+		return false
+	var body := CylinderShape3D.new()
+	body.radius = 0.3
+	body.height = 1.4
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.transform.origin = place + Vector3.UP * 0.9
+	query.collision_mask = collision_mask
+	return space.intersect_shape(query, 1).is_empty()
 
 
 func _on_died() -> void:

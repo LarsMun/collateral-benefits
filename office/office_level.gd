@@ -1,26 +1,8 @@
 extends Node3D
-## Ruwe versie van de kantoorverdieping. Een testpersoon loopt alle ruimtes af.
-
-@onready var tester: Person = $Tester
-
-var _stops: Array[Spot] = []
-
-
-func _ready() -> void:
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
-		if not room.spots().is_empty():
-			_stops.append(room.spots()[0])
-	tester.arrived.connect(_next_stop)
-	await get_tree().create_timer(1.0).timeout
-	_next_stop()
+## De kantoorverdieping. De ruimtes staan in office/floor/, de kantoortuin in
+## office/open_office.tscn.
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		get_tree().reload_current_scene.call_deferred()
-
-
-func _next_stop() -> void:
-	var stop: Spot = _stops.pop_front()
-	_stops.append(stop)
-	tester.walk_to(stop.global_position)

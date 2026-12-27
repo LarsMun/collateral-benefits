@@ -21,6 +21,8 @@ extends Node3D
 const SKIP_ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"fire", &"interact",
 ]
+const PUNCH_SPEED := 14.0
+const SIDE_SPEED := 7.0
 
 var _close_size: float
 var _zoom: float = 1.0 # 0 = overzicht, 1 = dichtbij
@@ -29,6 +31,11 @@ var _follow: Vector3
 var _shake: float = 0.0
 var _watch_point: Vector3
 var _watch_left: float = 0.0
+var _punch: float = 0.0
+var _punch_amount: float = 0.0
+var _punch_left: float = 0.0
+var _side: float = 0.0
+var _side_goal: float = 0.0
 
 @onready var _camera: Camera3D = $Camera
 
@@ -45,6 +52,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# In slow motion beweegt de camera gewoon door.
+	delta /= maxf(Engine.time_scale, 0.01)
 	if _overview_left > 0.0:
 		_overview_left -= delta
 		# Nieuwe toetsaanslagen tellen; een toets die je nog vasthield niet.
@@ -59,9 +68,13 @@ func _process(delta: float) -> void:
 		_watch_left -= delta
 		goal = goal.lerp(_watch_point, watch_weight)
 	else:
-		goal += _mouse_offset()
+		# Staat er rechts een scherm open, dan stuurt de muis dat en niet het beeld.
+		goal += _mouse_offset() * (1.0 - smoothstep(0.0, 0.2, _side))
 	_follow = _follow.lerp(goal, 1.0 - exp(-follow_speed * delta))
 	_shake = move_toward(_shake, 0.0, delta)
+	_punch_left -= delta
+	_punch = lerpf(_punch, _punch_amount if _punch_left > 0.0 else 0.0, 1.0 - exp(-PUNCH_SPEED * delta))
+	_side = lerpf(_side, _side_goal, 1.0 - exp(-SIDE_SPEED * delta))
 	_place()
 
 
@@ -84,6 +97,23 @@ func watch(point: Vector3, time: float) -> void:
 	_watch_left = maxf(_watch_left, time)
 
 
+## Zoomt kort in: 0.15 is 15 procent dichterbij.
+func punch(amount: float, time: float) -> void:
+	_punch_amount = amount
+	_punch_left = time
+
+
+## Zoveel van het scherm is rechts bedekt, bijvoorbeeld 0.5 voor een klembord op
+## de rechterhelft. Het beeld schuift op tot de speler midden in de rest staat.
+func set_side_offset(fraction: float) -> void:
+	_side_goal = clampf(fraction, 0.0, 0.9)
+
+
+## Waar zolang het hele level in beeld is, vlak voor het inzoomen.
+func in_overview() -> bool:
+	return _overview_left > 0.0
+
+
 func _place() -> void:
 	var weight := smoothstep(0.0, 1.0, _zoom)
 	global_position = _follow
@@ -91,8 +121,16 @@ func _place() -> void:
 	if overview:
 		global_position = overview.global_position.lerp(_follow, weight)
 		_camera.size = lerpf(overview_size, _close_size, weight)
-	_camera.h_offset = randf_range(-1.0, 1.0) * _shake
+	_camera.size *= 1.0 - _punch
+	_camera.h_offset = randf_range(-1.0, 1.0) * _shake + _side_shift()
 	_camera.v_offset = randf_range(-1.0, 1.0) * _shake
+
+
+func _side_shift() -> float:
+	if _side < 0.001:
+		return 0.0
+	var view := get_viewport().get_visible_rect().size
+	return _side / 2.0 * _camera.size * view.x / view.y
 
 
 func _mouse_offset() -> Vector3:

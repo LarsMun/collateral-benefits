@@ -231,6 +231,20 @@ func describe() -> Dictionary:
 	return result
 
 
+## Naam van de kleur van zijn bovenkleding, bijvoorbeeld "zeegroen" of "zeegroene".
+func top_color_name(inflected: bool = false) -> String:
+	return _name_of(top_color, _top_palette(), inflected)
+
+
+func hair_color_name() -> String:
+	return _name_of(hair_color, HAIR_COLORS)
+
+
+## Kleuren die op speelafstand door elkaar te halen zijn, zoals zwart en donkerblauw.
+static func colors_alike(a: Color, b: Color) -> bool:
+	return _contrast(a, b) <= 0.16
+
+
 ## Hoe verschillend twee mensen ogen. Telt alleen kenmerken die ook in het
 ## dossier staan, dus huidskleur telt niet mee.
 func difference(other: Appearance) -> int:

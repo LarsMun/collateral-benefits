@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://components/health.gd" id="2"]
 [ext_resource type="PackedScene" path="res://people/look/character_look.tscn" id="3"]
 [ext_resource type="Script" path="res://components/footsteps.gd" id="4"]
+[ext_resource type="Script" path="res://player/toolkit/pencil.gd" id="5"]
+[ext_resource type="Script" path="res://player/toolkit/call_out.gd" id="6"]
+[ext_resource type="Script" path="res://player/toolkit/notebook.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -27,3 +30,12 @@ script = ExtResource("2")
 script = ExtResource("4")
 stride = 1.2
 volume_db = -14.0
+
+[node name="Pencil" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="CallOut" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Notebook" type="Node" parent="."]
+script = ExtResource("7")

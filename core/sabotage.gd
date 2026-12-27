@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 func can_perform() -> bool:
-	return not is_done
+	return not is_done and (accident == null or accident.phase != Accident.Phase.DONE)
 
 
 ## Voert de sabotage uit. Het wachten van work_time doet de speler zelf.

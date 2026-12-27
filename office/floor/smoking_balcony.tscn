@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/office_room.gd" id="1"]
+[ext_resource type="Script" path="res://office/spot.gd" id="2"]
+[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="3"]
+[ext_resource type="PackedScene" path="res://office/furniture/ashtray.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://office/furniture/sand_bucket.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://office/furniture/bench.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://office/furniture/air_unit.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://office/furniture/loose_grate.tscn" id="8"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/balcony_rail.res" id="9"]
+[ext_resource type="PackedScene" path="res://office/furniture/wall_lamp.tscn" id="10"]
+[ext_resource type="Shader" path="res://office/look/floor_poster.gdshader" id="11"]
+[ext_resource type="Shader" path="res://office/look/dusk_haze.gdshader" id="12"]
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.03, 0.033, 0.035, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="box_mesh_2"]
+material = SubResource("black")
+size = Vector3(1.08, 1.4133, 0.03)
+
+[sub_resource type="ShaderMaterial" id="poster_smoke"]
+shader = ExtResource("11")
+shader_parameter/motif = 3
+
+[sub_resource type="QuadMesh" id="quad_mesh_4"]
+material = SubResource("poster_smoke")
+size = Vector2(1, 1.3333)
+
+[sub_resource type="StandardMaterial3D" id="standard_material3d_5"]
+albedo_color = Color(0.1, 0.145, 0.145, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="box_mesh_6"]
+material = SubResource("standard_material3d_5")
+size = Vector3(1.1, 0.5, 0.03)
+
+[sub_resource type="ShaderMaterial" id="haze"]
+shader = ExtResource("12")
+
+[sub_resource type="QuadMesh" id="quad_mesh_8"]
+material = SubResource("haze")
+size = Vector2(13, 6)
+
+[node name="Rookbalkon" type="Node3D"]
+script = ExtResource("1")
+display_name = "Rookbalkon"
+size = Vector2(10.75, 8.25)
+
+[node name="Smoke1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -1.5)
+script = ExtResource("2")
+kind = 3
+
+[node name="Smoke2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.95)
+script = ExtResource("2")
+kind = 3
+
+[node name="Smoke3" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.15, 0, -0.4)
+script = ExtResource("2")
+kind = 3
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Ashtray" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -2.25)
+
+[node name="SandBucket1" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -3.4)
+
+[node name="SandBucket2" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0, 0.7)
+
+[node name="Bench" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, -1.5)
+
+[node name="AirUnit" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 3.2)
+
+[node name="LooseGrate" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 0.9)
+
+[node name="RailNorth1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -3.95)
+mesh = ExtResource("9")
+
+[node name="RailNorth2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, -3.95)
+mesh = ExtResource("9")
+
+[node name="RailNorth3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.95)
+mesh = ExtResource("9")
+
+[node name="RailNorth4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -3.95)
+mesh = ExtResource("9")
+
+[node name="RailNorth5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -3.95)
+mesh = ExtResource("9")
+
+[node name="RailEast1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.2, 0, 3)
+mesh = ExtResource("9")
+
+[node name="RailEast2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.2, 0, 1)
+mesh = ExtResource("9")
+
+[node name="RailEast3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.2, 0, -1)
+mesh = ExtResource("9")
+
+[node name="RailEast4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.2, 0, -3)
+mesh = ExtResource("9")
+
+[node name="Lamp" parent="Decor" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.25, 2.15, -0.2)
+
+[node name="PosterSmoke" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.22, 1.75, 1.5)
+
+[node name="Frame" type="MeshInstance3D" parent="Decor/PosterSmoke"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("box_mesh_2")
+
+[node name="Picture" type="MeshInstance3D" parent="Decor/PosterSmoke"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_4")
+
+[node name="Text" type="Label3D" parent="Decor/PosterSmoke"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3876, 0.014)
+pixel_size = 0.00194
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "ROKEN IS DODELIJK.
+NEEM DE TIJD."
+font_size = 48
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="BreakSign" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.22, 1.75, -2.6)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/BreakSign"]
+mesh = SubResource("box_mesh_6")
+
+[node name="Text" type="Label3D" parent="Decor/BreakSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "PAUZE WORDT
+VERREKEND"
+font_size = 48
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="GrateNote" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.9, 0.015, 1.95)
+pixel_size = 0.0036
+shaded = true
+modulate = Color(0.67, 0.5, 0.17, 1)
+text = "ROOSTER LIGT LOS.
+WEES LICHT."
+font_size = 50
+outline_size = 0
+outline_modulate = Color(0.67, 0.5, 0.17, 1)
+line_spacing = -6
+
+[node name="DuskNorth" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.2, -4.7)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_8")
+
+[node name="DuskLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.6, -4.6)
+light_color = Color(1, 0.52, 0.24, 1)
+light_energy = 4.4
+omni_range = 9.5
+omni_attenuation = 0.8

@@ -1,0 +1,483 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="1"]
+[ext_resource type="PackedScene" path="res://office/furniture/lift.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://office/furniture/plant_large.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://office/furniture/water_cooler.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://office/furniture/bench.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://office/furniture/trash_bin.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://office/furniture/filing_cabinet.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://office/furniture/display_stand.tscn" id="8"]
+[ext_resource type="Shader" path="res://office/look/floor_poster.gdshader" id="9"]
+[ext_resource type="Shader" path="res://office/look/poster.gdshader" id="10"]
+[ext_resource type="PackedScene" path="res://office/look/tube_fixture.tscn" id="11"]
+
+[sub_resource type="ShaderMaterial" id="poster_stand1"]
+shader = ExtResource("9")
+shader_parameter/motif = 4
+
+[sub_resource type="QuadMesh" id="quad_mesh_2"]
+material = SubResource("poster_stand1")
+size = Vector2(0.9, 1.2)
+
+[sub_resource type="ShaderMaterial" id="poster_stand2"]
+shader = ExtResource("10")
+shader_parameter/motif = 2
+
+[sub_resource type="QuadMesh" id="quad_mesh_4"]
+material = SubResource("poster_stand2")
+size = Vector2(0.9, 1.2)
+
+[sub_resource type="ShaderMaterial" id="poster_stand3"]
+shader = ExtResource("9")
+shader_parameter/motif = 1
+
+[sub_resource type="QuadMesh" id="quad_mesh_6"]
+material = SubResource("poster_stand3")
+size = Vector2(0.9, 1.2)
+
+[sub_resource type="ShaderMaterial" id="poster_stand4"]
+shader = ExtResource("10")
+shader_parameter/motif = 1
+
+[sub_resource type="QuadMesh" id="quad_mesh_8"]
+material = SubResource("poster_stand4")
+size = Vector2(0.9, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.03, 0.033, 0.035, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="box_mesh_10"]
+material = SubResource("black")
+size = Vector3(0.8, 1.04, 0.03)
+
+[sub_resource type="ShaderMaterial" id="poster_west1"]
+shader = ExtResource("9")
+shader_parameter/motif = 3
+
+[sub_resource type="QuadMesh" id="quad_mesh_12"]
+material = SubResource("poster_west1")
+size = Vector2(0.72, 0.96)
+
+[sub_resource type="ShaderMaterial" id="poster_west2"]
+shader = ExtResource("9")
+shader_parameter/motif = 1
+
+[sub_resource type="QuadMesh" id="quad_mesh_14"]
+material = SubResource("poster_west2")
+size = Vector2(0.72, 0.96)
+
+[sub_resource type="StandardMaterial3D" id="standard_material3d_15"]
+albedo_color = Color(0.1, 0.145, 0.145, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="box_mesh_16"]
+material = SubResource("standard_material3d_15")
+size = Vector3(0.95, 0.2, 0.03)
+
+[node name="Gang" type="Node3D"]
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lift" parent="Furniture" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.67)
+
+[node name="Plant1" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0, 3.95)
+
+[node name="Plant2" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 2.45, 0, 3.95)
+
+[node name="Plant3" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 11.6, 0, 5.55)
+
+[node name="Plant4" parent="Furniture" instance=ExtResource("3")]
+transform = Transform3D(-0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, -0.76604, -11.5, 0, -5.25)
+
+[node name="WaterCooler" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0, 3.75)
+
+[node name="Bench1" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 3.8)
+
+[node name="Bench2" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 3.8)
+
+[node name="Bin1" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0, 3.75)
+
+[node name="Bin2" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 0, 3.95)
+
+[node name="Cabinet1" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.68, 0, 1.55)
+
+[node name="Cabinet2" parent="Furniture" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.68, 0, 2.05)
+
+[node name="Stand1" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0, 3.75)
+
+[node name="PosterStand1" type="Node3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.17, 3.774)
+
+[node name="Picture" type="MeshInstance3D" parent="Furniture/PosterStand1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_2")
+
+[node name="Text" type="Label3D" parent="Furniture/PosterStand1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34884, 0.014)
+pixel_size = 0.00174
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "DE TRAP IS BUITEN
+GEBRUIK. DE LIFT
+KENT U AL."
+font_size = 46
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="Stand2" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3.75)
+
+[node name="PosterStand2" type="Node3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.17, 3.774)
+
+[node name="Picture" type="MeshInstance3D" parent="Furniture/PosterStand2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_4")
+
+[node name="Text" type="Label3D" parent="Furniture/PosterStand2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34884, 0.014)
+pixel_size = 0.00174
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "UW MENING TELT.
+WIJ TELLEN AF."
+font_size = 48
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="Stand3" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.75, 0, 1)
+
+[node name="PosterStand3" type="Node3D" parent="Furniture"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.774, 1.17, 1)
+
+[node name="Picture" type="MeshInstance3D" parent="Furniture/PosterStand3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_6")
+
+[node name="Text" type="Label3D" parent="Furniture/PosterStand3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34884, 0.014)
+pixel_size = 0.00174
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "WIJ ZIEN U GRAAG.
+OOK NU."
+font_size = 48
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="Stand4" parent="Furniture" instance=ExtResource("8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.75, 0, -2)
+
+[node name="PosterStand4" type="Node3D" parent="Furniture"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.774, 1.17, -2)
+
+[node name="Picture" type="MeshInstance3D" parent="Furniture/PosterStand4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_8")
+
+[node name="Text" type="Label3D" parent="Furniture/PosterStand4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34884, 0.014)
+pixel_size = 0.00174
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "IEDEREEN IS
+VERVANGBAAR.
+BEHALVE IK."
+font_size = 52
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="PosterWest1" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.97, 0.7, -2.9)
+
+[node name="Frame" type="MeshInstance3D" parent="Decor/PosterWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("box_mesh_10")
+
+[node name="Picture" type="MeshInstance3D" parent="Decor/PosterWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_12")
+
+[node name="Text" type="Label3D" parent="Decor/PosterWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27907, 0.014)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "LOPEN IS
+WERKTIJD MIN
+WERK."
+font_size = 50
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="PosterWest2" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.97, 0.7, 3)
+
+[node name="Frame" type="MeshInstance3D" parent="Decor/PosterWest2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("box_mesh_10")
+
+[node name="Picture" type="MeshInstance3D" parent="Decor/PosterWest2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("quad_mesh_14")
+
+[node name="Text" type="Label3D" parent="Decor/PosterWest2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27907, 0.014)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "GLIMLACH.
+DAT SCHEELT EEN
+GESPREK."
+font_size = 46
+outline_size = 5
+outline_modulate = Color(0.07, 0.11, 0.12, 1)
+line_spacing = -8
+
+[node name="Way1" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -8, 0.012, -5.15)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "KANTOORTUIN"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way2" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1, 0.012, -5.15)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "KANTOORTUIN"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way3" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 5.75, 0.012, -5.15)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "VERGADERZAAL"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way4" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 10.6, 0.012, -5.15)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "ROOKBALKON"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way5" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -8.125, 0.012, 5.55)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "TOILETTEN"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way6" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1, 0.012, 5.55)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "KANTINE"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way7" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 8, 0.012, 5.55)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "KANTINE"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way8" type="Label3D" parent="Decor"]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 11.45, 0.012, -2.75)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "SERVERRUIMTE"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way9" type="Label3D" parent="Decor"]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 11.45, 0.012, 3.5)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "BEWAKING"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way10" type="Label3D" parent="Decor"]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, -11.45, 0.012, 0)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "KOPIEERRUIMTE"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Way11" type="Label3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.012, 1.35)
+pixel_size = 0.0042
+shaded = true
+modulate = Color(0.62, 0.6, 0.5, 1)
+text = "LIFT"
+font_size = 84
+outline_size = 0
+outline_modulate = Color(0.62, 0.6, 0.5, 1)
+
+[node name="Plate1" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 0.95, -5.73)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/Plate1"]
+mesh = SubResource("box_mesh_16")
+
+[node name="Text" type="Label3D" parent="Decor/Plate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "KANTOORTUIN"
+font_size = 38
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="Plate2" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.95, -5.73)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/Plate2"]
+mesh = SubResource("box_mesh_16")
+
+[node name="Text" type="Label3D" parent="Decor/Plate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "KANTOORTUIN"
+font_size = 38
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="Plate3" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.95, -5.73)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/Plate3"]
+mesh = SubResource("box_mesh_16")
+
+[node name="Text" type="Label3D" parent="Decor/Plate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "VERGADERZAAL"
+font_size = 38
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="Plate4" type="Node3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 0.95, -1.65)
+
+[node name="Board" type="MeshInstance3D" parent="Decor/Plate4"]
+mesh = SubResource("box_mesh_16")
+
+[node name="Text" type="Label3D" parent="Decor/Plate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "KOPIEERRUIMTE"
+font_size = 38
+outline_size = 0
+outline_modulate = Color(0.78, 0.77, 0.66, 1)
+line_spacing = -6
+
+[node name="Fixture1" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.72, 4.8)
+
+[node name="Fixture2" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.72, 4.8)
+
+[node name="Fixture3" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, 4.6)
+
+[node name="Fixture4" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.75, 2.72, 0)
+
+[node name="Fixture5" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.75, 2.72, 0)
+
+[node name="Fixture6" parent="Lights" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.72, -4.7)
+
+[node name="LiftLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 3.1)
+light_color = Color(0.98, 0.86, 0.66, 1)
+light_energy = 2
+omni_range = 6
+omni_attenuation = 1
+
+[node name="WestLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 2.4, 3.4)
+light_color = Color(0.98, 0.86, 0.66, 1)
+light_energy = 1.9
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="EastLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 2.4, 2.4)
+light_color = Color(0.98, 0.86, 0.66, 1)
+light_energy = 1.9
+omni_range = 7.5
+omni_attenuation = 1

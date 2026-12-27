@@ -33,6 +33,16 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Consultant** (`people/consultant.tscn`): de speler.
 - **Meubels** (`office/furniture/`): `workstation.tscn` is een complete werkplek; `occupy()` geeft de zitplek. Meshes zijn vooraf gebakken; pas `furniture_meshes.gd` aan en draai `bake_meshes.gd`.
 - **Spot** en **OfficeRoom** (`office/`): plekken en ruimtes. `Spot.of_kind(tree, soort)`, `claim`, `release`, `OfficeRoom.at(tree, punt)`.
+- **Besturing van personeel**: wie een Person iets laat doen, vraagt eerst `person.take_control(self, voorrang)` (dagritme 0, ongeval 10, schrik 20) en geeft hem terug met `release_control(self)`. Luister naar `control_changed`: ben jij het niet meer, stop dan direct.
+- **StaffProfile** (`people/staff_profile.gd`): naam, functie, persoonlijkheid en uiterlijk. `person.profile` en `profile.person` verwijzen naar elkaar.
+- **Toetsen**: WASD lopen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
+- **Personeel** (`people/staff/`): `StaffSpawner` zet iedereen neer en stuurt `Events.staff_ready`; `Routine` is het dagritme. `sit_down(plek, actie)` loopt naar een stoel, `sit_at` plaatst direct. Groepen: `staff`, `workstations`, `broken` (kapotte stoel of computer).
+- **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `dossier_texts.gd`.
+- **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`. Hoort bij het nieuwe spel.
+- **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) en **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
+- **RoomView** en **AccidentView** (`office/view/`): zet er van elk één in een level. Muren in `nav_static` zakken als ze in de weg staan. OfficeRoom-maten lopen tot het midden van de muren.
+- **OfficeRound** (`office/office_round.gd`): voegt alles samen tot een ronde. Speelbaar level: `office/play_office.tscn`.
+- **Ongevallen** (`office/accidents/`): losse scène als kind van een Workstation, met `REPORTS` voor de melding.
 - **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
 - Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
 
@@ -50,6 +60,7 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 
 ## Valkuilen
 
+- Deeltjes met billboard_mode 3 hebben `billboard_keep_scale` nodig.
 - Muren zijn CSG-blokken. Zet ze in de groep `nav_static`, meubilair in `nav_dynamic`, anders lopen mensen er dwars doorheen of helemaal niet.
 - Navigatiepunten liggen 0,5 m boven de vloer; `path_height_offset` op de agent vangt dat op.
 - Deuropeningen minstens 1,5 m breed.

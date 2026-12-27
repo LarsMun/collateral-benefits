@@ -1,0 +1,247 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dossier/dossier_page.gd" id="1"]
+
+[node name="DossierPage" type="Control"]
+custom_minimum_size = Vector2(420, 560)
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 420.0
+offset_bottom = 560.0
+script = ExtResource("1")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+theme_type_variation = &"PageColumn"
+
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
+theme_type_variation = &"WideRow"
+
+[node name="Titles" type="VBoxContainer" parent="Margin/Column/Header"]
+theme_type_variation = &"TightColumn"
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="Margin/Column/Header/Titles"]
+theme_type_variation = &"Heading"
+text = "PERSONEELSDOSSIER"
+
+[node name="Subtitle" type="Label" parent="Margin/Column/Header/Titles"]
+theme_type_variation = &"Small"
+text = "Formulier 7-B. Opgesteld door uw bedrijfs-AI, met plezier."
+
+[node name="Line" type="HSeparator" parent="Margin/Column"]
+
+[node name="Fields" type="VBoxContainer" parent="Margin/Column"]
+theme_type_variation = &"ClueColumn"
+
+[node name="Row1" type="HBoxContainer" parent="Margin/Column/Fields"]
+theme_type_variation = &"CheckRow"
+
+[node name="Row2" type="HBoxContainer" parent="Margin/Column/Fields"]
+theme_type_variation = &"CheckRow"
+
+[node name="NameField" type="PanelContainer" parent="Margin/Column/Fields/Row1"]
+theme_type_variation = &"Field"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.7
+
+[node name="Box" type="VBoxContainer" parent="Margin/Column/Fields/Row1/NameField"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/Fields/Row1/NameField/Box"]
+theme_type_variation = &"FormLabel"
+text = "Naam"
+
+[node name="PersonName" type="RichTextLabel" parent="Margin/Column/Fields/Row1/NameField/Box"]
+unique_name_in_owner = true
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+mouse_filter = 2
+
+[node name="NumberField" type="PanelContainer" parent="Margin/Column/Fields/Row1"]
+theme_type_variation = &"Field"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Margin/Column/Fields/Row1/NumberField"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/Fields/Row1/NumberField/Box"]
+theme_type_variation = &"FormLabel"
+text = "Dossiernummer"
+
+[node name="Number" type="Label" parent="Margin/Column/Fields/Row1/NumberField/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Typed"
+autowrap_mode = 3
+
+[node name="Row3" type="HBoxContainer" parent="Margin/Column/Fields"]
+theme_type_variation = &"CheckRow"
+
+[node name="TitleField" type="PanelContainer" parent="Margin/Column/Fields/Row2"]
+theme_type_variation = &"Field"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Margin/Column/Fields/Row2/TitleField"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/Fields/Row2/TitleField/Box"]
+theme_type_variation = &"FormLabel"
+text = "Functie"
+
+[node name="JobTitle" type="RichTextLabel" parent="Margin/Column/Fields/Row2/TitleField/Box"]
+unique_name_in_owner = true
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+mouse_filter = 2
+
+[node name="DepartmentField" type="PanelContainer" parent="Margin/Column/Fields/Row3"]
+theme_type_variation = &"Field"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Margin/Column/Fields/Row3/DepartmentField"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/Fields/Row3/DepartmentField/Box"]
+theme_type_variation = &"FormLabel"
+text = "Afdeling"
+
+[node name="Department" type="Label" parent="Margin/Column/Fields/Row3/DepartmentField/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Typed"
+autowrap_mode = 3
+
+[node name="ReasonSection" type="VBoxContainer" parent="Margin/Column"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/ReasonSection"]
+theme_type_variation = &"SectionLabel"
+text = "1. REDEN VOOR ASSESSMENT"
+
+[node name="Reason" type="Label" parent="Margin/Column/ReasonSection"]
+unique_name_in_owner = true
+theme_type_variation = &"Typed"
+autowrap_mode = 3
+
+[node name="ClueSection" type="VBoxContainer" parent="Margin/Column"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/ClueSection"]
+theme_type_variation = &"SectionLabel"
+text = "2. OBSERVATIES"
+
+[node name="Clues" type="VBoxContainer" parent="Margin/Column/ClueSection"]
+unique_name_in_owner = true
+theme_type_variation = &"ClueColumn"
+
+[node name="Filler" type="Control" parent="Margin/Column"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="OutcomeSection" type="VBoxContainer" parent="Margin/Column"]
+theme_type_variation = &"TightColumn"
+
+[node name="Label" type="Label" parent="Margin/Column/OutcomeSection"]
+theme_type_variation = &"SectionLabel"
+text = "3. AANBEVOLEN UITKOMST"
+
+[node name="Options" type="VBoxContainer" parent="Margin/Column/OutcomeSection"]
+theme_type_variation = &"TightColumn"
+
+[node name="Course" type="HBoxContainer" parent="Margin/Column/OutcomeSection/Options"]
+theme_type_variation = &"CheckRow"
+
+[node name="Square" type="PanelContainer" parent="Margin/Column/OutcomeSection/Options/Course"]
+theme_type_variation = &"CheckBoxSquare"
+size_flags_vertical = 4
+
+[node name="Mark" type="Label" parent="Margin/Column/OutcomeSection/Options/Course/Square"]
+theme_type_variation = &"Check"
+text = " "
+
+[node name="Text" type="Label" parent="Margin/Column/OutcomeSection/Options/Course"]
+theme_type_variation = &"Typed"
+text = "bijscholing"
+
+[node name="Talk" type="HBoxContainer" parent="Margin/Column/OutcomeSection/Options"]
+theme_type_variation = &"CheckRow"
+
+[node name="Square" type="PanelContainer" parent="Margin/Column/OutcomeSection/Options/Talk"]
+theme_type_variation = &"CheckBoxSquare"
+size_flags_vertical = 4
+
+[node name="Mark" type="Label" parent="Margin/Column/OutcomeSection/Options/Talk/Square"]
+theme_type_variation = &"Check"
+text = " "
+
+[node name="Text" type="Label" parent="Margin/Column/OutcomeSection/Options/Talk"]
+theme_type_variation = &"Typed"
+text = "goed gesprek"
+
+[node name="Chosen" type="HBoxContainer" parent="Margin/Column/OutcomeSection/Options"]
+theme_type_variation = &"CheckRow"
+
+[node name="Square" type="PanelContainer" parent="Margin/Column/OutcomeSection/Options/Chosen"]
+theme_type_variation = &"CheckBoxSquare"
+size_flags_vertical = 4
+
+[node name="Mark" type="Label" parent="Margin/Column/OutcomeSection/Options/Chosen/Square"]
+theme_type_variation = &"Check"
+text = "X"
+
+[node name="Outcome" type="Label" parent="Margin/Column/OutcomeSection/Options/Chosen"]
+unique_name_in_owner = true
+theme_type_variation = &"Typed"
+text = "termination"
+
+[node name="Closing" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Small"
+
+[node name="StampAnchor" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.76
+anchor_top = 0.86
+anchor_right = 0.76
+anchor_bottom = 0.86
+mouse_filter = 2
+
+[node name="Stamp" type="PanelContainer" parent="StampAnchor"]
+unique_name_in_owner = true
+theme_type_variation = &"StampPanel"
+modulate = Color(0.27, 0.2, 0.52, 0.8)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+rotation = -0.16
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="StampAnchor/Stamp"]
+theme_type_variation = &"TightColumn"
+
+[node name="StampText" type="Label" parent="StampAnchor/Stamp/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"StampBig"
+text = "AKKOORD"
+horizontal_alignment = 1
+
+[node name="StampNote" type="Label" parent="StampAnchor/Stamp/Box"]
+theme_type_variation = &"StampSmall"
+text = "automatisch, zonder tussenkomst"
+horizontal_alignment = 1

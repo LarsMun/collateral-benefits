@@ -30,6 +30,7 @@ var _clutter_node: Node3D
 
 
 func _ready() -> void:
+	add_to_group("workstations")
 	_arrange()
 
 
@@ -37,8 +38,10 @@ func _ready() -> void:
 ## waar hij zit, met de kijkrichting naar het scherm.
 func occupy() -> Transform3D:
 	var chair: Node3D = $Chair
-	chair.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.74))
-	return chair.global_transform
+	var place := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.74))
+	if is_inside_tree() and not chair.transform.is_equal_approx(place):
+		create_tween().tween_property(chair, "transform", place, 0.35)
+	return global_transform * place
 
 
 func _arrange() -> void:

@@ -1,0 +1,114 @@
+extends TestCase
+## De speler samen met echte getuigen, dagritme, dossier en camera.
+
+const PLAYER := preload("res://people/consultant.tscn")
+const PERSON := preload("res://people/person.tscn")
+const FLOOR := preload("res://office/office_floor.tscn")
+const CLIPBOARD := preload("res://ui/clipboard/clipboard.tscn")
+
+var _alarmed: int = 0
+var _calmed: int = 0
+
+
+class FakeRig:
+	extends Node
+	var offsets: Array[float] = []
+
+	func set_side_offset(fraction: float) -> void:
+		offsets.append(fraction)
+
+
+func _ready() -> void:
+	Events.person_alarmed.connect(func(_p: Person) -> void: _alarmed += 1)
+	Events.person_calmed.connect(func(_p: Person) -> void: _calmed += 1)
+
+
+func test_getuige_ziet_het_werk_en_laat_zich_geruststellen() -> void:
+	_alarmed = 0
+	_calmed = 0
+	add_floor()
+	var player: Consultant = PLAYER.instantiate()
+	stage.add_child(player)
+	var sabotage := Sabotage.new()
+	sabotage.position = Vector3(1.0, 0.0, 0.0)
+	sabotage.work_time = 5.0
+	stage.add_child(sabotage)
+	var person: Person = PERSON.instantiate()
+	person.position = Vector3(0.0, 0.0, 1.3) # kijkt naar de speler
+	stage.add_child(person)
+	Watcher.attach_to(person)
+	await steps(4)
+	check_equal(player.pencil.prompt, sabotage.label, "eerst gewoon saboteren")
+	Input.action_press("interact")
+	check(await until(func() -> bool: return _alarmed == 1, 3.0), "de getuige merkt het")
+	Input.action_release("interact")
+	await steps(3)
+	check_equal(player.pencil.prompt, Pencil.CALM_TEXT, "geruststellen gaat voor")
+	Input.action_press("interact")
+	await steps(3)
+	Input.action_release("interact")
+	check_equal(_calmed, 1, "gerustgesteld")
+	check(not sabotage.is_done, "niet per ongeluk gesaboteerd")
+
+
+func test_dagritme_gaat_verder_na_aanspreken() -> void:
+	var level := FLOOR.instantiate()
+	stage.add_child(level)
+	var spawner := StaffSpawner.new()
+	spawner.staff_seed = 7
+	spawner.autostart = false
+	level.add_child(spawner)
+	await steps(30)
+	spawner.spawn()
+	await steps(10)
+	var player: Consultant = level.get_node("Player")
+	var person: Person = null
+	for profile in spawner.profiles:
+		if person == null and profile.job == StaffProfile.Job.EMPLOYEE:
+			person = profile.person
+	var routine := person.controller
+	check(routine is Routine, "dagritme heeft hem")
+	player.global_position = person.global_position + Vector3(0.0, 0.0, 1.5)
+	player.rotation.y = 0.0
+	await steps(3)
+	Input.action_press("call_out")
+	await steps(2)
+	Input.action_release("call_out")
+	var call_out: CallOut = player.get_node("CallOut")
+	check(call_out.listener != null, "iemand luistert")
+	if call_out.listener == null:
+		return
+	person = call_out.listener
+	await steps(100)
+	check(person.controller == call_out, "opgehouden")
+	check(await until(func() -> bool: return person.controller is Routine, 10.0), "dagritme pakt hem weer op")
+
+
+func test_dossier_en_camera() -> void:
+	var rig := FakeRig.new()
+	rig.add_to_group("camera_rig")
+	stage.add_child(rig)
+	var assignment := Assignment.new()
+	assignment.random_seed = 3
+	stage.add_child(assignment)
+	var profiles: Array[StaffProfile] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for look in Appearance.random_group(rng, Appearance.Role.OFFICE, 6):
+		var profile := StaffProfile.new()
+		profile.title = "junior synergiecoördinator"
+		profile.appearance = look
+		profiles.append(profile)
+	Events.staff_ready.emit(profiles)
+	var clipboard: Clipboard = CLIPBOARD.instantiate()
+	stage.add_child(clipboard)
+	clipboard.open()
+	await steps(20)
+	var folder := clipboard.get_node("Board/Pages/Dossier")
+	check_equal(folder.get_child_count(), 2, "pagina geladen")
+	var page := folder.get_child(1) as DossierPage
+	check(page != null and page.is_visible_in_tree(), "DossierPage in beeld")
+	check_equal(page.size, (folder as Control).size, "vult het vel")
+	check_equal((page.get_node("%Number") as Label).text, assignment.dossier.number, "dossiernummer")
+	clipboard.close()
+	check_equal(rig.offsets, [0.5, 0.0] as Array[float], "camera schuift op en terug")
