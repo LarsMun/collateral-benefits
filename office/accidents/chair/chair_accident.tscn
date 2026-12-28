@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://office/accidents/chair/chair_accident.gd" id="1"]
 [ext_resource type="Script" path="res://office/accidents/chair/chair_launch.gd" id="2"]
-[ext_resource type="Script" path="res://core/sabotage.gd" id="3"]
+[ext_resource type="Script" path="res://office/accidents/chair/chair_sabotage.gd" id="3"]
 [ext_resource type="AudioStream" path="res://office/accidents/chair/hiss.wav" id="4"]
 [ext_resource type="AudioStream" path="res://office/accidents/chair/sigh.wav" id="5"]
 [ext_resource type="AudioStream" path="res://office/accidents/chair/spring.wav" id="6"]
@@ -70,9 +70,10 @@ buildup_time = 1.4
 
 [node name="Sabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
 script = ExtResource("3")
-label = "gasveer losdraaien"
+label = "gasveer verwisselen"
 work_time = 1.6
 accident = NodePath("..")
+needs = Array[StringName]([&"wrench", &"gas_spring"])
 
 [node name="SeatArea" type="Area3D" parent="."]
 collision_layer = 0

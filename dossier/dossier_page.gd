@@ -46,6 +46,7 @@ var _form_font: Font
 @onready var _reason: Label = %Reason
 @onready var _clue_list: VBoxContainer = %Clues
 @onready var _outcome: Label = %Outcome
+@onready var _wanted_cause: Label = %WantedCause
 @onready var _closing: Label = %Closing
 @onready var _stamp: PanelContainer = %Stamp
 @onready var _stamp_text: Label = %StampText
@@ -70,6 +71,7 @@ func show_dossier(dossier: Dossier) -> void:
 	_department.text = dossier.department
 	_reason.text = dossier.reason
 	_outcome.text = dossier.outcome
+	_wanted_cause.text = "Gewenste oorzaak: %s." % dossier.wanted_cause
 	_closing.text = dossier.closing
 	_stamp_text.text = dossier.stamp
 	for child in _clue_list.get_children():

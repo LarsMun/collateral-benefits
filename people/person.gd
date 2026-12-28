@@ -10,6 +10,9 @@ signal control_changed(holder: Object)
 ## Hij zit echt (na sit_down) of staat weer naast zijn stoel.
 signal sat_down
 signal stood_up
+## Hij is bewusteloos geslagen, of komt weer bij.
+signal knocked_out
+signal woke_up
 
 @export var display_name: String = "Medewerker"
 @export var walk_speed: float = 1.6
@@ -41,6 +44,10 @@ var is_seated: bool = false
 ## Wie hem bestuurt. Alleen die mag hem laten lopen, zitten of iets doen.
 var controller: Object
 
+## Ligt in een kast of is op een andere manier weg: niemand ziet hem nog.
+var is_hidden: bool = false
+
+var _out_left: float = 0.0
 var _control_priority: int = -1
 var _goal: Vector3
 var _slip_left: float = 0.0
@@ -92,6 +99,45 @@ func release_control(holder: Object) -> void:
 		controller = null
 		_control_priority = -1
 		control_changed.emit(null)
+
+
+## Slaat hem bewusteloos. Hij houdt de besturing zelf vast tot hij bijkomt.
+func knock_out(seconds: float) -> bool:
+	if is_unconscious():
+		_out_left = maxf(_out_left, seconds)
+		return true
+	if not take_control(self, 30):
+		return false
+	_out_left = seconds
+	_slip_left = 0.0
+	stop()
+	_slide = Slide.NONE
+	is_seated = false
+	_in_seat = false
+	velocity = Vector3.ZERO
+	look.play(CharacterLook.Action.DEAD)
+	knocked_out.emit()
+	return true
+
+
+func is_unconscious() -> bool:
+	return _out_left > 0.0 and not health.is_dead
+
+
+## Kan nu niets zien, horen of doen.
+func is_helpless() -> bool:
+	return health.is_dead or is_unconscious()
+
+
+func wake() -> void:
+	if not is_unconscious():
+		return
+	_out_left = 0.0
+	is_hidden = false
+	_activity = CharacterLook.Action.IDLE
+	look.play(CharacterLook.Action.IDLE)
+	release_control(self)
+	woke_up.emit()
 
 
 func walk_to(point: Vector3) -> void:
@@ -198,7 +244,7 @@ func is_slipping() -> bool:
 
 ## Glijdt door in de looprichting. Wat hij daar raakt, is aan het ongeval.
 func slip() -> void:
-	if health.is_dead or is_slipping():
+	if is_helpless() or is_slipping():
 		return
 	var direction := Vector3(velocity.x, 0.0, velocity.z)
 	_slip_direction = direction.normalized() if direction.length() > 0.2 else -global_basis.z
@@ -214,6 +260,12 @@ func slip() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_unconscious():
+		_out_left -= delta
+		if _out_left <= 0.0:
+			_out_left = 0.01
+			wake()
+		return
 	if _slide != Slide.NONE:
 		_do_slide(delta)
 		return

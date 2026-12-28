@@ -16,6 +16,8 @@ var department: String
 var redacted_title: String
 var reason: String
 var outcome: String = "termination"
+## Vage omschrijving van de oorzaak die het plan voorschrijft, zie ChairPlan.
+var wanted_cause: String = "zittend"
 var closing: String
 var stamp: String
 

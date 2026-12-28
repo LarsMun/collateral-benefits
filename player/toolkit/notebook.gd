@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	_look_left = LOOK_TIME
 	for node in get_tree().get_nodes_in_group("staff"):
 		var person := node as Person
-		if person != null and not person.health.is_dead and _can_see(person):
+		if person != null and not person.health.is_dead and not person.is_hidden and _can_see(person):
 			note(person)
 
 

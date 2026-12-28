@@ -6,7 +6,7 @@ extends Node3D
 ## Een eenmalige actie is klaar. Daarna gaat hij vanzelf naar IDLE, behalve DEAD.
 signal action_finished(action: Action)
 
-enum Action { IDLE, WALK, RUN, SIT, TYPE, TALK, DRINK, STARTLE, SLIP, INTERACT, DEAD, HURRY }
+enum Action { IDLE, WALK, RUN, SIT, TYPE, TALK, DRINK, STARTLE, SLIP, INTERACT, DEAD, HURRY, REPAIR, REPAIR_HIGH }
 
 const CLIPS: Dictionary = {
 	Action.IDLE: &"idle",
@@ -21,6 +21,8 @@ const CLIPS: Dictionary = {
 	Action.INTERACT: &"interact",
 	Action.DEAD: &"dead",
 	Action.HURRY: &"hurry",
+	Action.REPAIR: &"repair",
+	Action.REPAIR_HIGH: &"repair_high",
 }
 const SEATED: Array[Action] = [Action.SIT, Action.TYPE]
 const ONE_SHOTS: Array[Action] = [Action.STARTLE, Action.SLIP, Action.INTERACT]
@@ -44,6 +46,7 @@ var _rig: Node3D
 var _skeleton: Skeleton3D
 var _player: AnimationPlayer
 var _mug: Node3D
+var _screwdriver: Node3D
 var _clipboard: Array[Node3D] = []
 var _resize: Tween
 
@@ -59,6 +62,7 @@ func apply(new_appearance: Appearance) -> void:
 	if _rig != null:
 		_rig.free()
 	_clipboard.clear()
+	_screwdriver = null
 	_build_rig()
 
 	var model := appearance.model
@@ -72,6 +76,8 @@ func apply(new_appearance: Appearance) -> void:
 		var node := _attach(item)
 		if item["id"] in [&"clipboard", &"pencil"]:
 			_clipboard.append(node)
+		elif item["id"] == &"screwdriver":
+			_screwdriver = node
 	_mug = _attach(AccessoryBuilder.mug(appearance))
 
 	_rig.scale = _scale_for(action)
@@ -185,6 +191,8 @@ func _play_clip(clip: StringName, speed: float, blend: float) -> void:
 
 func _show_props() -> void:
 	_mug.visible = action == Action.DRINK
+	if _screwdriver != null:
+		_screwdriver.visible = action in [Action.REPAIR, Action.REPAIR_HIGH]
 	for node in _clipboard:
 		node.visible = action not in [Action.TYPE, Action.SIT, Action.DRINK, Action.TALK, Action.DEAD]
 

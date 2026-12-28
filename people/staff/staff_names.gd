@@ -13,7 +13,7 @@ const LAST_NAMES: Array[String] = ["Klaphek", "Hoogendam", "Postmaat", "Bolderma
 		"Vredeveld", "Lammertink", "Haverkort", "Blijleven", "Schuddeboom", "Nagelhout",
 		"Pannekoek", "Bouzid", "Ramdin", "Terwijn", "van der Meulenbelt", "Kruimelaar", "Yildirim",
 		"Drentel", "Zuurbier-Pels", "Oudolf", "Spijkerman", "van Tussenbroek", "Tjoe-A-Fat",
-		"Wiebenga", "Karremans", "Ten Napel", "Boterblom", "Dral", "Hazelhorst"]
+		"Wiebenga", "Karremans", "ten Napel", "Boterblom", "Dral", "Hazelhorst"]
 const TITLES: Array[String] = [
 	"junior synergiecoördinator",
 	"beheerder van het beheer",
@@ -39,4 +39,5 @@ const TITLES: Array[String] = [
 	"trainer verplichte spontaniteit",
 ]
 const CLEANER_TITLE := "medewerker oppervlaktebeleving"
+const HANDYMAN_TITLE := "medewerker uitgesteld onderhoud"
 const GUARD_TITLE := "functionaris toegang en uitzicht"

@@ -110,6 +110,8 @@ static func all() -> Dictionary[String, Callable]:
 		"pendant_lamp": pendant_lamp,
 		"door_frame": door_frame,
 		"door_frame_low": door_frame_low,
+		"broom_closet": broom_closet,
+		"broom_closet_door": broom_closet_door,
 	}
 
 
@@ -1389,4 +1391,37 @@ static func door_frame_low() -> ArrayMesh:
 	for x: float in [-1.0, 1.0]:
 		b.box("metal_light", Vector3(0.08, 1.36, 0.33), Vector3(x, 0.68, 0), 0.012)
 	b.box("plastic_dark", Vector3(1.96, 0.008, 0.25), Vector3(0, 0.004, 0), 0.0)
+	return b.build()
+
+
+# --- Bezemkast ---
+
+## Precies breed genoeg voor een bezem, een dweil en één collega.
+static func broom_closet() -> ArrayMesh:
+	var b := FurnitureBuilder.new()
+	_shade(b, Vector2(0.98, 0.7))
+	b.box("plastic_dark", Vector3(0.92, 0.06, 0.6), Vector3(0, 0.03, 0), 0.006)
+	b.box("server_dark", Vector3(0.94, 2.0, 0.02), Vector3(0, 1.06, -0.31), 0.004)
+	for x: float in [-0.47, 0.47]:
+		b.box("metal_green", Vector3(0.025, 2.04, 0.64), Vector3(x, 1.06, 0), 0.006)
+	b.box("metal_green", Vector3(0.965, 0.03, 0.66), Vector3(0, 2.09, 0), 0.008)
+	# Wat er hoort te staan.
+	b.cylinder("wood", 0.013, 1.5, Vector3(-0.38, 0.2, -0.2), 0.002, 8, Vector3(0, 0, 3))
+	b.box("accent_mustard", Vector3(0.12, 0.16, 0.26), Vector3(-0.375, 0.15, -0.18), 0.01, Vector3.ZERO, Vector2(0.6, 0.9))
+	b.cylinder("accent_blue", 0.012, 1.4, Vector3(0.38, 0.2, -0.2), 0.002, 8, Vector3(0, 0, -3))
+	b.lathe("paper", [Vector2(0.08, 0), Vector2(0.09, 0.03), Vector2(0.05, 0.13), Vector2(0.015, 0.17)], Vector3(0.375, 0.07, -0.18), 10)
+	# En wat er bovenop is beland.
+	b.box("cardboard", Vector3(0.42, 0.2, 0.34), Vector3(-0.18, 2.205, -0.04), 0.004, Vector3(0, 9, 0))
+	b.lathe("bucket_blue", [Vector2(0.09, 0), Vector2(0.13, 0.2), Vector2(0.14, 0.2), Vector2(0.125, 0.19), Vector2(0.085, 0.015)], Vector3(0.27, 2.105, 0.02), 14)
+	return b.build()
+
+
+## Scharnier is het nulpunt, steekt naar +X.
+static func broom_closet_door() -> ArrayMesh:
+	var b := FurnitureBuilder.new()
+	b.box("metal_green_light", Vector3(0.92, 1.98, 0.025), Vector3(0.46, 1.07, 0), 0.008)
+	b.box("server_dark", Vector3(0.7, 0.29, 0.006), Vector3(0.46, 1.52, 0.015), 0.003)
+	for i in 5:
+		b.box("metal_green", Vector3(0.5, 0.018, 0.012), Vector3(0.46, 0.3 + i * 0.045, 0.014), 0.003, Vector3(24, 0, 0))
+	b.box("chrome", Vector3(0.022, 0.16, 0.035), Vector3(0.84, 1.02, 0.03), 0.008)
 	return b.build()

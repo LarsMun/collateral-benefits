@@ -30,7 +30,7 @@ func _load_level(level_seed: int, first_after: float) -> void:
 	if _accident == null:
 		_accident = ACCIDENT.instantiate()
 		cake.add_child(_accident)
-	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 12, 10.0)
+	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 13, 10.0)
 	await until(func() -> bool: return Routine.of(_staff()[0])._has_paths(), 10.0)
 
 

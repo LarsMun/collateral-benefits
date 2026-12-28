@@ -27,6 +27,9 @@ const EXCUSES: Array[String] = [
 const SHOUTS: Array[String] = ["Hé! Wat doet u daar?", "Dat staat niet in het protocol!",
 		"Dit ga ik melden!"]
 const SHOUT_AGAIN := "Niet nog een procedure!"
+const MURDER_SHOUTS: Array[String] = ["Dit was geen ongeval!", "Er zit een potlood in!",
+		"Die beoordeling klopt niet!"]
+const MURDER_REPORT := "Een collega is afgerond. Met potlood."
 const REPORTS: Array[String] = ["Iemand doet iets. Met een potlood.",
 		"Ik wil een melding doen."]
 const UNHEARD: Array[String] = ["Niemand. Er ligt wel een formulier.",
@@ -37,6 +40,8 @@ var state := State.WATCHING
 var was_fooled: bool = false
 
 var _timer: float = 0.0
+## Het lichaam waar hij melding van gaat doen, of null.
+var _murdered: Person
 
 
 func _ready() -> void:
@@ -57,6 +62,7 @@ func calm(actor: Node3D) -> bool:
 	if not can_be_calmed_by(actor):
 		return false
 	was_fooled = true
+	_murdered = null
 	_enter(State.CALMED)
 	person.act(CharacterLook.Action.IDLE)
 	_face(actor.global_position)
@@ -76,10 +82,24 @@ func _is_alert() -> bool:
 func _on_noticed(player: Node3D) -> bool:
 	if not person.take_control(self, FRIGHT_PRIORITY):
 		return false
+	_murdered = null
 	_enter(State.STARTLED)
 	_startle(player.global_position)
 	Sfx.play(self, &"exclaim", global_position, -4.0)
 	Speech.say(person, SHOUT_AGAIN if was_fooled else SHOUTS.pick_random(), 1.8)
+	Events.person_alarmed.emit(person)
+	return true
+
+
+## Meteen naar de bewaking. Hij weet waar het lichaam ligt, niet wie het deed.
+func _on_murder_found(body: Person) -> bool:
+	if not person.take_control(self, FRIGHT_PRIORITY):
+		return false
+	_murdered = body
+	_enter(State.STARTLED)
+	_startle(body.global_position)
+	Sfx.play(self, &"scream", global_position, -10.0)
+	Speech.say(person, MURDER_SHOUTS.pick_random(), 1.8)
 	Events.person_alarmed.emit(person)
 	return true
 
@@ -130,9 +150,13 @@ func _on_arrived() -> void:
 func _report() -> void:
 	_enter(State.REPORTING)
 	person.act(CharacterLook.Action.TALK)
+	var line: String = REPORTS.pick_random()
+	if is_instance_valid(_murdered):
+		_murdered.set_meta(&"reported", true)
+		line = MURDER_REPORT
 	Events.alarm_raised.emit(person)
 	if GuardDuty.any_active(get_tree()):
-		Speech.say(person, REPORTS.pick_random(), REPORT_TIME)
+		Speech.say(person, line, REPORT_TIME)
 		Sfx.play(self, &"alarm", global_position, -12.0)
 	else:
 		_enter(State.UNHEARD)

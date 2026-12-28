@@ -128,7 +128,7 @@ func _people_in_front() -> Array[Person]:
 	var result: Array[Person] = []
 	for node in get_tree().get_nodes_in_group("staff"):
 		var person := node as Person
-		if person == null or person.health.is_dead or person.is_slipping() \
+		if person == null or person.is_helpless() or person.is_slipping() \
 				or person.is_changing_seat():
 			continue
 		var offset := person.global_position - _player.global_position

@@ -6,6 +6,8 @@ extends CanvasLayer
 
 const Bubble := preload("res://ui/office_hud_bubble.gd")
 const PromptTag := preload("res://ui/office_hud_prompt.gd")
+const ZoneMark := preload("res://ui/office_hud_zone.gd")
+const Pocket := preload("res://ui/office_hud_pocket.gd")
 
 const EDGE := 10.0
 const TYPE_SPEED := 45.0
@@ -23,6 +25,8 @@ var _has_ended: bool = false
 
 @onready var _bubbles: Control = $Bubbles
 @onready var _prompt: PromptTag = $Prompt
+@onready var _zones: Control = $Zones
+@onready var _pocket: Pocket = $Pocket
 @onready var _announcement: Control = $Announcement
 @onready var _announcement_text: Label = $Announcement/Margin/Line/Text
 @onready var _end_screen: Control = $EndScreen
@@ -73,6 +77,8 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_update_prompt()
+	_update_zones()
+	_update_pocket()
 	for bubble: Bubble in _bubbles.get_children():
 		if is_instance_valid(bubble.speaker):
 			_place_above(bubble, _head_of(bubble.speaker), Bubble.TAIL + 4.0)
@@ -93,6 +99,35 @@ func _update_prompt() -> void:
 	var is_beside := head.x < _prompt.position.x - 10.0 or head.x > _prompt.get_rect().end.x + 10.0
 	if not is_beside:
 		_prompt.position.y = maxf(EDGE, minf(_prompt.position.y, head.y - _prompt.size.y - 4.0))
+
+
+## Tekentjes op een lichaam: hier kan ook iets als je er dichterbij gaat staan.
+func _update_zones() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	var others: Array[Sabotage] = []
+	if player != null:
+		others = player.pencil.alternatives
+	for i in _zones.get_child_count():
+		var mark: ZoneMark = _zones.get_child(i)
+		mark.visible = i < others.size() and is_instance_valid(others[i])
+		if mark.visible:
+			mark.show_icon((others[i] as PersonSabotage).icon)
+			mark.position = _to_screen(others[i].global_position) - mark.size / 2.0
+
+
+## Wat de speler bij zich heeft, rechtsonder, naast een open klembord.
+func _update_pocket() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	var items := player.get_node_or_null("Items") as Items if player != null else null
+	var held: Array[StringName] = []
+	if items != null:
+		held = items.held
+	_pocket.show_items(held)
+	var width := _end_screen.size.x
+	var clipboard := get_tree().get_first_node_in_group("clipboard") as Clipboard
+	if clipboard != null:
+		width = minf(width, clipboard.free_width())
+	_pocket.position = Vector2(width, _end_screen.size.y) - _pocket.size - Vector2(22, 22)
 
 
 func _update_announcement(delta: float) -> void:

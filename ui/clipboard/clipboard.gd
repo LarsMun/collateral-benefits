@@ -2,12 +2,12 @@ class_name Clipboard
 extends CanvasLayer
 ## Het klembord van de speler. Tab opent en sluit; het spel loopt gewoon door.
 
-enum Tab { DOSSIER, MAP, NOTES }
+enum Tab { DOSSIER, MAP, NOTES, PLAN }
 
 const SLIDE_TIME := 0.28
 ## Zoveel schuift de camera op, zodat de speler in het vrije deel blijft.
 const CAMERA_OFFSET := 0.5
-const TAB_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3]
+const TAB_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
 
 ## Losse scène met een functie show_dossier(dossier). Mag nog ontbreken.
 @export_file("*.tscn") var dossier_page_path: String = "res://dossier/dossier_page.tscn"
@@ -20,6 +20,7 @@ var _shown_dossier: Variant
 var _slide: Tween
 var _shown: float = 0.0
 var _notebook: Notebook
+var _plan: AccidentPlan
 
 @onready var _board: Control = $Board
 @onready var _tabs: Array[Node] = $Board/Tabs.get_children()
@@ -28,6 +29,7 @@ var _notebook: Notebook
 @onready var _no_dossier: Control = $Board/Pages/Dossier/Empty
 @onready var _no_notes: Control = $Board/Pages/Notes/Empty
 @onready var _note_list: VBoxContainer = $Board/Pages/Notes/Scroll/List
+@onready var _plan_sheet: PlanSheet = $Board/Pages/Plan
 @onready var _open_left: float = _board.offset_left
 @onready var _width: float = _board.offset_right - _board.offset_left
 
@@ -85,6 +87,7 @@ func show_tab(index: Tab) -> void:
 	match tab:
 		Tab.DOSSIER: _fill_dossier()
 		Tab.NOTES: _fill_notes()
+		Tab.PLAN: _fill_plan()
 
 
 ## Tot hier (vanaf links) is het beeld vrij.
@@ -125,6 +128,19 @@ func _fill_dossier() -> void:
 	if is_ready and dossier != _shown_dossier:
 		_shown_dossier = dossier
 		_dossier_page.call("show_dossier", dossier)
+
+
+func _fill_plan() -> void:
+	var plan := get_tree().get_first_node_in_group("accident_plan") as AccidentPlan
+	if plan != _plan:
+		_plan = plan
+		plan.step_completed.connect(_on_step_completed.unbind(1))
+	_plan_sheet.show_plan(plan)
+
+
+func _on_step_completed() -> void:
+	if is_open and tab == Tab.PLAN:
+		_fill_plan()
 
 
 func _follow_notebook(player: Consultant) -> void:

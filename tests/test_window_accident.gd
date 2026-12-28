@@ -249,7 +249,7 @@ func test_in_het_echte_level() -> void:
 				continue
 			visited.get_or_add(person, {})[Routine.of(person).activity] = true
 			check(Routine.of(person)._stop == null or Routine.of(person)._stop.spot != _spot, "niemand gaat nog naar het gat")
-	check_equal(visited.size(), 11, "de rest leeft nog")
+	check_equal(visited.size(), 12, "de rest leeft nog")
 	for person in visited:
 		check(visited[person].size() > 1, "%s doet nog verschillende dingen" % person.name)
 

@@ -28,7 +28,7 @@ func _desk_of(profile: StaffProfile) -> Workstation:
 func test_begin_van_de_ronde() -> void:
 	await _start()
 	check(_round.assignment.dossier != null, "er is een dossier")
-	check_equal(get_tree().get_nodes_in_group("staff").size(), 12, "personeel")
+	check_equal(get_tree().get_nodes_in_group("staff").size(), 13, "personeel")
 	check_equal(get_tree().get_nodes_in_group("workstations").size(), 10, "werkplekken")
 	var desks := get_tree().get_nodes_in_group("sabotages").filter(
 			func(node: Node) -> bool: return node.get_parent().get_parent() is Workstation)
@@ -81,3 +81,40 @@ func test_zeepsop_en_raam() -> void:
 
 func test_zeepsop_en_kopieerapparaat() -> void:
 	await _slide_into("Floor/Rooms/Kopieerruimte/Furniture/Copier", "CopierAccident")
+
+
+func _sabotage_of(type: Variant) -> Sabotage:
+	for sabotage: Sabotage in get_tree().get_nodes_in_group("sabotages"):
+		if is_instance_of(sabotage, type):
+			return sabotage
+	return null
+
+
+## De hele puzzel: sleutel, gasveer, brandalarm, stoel verwisselen, raak.
+func test_drie_stappen_tot_en_met_de_stoel() -> void:
+	await _start()
+	var player: Consultant = get_tree().get_first_node_in_group("player")
+	var target := _round.assignment.dossier.target
+	var chair: Sabotage = _desk_of(target).get_node("ChairAccident/Sabotage")
+	check(not chair.can_be_done_by(player), "zonder voorbereiding lukt niets")
+
+	var steal := _sabotage_of(StealTool)
+	check(await until(func() -> bool: return steal.can_perform(), 60.0), "kist staat ergens neer")
+	steal.perform(player)
+	_sabotage_of(TakeGasSpring).perform(player)
+	await steps(5)
+	check_equal(_round.plan.done_count(), 2, "twee stappen op het klembord")
+
+	for melder: Sabotage in get_tree().get_nodes_in_group("sabotages"):
+		if melder.label == "brandalarm activeren":
+			melder.perform(player)
+			break
+	check(await until(func() -> bool: return chair.can_be_done_by(player), 40.0), "kantoortuin loopt leeg")
+	await steps(20)
+	chair.perform(player)
+	check_equal(_round.plan.done_count(), 3, "plan compleet")
+	check(await until(func() -> bool: return _round.is_won, 400.0), "doelwit gaat weer zitten")
+	check_equal(target.person.health.last_cause, &"office_chair", "door de stoel")
+	check(await until(func() -> bool: return _round.is_over, 15.0), "ronde sluit af")
+	check(_round.is_as_planned(), "volgens plan")
+	check(not player.is_active(), "speler doet niets meer")

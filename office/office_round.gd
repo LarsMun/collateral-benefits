@@ -19,6 +19,8 @@ const END_DELAY := 9.0
 ## Doden door hetzelfde binnen deze tijd horen bij één melding.
 const GROUP_TIME := 6.0
 const TARGET_POINTS := 1000
+## Het doelwit is weg, maar niet zoals afgesproken.
+const OFF_PLAN_POINTS := 500
 const BYSTANDER_COST := 250
 const ALARM_COST := 150
 
@@ -26,6 +28,7 @@ const METHODS: Dictionary[StringName, String] = {
 	&"office_chair": "bureaustoel",
 	&"computer": "computer",
 	&"window": "raam",
+	&"pencil": "potlood",
 	&"cake": "traktatie",
 	&"coffee": "koffieautomaat",
 	&"copier": "kopieerapparaat",
@@ -38,10 +41,14 @@ const METHODS: Dictionary[StringName, String] = {
 
 var alarms: int = 0
 var is_over: bool = false
+## Het doelwit is uitgeschakeld. Wat er nu nog gebeurt, maakt er geen nederlaag van.
+var is_won: bool = false
+## De stappen van deze ronde, vanaf dat het personeel er is.
+var plan: AccidentPlan
 
 var _elapsed: float = 0.0
 var _last_reported: Dictionary[StringName, float] = {}
-var _method: String = "onbekend"
+var _cause: StringName = &""
 
 
 func _enter_tree() -> void:
@@ -63,7 +70,13 @@ func _process(delta: float) -> void:
 
 
 func score() -> int:
-	return maxi(0, TARGET_POINTS - assignment.bystanders.size() * BYSTANDER_COST - alarms * ALARM_COST)
+	var points := TARGET_POINTS if is_as_planned() else OFF_PLAN_POINTS
+	return maxi(0, points - assignment.bystanders.size() * BYSTANDER_COST - alarms * ALARM_COST)
+
+
+## Viel het doelwit door de gewenste oorzaak? Tot die tijd kan dat nog.
+func is_as_planned() -> bool:
+	return plan == null or _cause == &"" or _cause == plan.cause
 
 
 ## De ongevallenmelding van de AI.
@@ -78,6 +91,8 @@ static func report(cause: StringName, person_name: String) -> String:
 			texts = CoffeeAccident.REPORTS
 		&"cake":
 			texts = CakeAccident.REPORTS
+		&"pencil":
+			texts = PencilReview.REPORTS
 		&"window":
 			texts = WindowAccident.REPORTS
 		&"copier":
@@ -89,6 +104,7 @@ static func report(cause: StringName, person_name: String) -> String:
 func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	for profile in profiles:
 		Watcher.attach_to(profile.person)
+		PersonActions.attach_to(profile.person)
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
 		desk.add_child(CHAIR.instantiate())
 		desk.add_child(COMPUTER.instantiate())
@@ -96,7 +112,25 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 		for path in ON_FURNITURE:
 			get_parent().get_node(path).add_child(ON_FURNITURE[path].instantiate())
 		add_child(TreatBreak.new())
+	# Onder de verdieping, zodat de melders met hun muur mee vervagen.
+	get_parent().get_node("Floor").add_child(FireAlarm.new())
+	add_child(Crowd.new())
+	_start_plan()
 	_announce("Welkom, consultant. Uw dossier ligt op uw klembord. Druk op Tab.")
+
+
+func _start_plan() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	plan = ChairPlan.create(player, get_tree().get_first_node_in_group("workstations"))
+	plan.step_completed.connect(_on_step_completed)
+	plan.completed.connect(func() -> void:
+		_announce("Het plan is volledig. De uitvoering is aan u."))
+	add_child(plan)
+
+
+func _on_step_completed(step: PlanStep) -> void:
+	Sfx.play_ui(self, &"stamp", -12.0)
+	_announce(step.comment)
 
 
 func _on_person_died(person: Person, cause: StringName) -> void:
@@ -110,6 +144,8 @@ func _on_person_died(person: Person, cause: StringName) -> void:
 
 
 func _on_alarm_raised(_person: Person) -> void:
+	if is_won:
+		return
 	alarms += 1
 	_announce("De beveiliging is onderweg. Blijf staan voor een optimale ervaring.")
 
@@ -119,7 +155,7 @@ func _on_player_caught(_guard: Person) -> void:
 
 
 func _on_player_died() -> void:
-	if is_over:
+	if is_over or is_won:
 		return
 	is_over = true
 	var lines: Array[String] = [
@@ -130,20 +166,27 @@ func _on_player_died() -> void:
 
 
 func _on_target_eliminated(cause: StringName) -> void:
-	_method = METHODS.get(cause, _method)
+	_cause = cause
+	is_won = true
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	player.is_untouchable = true
 	await get_tree().create_timer(END_DELAY).timeout
 	if is_over:
 		return
 	is_over = true
+	player.finish()
 	var seconds := int(_elapsed)
 	var lines: Array[String] = [
 		"Medewerker: %s" % assignment.dossier.target.display_name,
-		"Oorzaak: %s" % _method,
+		"Oorzaak: %s" % METHODS.get(_cause, "onbekend"),
+		"Stappen voltooid: %d van %d" % [plan.done_count(), plan.steps.size()],
 		"Onbedoeld beschikbaar gekomen: %d" % assignment.bystanders.size(),
 		"Meldingen bij de bewaking: %d" % alarms,
 		"Doorlooptijd: %d:%02d" % [seconds / 60, seconds % 60],
 		"Beoordeling: %d van %d punten" % [score(), TARGET_POINTS],
 	]
+	if not is_as_planned():
+		lines.insert(2, "Oorzaak wijkt af van het plan.")
 	get_tree().call_group("office_hud", "show_end", "Assessment voltooid", "AFGEHANDELD", lines)
 
 

@@ -228,7 +228,8 @@ func _find_hidden_rooms(blocker: Blocker) -> void:
 	var slope := Vector3(forward.x, 0.0, forward.z) / -forward.y
 	var box := blocker.box
 	var center := box.get_center()
-	var bottom := maxf(box.position.y, RIM)
+	# Een latei hoort bij de muur eronder, dus die telt vanaf de vloer mee.
+	var bottom := RIM if blocker.is_wall else maxf(box.position.y, RIM)
 	var nearest := INF
 	for i in _rects.size():
 		var outside := RoomView.distance_outside(_rects[i], center)

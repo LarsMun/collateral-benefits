@@ -1167,19 +1167,12 @@ light_color = Color(0.4, 0.95, 0.85, 1)
 light_energy = 1.3
 omni_range = 4.0
 
-[node name="CorridorLight1" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.2, 4.9)
+[node name="CorridorLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.2, 4.9)
 light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 1.0
+light_energy = 1.2
 light_cull_mask = 1048573
-omni_range = 3.6
-
-[node name="CorridorLight2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.2, 4.9)
-light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 1.0
-light_cull_mask = 1048573
-omni_range = 3.6
+omni_range = 6.5
 
 [node name="Fill1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.1, 0.4)

@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://office/office_room.gd" id="1"]
+[ext_resource type="Script" path="res://office/spot.gd" id="2"]
+[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="3"]
+[ext_resource type="Script" path="res://core/restricted_area.gd" id="4"]
+[ext_resource type="Script" path="res://office/furniture/take_gas_spring.gd" id="5"]
+[ext_resource type="Shader" path="res://office/look/floor_tiles.gdshader" id="6"]
+[ext_resource type="PackedScene" path="res://office/furniture/office_chair.tscn" id="7"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/workbench.res" id="9"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/tool_board.res" id="10"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/storage_rack.res" id="11"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/rejected_bin.res" id="12"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/rejected_spring.res" id="13"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/lunch_crate.res" id="14"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/work_lamp.res" id="15"]
+[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/wall_calendar.res" id="16"]
+
+[sub_resource type="ShaderMaterial" id="floor"]
+shader = ExtResource("6")
+shader_parameter/color_a = Color(0.29, 0.28, 0.25, 1)
+shader_parameter/color_b = Color(0.27, 0.262, 0.235, 1)
+shader_parameter/grout_color = Color(0.13, 0.125, 0.11, 1)
+shader_parameter/worn_color = Color(0.42, 0.39, 0.32, 1)
+shader_parameter/paths = PackedVector4Array(-2.2, 1, -0.6, -0.4, -0.6, -0.4, 1, 0.6, -2.2, 1, 1, 0.7, -1.4, -0.6, 0.2, -0.6)
+shader_parameter/tile_size = 1.0
+shader_parameter/grout = 0.008
+shader_parameter/gloss = 0.2
+shader_parameter/dirt = 0.9
+
+[sub_resource type="BoxMesh" id="slab"]
+material = SubResource("floor")
+size = Vector3(4.25, 0.01, 3.75)
+
+[sub_resource type="StandardMaterial3D" id="sign"]
+albedo_color = Color(0.1, 0.145, 0.145, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="sign_board"]
+material = SubResource("sign")
+size = Vector3(1.5, 0.5, 0.03)
+
+[sub_resource type="BoxShape3D" id="bench"]
+size = Vector3(2.1, 0.93, 0.68)
+
+[sub_resource type="BoxShape3D" id="rack"]
+size = Vector3(1.65, 1.98, 0.56)
+
+[sub_resource type="BoxShape3D" id="crate"]
+size = Vector3(0.48, 0.95, 0.76)
+
+[node name="Werkplaats" type="Node3D"]
+script = ExtResource("1")
+display_name = "Werkplaats"
+size = Vector2(4.5, 4)
+
+[node name="RestrictedArea" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="WorkshopBench" type="Marker3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.55, 0, -0.6)
+script = ExtResource("2")
+kind = 13
+
+[node name="WorkshopBreak" type="Marker3D" parent="."]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 1.1, 0, 0.75)
+script = ExtResource("2")
+kind = 13
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.001, 0)
+cast_shadow = 0
+mesh = SubResource("slab")
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Workbench" type="Node3D" parent="Furniture"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.7, 0, -1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Workbench"]
+mesh = ExtResource("9")
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Workbench"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Workbench/Body"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.465, 0)
+shape = SubResource("bench")
+
+[node name="Lamp" type="MeshInstance3D" parent="Furniture/Workbench"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.95, 0.9, -0.2)
+mesh = ExtResource("15")
+
+[node name="RejectedBin" type="Node3D" parent="Furniture/Workbench"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.5, 0.9, 0.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Workbench/RejectedBin"]
+mesh = ExtResource("12")
+
+[node name="Text" type="Label3D" parent="Furniture/Workbench/RejectedBin"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.112, 0.212)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "AFGEKEURD"
+font_size = 48
+outline_size = 0
+line_spacing = -6
+
+[node name="SmallPrint" type="Label3D" parent="Furniture/Workbench/RejectedBin"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.052, 0.212)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "NIET GEBRUIKEN"
+font_size = 32
+outline_size = 0
+line_spacing = -6
+
+[node name="GasSpring" type="MeshInstance3D" parent="Furniture/Workbench/RejectedBin"]
+transform = Transform3D(0.21851, 0.95106, -0.21851, -0.6725, 0.30902, 0.6725, 0.70711, 0, 0.70711, -0.2, 0.09, 0.02)
+mesh = ExtResource("13")
+
+[node name="TakeGasSpring" type="Node3D" parent="Furniture/Workbench/RejectedBin" node_paths=PackedStringArray("model")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.2, 0)
+script = ExtResource("5")
+model = NodePath("../GasSpring")
+label = "afgekeurde gasveer meenemen"
+work_time = 0.7
+
+[node name="Rack" type="Node3D" parent="Furniture"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.26, 0, -1.57)
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Rack"]
+mesh = ExtResource("11")
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Rack"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Rack/Body"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.99, 0)
+shape = SubResource("rack")
+
+[node name="Reject1" parent="Furniture/Rack" instance=ExtResource("7")]
+transform = Transform3D(-0.89831, 0, 0.2407, 0, 0.93, 0, -0.2407, 0, -0.89831, -0.39, 0.125, 0.02)
+
+[node name="Reject2" parent="Furniture/Rack" instance=ExtResource("7")]
+transform = Transform3D(-0.78868, 0, -0.49282, 0, 0.93, 0, 0.49282, 0, -0.78868, 0.4, 0.125, 0.02)
+
+[node name="BoxText" type="Label3D" parent="Furniture/Rack"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -0.485, 1.38, 0.195)
+pixel_size = 0.0012
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "SCHROEVEN\n(OVER)"
+font_size = 34
+outline_size = 0
+line_spacing = -6
+
+[node name="TopText" type="Label3D" parent="Furniture/Rack"]
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, 0.99863, 0.36, 1.84, 0.216)
+pixel_size = 0.0012
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "HANDLEIDINGEN\nONGEOPEND"
+font_size = 34
+outline_size = 0
+line_spacing = -6
+
+[node name="Crate" type="Node3D" parent="Furniture"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.86, 0, 0.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Crate"]
+mesh = ExtResource("14")
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Crate"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Crate/Body"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.475, 0)
+shape = SubResource("crate")
+
+[node name="ToolBoard" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.72, 1.62, -1.855)
+mesh = ExtResource("10")
+
+[node name="ToolText" type="Label3D" parent="Decor"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.72, 2.17, -1.86)
+pixel_size = 0.0021
+shaded = true
+modulate = Color(0.12, 0.12, 0.1, 1)
+text = "ALLES HEEFT EEN PLEK. U OOK."
+font_size = 48
+outline_size = 0
+line_spacing = -6
+
+[node name="Calendar" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -2.11, 1.62, -0.75)
+mesh = ExtResource("16")
+
+[node name="Title" type="Label3D" parent="Decor/Calendar"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.33, 0.016)
+pixel_size = 0.0013
+shaded = true
+modulate = Color(0.9, 0.88, 0.78, 1)
+text = "DAGEN ZONDER ONGEVAL"
+font_size = 38
+outline_size = 0
+line_spacing = -6
+
+[node name="Count" type="Label3D" parent="Decor/Calendar"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.14, 0.07, 0.014)
+pixel_size = 0.003
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "1"
+font_size = 96
+outline_size = 0
+line_spacing = -6
+
+[node name="Remark" type="Label3D" parent="Decor/Calendar"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.1, 0.07, 0.014)
+pixel_size = 0.0013
+shaded = true
+modulate = Color(0.07, 0.11, 0.12, 1)
+text = "Het was\neen zondag."
+font_size = 40
+outline_size = 0
+line_spacing = -6
+
+[node name="Motto" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.25, 2.42, -1.855)
+mesh = SubResource("sign_board")
+
+[node name="Text" type="Label3D" parent="Decor/Motto"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0.02)
+pixel_size = 0.0023
+shaded = true
+modulate = Color(0.78, 0.77, 0.66, 1)
+text = "REPAREREN IS MENSELIJK.\nVERVANGEN IS BELEID."
+font_size = 46
+outline_size = 0
+line_spacing = -6
+
+[node name="WorkLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.9, 1.95, -0.35)
+light_color = Color(1, 0.74, 0.42, 1)
+light_energy = 2.4
+omni_range = 5
+omni_attenuation = 0.9

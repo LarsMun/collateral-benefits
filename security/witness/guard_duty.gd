@@ -28,6 +28,8 @@ const SEARCH_RADIUS := 5.0
 const GIVE_UP_LINES: Array[String] = ["Loos alarm. Ik schrijf het op.",
 		"Niemand gezien. Zaak gesloten.", "Mijn pauze begon tien minuten geleden."]
 
+const MURDER_LINE := "Dit is niet volgens de Arbo."
+
 var state := State.OFF
 
 var _last_seen: Vector3
@@ -67,6 +69,16 @@ func _on_noticed(player: Node3D) -> bool:
 	if not _start(player.global_position):
 		return false
 	_spot_player()
+	Events.alarm_raised.emit(person)
+	return true
+
+
+## Hij vindt het lichaam zelf: zoeken in de buurt. Waar de speler is, weet hij niet.
+func _on_murder_found(body: Person) -> bool:
+	if not _start(body.global_position):
+		return false
+	body.set_meta(&"reported", true)
+	Speech.say(person, MURDER_LINE)
 	Events.alarm_raised.emit(person)
 	return true
 
@@ -144,6 +156,8 @@ func _chase(player: Node3D) -> void:
 
 
 func _catch(player: Node3D) -> void:
+	if _is_out_of_reach():
+		return
 	state = State.CAUGHT
 	person.act(CharacterLook.Action.TALK)
 	_face(player.global_position)
@@ -187,10 +201,7 @@ func _on_player_caught(guard: Person) -> void:
 		_let_go()
 
 
-## De levende speler, of null.
-func _player() -> Node3D:
-	var player: Node3D = get_tree().get_first_node_in_group("player")
-	if player == null:
-		return null
-	var health := Health.of(player)
-	return null if health and health.is_dead else player
+## Na een geslaagde opdracht pakt hij de speler niet meer.
+func _is_out_of_reach() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	return player != null and player.is_untouchable

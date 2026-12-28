@@ -3,7 +3,7 @@ extends Resource
 ## Wie iemand is: naam, functie, uiterlijk en persoonlijkheid. Alleen gegevens.
 ## Het personeel krijgt er een bij het begin van een ronde; het dossier leest hem.
 
-enum Job { EMPLOYEE, CLEANER, GUARD }
+enum Job { EMPLOYEE, CLEANER, GUARD, HANDYMAN }
 enum Personality { NONE, COFFEE, SMOKER, TALKER, PANICKER }
 
 @export var display_name: String = "Medewerker"

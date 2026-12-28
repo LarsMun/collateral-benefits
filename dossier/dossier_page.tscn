@@ -205,6 +205,10 @@ unique_name_in_owner = true
 theme_type_variation = &"Typed"
 text = "termination"
 
+[node name="WantedCause" type="Label" parent="Margin/Column/OutcomeSection"]
+unique_name_in_owner = true
+theme_type_variation = &"Typed"
+
 [node name="Closing" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 theme_type_variation = &"Small"

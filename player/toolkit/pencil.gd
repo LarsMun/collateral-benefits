@@ -6,6 +6,8 @@ extends Node
 const REACH := 1.4
 const CALM_TEXT := "geruststellen"
 const TICK_TIME := 0.4
+## Zo lang na een voltooide handeling mag de beweging nog uitlopen.
+const FOLLOW_TIME := 0.38
 
 ## Wat E nu doet, of leeg.
 var prompt: String = ""
@@ -16,7 +18,11 @@ var focus: Vector3
 ## Waar hij nu mee bezig is, of null.
 var current: Sabotage
 
+## Wat er bij hetzelfde lichaam nog meer kan, voor de tekentjes in de HUD.
+var alternatives: Array[Sabotage] = []
+
 var _worked: float = 0.0
+var _follow_left: float = 0.0
 var _tick_left: float = 0.0
 ## Elke druk op E telt één keer: na afbreken of voltooien moet hij opnieuw.
 var _is_fresh_press: bool = false
@@ -32,8 +38,15 @@ func is_working() -> bool:
 	return current != null
 
 
+## Is er net iets gelukt?
+func has_just_finished() -> bool:
+	return _follow_left > 0.0
+
+
 func cancel() -> void:
 	prompt = ""
+	alternatives.clear()
+	_follow_left = 0.0
 	_stop()
 
 
@@ -45,6 +58,7 @@ func _physics_process(delta: float) -> void:
 	elif not Input.is_action_pressed("interact"):
 		_is_fresh_press = false
 
+	_follow_left -= delta
 	if is_working():
 		_work(delta)
 	else:
@@ -52,6 +66,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _choose() -> void:
+	alternatives.clear()
 	var witness := _nearest_witness()
 	if witness != null:
 		prompt = CALM_TEXT
@@ -60,15 +75,53 @@ func _choose() -> void:
 			_is_fresh_press = false
 			witness.call("calm", _player)
 		return
+	if _player.grip.is_dragging():
+		_choose_while_dragging()
+		return
 	var sabotage := _nearest_sabotage()
 	if sabotage == null:
 		prompt = ""
 		return
 	prompt = sabotage.label
 	focus = sabotage.global_position
+	var reason := sabotage.blocked_reason(_player)
+	if not reason.is_empty():
+		prompt = "%s: %s" % [sabotage.label, reason]
+		return
+	if sabotage is PersonSabotage:
+		alternatives = _others_like(sabotage)
 	# Wie nog loopt, begint zodra hij stilstaat en E nog vasthoudt.
-	if _is_fresh_press and not _player.is_steering:
+	if _is_fresh_press and (not _player.is_steering or _can_walk_during(sabotage)):
 		_start(sabotage)
+
+
+## Met een lichaam aan de hand kan hij alleen loslaten, of het opbergen.
+func _choose_while_dragging() -> void:
+	var place := _nearest_sabotage()
+	if place is StashBody:
+		prompt = place.label
+		focus = place.global_position
+		if _is_fresh_press and not _player.is_steering:
+			_start(place)
+		return
+	prompt = BodyGrip.RELEASE_TEXT
+	focus = _player.grip.feet_position() + Vector3.UP * 0.3
+	if _is_fresh_press:
+		_is_fresh_press = false
+		_player.grip.let_go()
+
+
+## Ook net buiten bereik: zo zie je waar je heen moet.
+func _others_like(chosen: Sabotage) -> Array[Sabotage]:
+	var result: Array[Sabotage] = []
+	for other in chosen.get_parent().get_children():
+		if other is PersonSabotage and other != chosen and other.icon != &"" and other.can_be_done_by(_player):
+			result.append(other)
+	return result
+
+
+func _can_walk_during(sabotage: Sabotage) -> bool:
+	return sabotage is PersonSabotage and (sabotage as PersonSabotage).while_moving
 
 
 func _start(sabotage: Sabotage) -> void:
@@ -81,19 +134,23 @@ func _start(sabotage: Sabotage) -> void:
 
 
 func _work(delta: float) -> void:
-	if not Input.is_action_pressed("interact") or _player.is_steering or not _can_reach(current):
+	if not Input.is_action_pressed("interact") \
+			or (_player.is_steering and not _can_walk_during(current)) or not _can_reach(current):
 		_stop()
 		return
+	alternatives.clear()
 	focus = current.global_position
 	_worked += delta
 	progress = clampf(_worked / maxf(current.work_time, 0.01), 0.0, 1.0)
 	_tick_left -= delta
-	if _tick_left <= 0.0:
+	if _tick_left <= 0.0 and current is not PersonSabotage:
 		_tick_left = TICK_TIME
 		Sfx.play(self, &"button", focus, -16.0, 1.5)
 	if _worked >= current.work_time:
-		Sfx.play(self, &"clang", focus, -14.0, 1.4)
+		if current is not PersonSabotage:
+			Sfx.play(self, &"clang", focus, -14.0, 1.4)
 		current.perform(_player)
+		_follow_left = FOLLOW_TIME
 		_stop()
 
 
@@ -109,9 +166,14 @@ func _stop() -> void:
 
 
 func _can_reach(sabotage: Sabotage) -> bool:
-	return sabotage.can_perform() \
+	return (sabotage.can_be_done_by(_player) or (sabotage != current and _is_only_blocked(sabotage))) \
 			and Reach.flat_distance(_player.global_position, sabotage.global_position) <= REACH \
 			and not Reach.is_blocked(_player, sabotage.global_position)
+
+
+## Dan laat de prompt zien wat er nog in de weg staat, zoals gereedschap.
+func _is_only_blocked(sabotage: Sabotage) -> bool:
+	return sabotage.can_perform() and not sabotage.blocked_reason(_player).is_empty()
 
 
 func _nearest_sabotage() -> Sabotage:

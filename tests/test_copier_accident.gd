@@ -180,7 +180,7 @@ func test_op_de_verdieping_gebeurt_het_vanzelf_en_gaat_de_dag_door() -> void:
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(level)
-	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 12, 10.0)
+	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 13, 10.0)
 	_copier = level.find_child("Copier", true, false)
 	_accident = _copier.get_node_or_null("CopierAccident")
 	if _accident == null:
@@ -219,7 +219,7 @@ func test_op_de_verdieping_gebeurt_het_vanzelf_en_gaat_de_dag_door() -> void:
 			check(activity != &"copier", "%s gaat nog kopiëren" % person.display_name)
 			seen.get_or_add(person, {})[activity] = true
 		await steps(60)
-	check_equal(seen.size(), 11, "de rest leeft")
+	check_equal(seen.size(), 12, "de rest leeft")
 	for person in seen:
 		check(seen[person].size() >= 2, "%s staat stil bij %s" % [person.display_name, seen[person].keys()])
 

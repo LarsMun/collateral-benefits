@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://player/camera_rig.gd" id="17"]
 [ext_resource type="Script" path="res://office/view/room_view.gd" id="18"]
 [ext_resource type="Script" path="res://office/view/accident_view.gd" id="19"]
+[ext_resource type="PackedScene" path="res://office/floor/workshop.tscn" id="20"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -132,6 +133,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.125, 0, 9.25)
 
 [node name="Kantine" parent="Rooms" instance=ExtResource("13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 10.25)
+
+[node name="Werkplaats" parent="Rooms" instance=ExtResource("20")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.375, 0, 1.375)
 
 [node name="Lift" type="Marker3D" parent="Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.75)

@@ -24,6 +24,7 @@ const ERRAND_POOL: Array[StringName] = [
 @export var employee_count: int = 10
 @export var cleaner_count: int = 1
 @export var guard_count: int = 1
+@export var handyman_count: int = 1
 ## Uit: het level roept zelf spawn() aan.
 @export var autostart: bool = true
 ## Versnelt het wachten in het dagritme, voor tests.
@@ -45,6 +46,8 @@ func spawn() -> Array[StaffProfile]:
 	for profile in profiles:
 		if is_instance_valid(profile.person):
 			profile.person.free()
+	for toolbox in get_tree().get_nodes_in_group("toolboxes"):
+		toolbox.free()
 	used_seed = staff_seed if staff_seed != 0 else randi_range(1, 0x7fffffff)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = used_seed
@@ -81,6 +84,11 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 	result.append_array(_service(StaffProfile.Job.CLEANER, StaffNames.CLEANER_TITLE, cleaners))
 	var guards := Appearance.random_group(rng, Appearance.Role.GUARD, guard_count, looks + cleaners)
 	result.append_array(_service(StaffProfile.Job.GUARD, StaffNames.GUARD_TITLE, guards))
+	# Eigen toeval, zodat de rest van het personeel niet verandert als hij erbij komt.
+	var own_rng := RandomNumberGenerator.new()
+	own_rng.seed = hash([used_seed, "klusjesman"])
+	var handymen := Appearance.random_group(own_rng, Appearance.Role.HANDYMAN, handyman_count, looks + cleaners + guards)
+	result.append_array(_service(StaffProfile.Job.HANDYMAN, StaffNames.HANDYMAN_TITLE, handymen))
 	_give_names(result, rng)
 	return result
 
@@ -123,6 +131,7 @@ func _errands_for(profile: StaffProfile, deck: Array[StringName],
 		rng: RandomNumberGenerator) -> Array[StringName]:
 	match profile.job:
 		StaffProfile.Job.CLEANER: return [&"window", &"lunch"]
+		StaffProfile.Job.HANDYMAN: return [] # hij heeft zijn eigen ronde
 		StaffProfile.Job.GUARD: return [Routine.PATROL, &"toilet", &"window"]
 	var favourite: StringName = Routine.FAVOURITES.get(profile.personality, &"")
 	var result: Array[StringName] = []
@@ -153,7 +162,7 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 		_: person.walk_speed = rng.randf_range(1.5, 1.7)
 	person.add_to_group("staff")
 	add_child(person)
-	var routine := Routine.new()
+	var routine: Routine = HandymanRoutine.new() if profile.job == StaffProfile.Job.HANDYMAN else Routine.new()
 	routine.name = "Routine"
 	routine.time_scale = time_scale
 	person.add_child(routine)

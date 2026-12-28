@@ -89,6 +89,8 @@ static func _clips() -> Dictionary:
 		&"type": {"room": true, "loops": true, "length": 3.2, "keys": _typing()},
 		&"talk": {"base": "Idle_Neutral", "loops": true, "length": 5.0, "keys": _talking()},
 		&"drink": {"base": "Idle_Neutral", "loops": true, "length": 6.6667, "keys": _drinking()},
+		&"repair": {"base": "Idle_Neutral", "loops": true, "length": 4.0, "keys": _repairing(false)},
+		&"repair_high": {"base": "Idle_Neutral", "loops": true, "length": 4.0, "keys": _repairing(true)},
 		&"startle": {"base": "Idle_Neutral", "length": 1.1, "keys": _startling()},
 		&"slip": {"length": 3.2, "keys": _slipping()},
 		# Hoofd iets op, anders zakt het door de vloer.
@@ -214,6 +216,31 @@ static func _drinking() -> Array:
 		[5.6, start],
 		[6.6667, start],
 	]
+
+
+## Links houdt vast, rechts draait een paar slagen. Dan even kijken en verder.
+static func _repairing(high: bool) -> Array:
+	var lift := Vector3(0, 0.62, 0.12) if high else Vector3.ZERO
+	var up := 1.0 if high else 0.15
+	var ahead := -0.35 if high else -1.0
+	var near := {
+		"arm_l": 1.0, "arm_r": 1.0, "curl_l": 0.45, "curl_r": 0.85,
+		"spine": Vector3(5, 0, 0) if high else Vector3(-14, 0, 0),
+		"head": Vector3(24, 0, 0) if high else Vector3(-12, 0, 0),
+		"hand_l": Vector3(-0.13, 1.16, -0.38) + lift, "hand_r": Vector3(0.10, 1.24, -0.37) + lift,
+		"elbow_l": Vector3(-1, -0.7, 0.3), "elbow_r": Vector3(1, -0.7, 0.3),
+		"fingers_l": Vector3(0.3, up, ahead), "fingers_r": Vector3(-0.5, up, ahead),
+		"palm_l": Vector3(1, 0.2, 0), "palm_r": Vector3(-1, 0.2, 0),
+	}
+	var turned := {"hand_r": Vector3(0.17, 1.11, -0.35) + lift, "palm_r": Vector3(-0.4, 1, 0)}
+	var keys: Array = [[0.0, near]]
+	for i in 3:
+		keys.append([0.35 + i * 0.8, turned])
+		keys.append([0.8 + i * 0.8, {"hand_r": near["hand_r"], "palm_r": near["palm_r"]}])
+	keys.append([3.0, {"head": near["head"] + Vector3(0, 0, 14), "hand_r": Vector3(0.22, 1.12, -0.3) + lift}])
+	keys.append([3.6, {"head": near["head"] + Vector3(0, 0, -8)}])
+	keys.append([4.0, near])
+	return keys
 
 
 static func _startling() -> Array:

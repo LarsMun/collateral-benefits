@@ -2,7 +2,7 @@ class_name Appearance
 extends Resource
 ## Beschrijving van iemands uiterlijk. Alleen gegevens: CharacterLook toont het.
 
-enum Role { OFFICE, BOSS, CLEANER, GUARD }
+enum Role { OFFICE, BOSS, CLEANER, GUARD, HANDYMAN }
 
 ## Kleuren met [onverbogen, verbogen] naam. Fel rood is gereserveerd voor bloed.
 const SUIT_COLORS: Dictionary = {
@@ -89,6 +89,8 @@ const DISTINCT_SCORE := 4
 @export var has_headset: bool = false
 ## Pet, insigne en portofoon van de bewaking.
 @export var has_guard_gear: bool = false
+## Pet en gereedschapsgordel van de klusjesman.
+@export var has_tool_gear: bool = false
 ## Klembord en potlood van de consultant.
 @export var has_clipboard: bool = false
 @export_group("Postuur")
@@ -113,6 +115,7 @@ static func random(rng: RandomNumberGenerator, role: Role = Role.OFFICE) -> Appe
 		Role.BOSS: look._dress_boss(rng)
 		Role.CLEANER: look._dress_cleaner(rng)
 		Role.GUARD: look._dress_guard(rng)
+		Role.HANDYMAN: look._dress_handyman(rng)
 	return look
 
 
@@ -222,8 +225,10 @@ func describe() -> Dictionary:
 		extras.append("een pasje aan een keycord")
 	if has_headset:
 		extras.append("een headset")
-	if has_guard_gear:
+	if has_guard_gear or has_tool_gear:
 		extras.append("een pet")
+	if has_tool_gear:
+		extras.append("een gereedschapsgordel")
 	if has_clipboard:
 		extras.append("een klembord")
 	if not extras.is_empty():
@@ -268,6 +273,7 @@ func difference(other: Appearance) -> int:
 	score += 1 if absf(build_factor - other.build_factor) > 0.12 else 0
 	score += 1 if absf(height_factor - other.height_factor) > 0.08 else 0
 	score += 3 if has_guard_gear != other.has_guard_gear else 0
+	score += 3 if has_tool_gear != other.has_tool_gear else 0
 	return score
 
 
@@ -325,9 +331,7 @@ func _dress_cleaner(rng: RandomNumberGenerator) -> void:
 
 
 func _dress_guard(rng: RandomNumberGenerator) -> void:
-	# Alleen kapsels die onder de pet passen.
-	var heads: Dictionary = CharacterParts.MODELS[model]["heads"]
-	head = _pick(rng, heads.keys().filter(func(id: StringName) -> bool: return heads[id].get("cap", false)))
+	head = _pick(rng, _heads_for_cap())
 	has_moustache = has_moustache and can_have_moustache()
 	top = &"shirt_tie" if CharacterParts.has_entry(model, "tops", &"shirt_tie") else &"shirt"
 	top_color = Color("8fa6ba")
@@ -337,6 +341,27 @@ func _dress_guard(rng: RandomNumberGenerator) -> void:
 	shoe_color = Color("1c1c1d")
 	has_guard_gear = true
 	build_factor = rng.randf_range(1.05, 1.16)
+
+
+func _dress_handyman(rng: RandomNumberGenerator) -> void:
+	head = _pick(rng, _heads_for_cap())
+	has_moustache = can_have_moustache() and rng.randf() < 0.6
+	top = &"work"
+	legs = &"work"
+	shoes = &"boots"
+	# Nergens anders op de verdieping loopt iemand in het oranje.
+	top_color = Color("c07a2c")
+	trouser_color = top_color
+	shirt_color = Color("c4c5c0")
+	shoe_color = Color("2c211a")
+	has_tool_gear = true
+	build_factor = rng.randf_range(1.02, 1.18)
+
+
+## Alleen kapsels die onder een pet passen.
+func _heads_for_cap() -> Array:
+	var heads: Dictionary = CharacterParts.MODELS[model]["heads"]
+	return heads.keys().filter(func(id: StringName) -> bool: return heads[id].get("cap", false))
 
 
 func _mesh_name(group: String, id: StringName) -> String:

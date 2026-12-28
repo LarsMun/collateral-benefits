@@ -87,7 +87,7 @@ func test_kiest_in_elke_ruimte_de_juiste() -> void:
 	await _go(CORRIDOR)
 	check_equal(_view.current, null, "de gang")
 	check(_view.visibility_at(CORRIDOR) > 0.99, "de gang is zichtbaar")
-	check_equal(changes.size(), 9, "aantal wisselingen")
+	check_equal(changes.size(), 10, "aantal wisselingen")
 
 
 func test_overgang_is_vloeiend_en_stabiel_op_de_drempel() -> void:

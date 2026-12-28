@@ -187,8 +187,10 @@ func _call_guests() -> void:
 func _choose_guests() -> Array[Person]:
 	var pool: Array[Person] = []
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		var is_guard := person.profile != null and person.profile.job == StaffProfile.Job.GUARD
-		if not person.health.is_dead and not is_guard and Routine.of(person) != null:
+		# De bewaker blijft op zijn post; de klusjesman is extern en heeft geen recht op taart.
+		var is_excluded := person.profile != null \
+				and person.profile.job in [StaffProfile.Job.GUARD, StaffProfile.Job.HANDYMAN]
+		if not person.health.is_dead and not is_excluded and Routine.of(person) != null:
 			pool.append(person)
 	for i in range(pool.size() - 1, 0, -1):
 		var other := _rng.randi_range(0, i)

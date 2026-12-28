@@ -8,6 +8,7 @@ const STEEL := Color("4c4f52")
 const DARK := Color("1d1e20")
 const PAPER := Color("bdbbb0")
 const GOLD := Color("9c8240")
+const LEATHER := Color("5b3d24")
 const CORD := Color("3d5f78")
 
 static var _cache: Dictionary = {}
@@ -28,6 +29,10 @@ static func for_look(look: Appearance) -> Array[Dictionary]:
 	if look.has_guard_gear:
 		result.append(_item(look, "Head", &"cap", head))
 		result.append(_item(look, "Chest", &"badge", look.top))
+	if look.has_tool_gear:
+		result.append(_item(look, "Head", &"work_cap", head))
+		result.append(_item(look, "Hips", &"tool_belt", look.top))
+		result.append(_item(look, "Wrist.R", &"screwdriver", &""))
 	if look.has_clipboard:
 		result.append(_item(look, "Wrist.L", &"clipboard", &""))
 		result.append(_item(look, "Wrist.R", &"pencil", &""))
@@ -97,12 +102,55 @@ func _build_lanyard(look: Appearance) -> void:
 
 
 func _build_cap(look: Appearance) -> void:
+	_cap(look, Color("1f2937"), DARK, GOLD)
+
+
+func _build_work_cap(look: Appearance) -> void:
+	_cap(look, Color("2b4a6b"), Color("2b4a6b"), PAPER)
+
+
+## Leren riem rond het middel met een tas aan elke kant, een hamer en een rolmaat.
+func _build_tool_belt(look: Appearance) -> void:
+	var y := 0.985 * _size(look)
+	var waist: PackedVector3Array = []
+	for faces: PackedVector3Array in [_faces(look, "tops", look.top), _faces(look, "legs", look.legs)]:
+		for point in faces:
+			if absf(point.y - y) < 0.07 and absf(point.x) < 0.3:
+				waist.append(point)
+	var shape := _enclose(waist)
+	var center := Vector3(shape.get_center().x, y, shape.get_center().z)
+	var half := Vector2(shape.size.x, shape.size.z) * 0.5 + Vector2(0.012, 0.012)
+	var belt := CylinderMesh.new()
+	belt.top_radius = 1.0
+	belt.bottom_radius = 1.0
+	belt.height = 0.055
+	belt.radial_segments = 16
+	belt.rings = 1
+	_add(belt, Transform3D(Basis.from_scale(Vector3(half.x, 1, half.y)), center), LEATHER)
+	_box(Vector3(0.06, 0.06, 0.016), center + Vector3(0, 0, -half.y - 0.004), GOLD)
+	for side: float in [-1.0, 1.0]:
+		var pouch := center + Vector3(side * (half.x + 0.03), -0.07, -0.02)
+		_box(Vector3(0.07, 0.15, 0.16), pouch, LEATHER)
+		_box(Vector3(0.076, 0.045, 0.166), pouch + Vector3(0, 0.055, 0), LEATHER.lightened(0.15))
+	var hammer := center + Vector3(half.x + 0.05, 0.02, 0.03)
+	_rod(hammer + Vector3.DOWN * 0.2, hammer + Vector3.UP * 0.05, 0.013, Color("a5832f"))
+	_box(Vector3(0.035, 0.035, 0.12), hammer + Vector3.UP * 0.06, STEEL)
+	_box(Vector3(0.05, 0.07, 0.07), center + Vector3(-half.x * 0.6, -0.01, -half.y - 0.01), Color("c9a227"))
+
+
+func _build_screwdriver(look: Appearance) -> void:
+	# In rust kijkt de duim naar -Z: daar komt de schacht uit de vuist.
+	var grip := _palm(look, "R") + Vector3(0, -0.035, 0)
+	_rod(grip + Vector3.BACK * 0.05, grip + Vector3.FORWARD * 0.06, 0.02, Color("c9a227"))
+	_rod(grip + Vector3.FORWARD * 0.06, grip + Vector3.FORWARD * 0.2, 0.007, STEEL)
+
+
+func _cap(look: Appearance, color: Color, trim: Color, emblem: Color) -> void:
 	var skull := _bounds(look, "heads", look.head)
 	var eyes := _eyes(look)
 	var width := maxf(skull.size.x, 0.17) * 0.5 + 0.002
 	var depth := (skull.end.z - eyes.position.z) * 0.5 + 0.006
 	var center := Vector3(0, eyes.end.y + 0.045, eyes.position.z + depth - 0.012)
-	var navy := Color("1f2937")
 	# Band, bol en klep.
 	var band := CylinderMesh.new()
 	band.top_radius = 1.0
@@ -110,7 +158,7 @@ func _build_cap(look: Appearance) -> void:
 	band.height = 0.05
 	band.radial_segments = 14
 	band.rings = 1
-	_add(band, Transform3D(Basis.from_scale(Vector3(width, 1, depth)), center + Vector3(0, 0.02, 0)), DARK)
+	_add(band, Transform3D(Basis.from_scale(Vector3(width, 1, depth)), center + Vector3(0, 0.02, 0)), trim)
 	var crown := CylinderMesh.new()
 	crown.top_radius = 1.05
 	crown.bottom_radius = 1.0
@@ -118,7 +166,7 @@ func _build_cap(look: Appearance) -> void:
 	crown.radial_segments = 14
 	crown.rings = 1
 	var tilt := Basis(Vector3.RIGHT, 0.10) * Basis.from_scale(Vector3(width, 1, depth))
-	_add(crown, Transform3D(tilt, center + Vector3(0, 0.045 + crown.height * 0.5, 0)), navy)
+	_add(crown, Transform3D(tilt, center + Vector3(0, 0.045 + crown.height * 0.5, 0)), color)
 	var peak := CylinderMesh.new()
 	peak.top_radius = 0.95
 	peak.bottom_radius = 1.0
@@ -126,8 +174,8 @@ func _build_cap(look: Appearance) -> void:
 	peak.radial_segments = 14
 	peak.rings = 1
 	var slope := Basis(Vector3.RIGHT, -0.25) * Basis.from_scale(Vector3(width * 0.92, 1, depth * 0.62))
-	_add(peak, Transform3D(slope, center + Vector3(0, -0.004, -depth * 0.72)), DARK)
-	_box(Vector3(0.034, 0.034, 0.012), center + Vector3(0, 0.062, -depth * 1.06), GOLD)
+	_add(peak, Transform3D(slope, center + Vector3(0, -0.004, -depth * 0.72)), trim)
+	_box(Vector3(0.034, 0.034, 0.012), center + Vector3(0, 0.062, -depth * 1.06), emblem)
 
 
 func _build_badge(look: Appearance) -> void:

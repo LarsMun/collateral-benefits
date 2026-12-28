@@ -2,7 +2,7 @@ class_name Spot
 extends Marker3D
 ## Plek waar personeel iets doet. Kijkrichting is de -Z-as van het punt.
 
-enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT }
+enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT, WORKSHOP }
 
 @export var kind: Kind = Kind.DESK
 

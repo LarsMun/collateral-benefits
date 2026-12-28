@@ -14,12 +14,19 @@ var carried: Vector3
 ## Waar zolang de speler een looptoets vasthoudt.
 var is_steering: bool = false
 
+## Zijn opdracht is geslaagd: niemand kan hem dat nog afnemen.
+var is_untouchable: bool = false
+
 var _is_caught: bool = false
+## Beweging uit PeopleClips die nu loopt, of leeg.
+var _clip: StringName = &""
 
 @onready var health: Health = $Health
 @onready var look: CharacterLook = $Look
 @onready var pencil: Pencil = $Pencil
 @onready var notebook: Notebook = $Notebook
+## Wie hij achter zich aan sleept.
+@onready var grip: BodyGrip = $Grip
 @onready var _call_out: CallOut = $CallOut
 
 
@@ -39,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	is_steering = direction.length() > 0.1
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
-	flat = flat.move_toward(direction * speed * (HURRY if Input.is_action_pressed("hurry") else 1.0), acceleration * delta)
+	flat = flat.move_toward(direction * speed * _pace(direction), acceleration * delta)
 	velocity = Vector3(flat.x, velocity.y, flat.z)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -54,6 +61,13 @@ func _physics_process(delta: float) -> void:
 	elif pencil.is_working():
 		_turn_to(pencil.focus - global_position, delta)
 	_animate(flat.length())
+
+
+## Wie sleept, loopt langzaam en kan niet snelwandelen.
+func _pace(direction: Vector3) -> float:
+	if grip.is_dragging():
+		return grip.pace_toward(direction)
+	return HURRY if Input.is_action_pressed("hurry") else 1.0
 
 
 func _steering() -> Vector3:
@@ -73,6 +87,8 @@ func _turn_to(direction: Vector3, delta: float) -> void:
 
 
 func _animate(pace: float) -> void:
+	if _animate_with_people(pace):
+		return
 	if pencil.is_working():
 		if not look.is_busy():
 			look.play(CharacterLook.Action.INTERACT)
@@ -88,11 +104,38 @@ func _animate(pace: float) -> void:
 		look.play(CharacterLook.Action.IDLE)
 
 
+## Bewegingen voor wat hij met mensen doet. Onwaar: gewoon lopen of staan.
+func _animate_with_people(pace: float) -> bool:
+	var work := pencil.current as PersonSabotage
+	if work != null and work.clip != &"":
+		_clip = work.clip
+		PeopleClips.play(look, _clip)
+		return true
+	if grip.is_dragging() and not pencil.is_working():
+		var walks := pace > 0.15
+		_clip = PeopleClips.HAUL if walks else PeopleClips.HAUL_REST
+		PeopleClips.play(look, _clip, 0.2, maxf(pace / CharacterLook.WALK_PACE, 0.6) if walks else 1.0)
+		return true
+	if _clip == &"":
+		return false
+	# Een klap of krabbel mag uitlopen als hij is geraakt en blijft staan.
+	if _clip in [PeopleClips.BONK, PeopleClips.REVIEW] and pencil.has_just_finished() and not is_steering:
+		return true
+	_clip = &""
+	PeopleClips.finish(look)
+	return false
+
+
 func _on_died() -> void:
 	_drop_everything()
 	set_physics_process(false)
 	collision_layer = 0
 	look.play(CharacterLook.Action.DEAD)
+
+
+## De ronde is voorbij: hij doet niets meer.
+func finish() -> void:
+	_on_caught(null)
 
 
 func _on_caught(_guard: Person) -> void:
@@ -103,5 +146,7 @@ func _on_caught(_guard: Person) -> void:
 
 func _drop_everything() -> void:
 	pencil.cancel()
+	grip.let_go()
+	_clip = &""
 	_call_out.let_go()
 	get_tree().call_group("clipboard", "close")

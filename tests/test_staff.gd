@@ -38,7 +38,7 @@ func test_zelfde_seed_geeft_hetzelfde_personeel() -> void:
 	Events.staff_ready.disconnect(listener)
 	check_equal(again, first, "zelfde seed")
 	check(other != first, "andere seed, ander personeel")
-	check_equal(heard, [12, 12, 12], "staff_ready na elke verdeling")
+	check_equal(heard, [13, 13, 13], "staff_ready na elke verdeling")
 
 
 func _describe(profiles: Array[StaffProfile]) -> Array:
@@ -65,11 +65,11 @@ func test_verdeling_klopt_bij_elke_seed() -> void:
 			check(profile.person.profile == profile, "profiel en persoon verwijzen naar elkaar")
 			check(profile.person.is_in_group("staff"), "in groep staff")
 			check(profile.title != "", "iedereen heeft een functie")
-		check_equal(names.size(), 12, "unieke namen")
+		check_equal(names.size(), 13, "unieke namen")
 		check_equal(desks.size(), 10, "eigen bureaus")
 		check_equal(found.size(), StaffProfile.Personality.size(), "alle persoonlijkheden")
 		check_equal(jobs, {StaffProfile.Job.EMPLOYEE: 10, StaffProfile.Job.CLEANER: 1,
-				StaffProfile.Job.GUARD: 1}, "banen")
+				StaffProfile.Job.GUARD: 1, StaffProfile.Job.HANDYMAN: 1}, "banen")
 
 
 func test_paar_minuten_op_kantoor() -> void:

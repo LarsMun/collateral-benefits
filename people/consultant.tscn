@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://player/toolkit/pencil.gd" id="5"]
 [ext_resource type="Script" path="res://player/toolkit/call_out.gd" id="6"]
 [ext_resource type="Script" path="res://player/toolkit/notebook.gd" id="7"]
+[ext_resource type="Script" path="res://player/toolkit/people/body_grip.gd" id="8"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -33,6 +34,9 @@ volume_db = -14.0
 
 [node name="Pencil" type="Node" parent="."]
 script = ExtResource("5")
+
+[node name="Grip" type="Node" parent="."]
+script = ExtResource("8")
 
 [node name="CallOut" type="Node" parent="."]
 script = ExtResource("6")

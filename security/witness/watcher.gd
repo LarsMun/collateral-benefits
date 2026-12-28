@@ -16,6 +16,17 @@ const NERVOUS_FACTOR := 0.65
 const FRIGHT_PRIORITY := 20
 const SHOCK_TIME := 1.2
 const LOOK_INTERVAL := 0.25
+## Een collega wakker maken.
+const HELP_DISTANCE := 1.3
+const HELP_TIME := 1.1
+const HELP_LINE := "Slapen doet u in uw eigen tijd."
+## Komt hij er dan nog niet, dan laat hij hem liggen.
+const HELP_PATIENCE := 20.0
+## Verboden gebied: zo lang kijkt hij het aan, en zo lang mag de speler nog weg.
+const TRESPASS_TIME := 1.5
+const LEAVE_TIME := 5.0
+const TRESPASS_LINE := "U bent hier niet. Uw badge ook niet."
+const LEFT_LINE := "Dank u. U bent hier nooit geweest."
 
 ## 0 is niets aan de hand, 1 is zeker weten.
 var suspicion: float = 0.0
@@ -23,10 +34,20 @@ var suspicion: float = 0.0
 var nervous: bool = false
 ## Waar hij de speler zag saboteren.
 var seen_at: Vector3
+## Hij heeft de speler al eens uit verboden gebied gestuurd. Dat doet hij één keer.
+var has_warned: bool = false
 
 var _saboteur: Node3D
+## Zo lang mag de speler na de waarschuwing nog weg. Boven nul blijft hij kijken.
+var _leave_left: float = 0.0
 var _shock_left: float = 0.0
 var _look_left: float = randf() * LOOK_INTERVAL
+## Bewusteloze collega waar hij heen loopt, of null.
+var _sleeper: Person
+var _help_time: float = 0.0
+var _help_left: float = 0.0
+## Daar kon hij niet bij komen.
+var _given_up: Dictionary[Person, bool] = {}
 var _dead_seen: Dictionary[Person, bool] = {}
 var _normal_speed: float = NAN
 
@@ -51,6 +72,7 @@ static func of(someone: Person) -> Watcher:
 
 
 func _ready() -> void:
+	add_to_group("watchers")
 	add_child(mark)
 	person.health.died.connect(_on_died)
 	Events.sabotage_started.connect(_on_sabotage_started)
@@ -59,19 +81,34 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if person.health.is_dead:
+	if person.is_helpless():
+		_sleeper = null
+		_leave_left = 0.0
+		suspicion = 0.0
+		mark.display(0.0, false)
+		if _shock_left > 0.0 or _is_busy():
+			_shock_left = 0.0
+			_restore_speed()
+			_abort()
 		return
 	if (_shock_left > 0.0 or _is_busy()) and person.controller != self:
 		_shock_left = 0.0
 		_restore_speed()
 		_abort()
+	if _leave_left > 0.0 and (person.controller != self or _is_busy()):
+		_leave_left = 0.0
 	if _shock_left > 0.0:
 		_shock_left -= delta
 		if _shock_left <= 0.0 and not _is_busy():
 			_let_go()
 	elif _is_busy():
+		_sleeper = null
 		_act(delta)
+	elif _leave_left > 0.0:
+		_watch(delta)
+		_wait_for_leaving(delta)
 	else:
+		_help(delta)
 		_watch(delta)
 	_look_for_dead(delta)
 	mark.position.y = 1.85 if person.is_seated else 2.3
@@ -133,6 +170,15 @@ func _distance_to(body: Node3D) -> float:
 	return _flat(body.global_position - person.global_position).length()
 
 
+## De levende speler, of null.
+func _player() -> Node3D:
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return null
+	var health := Health.of(player)
+	return null if health and health.is_dead else player
+
+
 static func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)
 
@@ -147,21 +193,82 @@ func _watch(delta: float) -> void:
 		suspicion = minf(suspicion + delta / time, 1.0)
 		if suspicion >= 1.0:
 			_notice(_saboteur)
+		return
+	var player := _player()
+	if player != null and _sees_trespassing(player):
+		if _leave_left > 0.0:
+			suspicion = 1.0 - _leave_left / LEAVE_TIME
+			return
+		suspicion = minf(suspicion + delta / TRESPASS_TIME, 1.0)
+		if suspicion >= 1.0 and has_warned:
+			_notice(player)
+		elif suspicion >= 1.0:
+			_warn(player)
 	else:
 		suspicion = maxf(suspicion - delta / FORGET_TIME, 0.0)
 
 
 func _sees_sabotage(actor: Node3D) -> bool:
-	return _in_same_room(actor) and can_see(actor)
+	return (_in_same_room(actor) or _is_trespassing(actor)) and can_see(actor)
+
+
+## In verboden gebied telt ook wie door het deurgat kijkt.
+func _sees_trespassing(player: Node3D) -> bool:
+	return _is_trespassing(player) and can_see(player)
+
+
+func _is_trespassing(body: Node3D) -> bool:
+	return RestrictedArea.at(get_tree(), body.global_position) != null
+
+
+## De eerste keer blijft het bij een waarschuwing. Hij blijft staan kijken of de
+## speler ook echt gaat.
+func _warn(player: Node3D) -> void:
+	if person.is_changing_seat() or not person.take_control(self, FRIGHT_PRIORITY):
+		return
+	has_warned = true
+	_sleeper = null
+	_leave_left = LEAVE_TIME
+	suspicion = 0.0
+	person.stop()
+	person.is_seated = false
+	person.act(CharacterLook.Action.TALK)
+	_face(player.global_position)
+	Sfx.play(self, &"question", global_position, -8.0)
+	Speech.say(person, TRESPASS_LINE, 3.0)
+
+
+func _wait_for_leaving(delta: float) -> void:
+	if _leave_left <= 0.0 or _shock_left > 0.0 or _is_busy():
+		return # net iets ergers gezien
+	_leave_left -= delta
+	var player := _player()
+	if player == null or not _is_trespassing(player):
+		_leave_left = 0.0
+		suspicion = 0.0
+		Speech.say(person, LEFT_LINE)
+		_let_go()
+		return
+	if can_see(player):
+		_face(player.global_position)
+	if _leave_left <= 0.0:
+		if can_see(player):
+			_notice(player)
+		else:
+			_let_go() # komt hij hem weer tegen, dan slaat hij alarm
 
 
 func _notice(actor: Node3D) -> void:
 	seen_at = actor.global_position
 	if _on_noticed(actor):
+		_sleeper = null
+		_leave_left = 0.0
 		suspicion = 0.0
 
 
-func _on_sabotage_started(_sabotage: Sabotage, actor: Node3D) -> void:
+func _on_sabotage_started(sabotage: Sabotage, actor: Node3D) -> void:
+	if sabotage is FaultReport:
+		return # een storing melden is onschuldig
 	if actor.is_in_group("player"):
 		_saboteur = actor
 
@@ -174,7 +281,7 @@ func _on_sabotage_stopped(_sabotage: Sabotage, actor: Node3D) -> void:
 ## Wie de laatste handeling ziet, weet genoeg.
 func _on_sabotage_performed(_sabotage: Sabotage, actor: Node3D) -> void:
 	_saboteur = null
-	if actor == null or not actor.is_in_group("player") or person.health.is_dead:
+	if actor == null or not actor.is_in_group("player") or person.is_helpless():
 		return
 	if _shock_left <= 0.0 and not _is_busy() and _sees_sabotage(actor):
 		_notice(actor)
@@ -189,10 +296,20 @@ func _look_for_dead(delta: float) -> void:
 		return
 	_look_left = LOOK_INTERVAL
 	for other: Person in get_tree().get_nodes_in_group("people"):
-		if not other.health.is_dead or _dead_seen.has(other):
+		if other.is_unconscious():
+			_consider_helping(other)
+			continue
+		if not other.health.is_dead or other.is_hidden or _dead_seen.has(other):
 			continue
 		if not _in_same_room(other) or not can_see(other):
 			continue
+		if _is_murder(other):
+			# Geen ongeval. Zolang hij iets anders doet, onthoudt hij het nog niet.
+			if _shock_left > 0.0 or _is_busy():
+				continue
+			seen_at = other.global_position
+			if not _on_murder_found(other):
+				continue
 		_dead_seen[other] = true
 		nervous = true
 		if _shock_left <= 0.0 and not _is_busy() and person.take_control(self, FRIGHT_PRIORITY):
@@ -202,6 +319,77 @@ func _look_for_dead(delta: float) -> void:
 			if not other.has_meta(&"found"):
 				other.set_meta(&"found", true)
 				Sfx.play(self, &"scream", global_position, -10.0)
+
+
+## Met potlood, en nog niemand heeft het de bewaking verteld.
+static func _is_murder(body: Person) -> bool:
+	return body.health.last_cause == PencilReview.CAUSE and not body.has_meta(&"reported")
+
+
+## Hij vindt iemand die niet door een ongeval is gevallen. seen_at is die plek.
+## Onwaar als hij er nu niets mee kan.
+func _on_murder_found(_body: Person) -> bool:
+	return true
+
+
+# --- Wakker maken ---
+
+func _consider_helping(other: Person) -> void:
+	if _sleeper != null or _leave_left > 0.0 or other == person or other.is_hidden or _shock_left > 0.0 or _is_busy() \
+			or _given_up.has(other) or _someone_helps(other) \
+			or not _in_same_room(other) or not can_see(other):
+		return
+	if person.take_control(self, FRIGHT_PRIORITY):
+		_sleeper = other
+		_help_time = 0.0
+		_help_left = HELP_TIME
+		person.walk_to(_lying_place(other))
+
+
+func _someone_helps(other: Person) -> bool:
+	return get_tree().get_nodes_in_group("watchers").any(
+			func(watcher: Watcher) -> bool: return watcher._sleeper == other)
+
+
+func _help(delta: float) -> void:
+	if _sleeper == null:
+		return
+	if person.controller != self:
+		_sleeper = null # iets anders heeft hem: niets meer aanraken
+		return
+	if not is_instance_valid(_sleeper) or not _sleeper.is_unconscious() or _sleeper.is_hidden:
+		_stop_helping()
+		return
+	var place := _lying_place(_sleeper)
+	_help_time += delta
+	if _flat(place - person.global_position).length() > HELP_DISTANCE:
+		_help_left = HELP_TIME
+		if _help_time > HELP_PATIENCE:
+			_given_up[_sleeper] = true
+			_stop_helping()
+		elif not person.is_changing_seat() and (not person.is_walking or person.agent.target_position.distance_to(place) > 0.4):
+			person.walk_to(place)
+		return
+	if person.is_walking or _help_left == HELP_TIME:
+		person.act(CharacterLook.Action.TALK)
+		_face(place)
+		Speech.say(person, HELP_LINE)
+	_help_left -= delta
+	if _help_left <= 0.0:
+		var woken := _sleeper
+		_stop_helping()
+		woken.wake()
+
+
+func _stop_helping() -> void:
+	_sleeper = null
+	_let_go()
+
+
+## Het midden van iemand die ligt.
+func _lying_place(other: Person) -> Vector3:
+	var hips := other.look.bone_position("Hips")
+	return Vector3(hips.x, other.global_position.y, hips.z)
 
 
 # --- Besturing ---
@@ -239,6 +427,7 @@ func _let_go() -> void:
 
 func _on_died() -> void:
 	suspicion = 0.0
+	_leave_left = 0.0
 	_shock_left = 0.0
 	_abort()
 	mark.display(0.0, false)
