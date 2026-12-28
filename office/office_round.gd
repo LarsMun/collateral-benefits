@@ -161,7 +161,9 @@ func _start_plan() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Consultant
 	var level := get_parent()
 	plans = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
-			ComputerPlan.create(player, level), WindowPlan.create(player, level)]
+			ComputerPlan.create(player, level), WindowPlan.create(player, level),
+			CopierPlan.create(player, level), SudsPlan.create(player, level),
+			CakePlan.create(player, level), CoffeePlan.create(player, level)]
 	for each in plans:
 		each.step_completed.connect(_on_step_completed)
 		each.completed.connect(_announce.bind("ROUND_PLAN_DONE"))

@@ -5,9 +5,12 @@ extends Node
 
 var stage: Node3D
 var failures: PackedStringArray = []
+## Hoeveel er in deze test is gecontroleerd.
+var checks: int = 0
 
 
 func check(condition: bool, message: String) -> void:
+	checks += 1
 	if not condition:
 		failures.append(message)
 
@@ -34,6 +37,18 @@ func until(condition: Callable, max_seconds: float) -> bool:
 		steps_left -= 1
 		await get_tree().physics_frame
 	return condition.call()
+
+
+## Ruimt een scène op die nooit in het spel is gezet. Nodes die hij zelf al had
+## gemaakt maar pas in _ready aanhangt, gaan mee; `before` zijn de losse nodes
+## van vóór het laden.
+func free_unused(scene: Node, before: Array[int]) -> void:
+	scene.free()
+	for id in Node.get_orphan_node_ids():
+		if not before.has(id) and is_instance_id_valid(id):
+			var lost := instance_from_id(id) as Node
+			if lost.get_parent() == null and not lost.has_meta(&"shared"):
+				lost.free()
 
 
 ## Vloer om op te staan, voor tests met personen.

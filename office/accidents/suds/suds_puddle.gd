@@ -1,14 +1,21 @@
 class_name SudsPuddle
 extends Spill
 ## Grote gladde plas zeepsop. Glijdt iemand uit, dan zorgt SlipShow voor de rest.
+## De eerste die rent, overleeft dat niet; de rest breekt zijn val op hem. Bij een waarschuwingsbord kijkt iedereen uit.
 ## Los te gebruiken: zet suds_puddle.tscn op de vloer, of roep pour() aan.
 
 const SCENE := "res://office/accidents/suds/suds_puddle.tscn"
 ## Zoveel langzamer loopt de speler erdoorheen.
 const CAREFUL := 0.55
 const BUBBLES := 34
+## Harder dan dit is rennen, net als in de bewegingen van Person.
+const RUN_PACE := 2.4
+## Zo langzaam gaat men langs het bord.
+const CAREFUL_PACE := 0.9
 
 var _announced: bool = false
+## Eén dode per plas: anders kost één brandalarm de hele afdeling.
+var _has_victim: bool = false
 var _careful_player: Consultant
 var _player_speed: float
 ## Per bel: plek (x, z), maat, en wanneer hij knapt.
@@ -52,6 +59,28 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_let_player_go()
+
+
+## Staat er een waarschuwingsbord bij, aan deze kant van de muur?
+func is_marked() -> bool:
+	for board: FloorSign in get_tree().get_nodes_in_group("floor_signs"):
+		if board.is_standing() and Reach.flat_distance(board.global_position, center()) < FloorSign.REACH \
+				and _wall_before(board.global_position).is_empty():
+			return true
+	return false
+
+
+## Rent hij uit zichzelf? Wie al glijdt, telt niet.
+static func is_running(person: Person) -> bool:
+	return not person.is_helpless() and person.is_walking and not person.is_slipping() and _flat(person.velocity).length() > RUN_PACE
+
+
+func _trip(person: Person) -> void:
+	if not is_marked():
+		super(person)
+	elif person.is_walking and person not in immune:
+		var pace := _flat(person.velocity).limit_length(CAREFUL_PACE)
+		person.velocity = Vector3(pace.x, person.velocity.y, pace.z)
 
 
 func _physics_process(delta: float) -> void:
@@ -99,11 +128,14 @@ func _let_player_go() -> void:
 
 
 func _on_person_slipped(person: Person) -> void:
-	SlipShow.start(person, center())
-	if _announced:
+	# Zijn vaart is nog die van net ervoor.
+	var is_fatal := not _has_victim and _flat(person.velocity).length() > RUN_PACE
+	_has_victim = _has_victim or is_fatal
+	SlipShow.start(person, center(), false, is_fatal)
+	if _announced or is_fatal: # een dode heeft zijn eigen melding
 		return
 	_announced = true
-	get_tree().call_group("office_hud", "announce", Texts.pick("REPORT_SUDS", {"name": person.display_name}))
+	get_tree().call_group("office_hud", "announce", Texts.pick("SUDS_SLIP", {"name": person.display_name}))
 	# De speler wil dit zien, maar alleen als hij erbij is.
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and player.global_position.distance_to(person.global_position) < 12.0 \

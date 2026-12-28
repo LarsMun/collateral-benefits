@@ -15,6 +15,8 @@ func test_looproutes_na_elke_keer_laden() -> void:
 			walker = level.get_node("Guard")
 		var region: NavigationRegion3D = level.get_node("Navigation")
 		var found := await until(func() -> bool:
+			if NavigationServer3D.map_get_iteration_id(region.get_navigation_map()) == 0:
+				return false # nog niets te vragen
 			var near := NavigationServer3D.map_get_closest_point(
 					region.get_navigation_map(), walker.global_position)
 			return near.distance_to(walker.global_position) < 0.8, 5.0)

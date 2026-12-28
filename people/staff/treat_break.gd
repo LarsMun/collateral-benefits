@@ -25,6 +25,9 @@ const CAKE_DISTANCE := 1.25
 const GATHER_SECONDS := 45.0
 const CHEER_SECONDS := 5.0
 const BITES := 2
+## Zo lang na het invoeren van een verjaardag is er taart, als dat eerder is dan
+## gepland. Genoeg om van de bewaking naar de kantine te lopen.
+const BIRTHDAY_LEAD := 50.0
 const CLIPS: Array[StringName] = [CakeClips.CLAP, CakeClips.EAT, CakeClips.BURP, CakeClips.LAUGH]
 
 class Guest:
@@ -48,6 +51,8 @@ class Guest:
 var stage := Stage.WAITING
 ## Wie er dit moment een hap heeft genomen.
 var eaters: Array[Person] = []
+## Voor wie de taart is, of null. Hij is er altijd bij en eet als eerste.
+var honoured: Person
 
 var _clock: float = 0.0
 var _next: float
@@ -56,6 +61,7 @@ var _retry_left: float = 0.0
 var _bites: int = 0
 var _round: int = 0
 var _target_missed: bool = false
+var _honoured_leads: bool = false
 var _guests: Array[Guest] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -82,6 +88,19 @@ func close() -> void:
 	_finish()
 	stage = Stage.CLOSED
 	_announce(Texts.one("TREAT_CLOSED"))
+
+
+## Kan er nu nog iemand jarig worden? Niet als ze al onderweg zijn.
+func can_celebrate() -> bool:
+	return stage in [Stage.WAITING, Stage.ANNOUNCED]
+
+
+## Deze persoon is jarig. Het taartmoment komt eerder, nooit later.
+func celebrate(person: Person) -> void:
+	if not can_celebrate():
+		return
+	honoured = person
+	_next = minf(_next, _clock + BIRTHDAY_LEAD)
 
 
 ## Midden van de taart, op de vloer.
@@ -156,7 +175,10 @@ func _invite() -> void:
 		return
 	_enter(Stage.ANNOUNCED)
 	var from := OPENING_MINUTES + ceili(_next / 60.0)
-	var texts := Texts.all("TREAT_INVITATION", {"from": _time_text(from), "until": _time_text(from + DURATION_MINUTES)})
+	var values := {"from": _time_text(from), "until": _time_text(from + DURATION_MINUTES)}
+	if _is_alive(honoured):
+		values["name"] = honoured.display_name
+	var texts := Texts.all("TREAT_BIRTHDAY" if values.has("name") else "TREAT_INVITATION", values)
 	_announce(texts[_round % texts.size()])
 	_round += 1
 	announced.emit()
@@ -194,6 +216,13 @@ func _choose_guests() -> Array[Person]:
 	if target != null:
 		if _target_missed and pool.has(target) and not guests.has(target):
 			guests[_rng.randi_range(0, guests.size() - 1)] = target
+	if pool.has(honoured) and not guests.has(honoured):
+		var others := guests.filter(func(person: Person) -> bool: return person != target)
+		if others.is_empty():
+			guests.append(honoured)
+		else:
+			guests[guests.find(others[0])] = honoured
+	if target != null:
 		_target_missed = not guests.has(target)
 	return guests
 
@@ -206,12 +235,17 @@ func _gather(delta: float) -> void:
 	var present := attending().size()
 	if _guests.is_empty():
 		_finish()
-	elif present == _guests.size() or _stage_time >= GATHER_SECONDS:
+	elif present == _guests.size() or _stage_time >= GATHER_SECONDS * (2.0 if _awaits_honoured() else 1.0):
 		if present == 0:
 			_finish()
 			return
 		_forget_leavers()
 		_start_cheering()
+
+
+## Zonder de jarige beginnen ze niet zomaar.
+func _awaits_honoured() -> bool:
+	return _is_alive(honoured) and not _is_present(honoured)
 
 
 ## Wie nog niet onderweg is of onderweg is afgehaakt, krijgt een herinnering.
@@ -231,8 +265,14 @@ func _start_cheering() -> void:
 		CakeClips.play(person.look, CakeClips.CLAP, 0.25, _rng.randf_range(0.92, 1.08), _rng.randf_range(0.0, 0.3))
 	_song.global_position = center() + Vector3.UP
 	_song.play()
-	var cheers := Texts.all("TREAT_CHEER")
-	Speech.say(guests[_rng.randi_range(0, guests.size() - 1)], cheers[(_round - 1) % cheers.size()], 3.0)
+	var speaker := guests[_rng.randi_range(0, guests.size() - 1)]
+	if guests.has(honoured):
+		if speaker == honoured:
+			speaker = guests[guests.find(honoured) - 1] # niemand zingt voor zichzelf
+		Speech.say(speaker, Texts.pick("TREAT_CHEER_BIRTHDAY", {"name": honoured.display_name}), 3.0)
+	else:
+		var cheers := Texts.all("TREAT_CHEER")
+		Speech.say(speaker, cheers[(_round - 1) % cheers.size()], 3.0)
 	gathered.emit(guests)
 
 
@@ -240,24 +280,38 @@ func _start_eating() -> void:
 	_enter(Stage.EATING)
 	_bites = 0
 	_forget_leavers()
+	_honoured_leads = _is_present(honoured)
 	for guest in _guests:
-		guest.plate = CakePlate.give_to(guest.person.look)
-		CakeClips.play(guest.person.look, CakeClips.EAT)
+		if not _honoured_leads or guest.person == honoured:
+			_serve(guest)
 
 
+func _serve(guest: Guest) -> void:
+	guest.plate = CakePlate.give_to(guest.person.look)
+	CakeClips.play(guest.person.look, CakeClips.EAT)
+
+
+## De jarige krijgt een hap voorsprong; daarna eten ze samen.
 func _eat() -> void:
-	if _guests.is_empty() or _stage_time >= CakeClips.EAT_TIME * BITES:
+	if _guests.is_empty() or _stage_time >= CakeClips.EAT_TIME * (BITES + int(_honoured_leads)):
 		_finish()
 		return
 	if _stage_time < CakeClips.EAT_TIME * _bites + CakeClips.BITE:
 		return
 	_bites += 1
-	for person in attending():
+	for guest in _guests:
+		var person := guest.person
+		if not _is_present(person) or _honoured_leads and _bites == 1 and person != honoured:
+			continue
+		if not is_instance_valid(guest.plate):
+			guest.plate = CakePlate.give_to(person.look)
 		# Wie net lachte, pakt de draad weer op.
 		if not CakeClips.is_playing(person.look, CakeClips.EAT):
 			CakeClips.play(person.look, CakeClips.EAT, 0.2, 1.0, CakeClips.BITE - 0.2)
 		if not eaters.has(person):
 			eaters.append(person)
+	if eaters.is_empty():
+		return # de jarige liep net weg
 	bitten.emit(eaters)
 	get_tree().call_group("cake", "on_bite", eaters)
 
@@ -268,6 +322,7 @@ func _finish() -> void:
 	for guest in _guests:
 		_let_go(guest)
 	_guests.clear()
+	honoured = null
 	var was_busy := stage != Stage.WAITING
 	_plan_next()
 	if was_busy:

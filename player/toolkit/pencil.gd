@@ -189,6 +189,8 @@ func _nearest_sabotage() -> Sabotage:
 			distance += 0.3 # rommel gaat niet voor werk
 		elif sabotage is ComputerSabotage and sabotage.can_be_done_by(_player):
 			distance -= REACH # kan maar even, dus gaat voor de stoel en de spullen
+		elif sabotage is DeskCup and sabotage.is_delivery() and sabotage.can_be_done_by(_player):
+			distance -= REACH # met koffie in de hand is dat waar hij voor komt
 		if distance < best_distance and _can_reach(sabotage):
 			best = sabotage
 			best_distance = distance

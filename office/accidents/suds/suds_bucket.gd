@@ -2,12 +2,13 @@ class_name SudsBucket
 extends Node3D
 ## De emmer sop van de schoonmaker. Zet deze scène als kind in een Bucket. De
 ## schoonmaker trekt de emmer achter zich aan op zijn ronde. De speler kan hem
-## overal omstoten; het sop loopt weg in zijn kijkrichting. Na een tijdje komt de
-## schoonmaker mopperend dweilen, zet de emmer rechtop en haalt nieuw sop.
+## overal omstoten, of meenemen en elders uitgieten; het sop loopt weg in zijn
+## kijkrichting. De schoonmaker zet er een bord bij, komt later mopperend dweilen,
+## zet de emmer rechtop en haalt nieuw sop.
 
-enum State { FULL, TIPPED, EMPTY }
+enum State { FULL, TIPPED, EMPTY, CARRIED }
 ## Wat er van de schoonmaker verlangd wordt buiten zijn gewone ronde om.
-enum Chore { NONE, FETCH, MOP, LIFT, FILL }
+enum Chore { NONE, FETCH, MOP, LIFT, FILL, SIGN }
 
 ## Steeds bozer, elke keer dat hij moet dweilen.
 const COMPLAINTS: Array[String] = ["BUCKET_COMPLAINT_A", "BUCKET_COMPLAINT_B", "BUCKET_COMPLAINT_C", "BUCKET_COMPLAINT_D"]
@@ -33,6 +34,19 @@ const STUCK_TIME := 3.0
 const MAX_CHORE_TIME := 45.0
 ## Zo ver voor het losse raam krijgt hij een extra stop.
 const WINDOW_DISTANCE := 2.75
+const ITEM := &"suds_bucket"
+## Zo snel na het omgaan pakt hij zijn bord.
+const SIGN_TIME := 5.0
+## Staat het bord er, dan vindt hij het zo lang wel goed.
+const SIGN_REST := 45.0
+## Met een bord erbij blijft het sop lang genoeg liggen om het weer weg te halen.
+const SIGN_LIFETIME := 150.0
+## Van handpalm tot bodem, als de speler hem draagt.
+const HANG := 0.52
+## Zo ver opzij, vrij van zijn been.
+const ASIDE := 0.13
+## Zonder schoonmaker staat er na deze tijd een nieuwe emmer, buiten beeld.
+const REPLACE_TIME := 30.0
 
 ## Zo lang duurt het voordat hij merkt dat de emmer om is.
 @export var notice_time: float = 25.0
@@ -45,6 +59,12 @@ var cleaner: Person
 var puddle: SudsPuddle
 ## Hoe vaak hij dit al heeft moeten opruimen.
 var times_cleaned: int = 0
+## Het waarschuwingsbord, of null in een level zonder.
+var board: FloorSign
+## Wie de emmer nu draagt, of null.
+var holder: Node3D
+## Heeft de speler deze ronde al sop op de vloer gekregen?
+var has_spilled: bool = false
 
 var _home: Vector3
 var _since_tip: float = 0.0
@@ -57,6 +77,10 @@ var _is_moving: bool = false
 var _is_pulled: bool = false
 var _tween: Tween
 var _hand_mop: MeshInstance3D
+## Wanneer het bord erbij stond, op de klok van _since_tip, of -1.
+var _signed_at: float = -1.0
+var _misses_sign: bool = false
+var _carried_time: float = 0.0
 
 @onready var _bucket: Node3D = get_parent()
 @onready var _mop: Node3D = _bucket.get_node("Mop")
@@ -85,12 +109,16 @@ func _physics_process(delta: float) -> void:
 	if not _has_cleaner():
 		chore = Chore.NONE
 		_is_pulled = false
+		_replace_unseen()
 		return
+	_miss_bucket(delta)
 	_do_chores(delta)
 	_follow(delta)
 
 
 func _process(delta: float) -> void:
+	if state == State.CARRIED:
+		_hang_from_hand()
 	_show_mop(delta)
 	if not _has_cleaner():
 		return
@@ -173,17 +201,12 @@ func _distance() -> float:
 
 ## De emmer hangt als een karretje achter hem, en blijft zo op looproutes.
 func _follow(delta: float) -> void:
-	_is_pulled = state != State.TIPPED and _is_calm() and cleaner.is_walking \
+	_is_pulled = state in [State.FULL, State.EMPTY] and _is_calm() and cleaner.is_walking \
 			and not cleaner.is_slipping() and not cleaner.look.is_busy() \
 			and chore != Chore.FETCH and _distance() < GRAB_REACH and not _is_tweening()
 	if not _is_pulled:
 		return
-	if not _is_moving:
-		_is_moving = true
-		# Het blok zou iedereen in de weg staan: looproutes kennen de nieuwe plek niet.
-		var body := _bucket.get_node_or_null("Body") as CollisionObject3D
-		if body != null:
-			body.collision_layer = 0
+	_free_from_floor()
 	var offset := _flat(_bucket.global_position - cleaner.global_position)
 	if offset.length() < 0.05:
 		offset = cleaner.global_basis.z
@@ -197,11 +220,21 @@ func _follow(delta: float) -> void:
 			atan2(offset.x, offset.z), 1.0 - exp(-6.0 * delta))
 
 
+## Het blok zou iedereen in de weg staan: looproutes kennen de nieuwe plek niet.
+func _free_from_floor() -> void:
+	if _is_moving:
+		return
+	_is_moving = true
+	var body := _bucket.get_node_or_null("Body") as CollisionObject3D
+	if body != null:
+		body.collision_layer = 0
+
+
 ## De steel wijst naar zijn hand als hij trekt; bij het dweilen heeft hij hem vast.
 func _show_mop(delta: float) -> void:
 	var in_hands := _has_cleaner() and _is_mopping()
 	_hand_mop.visible = in_hands and cleaner.look.is_visible_in_tree()
-	_mop.visible = not in_hands
+	_mop.visible = not in_hands and state != State.CARRIED
 	if in_hands:
 		var upper := cleaner.look.bone_position("Wrist.R")
 		var along := (cleaner.look.bone_position("Wrist.L") - upper).normalized()
@@ -209,7 +242,7 @@ func _show_mop(delta: float) -> void:
 			var floor_height := cleaner.global_position.y
 			var foot := upper + along * ((upper.y - floor_height) / -along.y)
 			_hand_mop.global_transform = Transform3D(_aim(upper - foot), foot - (upper - foot).normalized() * 0.02)
-	if state == State.TIPPED or _is_tweening():
+	if state in [State.TIPPED, State.CARRIED] or _is_tweening():
 		return
 	var goal := _mop_rest
 	if _is_pulled:
@@ -260,6 +293,8 @@ func _do_chores(delta: float) -> void:
 				_work += delta
 				_look_at(puddle.center())
 				puddle.wipe(delta / MOP_TIME)
+		Chore.SIGN:
+			_bring_sign(delta)
 		Chore.LIFT:
 			if _go(_bucket.global_position, 0.9, delta):
 				_complain()
@@ -278,7 +313,9 @@ func _next_chore() -> Chore:
 	if state == State.TIPPED:
 		if _is_tweening():
 			return chore
-		if _since_tip < notice_time:
+		if _needs_sign():
+			return Chore.SIGN
+		if _since_tip < maxf(notice_time, _signed_at + SIGN_REST if _signed_at >= 0.0 else 0.0):
 			return Chore.NONE
 		if is_instance_valid(puddle) and not puddle.is_queued_for_deletion() \
 				and (chore == Chore.MOP or _sees(puddle.center())):
@@ -286,9 +323,44 @@ func _next_chore() -> Chore:
 		return Chore.LIFT
 	if state == State.EMPTY:
 		return Chore.FILL
+	if state == State.CARRIED:
+		return Chore.NONE
 	if _distance() > GRAB_REACH and (chore == Chore.FETCH or not _is_tweening()):
 		return Chore.FETCH
 	return Chore.NONE
+
+
+## Er ligt sop, er staat nog geen bord bij en hij heeft er een.
+func _needs_sign() -> bool:
+	if board == null or _signed_at >= 0.0 or _since_tip < SIGN_TIME \
+			or not is_instance_valid(puddle) or puddle.is_queued_for_deletion():
+		return false
+	if puddle.is_marked():
+		_signed_at = _since_tip
+		return false
+	if board.is_done and not _misses_sign:
+		_misses_sign = true
+		Speech.say(cleaner, Texts.pick("SIGN_MISSING"), 2.4)
+	return not board.is_done
+
+
+## Eerst het bord halen waar het staat, dan naar de rand van de plas.
+func _bring_sign(delta: float) -> void:
+	if board.carrier != cleaner:
+		if _go(board.global_position, 1.0, delta):
+			board.pick_up(cleaner)
+			_chore_time = 0.0
+			_still_time = 0.0
+		return
+	var middle := puddle.center()
+	if not _go(middle, puddle.radius + 0.5 if _sees(middle) else puddle.radius * 0.65, delta):
+		return
+	var offset := _flat(cleaner.global_position - middle).limit_length(puddle.radius * 0.8)
+	_look_at(middle)
+	cleaner.look.play(CharacterLook.Action.INTERACT)
+	board.put_down(middle + offset, cleaner.global_position)
+	_signed_at = _since_tip
+	Speech.say(cleaner, Texts.pick("SIGN_PLACED"), 2.6)
 
 
 func _sees(point: Vector3) -> bool:
@@ -337,6 +409,87 @@ func _complain() -> void:
 	Speech.say(cleaner, Texts.pick(complaint), 3.2)
 
 
+# --- Meenemen en uitgieten ---
+
+## Trekt de schoonmaker hem nu achter zich aan?
+func is_pulled() -> bool:
+	return _is_pulled
+
+
+## Zie TakeBucket.
+func take(actor: Node3D) -> void:
+	state = State.CARRIED
+	holder = actor
+	_carried_time = 0.0
+	_sabotage.is_done = true # omstoten kan pas weer als hij opnieuw gevuld is
+	Items.of(actor).add(ITEM)
+	_free_from_floor()
+	_bucket.add_to_group(Cutaway.CARRIED_GROUP)
+	_bucket.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	Sfx.play(self, &"clang", global_position, -14.0, 1.3)
+
+
+## Zie PourSuds.
+func pour_out(actor: Node3D) -> void:
+	Items.of(actor).remove(ITEM)
+	holder = null
+	_bucket.remove_from_group(Cutaway.CARRIED_GROUP)
+	var ahead := _flat(-actor.global_basis.z).normalized()
+	var place := _flat(actor.global_position) + ahead * 0.6
+	_bucket.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	_bucket.global_transform = Transform3D(Basis(Vector3.UP, atan2(-ahead.x, -ahead.z)), place + Vector3.UP * _home.y)
+	_bucket.reset_physics_interpolation()
+	_tip(ahead)
+
+
+func _hang_from_hand() -> void:
+	if not is_instance_valid(holder) or not holder is Consultant:
+		return
+	var look := (holder as Consultant).look
+	var hand := holder.global_transform.affine_inverse() * look.bone_position("Middle1.R")
+	var place := holder.get_global_transform_interpolated()
+	_bucket.global_transform = Transform3D(Basis(Vector3.UP, place.basis.get_euler().y + PI / 2.0),
+			place * (hand + Vector3.RIGHT * ASIDE) + Vector3.DOWN * HANG)
+
+
+## Pas na een tijdje mist hij hem.
+func _miss_bucket(delta: float) -> void:
+	if state != State.CARRIED:
+		return
+	var before := _carried_time
+	_carried_time += delta
+	if before < 6.0 and _carried_time >= 6.0 and _is_calm():
+		Speech.say(cleaner, Texts.one("BUCKET_FETCH"), 2.2)
+
+
+## De schoonmaker is er niet meer. Zodra het sop weg is en de speler niet kijkt,
+## staat er toch weer een volle emmer: het contract loopt door.
+func _replace_unseen() -> void:
+	if state != State.TIPPED or _since_tip < REPLACE_TIME or is_instance_valid(puddle):
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var here := OfficeRoom.at(get_tree(), player.global_position)
+	if here == OfficeRoom.at(get_tree(), _bucket.global_position) or here == OfficeRoom.at(get_tree(), _home):
+		return
+	if _tween != null:
+		_tween.kill()
+	_bucket.global_transform = Transform3D(Basis.IDENTITY, _home)
+	_bucket.reset_physics_interpolation()
+	_mop.transform = _mop_rest
+	_suds.scale = Vector3.ONE
+	_suds.visible = true
+	_become_full()
+
+
+func _become_full() -> void:
+	state = State.FULL
+	_sabotage.restore()
+	if board != null:
+		board.return_home()
+
+
 # --- Omstoten, rechtzetten en vullen ---
 
 func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
@@ -347,6 +500,9 @@ func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 
 func _tip(direction: Vector3) -> void:
 	state = State.TIPPED
+	has_spilled = true
+	_signed_at = -1.0
+	_misses_sign = false
 	_since_tip = 0.0
 	_has_complained = false
 	_suds.visible = false
@@ -369,6 +525,8 @@ func _tip(direction: Vector3) -> void:
 	_tween.parallel().tween_property(_mop, "basis", _aim(mop_way), 0.3)
 
 	puddle = SudsPuddle.pour(_bucket.get_parent(), _bucket.global_position + direction * 0.25, direction)
+	if board != null:
+		puddle.lifetime = SIGN_LIFETIME
 	if _has_cleaner():
 		puddle.immune = [cleaner]
 	_drops.global_basis = Basis.looking_at(direction)
@@ -377,6 +535,8 @@ func _tip(direction: Vector3) -> void:
 
 func _lift() -> void:
 	state = State.EMPTY
+	if board != null and not board.is_at_home():
+		board.pick_up(cleaner)
 	Sfx.play(self, &"clang", global_position, -10.0, 1.2)
 	var place := _flat(_bucket.global_position) + Vector3.UP * _home.y
 	var ahead := _flat(_bucket.global_basis.z)
@@ -397,8 +557,7 @@ func _fill(delta: float) -> void:
 	var part := clampf(_work / FILL_TIME, 0.05, 1.0)
 	_suds.scale = Vector3(1.0, part, 1.0)
 	if part >= 1.0:
-		state = State.FULL
-		_sabotage.restore()
+		_become_full()
 		Speech.say(cleaner, Texts.pick("BUCKET_FILLED"), 2.2)
 
 

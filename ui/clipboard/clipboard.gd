@@ -43,6 +43,8 @@ func _ready() -> void:
 		(_tabs[i] as Button).pressed.connect(show_tab.bind(i))
 	_place(0.0)
 	_board.visible = false
+	# Pas na de opdracht zelf, die op hetzelfde signaal bijwerkt.
+	Events.person_died.connect(_refresh_dossier.unbind(2), CONNECT_DEFERRED)
 
 
 func _input(event: InputEvent) -> void:
@@ -147,6 +149,21 @@ func _fill_dossier() -> void:
 		_dossier_page.call("show_dossier", dossier)
 	if is_ready and _dossier_page is DossierPage:
 		(_dossier_page as DossierPage).set_closed(is_closed)
+
+
+## Er is iemand dood terwijl het dossier voor ligt. Het blad blijft liggen, zodat
+## je het stempel ziet; openen toont daarna gewoon het volgende.
+func _refresh_dossier() -> void:
+	if not is_open or tab != Tab.DOSSIER:
+		return
+	var assignment := get_tree().get_first_node_in_group("assignment") as Assignment
+	if assignment == null:
+		return
+	var chosen := _dossier_index
+	if chosen < 0:
+		_dossier_index = assignment.dossiers.find(_shown_dossier)
+	_fill_dossier()
+	_dossier_index = chosen
 
 
 ## Bladert door de dossiers, rond.

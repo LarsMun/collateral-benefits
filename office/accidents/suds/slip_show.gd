@@ -1,7 +1,8 @@
 class_name SlipShow
 extends Node3D
 ## Het vertoon als iemand uitglijdt: rondtollen op de rug, sterretjes, opstaan en
-## een vuist naar de vloer. Wie hij glijdend raakt, gaat ook om. Nooit dodelijk.
+## een vuist naar de vloer. Wie hij glijdend raakt, gaat ook om. Alleen dodelijk
+## voor wie rende: die staat niet meer op.
 ## Bij wie doodgaat of door iets anders wordt overgenomen, houdt het direct op.
 
 const WHISTLE := preload("res://office/accidents/suds/whistle.wav")
@@ -15,10 +16,12 @@ const SETTLE_TIME := 0.4
 ## Ruimte die een liggend lichaam voor en achter zich nodig heeft.
 const LYING_REACH := 1.0
 const STARS := 5
+const CAUSE := &"suds"
 
 var _person: Person
 var _blame: Vector3
 var _was_hit: bool = false
+var _is_fatal: bool = false
 var _time: float = 0.0
 var _spin: float = 1.0
 var _settle_left: float = -1.0
@@ -31,12 +34,13 @@ static var _star_mesh: ArrayMesh
 
 
 ## `blame` is de plek waar hij straks kwaad naar kijkt.
-static func start(person: Person, blame: Vector3, was_hit: bool = false) -> SlipShow:
+static func start(person: Person, blame: Vector3, was_hit: bool = false, is_fatal: bool = false) -> SlipShow:
 	var show := SlipShow.new()
 	show.name = "SlipShow"
 	show._person = person
 	show._blame = blame
 	show._was_hit = was_hit
+	show._is_fatal = is_fatal
 	person.add_child(show)
 	return show
 
@@ -66,6 +70,9 @@ func _physics_process(delta: float) -> void:
 	if _fist_left >= 0.0:
 		_shake_fist(delta)
 		return
+	if _is_fatal and not _person.is_slipping() and not _person.controller is Accident:
+		_land_badly()
+		return
 	if _person.look.action != CharacterLook.Action.SLIP:
 		_get_angry()
 		return
@@ -85,6 +92,16 @@ func _process(_delta: float) -> void:
 
 
 # --- Glijden ---
+
+## Uitgegleden met volle vaart: zijn hoofd komt als eerste aan.
+func _land_badly() -> void:
+	var head := _person.look.bone_position("Head")
+	Sfx.play(_person, &"impact", head, 0.0)
+	get_tree().call_group("camera_rig", "shake", 0.12)
+	_person.health.take_damage(INF, CAUSE)
+	_person.look.go_limp(_person.velocity * 0.4, head)
+	queue_free()
+
 
 ## Tolt rond en komt zo tot stilstand dat hij niet in een muur ligt.
 func _turn(delta: float) -> void:

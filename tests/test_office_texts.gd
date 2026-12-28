@@ -52,12 +52,13 @@ func test_ruimtes_en_sabotages_zijn_codes() -> void:
 		if not sabotage is StashBody:
 			check(Texts.has(sabotage.label), "sabotage %s" % sabotage.label)
 	for name: String in ACCIDENTS:
+		var before := Node.get_orphan_node_ids()
 		var scene := (load("res://office/accidents/%s.tscn" % name) as PackedScene).instantiate()
 		var found := scene.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is Sabotage)
 		check(not found.is_empty(), "%s heeft een sabotage" % name)
 		for sabotage: Sabotage in found:
 			check(Texts.has(sabotage.label), "%s: %s" % [name, sabotage.label])
-		scene.free()
+		free_unused(scene, before)
 
 
 func test_plaatjes_volgen_de_taal() -> void:

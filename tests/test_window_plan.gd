@@ -84,6 +84,7 @@ func test_vast_raam_dan_waait_hij_alleen_uit() -> void:
 	await steps(3)
 	var knob := await _warm_someone()
 	var trip := knob.guest
+	var trip_id := trip.get_instance_id()
 	var person := trip.person
 	check(person.is_seated, "hij puft op zijn stoel")
 	check_equal(_fans(person), 1, "en wappert")
@@ -93,7 +94,7 @@ func test_vast_raam_dan_waait_hij_alleen_uit() -> void:
 	check_equal(aired[0] if not aired.is_empty() else null, person, "de goede persoon")
 	check(not knob.is_open(), "de knop is vanzelf gezakt")
 	check(knob.can_perform(), "en kan opnieuw")
-	check(await until(func() -> bool: return not is_instance_valid(trip), 20.0), "en gaat weer")
+	check(await until(func() -> bool: return not is_instance_id_valid(trip_id), 20.0), "en gaat weer")
 	check(not person.health.is_dead, "leeft nog")
 	check_equal(_fans(person), 0, "papier is weg")
 	check(await until(func() -> bool: return person.controller == Routine.of(person), 5.0), "dagritme loopt weer")

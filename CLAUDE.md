@@ -102,3 +102,14 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - `Fight.drawn()` is wat hij in zijn hand heeft; `weapon` kan ook in zijn jas zitten (`is_hidden`). Een zichtbaar mes telt voor Watcher als overtreding.
 - **FloorMap** tekent uit botsvormen; een nieuwe muur of kast staat er dus vanzelf op.
 - Vlakken van verschillend materiaal nooit precies op elkaar leggen, dat flikkert: 3 tot 5 mm verschil is genoeg.
+
+## Puzzels: gedeelde onderdelen
+- Alle zeven ongevallen hebben een plan van drie stappen. `PatchPanel.noted` (serverruimte) kiest het slachtoffer bij computer, kopieerapparaat en taart.
+- `TakeSupply` (`office/furniture/take_supply.gd`): voorwerp pakken dat vanzelf terugkomt als de speler weg is.
+- Wat de speler zichtbaar draagt, hoort in de groep `Cutaway.CARRIED_GROUP`, anders wordt het doorschijnend.
+- `SudsPuddle`: rennen zonder bord is dodelijk, met hooguit één dode per plas.
+
+## Testrunner
+- Een test faalt ook op een foutmelding van de engine, als hij niets controleert, of als hij losse nodes achterlaat. Bewust losse, gedeelde nodes krijgen `set_meta(&"shared", true)`.
+- Laad je een scène zonder hem in het spel te zetten, ruim hem dan op met `free_unused(scene, before)`.
+- Vergelijk het aantal geslaagde tests altijd met het aantal functies `test_`.

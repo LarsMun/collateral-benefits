@@ -24,6 +24,8 @@ const HANGING := 2.2
 ## Zelfde laag als de bovenkanten in het omhulsel: licht van buiten slaat die over.
 const CAP_LAYERS := 2
 const CHECK_TIME := 0.1
+## Wat de speler zelf draagt, staat nooit in de weg.
+const CARRIED_GROUP := &"in_hand"
 ## Zo lang blijft iets nog weg als het niet meer in de weg staat.
 const HOLD_TIME := 0.4
 ## Losse onderdelen van één voorwerp vervagen samen, tot deze maat.
@@ -133,6 +135,9 @@ func _check(shown: Array[bool], player: Vector3) -> void:
 			_measure(blocker)
 			_find_hidden_rooms(blocker)
 		var goal := 0.0
+		if blocker.parts[0].owner != null and blocker.parts[0].owner.is_in_group(CARRIED_GROUP):
+			blocker.goal = 0.0
+			continue
 		# Meubels in een zichtbare ruimte blijven staan, ook voor een andere ruimte.
 		var stays := blocker.home >= 0 and shown[blocker.home]
 		for i in shown.size():

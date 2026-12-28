@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://office/accidents/cake/cake_accident.gd" id="1"]
 [ext_resource type="Script" path="res://office/accidents/cake/cake_domino.gd" id="2"]
-[ext_resource type="Script" path="res://core/sabotage.gd" id="3"]
+[ext_resource type="Script" path="res://office/accidents/cake/cake_sabotage.gd" id="3"]
 [ext_resource type="AudioStream" path="res://office/accidents/cake/fizz.wav" id="4"]
 [ext_resource type="Material" path="res://office/furniture/materials/frosting.tres" id="5"]
 [ext_resource type="Material" path="res://office/furniture/materials/cake_brown.tres" id="6"]

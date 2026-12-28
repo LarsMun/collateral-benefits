@@ -120,6 +120,31 @@ func test_dood_na_de_doelwitten_is_alsnog_mislukt() -> void:
 	check_equal(Career.money, 0, "geen geld")
 
 
+func test_open_dossier_loopt_mee() -> void:
+	await _start(3)
+	var clipboard: Clipboard = _level.get_node("Clipboard")
+	clipboard.open()
+	await steps(2)
+	var line := clipboard.get_node("Board/Pages/Dossier/Empty") as Label
+	var before := line.text
+	_kill(_round.assignment.targets[0].person)
+	await steps(3)
+	check(line.text != before, "aantal telt meteen af: %s" % line.text)
+	check_equal(line.text, Texts.one("CLIPBOARD_EVERYONE", {"count": _round.assignment.remaining()}), "klopt")
+	await _start(2)
+	clipboard = _level.get_node("Clipboard")
+	clipboard.open()
+	await steps(2)
+	var shown: Dossier = clipboard._shown_dossier
+	_kill(shown.target.person)
+	await steps(3)
+	check_equal(clipboard._shown_dossier, shown, "het blad blijft liggen")
+	check_equal((clipboard._dossier_page as DossierPage)._stamp_text.text, Texts.one("END_STAMP_CLOSED"), "met stempel")
+	clipboard.close()
+	clipboard.open()
+	check(clipboard._shown_dossier != shown, "daarna het volgende")
+
+
 func test_klembord_bladert() -> void:
 	await _start(2)
 	var clipboard: Clipboard = _level.get_node("Clipboard")

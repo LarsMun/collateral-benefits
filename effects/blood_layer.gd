@@ -27,6 +27,9 @@ static var _print_mesh: Mesh
 var _drops: Array[Drop] = []
 var _air: MultiMesh
 var _splats: Array[MultiMesh] = []
+## Waar elke vlek en afdruk ligt; INF is weggedweild. Zelf bijgehouden, want
+## teruglezen uit een MultiMesh kan niet op elke renderer.
+var _places: Dictionary[MultiMesh, PackedVector3Array] = {}
 var _splat_count: int = 0
 var _prints: MultiMesh
 var _print_count: int = 0
@@ -58,6 +61,11 @@ func _ready() -> void:
 	for mesh in _shapes:
 		_splats.append(_add_multimesh(mesh, MAX_SPLATS / SHAPES))
 	_prints = _add_multimesh(_print_mesh, MAX_PRINTS, true)
+	for shapes: MultiMesh in _splats + ([_prints] as Array[MultiMesh]):
+		var places := PackedVector3Array()
+		places.resize(shapes.instance_count)
+		places.fill(Vector3.INF)
+		_places[shapes] = places
 
 
 func spray(at: Vector3, direction: Vector3, amount: float) -> int:
@@ -92,6 +100,7 @@ func splat(at: Vector3, normal: Vector3, radius: float, wall: Node = null) -> vo
 		_splat_count += 1
 		shape.visible_instance_count = mini(ceili(_splat_count / float(SHAPES)), shape.instance_count)
 		shape.set_instance_transform(index / SHAPES, place)
+		_places[shape][index / SHAPES] = place.origin
 		Stain.leave(self, at, radius if radius > STAIN_SIZE else STAIN_SIZE)
 		return
 	var visual := MeshInstance3D.new()
@@ -111,11 +120,20 @@ func splat(at: Vector3, normal: Vector3, radius: float, wall: Node = null) -> vo
 
 ## Opgedweild: vlekken op vloer en meubels en voetstappen rond `center` zijn weg.
 func wipe(center: Vector3, radius: float) -> void:
-	for shapes: MultiMesh in _splats + ([_prints] as Array[MultiMesh]):
-		for i in maxi(shapes.visible_instance_count, 0):
-			var place := shapes.get_instance_transform(i)
-			if place.origin.distance_to(center) <= radius:
-				shapes.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), place.origin))
+	for shapes in _places:
+		for i in _places[shapes].size():
+			if _places[shapes][i].distance_to(center) <= radius:
+				shapes.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), _places[shapes][i]))
+				_places[shapes][i] = Vector3.INF
+
+
+## Hoeveel vlekken en afdrukken er rond `center` op de vloer liggen.
+func count_near(center: Vector3, radius: float) -> int:
+	var result := 0
+	for places: PackedVector3Array in _places.values():
+		for place in places:
+			result += int(place.distance_to(center) <= radius)
+	return result
 
 
 ## Voetafdruk; `strength` loopt af van 1 naar 0.
@@ -124,6 +142,7 @@ func footprint(at: Vector3, angle: float, left: bool, strength: float) -> void:
 	_print_count += 1
 	_prints.visible_instance_count = mini(_print_count, MAX_PRINTS)
 	var frame := Basis(Vector3.UP, angle).scaled_local(Vector3(-1.0 if left else 1.0, 1.0, 1.0))
+	_places[_prints][index] = at
 	_prints.set_instance_transform(index, Transform3D(frame, at + Vector3.UP * randf_range(0.008, 0.014)))
 	_prints.set_instance_color(index, Color(Gore.BLOOD, 0.9 * strength))
 

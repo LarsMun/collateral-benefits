@@ -385,10 +385,9 @@ func test_dweilen_haalt_het_bloed_echt_weg() -> void:
 	Gore.pool(stage, Vector3(5, 0, 0), 0.4, 0)
 	Gore.spray(stage, Vector3(0, 1, 0), Vector3.FORWARD, 1.0)
 	await steps(120)
+	var layer := BloodLayer.of(stage)
+	check(layer.count_near(Vector3.ZERO, 4.0) > 0, "er liggen spatten")
 	Gore.wipe(get_tree(), Vector3.ZERO, 4.0)
 	await steps(2)
 	check_equal(get_tree().get_nodes_in_group("blood_pools").size(), 1, "alleen de plas verderop ligt er nog")
-	for shapes: MultiMesh in BloodLayer.of(stage)._splats:
-		for i in maxi(shapes.visible_instance_count, 0):
-			var place := shapes.get_instance_transform(i)
-			check(place.origin.length() > 4.0 or place.basis.get_scale().length() < 0.001, "spat weg")
+	check_equal(layer.count_near(Vector3.ZERO, 4.0), 0, "spatten weg")

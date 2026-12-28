@@ -220,6 +220,7 @@ static func _source(model: StringName) -> Dictionary:
 	skeleton.reset_bone_poses()
 	scene.free()
 	_keeper.skeletons.append(skeleton)
+	skeleton.set_meta(&"shared", true) # hoort los te blijven
 
 	_sources[model] = {
 		"skeleton": skeleton,

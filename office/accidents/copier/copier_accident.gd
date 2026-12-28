@@ -9,6 +9,8 @@ extends Accident
 const FOOTPRINT := Rect2(-1.3, -0.5, 2.62, 1.1)
 const SLIP_REACH := 1.0
 const SPOT_DISTANCE := 2.5
+## Wie op zijn afdruk wacht mag iets verder staan, als iemand in de weg staat.
+const WAITING_DISTANCE := 1.4
 const STANDING_HIPS := Vector3(0, 0.9, 0.03)
 ## Ondersteboven in de klep, benen iets naar voren.
 const DIVE_TILT := -166.0
@@ -49,6 +51,10 @@ var _depth: float = 0.0
 var _print: CopyPrint
 var _is_live: bool = false
 var _next_spark: float = 0.0
+## Voor wie de plek nu bezet is (zie PrintOrder), of null. Een ander valt dan
+## niets te verwijten, en overkomt dus ook niets.
+var _reserved_for: Person
+var _spared: int = -1
 
 @onready var machine: CopierMachine = $Machine
 @onready var output: CopierOutput = $Output
@@ -106,8 +112,42 @@ func _physics_process(delta: float) -> void:
 		_wait_for_user(delta)
 
 
+## Houdt de kopieerplek vast voor wie zijn afdruk komt halen.
+func reserve(person: Person) -> void:
+	_reserved_for = person
+	if spot == null:
+		spot = _find_spot()
+	if spot:
+		spot.claim(person)
+
+
+func unreserve() -> void:
+	if spot and is_instance_valid(_reserved_for) and _reserved_for != _caught:
+		spot.release(_reserved_for)
+	_reserved_for = null
+	if _spared >= 0:
+		_near_misses_left = _spared
+		_spared = -1
+
+
+## Is er iemand anders mee bezig, of ernaar onderweg?
+func is_in_use() -> bool:
+	if spot == null:
+		spot = _find_spot()
+	return phase != Phase.ARMED or _caught != null or spot == null or not spot.is_free()
+
+
+## Zijn papier loopt vast en hij reikt erin. Dit is meteen de waarschuwing, dus
+## hierna gaat het niet nog eens nét goed.
+func jam_for(person: Person) -> void:
+	if _spared < 0:
+		_spared = _near_misses_left
+	_near_misses_left = 0
+	trigger(person)
+
+
 func _wait_for_user(delta: float) -> void:
-	if _caught != null:
+	if _caught != null or _reserved_for != null:
 		return
 	if machine.hunger > 0.0:
 		machine.calm() # hij liep op tijd weg
@@ -123,8 +163,12 @@ func _wait_for_user(delta: float) -> void:
 
 # --- Verloop van het ongeval ---
 
-func _on_buildup(_victim: Node3D) -> void:
+func _on_buildup(victim: Node3D) -> void:
 	_hunger_time = 0.0
+	if victim == _reserved_for:
+		_popup.say(Texts.pick("COPIER_PRINT_JAM"), buildup_time + 0.4)
+		Speech.say(_reserved_for, Texts.pick("PRINT_JAM_LINE"))
+		return
 	var warnings := Texts.all("COPIER_HUNGRY")
 	_popup.say(warnings[_warning % warnings.size()], buildup_time + 0.4)
 	_warning += 1
@@ -216,6 +260,10 @@ func _on_strike(victims: Array[Node3D]) -> void:
 
 ## Iemand staat te kopiëren, dus niet onderweg en niet ernaast.
 func _in_reach(victim: Node3D) -> bool:
+	if victim != null and victim == _reserved_for:
+		var person := _reserved_for
+		return not person.is_walking and not person.is_slipping() \
+				and Reach.flat_distance(person.global_position, spot.global_position) < WAITING_DISTANCE
 	return victim != null and victim == _user()
 
 

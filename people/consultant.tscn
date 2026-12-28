@@ -32,7 +32,7 @@ script = ExtResource("2")
 [node name="Footsteps" type="Node" parent="."]
 script = ExtResource("4")
 stride = 1.2
-volume_db = -14.0
+volume_db = -21.0
 
 [node name="Pencil" type="Node" parent="."]
 script = ExtResource("5")

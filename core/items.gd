@@ -9,6 +9,11 @@ signal changed
 const NAMES: Dictionary[StringName, String] = {
 	&"wrench": "ITEM_WRENCH",
 	&"gas_spring": "ITEM_GAS_SPRING",
+	&"panel_key": "ITEM_PANEL_KEY",
+	&"descaler": "ITEM_DESCALER",
+	&"rat_poison": "ITEM_RAT_POISON",
+	&"suds_bucket": "ITEM_SUDS_BUCKET",
+	&"coffee_cup": "ITEM_COFFEE_CUP",
 }
 
 var held: Array[StringName] = []

@@ -31,6 +31,12 @@ var _stack := Node3D.new()
 var _sheet_mesh := PlaneMesh.new()
 
 
+# Niet pas in setup: dat gebeurt alleen als er echt iemand gekopieerd wordt.
+func _ready() -> void:
+	_stack.position = STACK
+	add_child(_stack)
+
+
 func setup(machine: CopierMachine, portrait: CopyPrint) -> void:
 	_machine = machine
 	_sheet_material.shader = preload("res://office/accidents/copier/copy_sheet.gdshader")
@@ -41,8 +47,6 @@ func setup(machine: CopierMachine, portrait: CopyPrint) -> void:
 	_flat_material.set_shader_parameter("len", CopyPrint.HEIGHT)
 	_sheet_mesh.size = SHEET_SIZE
 	_sheet_mesh.material = _sheet_material
-	_stack.position = STACK
-	add_child(_stack)
 
 
 func eject_copy() -> void:

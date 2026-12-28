@@ -4,7 +4,7 @@ extends Accident
 ## de eerstvolgende; ontkalkte koffie is voor iedereen, tot de automaat leeg is.
 ## Dit ongeval is de automaat zelf en slaat nooit toe: per slachtoffer loopt er
 ## een CoffeeDose mee. Zet hem als kind in een CoffeeMachine, bij een COFFEE-Spot.
-
+## Een klaargezet kopje is ook mee te nemen naar iemands bureau, zie DeskCup.
 
 const DOSE := preload("res://office/accidents/coffee/coffee_dose.tscn")
 const GURGLE := preload("res://office/accidents/coffee/gurgle.wav")
@@ -18,6 +18,8 @@ const SPOT_REACH := 2.5
 @export var delay_range := Vector2(4.0, 8.0)
 
 var spot: Spot
+## Staat het klepje van het reservoir open? Zie CoffeeFault.
+var is_flap_open: bool = false
 
 var _dose: CoffeeDose
 ## Iedereen die al iets binnen heeft; die krijgt niet nog een kopje.
@@ -30,8 +32,10 @@ var _can_rest: Transform3D
 var _can_tween: Tween
 var _machine: Node3D
 var _machine_rest: Vector3
+var _flap := Node3D.new()
 
 @onready var cup: Accident = $Cup
+@onready var _cup_sabotage: Sabotage = $CupSabotage
 @onready var _can: Node3D = $Can
 @onready var _gift: Node3D = $Gift
 @onready var _popup: AiPopup = $Popup
@@ -44,6 +48,8 @@ func _ready() -> void:
 	_machine = get_parent().get_node_or_null("Machine")
 	if _machine != null:
 		_machine_rest = _machine.position
+	_can.visible = false
+	_build_flap()
 	CoffeeClips.library(&"men")
 	CoffeeClips.library(&"women")
 
@@ -51,6 +57,7 @@ func _ready() -> void:
 func arm() -> void:
 	super()
 	if phase == Phase.ARMED:
+		open_flap()
 		_pour_can(true)
 
 
@@ -58,6 +65,35 @@ func disarm() -> void:
 	super()
 	if phase == Phase.IDLE:
 		_pour_can(false)
+
+
+## Blijft daarna openstaan. Dichtdoen staat niet in de opdracht.
+func open_flap() -> void:
+	if is_flap_open:
+		return
+	is_flap_open = true
+	Sfx.play(self, &"rattle", global_position + Vector3.UP * 2.0, -10.0, 1.3)
+	var tween := create_tween()
+	tween.tween_property(_flap, "rotation:x", -1.65, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Pakt het klaargezette kopje weg bij de automaat. Er kan daarna een nieuw komen.
+func take_cup() -> void:
+	_renew_cup()
+	_use_portion()
+
+
+## Iemand drinkt een kopje dat niet bij de automaat staat. Geeft het verloop terug.
+func serve_elsewhere(drinker: Person) -> CoffeeDose:
+	var dose := _make_dose(CUP_COLOR)
+	dose.swallowed.connect(func(person: Person) -> void: _served.append(person))
+	dose.arm()
+	dose.trigger(drinker)
+	return dose
+
+
+func has_served(person: Person) -> bool:
+	return _served.has(person)
 
 
 ## Wie nu ergens rondloopt met de koffie in zijn maag.
@@ -113,12 +149,8 @@ func _source_of(dose: CoffeeDose) -> Accident:
 
 
 func _serve(drinker: Person, source: Accident, color: Color) -> void:
-	_dose = DOSE.instantiate()
-	_dose.cause = cause
-	_dose.color = color
-	_dose.delay = randf_range(delay_range.x, delay_range.y)
+	_dose = _make_dose(color)
 	_dose.spot = spot
-	add_child(_dose)
 	_dose.swallowed.connect(_on_swallowed.bind(source))
 	if source == cup:
 		_say(Texts.one("COFFEE_CUP"), 3.0)
@@ -132,16 +164,41 @@ func _serve(drinker: Person, source: Accident, color: Color) -> void:
 	_dose.trigger(drinker)
 
 
+func _make_dose(color: Color) -> CoffeeDose:
+	var dose: CoffeeDose = DOSE.instantiate()
+	dose.cause = cause
+	dose.color = color
+	dose.delay = randf_range(delay_range.x, delay_range.y)
+	add_child(dose)
+	return dose
+
+
 func _on_swallowed(person: Person, source: Accident) -> void:
 	_served.append(person)
-	if source == self:
-		portions -= 1
-		if portions > 0:
-			_say(Texts.one("COFFEE_SIP"), 2.5)
-			return
-		_say(Texts.one("COFFEE_EMPTY"), 6.0)
-		Sfx.play(self, &"denied", global_position + Vector3.UP * 1.4, -8.0)
-	source._set_phase(Phase.DONE)
+	if source == cup:
+		cup._set_phase(Phase.DONE)
+		if phase == Phase.ARMED:
+			_renew_cup()
+	_use_portion()
+
+
+## Elk kopje uit een ontkalkte automaat gaat van de voorraad af.
+func _use_portion() -> void:
+	if phase != Phase.ARMED:
+		return
+	portions -= 1
+	if portions > 0:
+		_say(Texts.one("COFFEE_SIP"), 2.5)
+		return
+	_say(Texts.one("COFFEE_EMPTY"), 6.0)
+	Sfx.play(self, &"denied", global_position + Vector3.UP * 1.4, -8.0)
+	_set_phase(Phase.DONE)
+
+
+## Het vorige kopje is weg; er mag weer een nieuw staan.
+func _renew_cup() -> void:
+	cup._set_phase(Phase.IDLE)
+	_cup_sabotage.is_done = false
 
 
 # --- Wat de speler ziet ---
@@ -168,8 +225,25 @@ func _show_state(delta: float) -> void:
 		CoffeeDose.play_at(self, GURGLE, global_position + Vector3.UP * 1.4, -3.0 if tasting else -12.0)
 
 
-## De jerrycan gaat ondersteboven op het bonenreservoir, of terug op zijn plek.
+## Het klepje op het bonenreservoir, met een donker gat eronder.
+func _build_flap() -> void:
+	_flap.position = Vector3(-0.12, 2.137, -0.18)
+	add_child(_flap)
+	var lid := FurnitureBuilder.new()
+	lid.box("accent_mustard", Vector3(0.32, 0.022, 0.31), Vector3(0, 0.012, 0.155), 0.006)
+	lid.box("chrome", Vector3(0.1, 0.02, 0.03), Vector3(0, 0.032, 0.28), 0.005)
+	lid.cylinder("chrome", 0.012, 0.24, Vector3(0.12, 0.0, 0), 0.002, 8, Vector3(0, 0, 90))
+	var hole := FurnitureBuilder.new()
+	hole.cylinder("server_dark", 0.15, 0.05, Vector3(-0.12, 2.083, -0.04), 0.004, 18)
+	for part: Array in [[lid, _flap], [hole, self]]:
+		var visual := MeshInstance3D.new()
+		visual.mesh = part[0].build()
+		part[1].add_child(visual)
+
+
+## De jerrycan gaat ondersteboven op het bonenreservoir, of is weer weg.
 func _pour_can(on: bool) -> void:
+	_can.visible = on
 	var goal := Transform3D(Basis.from_euler(Vector3(0, 0.25, PI - 0.12)), Vector3(-0.1, 2.5, -0.04)) \
 			if on else _can_rest
 	if _can_tween:

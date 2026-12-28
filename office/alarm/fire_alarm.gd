@@ -14,7 +14,8 @@ const RING_SECONDS := 45.0
 const OUT_OF_ORDER_SECONDS := 90.0
 ## Hoger dan een samenloop: van brand wijkt men af, van een collega niet.
 const PRIORITY := 7
-const WALK_SPEED := 2.4
+## Rennen, voor iedereen: harder dan SudsPuddle.RUN_PACE, ook met de spreiding.
+const WALK_SPEED := 2.7
 const BLINK_SECONDS := 0.9
 const LOUD_SECONDS := 9.0
 ## Plekken tegen een gangmuur, met de voorkant de gang in.

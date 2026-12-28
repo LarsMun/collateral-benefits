@@ -12,6 +12,8 @@
 [ext_resource type="Material" path="res://office/furniture/materials/accent_mustard.tres" id="10"]
 [ext_resource type="Material" path="res://office/furniture/materials/server_dark.tres" id="11"]
 
+[ext_resource type="Script" path="res://office/accidents/copier/print_order.gd" id="12"]
+
 [sub_resource type="BoxShape3D" id="cable_shape"]
 size = Vector3(3.4, 0.5, 2.0)
 
@@ -88,6 +90,13 @@ script = ExtResource("2")
 label = "ACTION_COPIER"
 work_time = 2.0
 accident = NodePath("..")
+needs = Array[StringName]([&"panel_key"])
+
+[node name="PrintOrder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0.5)
+script = ExtResource("12")
+label = "ACTION_PRINT"
+work_time = 0.8
 
 [node name="Cable" type="Area3D" parent="."]
 script = ExtResource("3")

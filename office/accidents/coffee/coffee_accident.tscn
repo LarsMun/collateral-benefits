@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://office/accidents/coffee/coffee_accident.gd" id="1"]
 [ext_resource type="Script" path="res://core/accident.gd" id="2"]
-[ext_resource type="Script" path="res://core/sabotage.gd" id="3"]
 [ext_resource type="Script" path="res://office/accidents/computer/ai_popup.gd" id="4"]
 [ext_resource type="ArrayMesh" path="res://office/furniture/meshes/coffee_cup.res" id="5"]
 [ext_resource type="Material" path="res://office/furniture/materials/accent_teal.tres" id="6"]
 [ext_resource type="Material" path="res://office/furniture/materials/accent_mustard.tres" id="7"]
 [ext_resource type="Material" path="res://office/furniture/materials/paper.tres" id="8"]
+[ext_resource type="Script" path="res://office/accidents/coffee/coffee_sabotage.gd" id="9"]
+[ext_resource type="Script" path="res://office/accidents/coffee/cup_sabotage.gd" id="10"]
 
 [sub_resource type="Gradient" id="puff_shape"]
 offsets = PackedFloat32Array(0, 0.4, 1)
@@ -94,14 +95,14 @@ cause = &"coffee"
 
 [node name="CupSabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.95, 0.2)
-script = ExtResource("3")
+script = ExtResource("10")
 label = "ACTION_COFFEE_CUP"
 work_time = 0.9
 accident = NodePath("../Cup")
 
 [node name="DescaleSabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.05, 0.12)
-script = ExtResource("3")
+script = ExtResource("9")
 label = "ACTION_COFFEE_DESCALE"
 work_time = 2.4
 accident = NodePath("..")

@@ -315,10 +315,12 @@ func test_verlies_van_zicht_eindigt_met_alarm_cleared() -> void:
 # --- Op de verdieping ---
 
 func _load_office() -> void:
+	var before := Node.get_orphan_node_ids()
 	var level: Node3D = FLOOR.instantiate()
+	before.append(level.get_instance_id())
 	level.set_script(null)
-	level.get_node("Player").free()
-	level.get_node("CameraRig").free()
+	free_unused(level.get_node("Player"), before)
+	free_unused(level.get_node("CameraRig"), before)
 	stage.add_child(level)
 	var region: NavigationRegion3D = level.get_node("Navigation")
 	check(await until(func() -> bool:

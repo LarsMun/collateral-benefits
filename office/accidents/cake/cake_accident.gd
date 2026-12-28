@@ -17,6 +17,8 @@ const BURP := preload("res://office/accidents/cake/burp.wav")
 
 var _eaters: Array[Person] = []
 var _order: Array[Person] = []
+## Wie als enige de eerste hap nam, zoals een jarige. Die valt ook als eerste.
+var _first: Person
 var _weird: float = 0.0
 var _weird_goal: float = 0.0
 var _time: float = 0.0
@@ -51,6 +53,8 @@ func on_bite(eaters: Array[Person]) -> void:
 	if phase != Phase.ARMED:
 		return
 	_eaters = eaters.duplicate()
+	if eaters.size() == 1:
+		_first = eaters[0]
 	var living := _living_eaters()
 	if not living.is_empty():
 		trigger(living[0])
@@ -145,7 +149,11 @@ func _on_strike(_victims: Array[Node3D]) -> void:
 func _domino_order(guests: Array[Person]) -> Array[Person]:
 	var middle := cake.global_position
 	var last := guests[0]
+	if last == _first and guests.size() > 1:
+		last = guests[1]
 	for person in guests:
+		if person == _first:
+			continue
 		if _flat(person.global_position - middle - _front() * 1.5) < _flat(last.global_position - middle - _front() * 1.5):
 			last = person
 	var result := guests.duplicate()
@@ -153,6 +161,9 @@ func _domino_order(guests: Array[Person]) -> Array[Person]:
 	var side := cake.global_basis.x
 	result.sort_custom(func(a: Person, b: Person) -> bool:
 		return side.dot(a.global_position - middle) < side.dot(b.global_position - middle))
+	if result.has(_first):
+		result.erase(_first)
+		result.push_front(_first)
 	result.append(last)
 	return result
 
