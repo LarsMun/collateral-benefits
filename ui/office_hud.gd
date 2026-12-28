@@ -12,12 +12,6 @@ const Pocket := preload("res://ui/office_hud_pocket.gd")
 const EDGE := 10.0
 const TYPE_SPEED := 45.0
 const END_DELAY := 0.9
-const END_TEXTS: Array[String] = [
-	"De beveiliging heeft vragen over uw werkwijze. De vragen zijn gesteld in de vorm van een tang.",
-	"Uw bezoekerspas is ingetrokken. Uw bezoek is dat met terugwerkende kracht ook.",
-	"Een medewerker heeft uw initiatief herkend en dat gemeld. Wij hebben de medewerker bedankt.",
-	"Saboteren valt buiten de scope van de offerte. Dat had u in bijlage 4 kunnen lezen.",
-]
 
 var _messages: Array[String] = []
 var _message_left: float = 0.0
@@ -55,6 +49,7 @@ func say(speaker: Node3D, text: String, seconds: float = 2.8) -> void:
 
 
 ## Het formulier aan het eind van een ronde, goed of slecht. De eerste keer telt.
+## Titel en stempel zijn codes, de regels zijn al vertaald.
 func show_end(title: String, stamp: String, lines: Array[String]) -> void:
 	if _has_ended:
 		return
@@ -167,7 +162,7 @@ func _head_of(speaker: Node3D) -> Vector3:
 
 
 func _on_player_caught(_guard: Person) -> void:
-	show_end("Assessment onderbroken", "NIET AFGEROND", [END_TEXTS.pick_random()])
+	show_end("END_INTERRUPTED", "END_STAMP_OPEN", [Texts.pick("END_CAUGHT")])
 
 
 ## De rij zet hem bij elke indeling weer recht.

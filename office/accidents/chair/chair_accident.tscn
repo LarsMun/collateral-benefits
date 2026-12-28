@@ -70,7 +70,7 @@ buildup_time = 1.4
 
 [node name="Sabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
 script = ExtResource("3")
-label = "gasveer verwisselen"
+label = "ACTION_CHAIR"
 work_time = 1.6
 accident = NodePath("..")
 needs = Array[StringName]([&"wrench", &"gas_spring"])

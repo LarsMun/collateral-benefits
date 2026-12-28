@@ -22,7 +22,7 @@ func test_men_and_women_in_every_role() -> void:
 	for role: Appearance.Role in Appearance.Role.values():
 		var women := 0
 		for i in 200:
-			if Appearance.random(rng, role).describe()["persoon"] == "vrouw":
+			if Appearance.random(rng, role).model == &"women":
 				women += 1
 		check(women > 70 and women < 130, "Rol %d: %d van 200 zijn vrouw" % [role, women])
 
@@ -51,13 +51,24 @@ func test_no_bright_red_clothes() -> void:
 func test_describe() -> void:
 	var look := Appearance.consultant()
 	var text := look.describe()
-	check_equal(text["kleding"], "grijs pak", "Kleding van de consultant")
-	check_equal(text["accessoire"], "draagt een klembord", "Accessoire van de consultant")
-	look.has_glasses = true
+	check_equal(text["clothes"], Texts.one("LOOK_SUIT", {"color": Texts.one("COLOR_GREY")}), "Kleding van de consultant")
 	look.top_color = Color("34503c")
 	text = look.describe()
-	check_equal(text["kleding"], "groen colbert", "Jasje en broek verschillen")
-	check(text["accessoire"].contains("een bril"), "Bril staat in het dossier")
+	check_equal(text["clothes"], Texts.one("LOOK_BLAZER", {"color": Texts.one("COLOR_GREEN")}), "Jasje en broek verschillen")
+
+
+func test_nederlands_verbuigt() -> void:
+	var look := Appearance.consultant()
+	look.top = &"sweater"
+	TranslationServer.set_locale("nl")
+	var hoodie := look.describe()["clothes"]
+	look.top = &"suit"
+	var suit := look.describe()["clothes"]
+	TranslationServer.set_locale("en")
+	check(hoodie.ends_with("e capuchontrui"), "de trui: " + hoodie)
+	check_equal(suit, "grijs pak", "het pak")
+	look.top = &"sweater"
+	check(not look.describe()["clothes"].contains("{"), "ook in het Engels: " + look.describe()["clothes"])
 
 
 func test_actions_play() -> void:

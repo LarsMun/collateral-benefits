@@ -370,7 +370,5 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 
 
 func test_teksten() -> void:
-	check(SudsPuddle.REPORTS.size() >= 5, "genoeg meldingen")
-	for text in SudsPuddle.REPORTS:
-		check(not text.format({"naam": "J. Bakker"}).contains("{"), "plekhouder ingevuld: " + text)
-	check(String(SudsBucket.COMPLAINTS[2][0]).contains("melden"), "na drie keer gaat hij het melden")
+	for key in SudsBucket.COMPLAINTS:
+		check(Texts.count(key) >= 2, "%s heeft varianten" % key)

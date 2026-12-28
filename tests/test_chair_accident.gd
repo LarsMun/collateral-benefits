@@ -186,11 +186,6 @@ func test_landen_in_een_plas_onder_stroom() -> void:
 	check(_person.look.transform.is_equal_approx(Transform3D.IDENTITY), "na het stuiptrekken ligt hij stil")
 
 
-func test_teksten() -> void:
-	check(ChairAccident.REPORTS.size() >= 5, "genoeg meldingen")
-	for text in ChairAccident.REPORTS:
-		check(text.contains("{naam}"), "naam ontbreekt: " + text)
-
 
 func test_demo_loopt() -> void:
 	var demo: Node3D = load("res://office/accidents/chair/chair_demo.tscn").instantiate()

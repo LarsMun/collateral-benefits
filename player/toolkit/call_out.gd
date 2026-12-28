@@ -8,16 +8,6 @@ const COOLDOWN := 6.0
 const PRIORITY := 5
 ## Hoe ruim "voor je" is: 0 is een halve cirkel, 1 alleen recht vooruit.
 const FRONT := 0.2
-const LINES: Array[String] = [
-	"Ik noteer even iets.",
-	"Blijft u vooral uzelf.",
-	"Dit telt niet mee. Voorlopig.",
-	"Kunt u uw functie omschrijven? Kort graag.",
-	"Let niet op mij. Ik let op u.",
-	"Met hoeveel mensen doet u dit? En zonder u?",
-	"Mooi. Precies zoals het in het rapport staat.",
-	"Heeft u een momentje? Dank u, dat was het.",
-]
 
 ## Wie nu wordt opgehouden, of null.
 var listener: Person
@@ -83,8 +73,9 @@ func _start(person: Person) -> void:
 
 	if _player.notebook != null:
 		_player.notebook.note(person, true)
-	_last_line = (_last_line + randi_range(1, LINES.size() - 1)) % LINES.size()
-	get_tree().call_group("office_hud", "say", _player, LINES[_last_line])
+	var lines := Texts.all("CONSULTANT_LINE")
+	_last_line = (_last_line + randi_range(1, lines.size() - 1)) % lines.size()
+	get_tree().call_group("office_hud", "say", _player, lines[_last_line])
 	Sfx.play(self, &"question", _player.global_position, -14.0, 0.8)
 
 

@@ -12,7 +12,7 @@ func can_perform() -> bool:
 
 func blocked_reason(actor: Node3D) -> String:
 	if alarm != null and alarm.state != FireAlarm.State.READY:
-		return "buiten gebruik"
+		return Texts.one("BLOCKED_ALARM")
 	return super(actor)
 
 

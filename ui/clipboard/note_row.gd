@@ -36,27 +36,24 @@ func _init(new_entry: Notebook.Entry) -> void:
 ## Twee korte regels: hoofd, en dan kleding met wat er opvalt.
 static func describe(appearance: Appearance) -> PackedStringArray:
 	var parts := appearance.describe()
-	var head: PackedStringArray = [parts["haar"]]
-	if parts.has("gezicht"):
-		head.append(parts["gezicht"])
+	var head: PackedStringArray = [parts["hair"]]
+	if parts.has("face"):
+		head.append(parts["face"])
 	if appearance.has_glasses:
-		head.append("bril")
-	var body: PackedStringArray = [parts["kleding"]]
-	if parts.has("stropdas") and not appearance.has_guard_gear:
-		body.append(parts["stropdas"])
-	elif parts.has("broek") and not appearance.has_guard_gear:
-		body.append(parts["broek"])
+		head.append(Texts.one("LOOK_GLASSES"))
+	var body: PackedStringArray = [parts["clothes"]]
+	if parts.has("tie") and not appearance.has_guard_gear:
+		body.append(parts["tie"])
+	elif parts.has("trousers") and not appearance.has_guard_gear:
+		body.append(parts["trousers"])
 	if appearance.has_headset:
-		body.append("headset")
-	return [_capitalized("%s, %s" % [parts["persoon"], ", ".join(head)]), ", ".join(body)]
+		body.append(Texts.one("LOOK_HEADSET"))
+	return [_capitalized("%s, %s" % [parts["person"], ", ".join(head)]), ", ".join(body)]
 
 
 func _status() -> String:
-	var place := "op de gang" if entry.last_room.is_empty() else entry.last_room
-	var status := "Laatst gezien: %s" % place
-	if entry.was_spoken:
-		status += " · gesproken"
-	return status
+	var place := "CLIPBOARD_SEEN_CORRIDOR" if entry.last_room.is_empty() else entry.last_room
+	return Texts.one("CLIPBOARD_SEEN_SPOKEN" if entry.was_spoken else "CLIPBOARD_SEEN", {"place": Texts.one(place)})
 
 
 static func _capitalized(text: String) -> String:

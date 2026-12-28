@@ -11,9 +11,6 @@ const SHOW_TIME := 0.5
 ## Zo lang blijft iemand nog liggen nadat hij eruit is gehaald.
 const OUT_SECONDS := 40.0
 const THUMP_TIME := Vector2(14.0, 28.0)
-const LINES: Array[String] = ["Bezet.", "Hier is geen bereik.", "Ik heb om twee uur een overleg.",
-		"Is dit het nieuwe flexwerken?", "Er staat hier een bezem op mijn stoel.",
-		"Wie gaat er over deze kast?", "Ik hoor hier niet. Ik ben van Finance."]
 
 var occupant: Person
 
@@ -91,8 +88,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _thump() -> void:
-	_last_line = (_last_line + randi_range(1, LINES.size() - 1)) % LINES.size()
-	Speech.say(self, LINES[_last_line])
+	var lines := Texts.all("CLOSET_LINE")
+	_last_line = (_last_line + randi_range(1, lines.size() - 1)) % lines.size()
+	Speech.say(self, lines[_last_line])
 	_restart()
 	_is_thumping = true
 	for i in 3:

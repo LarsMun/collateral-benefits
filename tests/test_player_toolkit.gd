@@ -235,7 +235,7 @@ func test_geruststellen_gaat_voor() -> void:
 	stage.add_child(witness)
 	witness.add_to_group("witnesses")
 	await steps(4)
-	check_equal(player.pencil.prompt, "geruststellen", "prompt")
+	check_equal(player.pencil.prompt, Texts.one("ACTION_CALM"), "prompt")
 	Input.action_press("interact")
 	await steps(30)
 	check_equal(witness.calmed, 1, "één druk is genoeg")

@@ -66,7 +66,7 @@ size = Vector3(0.22, 0.012, 0.22)
 
 [node name="Toiletten" type="Node3D"]
 script = ExtResource("1")
-display_name = "Toiletten"
+display_name = "ROOM_TOILETS"
 size = Vector2(8, 6.25)
 
 [node name="Toilet1" type="Marker3D" parent="."]
@@ -155,7 +155,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0025
 shaded = true
 modulate = Color(0.78, 0.77, 0.66, 1)
-text = "U ZIET ER VERMOEID UIT. GOED ZO."
+text = "SIGN_LOOK_TIRED"
 font_size = 40
 outline_size = 0
 outline_modulate = Color(0.78, 0.77, 0.66, 1)
@@ -178,8 +178,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32946, 0.014)
 pixel_size = 0.00165
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "HANDEN WASSEN.
-IN ONSCHULD."
+text = "SIGN_WASH_HANDS"
 font_size = 50
 outline_size = 5
 outline_modulate = Color(0.07, 0.11, 0.12, 1)
@@ -202,8 +201,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32946, 0.014)
 pixel_size = 0.00165
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "GEMIDDELD: 4 MINUTEN.
-U ZIT OP 6."
+text = "SIGN_AVERAGE_TIME"
 font_size = 42
 outline_size = 5
 outline_modulate = Color(0.07, 0.11, 0.12, 1)

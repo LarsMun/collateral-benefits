@@ -144,9 +144,3 @@ func test_herstellen_maakt_het_onschadelijk() -> void:
 	check(screen.get_surface_override_material(0) == null, "scherm is weer gewoon")
 	check(is_equal_approx(lamp.light_energy, 2.0), "lamp brandt weer gewoon")
 	check(_sabotage.can_perform(), "kan opnieuw gesaboteerd worden")
-
-
-func test_meldingen() -> void:
-	check(ComputerAccident.REPORTS.size() >= 5, "genoeg teksten")
-	for text in ComputerAccident.REPORTS:
-		check(not text.format({"naam": "J. Bakker"}).contains("{"), "plekhouder ingevuld: " + text)

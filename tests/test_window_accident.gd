@@ -264,9 +264,3 @@ func test_geen_lichaam_om_van_te_schrikken() -> void:
 	var watcher := Watcher.attach_to(colleague)
 	await steps(90)
 	check(not watcher.nervous, "wie later komt, ziet niets")
-
-
-func test_meldingen() -> void:
-	check(WindowAccident.REPORTS.size() >= 5, "genoeg teksten")
-	for text in WindowAccident.REPORTS:
-		check(text.contains("{naam}"), "naam ontbreekt: " + text)

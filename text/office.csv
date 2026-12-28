@@ -1,0 +1,279 @@
+keys,en,nl
+ROOM_OPEN_OFFICE,"Open-plan office","Kantoortuin"
+ROOM_CANTEEN,"Canteen","Kantine"
+ROOM_COPY,"Copy room","Kopieerruimte"
+ROOM_MEETING,"Meeting room","Vergaderzaal"
+ROOM_TOILETS,"Toilets","Toiletten"
+ROOM_SERVER,"Server room","Serverruimte"
+ROOM_BALCONY,"Smoking balcony","Rookbalkon"
+ROOM_SECURITY,"Security","Bewaking"
+ROOM_WORKSHOP,"Workshop","Werkplaats"
+ROOM_CORRIDOR,"Corridor","Gang"
+ROOM_OTHER,"Room","Ruimte"
+SIGN_WAY_OPEN_OFFICE,"OPEN PLAN","KANTOORTUIN"
+SIGN_WAY_MEETING,"MEETING ROOM","VERGADERZAAL"
+SIGN_WAY_BALCONY,"BALCONY","ROOKBALKON"
+SIGN_WAY_TOILETS,"TOILETS","TOILETTEN"
+SIGN_WAY_CANTEEN,"CANTEEN","KANTINE"
+SIGN_WAY_SERVER,"SERVER ROOM","SERVERRUIMTE"
+SIGN_WAY_SECURITY,"SECURITY","BEWAKING"
+SIGN_WAY_COPY,"COPY ROOM","KOPIEERRUIMTE"
+SIGN_WAY_LIFT,"LIFT","LIFT"
+SIGN_WAY_WORKSHOP,"WORKSHOP","WERKPLAATS"
+SIGN_DO_NOT_LEAN,"DO NOT LEAN
+Ticket 4471
+under review","NIET LEUNEN
+Melding 4471
+in behandeling"
+SIGN_EFFICIENCY,"EFFICIENCY
+BEGINS WITH
+ABSENCE","EFFICIËNTIE
+BEGINT BIJ
+AFWEZIGHEID"
+SIGN_TOGETHER,"STRONGER
+TOGETHER.
+CHEAPER ALONE.","SAMEN STERK.
+ALLEEN
+GOEDKOPER."
+SIGN_MISTAKES,"TO ERR IS
+HUMAN. WE ARE
+WORKING ON IT.","FOUTEN ZIJN
+MENSELIJK. DAAR
+WERKEN WE AAN."
+SIGN_GREETING,"HAVE A
+NICE DAY.","FIJNE
+WERKDAG."
+SIGN_HEADCOUNT,"214 EMPLOYEES TO GO.","NOG 214 MEDEWERKERS."
+SIGN_DAYS_WITHOUT_ACCIDENT,"DAYS WITHOUT
+AN ACCIDENT","DAGEN ZONDER
+ONGEVAL"
+SIGN_DAYS_WITHOUT_ACCIDENT_WORKSHOP,"ACCIDENT-FREE DAYS","DAGEN ZONDER ONGEVAL"
+SIGN_IT_WAS_SUNDAY,"It was
+a Sunday.","Het was
+een zondag."
+SIGN_BROOMS,"BROOMS","BEZEMS"
+SIGN_BROOMS_SMALL,"No staff storage","Geen personeel"
+SIGN_NO_ENTRY,"AUTHORISED
+STAFF ONLY","VERBODEN VOOR
+ONBEVOEGDEN"
+SIGN_STAIRS,"STAIRS CLOSED.
+YOU HAVE MET
+THE LIFT.","DE TRAP IS BUITEN
+GEBRUIK. DE LIFT
+KENT U AL."
+SIGN_OPINION,"YOUR OPINION
+COUNTS. DOWN.","UW MENING TELT.
+WIJ TELLEN AF."
+SIGN_SEE_YOU,"GOOD TO SEE YOU.
+AND WE DO.","WIJ ZIEN U GRAAG.
+OOK NU."
+SIGN_REPLACEABLE,"EVERYONE IS
+REPLACEABLE.
+EXCEPT ME.","IEDEREEN IS
+VERVANGBAAR.
+BEHALVE IK."
+SIGN_WALKING,"WALKING IS
+WORK TIME
+MINUS WORK.","LOPEN IS
+WERKTIJD MIN
+WERK."
+SIGN_SMILE,"SMILE.
+IT SAVES US
+BOTH A CHAT.","GLIMLACH.
+DAT SCHEELT EEN
+GESPREK."
+SIGN_BLAME_THE_LINE,"BLAME THE LINE.","DE LIJN IS SCHULDIG."
+SIGN_PAPERLESS,"PAPERLESS
+SINCE 2009.","PAPIERLOOS
+SINDS 2009."
+SIGN_MACHINE_IS_RIGHT,"THE MACHINE
+IS ALWAYS RIGHT","HET APPARAAT
+HEEFT ALTIJD GELIJK"
+SIGN_COPY_BEHAVIOUR,"COPY GOOD HABITS.
+NOT FORM 7B.","KOPIEER GEDRAG.
+NIET FORMULIER 7B."
+SIGN_KEYS,"KEYS
+(FOR THE FEW)","SLEUTELS
+(VOOR WIE HET MAG)"
+SIGN_SAFETY,"SAFETY IS
+A FEELING.
+WE MEASURE IT.","VEILIGHEID IS
+EEN GEVOEL.
+WIJ METEN HET."
+SIGN_WAIT_HERE,"WAIT HERE. LONGER.","WACHT HIER. LANGER."
+SIGN_NEVER_SLEEP,"I NEVER SLEEP.","IK SLAAP NOOIT."
+SIGN_DO_NOT_FEED,"DO NOT FEED.
+I HAVE
+EATEN.","NIET VOEREN.
+IK HEB AL
+GEGETEN."
+SIGN_NOT_THIS_PLUG,"NOT THIS PLUG.","DEZE STEKKER NIET."
+SIGN_SMOKING_KILLS,"SMOKING KILLS.
+TAKE YOUR TIME.","ROKEN IS DODELIJK.
+NEEM DE TIJD."
+SIGN_BREAK_DEDUCTED,"BREAKS WILL
+BE DEDUCTED","PAUZE WORDT
+VERREKEND"
+SIGN_LOOSE_GRATE,"LOOSE GRATE.
+THINK LIGHT.","ROOSTER LIGT LOS.
+WEES LICHT."
+SIGN_LOOK_TIRED,"YOU LOOK TIRED. WELL DONE.","U ZIET ER VERMOEID UIT. GOED ZO."
+SIGN_WASH_HANDS,"WASH YOUR HANDS
+OF EVERYTHING.","HANDEN WASSEN.
+IN ONSCHULD."
+SIGN_AVERAGE_TIME,"AVERAGE: 4 MINUTES.
+YOU ARE ON 6.","GEMIDDELD: 4 MINUTEN.
+U ZIT OP 6."
+SIGN_REJECTED,"REJECTED","AFGEKEURD"
+SIGN_DO_NOT_USE,"DO NOT USE","NIET GEBRUIKEN"
+SIGN_SCREWS,"SCREWS
+(SPARE)","SCHROEVEN
+(OVER)"
+SIGN_MANUALS,"MANUALS
+UNOPENED","HANDLEIDINGEN
+ONGEOPEND"
+SIGN_EVERYTHING_HAS_A_PLACE,"ALL IN ITS PLACE. YOU TOO.","ALLES HEEFT EEN PLEK. U OOK."
+SIGN_REPAIR,"TO REPAIR IS HUMAN.
+TO REPLACE IS POLICY.","REPAREREN IS MENSELIJK.
+VERVANGEN IS BELEID."
+SIGN_CONGRATULATIONS,"CONGRATS, [NAME]!","GEFELICITEERD, [NAAM]!"
+SIGN_VENDING,"WE ACCEPT ANNUAL LEAVE","BETALEN MET VAKANTIEDAGEN"
+SIGN_COFFEE_RIGHT,"COFFEE IS A RIGHT.
+A BREAK IS NOT.","KOFFIE IS EEN RECHT.
+PAUZE NIET."
+SIGN_EAT_TOGETHER,"EAT TOGETHER.
+IT'S ONLY ONE
+CLEAN-UP.","EET SAMEN.
+DAT IS ÉÉN
+SCHOONMAAKBEURT."
+SIGN_DO_NOT_TOUCH,"HANDS OFF
+(EXPERTS
+EXCEPTED)","NIET
+AANRAKEN
+(TENZIJ U
+WEET HOE)"
+SIGN_MOODY,"Not broken.
+Just moody.","Lijkt defect.
+Is humeur."
+SIGN_LIFT_DOWN,"DOWN","OMLAAG"
+SIGN_LIFT_NOTICE,"Up is out
+of order
+since 2011","Omhoog is in
+onderhoud
+sinds 2011"
+SIGN_RECEPTION,"SIGN-IN IS MANDATORY. COMPLAINTS NEXT DOOR.","MELDEN IS VERPLICHT. KLAGEN KAN HIERNAAST."
+SIGN_WASTE_PAPER,"PAPER","PAPIER"
+SIGN_WASTE_PLASTIC,"PLASTIC","PLASTIC"
+SIGN_WASTE_IDEAS,"IDEAS","IDEEËN"
+SIGN_SLIPPERY,"SLIPPERY.
+YOU HAVE
+BEEN WARNED","GLAD.
+U BENT
+GEWAARSCHUWD"
+SIGN_DESCALER,"DESCALER
+extra strong","ONTKALKER
+extra sterk"
+SIGN_CUP_FOR_YOU,"for you","voor u"
+SIGN_FIRE,"FIRE","BRAND"
+ACTION_CAKE,"upgrade the cake","taart opwaarderen"
+ACTION_CHAIR,"swap the gas spring","gasveer verwisselen"
+ACTION_COFFEE_CUP,"leave a cup out","kopje klaarzetten"
+ACTION_COFFEE_DESCALE,"descale the machine","automaat ontkalken"
+ACTION_COMPUTER,"pick the cable open","kabel openpeuteren"
+ACTION_COPIER,"bypass the feeder","invoer overbruggen"
+ACTION_BUCKET,"tip over the bucket","emmer omstoten"
+ACTION_WINDOW,"loosen the window frame","sponning losmaken"
+ACTION_FIRE_ALARM,"set off the fire alarm","brandalarm activeren"
+ACTION_TAKE_GAS_SPRING,"take the rejected gas spring","afgekeurde gasveer meenemen"
+BLOCKED_COLLEAGUES,"too many colleagues","te veel collega's"
+BLOCKED_ALARM,"out of order","buiten gebruik"
+COPIER_NEAR_MISS,"Jam cleared.
+Thank you for your patience.","Vastloper verholpen.
+Dank voor uw geduld."
+COPIER_STRIKE,"Original accepted.","Origineel geaccepteerd."
+COPIER_COPIES,"20 copies.
+Double-sided.","20 kopieën.
+Dubbelzijdig."
+COPIER_STAPLED,"Stapled.","Geniet."
+COPIER_JAM,"Paper jam in tray 2.","Papierstoring in lade 2."
+COMPUTER_NEAR_MISS,"Minor shock recorded. Do keep typing.","Kleine schok geregistreerd. Typ gerust door."
+COMPUTER_STRIKE,"Connection established!","Verbinding gelukt!"
+COMPUTER_SENT,"Message sent. Have a nice day!","Bericht verzonden. Fijne dag!"
+COFFEE_CUP,"Someone was thinking of you!","Iemand heeft aan u gedacht!"
+COFFEE_SIP,"Enjoying it? No need to answer.","Smaakt het? Antwoorden is niet nodig."
+COFFEE_EMPTY,"Machine empty. Your patience is appreciated.","Automaat leeg. Uw geduld wordt gewaardeerd."
+CAKE_PARDON,"Pardon me.","Pardon."
+CAKE_LAUGH,"Ha. Ha. Ha.","Ha. Ha. Ha."
+CAKE_ANY_COFFEE,"Is there any coffee left?","Is er nog koffie?"
+BUCKET_FETCH,"Where is my bucket?","Waar is mijn emmer?"
+ALARM_ANNOUNCEMENT,"This is a drill. This is always a drill.","Dit is een oefening. Dit is altijd een oefening."
+PLAN_CHAIR_TOOL_NOTE,"Spanner obtained. Not signed for.","Steeksleutel geregeld. Niet getekend voor ontvangst."
+PLAN_CHAIR_TOOL_COMMENT,"Tool registered as on loan. Return date: unknown.","Gereedschap geregistreerd als geleend. Retourdatum: onbekend."
+PLAN_CHAIR_PART_NOTE,"Rejected gas spring found. Properly rejected.","Afgekeurde gasveer gevonden. Keurig afgekeurd."
+PLAN_CHAIR_PART_COMMENT,"Rejected part back in circulation. The environment thanks you.","Afgekeurd onderdeel weer in omloop. Het milieu dankt u."
+PLAN_CHAIR_OPPORTUNITY_NOTE,"Open-plan office emptied. It won't last.","Kantoortuin leeg gekregen. Blijft niet zo."
+PLAN_CHAIR_OPPORTUNITY_COMMENT,"The open-plan office is empty. Productivity remains unchanged.","De kantoortuin is leeg. De productiviteit blijft gelijk."
+PLAN_CHAIR_TOOL_HINT_1,"The handyman never lends anything. Not willingly.","De klusjesman leent nooit iets uit. Vrijwillig."
+PLAN_CHAIR_TOOL_HINT_2,"Maintenance starts with tools. The tools start with someone else.","Onderhoud begint met gereedschap. Het gereedschap begint bij iemand anders."
+PLAN_CHAIR_TOOL_HINT_3,"One colleague always carries tools. Rarely a schedule.","Eén collega heeft altijd gereedschap bij zich. Zelden een planning."
+PLAN_CHAIR_PART_HINT_1,"Not everything that is rejected gets thrown away.","Niet alles wat is afgekeurd, is ook weggegooid."
+PLAN_CHAIR_PART_HINT_2,"Rejected parts are kept behind a door that is not meant for you.","Afgekeurde onderdelen liggen achter een deur die niet voor u bedoeld is."
+PLAN_CHAIR_PART_HINT_3,"A lot is stored near the lifts. Mostly things nobody is allowed to use.","Bij de liften wordt veel bewaard. Vooral wat niemand meer mag gebruiken."
+PLAN_CHAIR_OPPORTUNITY_HINT_1,"An audience affects your precision. Arrange a smaller audience.","Met publiek werkt u minder nauwkeurig. Regel minder publiek."
+PLAN_CHAIR_OPPORTUNITY_HINT_2,"An open-plan office rarely empties itself. Rarely is not never.","Een kantoortuin loopt zelden vanzelf leeg. Zelden is niet nooit."
+PLAN_CHAIR_OPPORTUNITY_HINT_3,"Employees like to walk away from noise. Or straight towards it.","Medewerkers lopen graag weg voor lawaai. Of er juist naartoe."
+COPIER_HUNGRY_1,"Paper received.
+More, please.","Papier ontvangen.
+Meer, graag."
+COPIER_HUNGRY_2,"Still peckish.
+Insert original.","Nog steeds trek.
+Plaats origineel."
+COPIER_HUNGRY_3,"Non-standard format detected.
+Not a problem.","Ander formaat gedetecteerd.
+Geen probleem."
+COMPUTER_WARNING_1,"Keyboard is overly responsive.","Toetsenbord reageert te goed."
+COMPUTER_WARNING_2,"Energy in the workplace: 230 volts. Excellent result!","Spanning op de werkvloer: 230 volt. Prima resultaat!"
+COMPUTER_WARNING_3,"Cable is showing initiative.","Kabel toont eigen initiatief."
+COFFEE_SERVING_1,"New recipe! Your opinion is not required.","Nieuw recept! Uw mening wordt niet gevraagd."
+COFFEE_SERVING_2,"Your coffee is nearly done. So are you.","Uw koffie is bijna klaar. U ook."
+COFFEE_SERVING_3,"Extra strong. Like our company culture.","Extra sterk. Net als onze bedrijfscultuur."
+COFFEE_HICCUP_1,"Hic.","Hik."
+COFFEE_HICCUP_2,"Hic!","Hik!"
+COFFEE_HICCUP_3,"Hic?!","Hik?!"
+COFFEE_HICCUP_4,"HIC!","HIK!"
+BUCKET_COMPLAINT_A_1,"Oh dear. The bucket is tired.","Ach. De emmer is moe."
+BUCKET_COMPLAINT_A_2,"That won't clean itself up. I will.","Dat ruimt zichzelf niet op. Dat ruim ik op."
+BUCKET_COMPLAINT_B_1,"Again. Same bucket.","Weer. Dezelfde emmer."
+BUCKET_COMPLAINT_B_2,"I'd only just avoided mopping here.","Ik heb hier net niet gedweild."
+BUCKET_COMPLAINT_C_1,"Three times. I'm reporting this.","Drie keer. Dit ga ik melden."
+BUCKET_COMPLAINT_C_2,"Three times is a pattern. I'm reporting it.","Drie keer is een patroon. Ik ga dit melden."
+BUCKET_COMPLAINT_D_1,"I reported it. To myself.","Ik heb het gemeld. Bij mijzelf."
+BUCKET_COMPLAINT_D_2,"I'm keeping a list. You're all on it.","Ik houd een lijst bij. U staat er allemaal op."
+BUCKET_COMPLAINT_D_3,"I mop. The world leaks.","Ik dweil. De wereld lekt."
+BUCKET_FILLED_1,"Fresh suds. While they last.","Vers sop. Voor zolang het duurt."
+BUCKET_FILLED_2,"Full. Hands off.","Vol. Blijf eraf."
+SLIP_LINE_1,"The floor started it.","De vloer begon."
+SLIP_LINE_2,"That was a test.","Dit was een test."
+SLIP_LINE_3,"Nobody saw that.","Niemand heeft dit gezien."
+SLIP_LINE_4,"I was already down here.","Ik lag hier al."
+SLIP_LINE_5,"Who does a thing like that?","Wie doet zoiets?"
+SLIP_LINE_6,"That sign is there for a reason.","Dat bordje staat er niet voor niets."
+SLIP_BOWLED_1,"Couldn't you brake?","Kon u niet remmen?"
+SLIP_BOWLED_2,"I was standing here. Was.","Ik stond hier. Stond."
+SLIP_BOWLED_3,"We didn't have an appointment.","Wij hadden geen afspraak."
+SLIP_BOWLED_4,"Is this team building?","Is dit teambuilding?"
+CLOSET_LINE_1,"Occupied.","Bezet."
+CLOSET_LINE_2,"No signal in here.","Hier is geen bereik."
+CLOSET_LINE_3,"I've got a two o'clock.","Ik heb om twee uur een overleg."
+CLOSET_LINE_4,"Is this the new hot-desking?","Is dit het nieuwe flexwerken?"
+CLOSET_LINE_5,"There's a broom in my seat.","Er staat hier een bezem op mijn stoel."
+CLOSET_LINE_6,"Who's in charge of this cupboard?","Wie gaat er over deze kast?"
+CLOSET_LINE_7,"I don't belong here. I'm in Finance.","Ik hoor hier niet. Ik ben van Finance."
+ALARM_LINE_1,"I'd just got a coffee.","Ik had net koffie."
+ALARM_LINE_2,"Is this the March drill?","Is dit de oefening van maart?"
+ALARM_LINE_3,"Do I actually need my coat?","Moet ik mijn jas eigenlijk mee?"
+ALARM_LINE_4,"Who's got the roll call? Anyone?","Wie heeft de presentielijst? Niemand?"
+ALARM_LINE_5,"No lifts during a fire. Good place to meet, then.","Bij brand mogen we de lift niet in. Handig, zo."
+ALARM_LINE_6,"I left my screen unlocked.","Mijn scherm staat nog open."
+ALARM_LINE_7,"Does this count as a break?","Telt dit als pauze?"
+ALARM_LINE_8,"Last time took 45 minutes. Bliss.","Vorige keer duurde het drie kwartier. Heerlijk."

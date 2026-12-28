@@ -32,7 +32,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0.16)
 pixel_size = 0.003
 shaded = false
 modulate = Color(1, 0.7, 0.25, 1)
-text = "OMLAAG"
+text = "SIGN_LIFT_DOWN"
 font_size = 44
 outline_size = 0
 outline_modulate = Color(1, 0.7, 0.25, 1)
@@ -42,9 +42,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 1.45, 0.145)
 pixel_size = 0.0026
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "Omhoog is in
-onderhoud
-sinds 2011"
+text = "SIGN_LIFT_NOTICE"
 font_size = 26
 outline_size = 0
 outline_modulate = Color(0.07, 0.11, 0.12, 1)

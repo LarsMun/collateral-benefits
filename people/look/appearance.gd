@@ -4,59 +4,62 @@ extends Resource
 
 enum Role { OFFICE, BOSS, CLEANER, GUARD, HANDYMAN }
 
-## Kleuren met [onverbogen, verbogen] naam. Fel rood is gereserveerd voor bloed.
-const SUIT_COLORS: Dictionary = {
-	"1d2a40": ["donkerblauw", "donkerblauwe"],
-	"26282b": ["zwart", "zwarte"],
-	"5f656c": ["grijs", "grijze"],
-	"4b3a29": ["bruin", "bruine"],
-	"34503c": ["groen", "groene"],
-	"94855f": ["beige", "beige"],
-	"4a3049": ["paars", "paarse"],
-	"24555c": ["petrolblauw", "petrolblauwe"],
+## Kleuren met de code van hun naam; daarachter _INFLECTED voor de verbogen vorm,
+## die alleen in het Nederlands anders is. Een code bevat zijn hoofdkleur
+## (LIGHT_GREEN is ook GREEN), daar rekent het dossier mee.
+## Fel rood is gereserveerd voor bloed.
+const SUIT_COLORS: Dictionary[String, String] = {
+	"1d2a40": "COLOR_DARK_BLUE",
+	"26282b": "COLOR_BLACK",
+	"5f656c": "COLOR_GREY",
+	"4b3a29": "COLOR_BROWN",
+	"34503c": "COLOR_GREEN",
+	"94855f": "COLOR_BEIGE",
+	"4a3049": "COLOR_PURPLE",
+	"24555c": "COLOR_PETROL_BLUE",
 }
-const CASUAL_COLORS: Dictionary = {
-	"8f7430": ["okergeel", "okergele"],
-	"4f6b48": ["groen", "groene"],
-	"3a5876": ["blauw", "blauwe"],
-	"5d4466": ["paars", "paarse"],
-	"75777a": ["grijs", "grijze"],
-	"8a5a3a": ["roestbruin", "roestbruine"],
-	"2b2d31": ["zwart", "zwarte"],
-	"3f7573": ["zeegroen", "zeegroene"],
-	"a59a80": ["beige", "beige"],
+const CASUAL_COLORS: Dictionary[String, String] = {
+	"8f7430": "COLOR_OCHRE",
+	"4f6b48": "COLOR_GREEN",
+	"3a5876": "COLOR_BLUE",
+	"5d4466": "COLOR_PURPLE",
+	"75777a": "COLOR_GREY",
+	"8a5a3a": "COLOR_RUST_BROWN",
+	"2b2d31": "COLOR_BLACK",
+	"3f7573": "COLOR_SEA_GREEN",
+	"a59a80": "COLOR_BEIGE",
 }
-const SHIRT_COLORS: Dictionary = {
-	"c4c5c0": ["wit", "witte"],
-	"8fa6ba": ["lichtblauw", "lichtblauwe"],
-	"a08fae": ["lila", "lila"],
-	"93a585": ["lichtgroen", "lichtgroene"],
-	"b9a372": ["zandgeel", "zandgele"],
-	"3a3d44": ["donkergrijs", "donkergrijze"],
+const SHIRT_COLORS: Dictionary[String, String] = {
+	"c4c5c0": "COLOR_WHITE",
+	"8fa6ba": "COLOR_LIGHT_BLUE",
+	"a08fae": "COLOR_LILAC",
+	"93a585": "COLOR_LIGHT_GREEN",
+	"b9a372": "COLOR_SAND_YELLOW",
+	"3a3d44": "COLOR_DARK_GREY",
 }
-const TIE_COLORS: Dictionary = {
-	"8f7430": ["okergeel", "okergele"],
-	"2f5a46": ["groen", "groene"],
-	"34557c": ["blauw", "blauwe"],
-	"5c3a66": ["paars", "paarse"],
-	"1b1c1e": ["zwart", "zwarte"],
-	"8b8d8e": ["grijs", "grijze"],
+const TIE_COLORS: Dictionary[String, String] = {
+	"8f7430": "COLOR_OCHRE",
+	"2f5a46": "COLOR_GREEN",
+	"34557c": "COLOR_BLUE",
+	"5c3a66": "COLOR_PURPLE",
+	"1b1c1e": "COLOR_BLACK",
+	"8b8d8e": "COLOR_GREY",
 }
-const TROUSER_COLORS: Dictionary = {
-	"26282b": ["zwart", "zwarte"],
-	"242f42": ["donkerblauw", "donkerblauwe"],
-	"53575c": ["grijs", "grijze"],
-	"4a3b2b": ["bruin", "bruine"],
-	"857a5c": ["beige", "beige"],
+const TROUSER_COLORS: Dictionary[String, String] = {
+	"26282b": "COLOR_BLACK",
+	"242f42": "COLOR_DARK_BLUE",
+	"53575c": "COLOR_GREY",
+	"4a3b2b": "COLOR_BROWN",
+	"857a5c": "COLOR_BEIGE",
 }
-const HAIR_COLORS: Dictionary = {
-	"15120f": ["zwart", "zwarte"],
-	"33231a": ["donkerbruin", "donkerbruine"],
-	"5c402a": ["bruin", "bruine"],
-	"86532e": ["rossig", "rossige"],
-	"a88b55": ["blond", "blonde"],
-	"77797a": ["grijs", "grijze"],
-	"bcbbb5": ["wit", "witte"],
+const HAIR_COLORS: Dictionary[String, String] = {
+	"15120f": "COLOR_BLACK",
+	"33231a": "COLOR_DARK_BROWN",
+	"5c402a": "COLOR_BROWN",
+	"86532e": "COLOR_AUBURN",
+	"a88b55": "COLOR_BLOND",
+	"77797a": "COLOR_GREY",
+	"bcbbb5": "COLOR_WHITE",
 }
 const SKIN_TONES: Array[String] = [
 	"dcb79b", "d2a586", "c69a78", "b88962", "a87850",
@@ -189,60 +192,49 @@ func can_have_moustache() -> bool:
 	return CharacterParts.MODELS[model].has("moustache") and not has_beard()
 
 
-## Nederlandse omschrijving voor het dossier. Altijd aanwezig: "persoon", "haar",
-## "kleding" en "postuur". Als het van toepassing is: "gezicht", "stropdas",
-## "broek" (kan ook een rok zijn) en "accessoire".
-func describe() -> Dictionary:
-	var result: Dictionary = {"persoon": CharacterParts.MODELS[model]["person"]}
-	var style: String = CharacterParts.entry(model, "heads", head)["style"]
-	result["haar"] = style if is_bald() else "%s %s" % [_name_of(hair_color, HAIR_COLORS), style]
+## Omschrijving in de taal van de speler. Altijd aanwezig: "person", "hair" en
+## "clothes". Als het van toepassing is: "face", "tie" en "trousers" (kan ook een
+## rok zijn).
+func describe() -> Dictionary[String, String]:
+	var result: Dictionary[String, String] = {
+		"person": Texts.one(CharacterParts.MODELS[model]["person"]),
+		"hair": Texts.one(CharacterParts.entry(model, "heads", head)["style"],
+				{"color": Texts.one(hair_color_code())}),
+	}
 	if has_beard():
-		result["gezicht"] = "baard"
+		result["face"] = Texts.one("LOOK_BEARD")
 	elif has_moustache:
-		result["gezicht"] = "snor"
+		result["face"] = Texts.one("LOOK_MOUSTACHE")
 
 	var part := CharacterParts.entry(model, "tops", top)
 	var noun: String = part["noun"]
 	var matching := top_color.is_equal_approx(trouser_color)
 	if top == &"suit" and not matching:
-		noun = "colbert"
+		noun = "LOOK_BLAZER"
 	elif top == &"suit" and wears_skirt():
-		noun = "mantelpak"
-	result["kleding"] = "%s %s" % [_name_of(top_color, _top_palette(), not part.get("het", false)), noun]
+		noun = "LOOK_SKIRT_SUIT"
+	result["clothes"] = _colored(noun, top_color_code(), not part.get("het", false))
 	if has_guard_gear:
-		result["kleding"] = "uniform van de beveiliging"
+		result["clothes"] = Texts.one("LOOK_UNIFORM")
 	if wears_tie():
-		result["stropdas"] = "%s stropdas" % _name_of(tie_color, TIE_COLORS, true)
+		result["tie"] = _colored("LOOK_TIE", _code_of(tie_color, TIE_COLORS))
 	if top != &"dress":
-		var palette := _top_palette() if matching else TROUSER_COLORS
-		result["broek"] = "%s %s" % [_name_of(trouser_color, palette, true), "rok" if wears_skirt() else "broek"]
-	result["postuur"] = _describe_build()
-
-	var extras: PackedStringArray = []
-	if has_glasses:
-		extras.append("een bril")
-	if has_lanyard:
-		extras.append("een pasje aan een keycord")
-	if has_headset:
-		extras.append("een headset")
-	if has_guard_gear or has_tool_gear:
-		extras.append("een pet")
-	if has_tool_gear:
-		extras.append("een gereedschapsgordel")
-	if has_clipboard:
-		extras.append("een klembord")
-	if not extras.is_empty():
-		result["accessoire"] = "draagt " + " en ".join(extras)
+		result["trousers"] = _colored("LOOK_SKIRT" if wears_skirt() else "LOOK_TROUSERS", trouser_color_code())
 	return result
 
 
-## Naam van de kleur van zijn bovenkleding, bijvoorbeeld "zeegroen" of "zeegroene".
-func top_color_name(inflected: bool = false) -> String:
-	return _name_of(top_color, _top_palette(), inflected)
+## Codes van de kleuren, bijvoorbeeld "COLOR_SEA_GREEN".
+func top_color_code() -> String:
+	return _code_of(top_color, _top_palette())
 
 
-func hair_color_name() -> String:
-	return _name_of(hair_color, HAIR_COLORS)
+func hair_color_code() -> String:
+	return _code_of(hair_color, HAIR_COLORS)
+
+
+func trouser_color_code() -> String:
+	var is_matching := top_color.is_equal_approx(trouser_color)
+	return _code_of(trouser_color, _top_palette() if is_matching else TROUSER_COLORS)
 
 
 ## Kleuren die op speelafstand door elkaar te halen zijn, zoals zwart en donkerblauw.
@@ -368,23 +360,10 @@ func _mesh_name(group: String, id: StringName) -> String:
 	return CharacterParts.entry(model, group, id)["mesh"]
 
 
-func _top_palette() -> Dictionary:
+func _top_palette() -> Dictionary[String, String]:
 	if top in [&"shirt", &"shirt_tie"]:
 		return SHIRT_COLORS
 	return SUIT_COLORS if top in [&"suit", &"dress"] else CASUAL_COLORS
-
-
-func _describe_build() -> String:
-	var length := "gemiddelde lengte"
-	if height_factor > 1.035:
-		length = "lang"
-	elif height_factor < 0.965:
-		length = "klein"
-	if build_factor > 1.1:
-		return length + ", stevig gebouwd"
-	if build_factor < 0.96:
-		return length + ", tenger"
-	return length
 
 
 static func _random_hair(rng: RandomNumberGenerator, skin: Color) -> Color:
@@ -399,15 +378,19 @@ static func _pick(rng: RandomNumberGenerator, options: Array) -> Variant:
 	return options[rng.randi_range(0, options.size() - 1)]
 
 
-## Naam van de dichtstbijzijnde kleur in het palet.
-static func _name_of(color: Color, palette: Dictionary, inflected: bool = false) -> String:
+static func _colored(key: String, color: String, inflected: bool = true) -> String:
+	return Texts.one(key, {"color": Texts.one(color + "_INFLECTED" if inflected else color)})
+
+
+## Code van de dichtstbijzijnde kleur in het palet.
+static func _code_of(color: Color, palette: Dictionary[String, String]) -> String:
 	var best := ""
 	var best_distance := INF
-	for html: String in palette:
+	for html in palette:
 		var distance := _contrast(color, Color(html))
 		if distance < best_distance:
 			best_distance = distance
-			best = palette[html][1 if inflected else 0]
+			best = palette[html]
 	return best
 
 

@@ -6,10 +6,6 @@ extends Node3D
 
 const WHISTLE := preload("res://office/accidents/suds/whistle.wav")
 const PINS := preload("res://office/accidents/suds/pins.wav")
-const LINES: Array[String] = ["De vloer begon.", "Dit was een test.", "Niemand heeft dit gezien.",
-	"Ik lag hier al.", "Wie doet zoiets?", "Dat bordje staat er niet voor niets."]
-const BOWLED_LINES: Array[String] = ["Kon u niet remmen?", "Ik stond hier. Stond.",
-	"Wij hadden geen afspraak.", "Is dit teambuilding?"]
 
 ## Zo dichtbij neemt hij iemand mee.
 const PIN_REACH := 0.75
@@ -160,7 +156,7 @@ func _get_angry() -> void:
 	# Zolang deze actie loopt, blijft het dagritme wachten.
 	_person.look.play(CharacterLook.Action.INTERACT)
 	SudsClips.play(_person.look, SudsClips.FIST)
-	Speech.say(_person, (BOWLED_LINES if _was_hit else LINES).pick_random(), 2.4)
+	Speech.say(_person, Texts.pick("SLIP_BOWLED" if _was_hit else "SLIP_LINE"), 2.4)
 
 
 func _shake_fist(delta: float) -> void:

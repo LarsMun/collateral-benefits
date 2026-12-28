@@ -9,15 +9,8 @@ enum State { FULL, TIPPED, EMPTY }
 ## Wat er van de schoonmaker verlangd wordt buiten zijn gewone ronde om.
 enum Chore { NONE, FETCH, MOP, LIFT, FILL }
 
-const COMPLAINTS: Array[Array] = [
-	["Ach. De emmer is moe.", "Dat ruimt zichzelf niet op. Dat ruim ik op."],
-	["Weer. Dezelfde emmer.", "Ik heb hier net niet gedweild."],
-	["Drie keer. Dit ga ik melden.", "Drie keer is een patroon. Ik ga dit melden."],
-	["Ik heb het gemeld. Bij mijzelf.", "Ik houd een lijst bij. U staat er allemaal op.",
-		"Ik dweil. De wereld lekt."],
-]
-const FILLED_LINES: Array[String] = ["Vers sop. Voor zolang het duurt.", "Vol. Blijf eraf."]
-const FETCH_LINE := "Waar is mijn emmer?"
+## Steeds bozer, elke keer dat hij moet dweilen.
+const COMPLAINTS: Array[String] = ["BUCKET_COMPLAINT_A", "BUCKET_COMPLAINT_B", "BUCKET_COMPLAINT_C", "BUCKET_COMPLAINT_D"]
 const SPLASH := preload("res://office/accidents/suds/splash.wav")
 
 ## Voorrang boven het dagritme, maar onder ongevallen en schrikken.
@@ -254,7 +247,7 @@ func _do_chores(delta: float) -> void:
 			return
 		cleaner.stop()
 		if chore == Chore.FETCH or (chore == Chore.LIFT and _distance() > 4.0):
-			Speech.say(cleaner, FETCH_LINE, 2.2)
+			Speech.say(cleaner, Texts.one("BUCKET_FETCH"), 2.2)
 	if chore == Chore.NONE:
 		return
 	_chore_time += delta
@@ -339,9 +332,9 @@ func _complain() -> void:
 	if _has_complained:
 		return
 	_has_complained = true
-	var lines: Array = COMPLAINTS[mini(times_cleaned, COMPLAINTS.size() - 1)]
+	var complaint := COMPLAINTS[mini(times_cleaned, COMPLAINTS.size() - 1)]
 	times_cleaned += 1
-	Speech.say(cleaner, lines.pick_random(), 3.2)
+	Speech.say(cleaner, Texts.pick(complaint), 3.2)
 
 
 # --- Omstoten, rechtzetten en vullen ---
@@ -406,7 +399,7 @@ func _fill(delta: float) -> void:
 	if part >= 1.0:
 		state = State.FULL
 		_sabotage.restore()
-		Speech.say(cleaner, FILLED_LINES.pick_random(), 2.2)
+		Speech.say(cleaner, Texts.pick("BUCKET_FILLED"), 2.2)
 
 
 func _restart_tween() -> void:

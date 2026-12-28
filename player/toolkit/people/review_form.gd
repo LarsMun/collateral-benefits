@@ -22,7 +22,7 @@ func _ready() -> void:
 	for i in 4:
 		_box(Vector3(0.15, 0.002, 0.008), Vector3(0.01, 0.005, -0.1 + i * 0.035), Stationery.PENCIL)
 	var stamp := Label3D.new()
-	stamp.text = "NIET\nVOLDAAN"
+	stamp.text = "REVIEW_STAMP"
 	stamp.font_size = 40
 	stamp.pixel_size = 0.0011
 	stamp.outline_size = 0

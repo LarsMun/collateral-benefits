@@ -4,17 +4,6 @@ extends Accident
 ## rookwolkje, bij de tweede gaat iedereen die at om de beurt om. Zet deze scène
 ## als kind in een Cake. TreatBreak meldt de happen via de groep "cake".
 
-## Voor de ongevallenmelding. {naam} is het slachtoffer.
-const REPORTS: Array[String] = [
-	"{naam} heeft tijdens het vreugdemoment het maximum aan vreugde bereikt. Gefeliciteerd!",
-	"{naam} vond de taart om bij neer te vallen. Wij noteren een negen.",
-	"De traktatie was bedoeld als afscheid van een collega. {naam} was niet die collega, maar het komt goed uit.",
-	"{naam} nam een klein stukje. Volgende keer ook een klein stukje, maar dan van iets anders.",
-	"Uit evaluatie blijkt dat {naam} het teamgevoel tot het einde heeft vastgehouden.",
-	"{naam} is door de taart heen. Er is nog over. Wie wil?",
-	"Lief team, {naam} trakteert voortaan niet meer. De lijst hangt in de kantine.",
-	"De vreugdeversterker werkt naar behoren. {naam} deed dat tot 14:03 ook.",
-]
 const WEIRD := Color(0.45, 1.0, 0.25)
 ## Hoger dan schrik: wie at, rent niet meer weg.
 const DOOMED_PRIORITY := 25
@@ -125,12 +114,12 @@ func _on_near_miss(_victim: Node3D) -> void:
 		var mouth := burper.look.global_position + Vector3.UP * 1.55 - burper.global_basis.z * 0.25
 		_domino.play_sound(BURP, mouth, 4.0)
 		_puff(mouth, -burper.global_basis.z)
-		Speech.say(burper, "Pardon.", 1.8))
+		Speech.say(burper, Texts.one("CAKE_PARDON"), 1.8))
 	tween.tween_interval(0.5)
 	tween.tween_callback(func() -> void:
 		for person in guests:
 			if _is_alive(person) and person != burper and CakeClips.is_playing(person.look, CakeClips.LAUGH):
-				Speech.say(person, "Ha. Ha. Ha.", 1.6)
+				Speech.say(person, Texts.one("CAKE_LAUGH"), 1.6)
 				return)
 
 

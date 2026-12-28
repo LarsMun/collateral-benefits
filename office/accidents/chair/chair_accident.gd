@@ -3,15 +3,6 @@ extends Accident
 ## Losgedraaide gasveer. Wie gaat zitten, zakt eerst een stukje weg en wordt de
 ## volgende keer gelanceerd. Zet hem als kind in een Workstation.
 
-## Voor de ongevallenmelding. {naam} is het slachtoffer.
-const REPORTS: Array[String] = [
-	"{naam} heeft vandaag een verticale carrièrestap gemaakt. Wij feliciteren {naam} en nemen de vacature in behandeling.",
-	"De bureaustoel van {naam} is in hoogte verstelbaar gebleken. Het maximum stond niet in de handleiding en is nu bekend.",
-	"{naam} heeft het plafond bereikt binnen de huidige functie. Letterlijk. De plafondplaat wordt verrekend met het laatste salaris.",
-	"Goed nieuws: {naam} zat 0 minuten te lang. Vergeet niet zelf ook regelmatig even op te staan!",
-	"Ergonomisch incident bij {naam}. De stoel is getest door een onafhankelijke partij, namelijk {naam}. Oordeel: onvoldoende.",
-	"{naam} is kortstondig boven zichzelf uitgestegen. Wij zoeken een collega die met beide benen op de grond staat.",
-]
 const SIT_DISTANCE := 0.5
 const NEAR_MISS_SAG := 0.16
 ## Iemand die blijft zitten, is na zoveel seconden alsnog aan de beurt.

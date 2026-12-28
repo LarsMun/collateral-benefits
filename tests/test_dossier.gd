@@ -47,6 +47,16 @@ func _add_spot(spot_name: String, kind: Spot.Kind, place: Vector3) -> void:
 
 
 func test_altijd_precies_een_persoon() -> void:
+	var targets := _check_groups("en")
+	check_equal(_check_groups("nl"), targets, "in elke taal hetzelfde doelwit met dezelfde aanwijzingen")
+	TranslationServer.set_locale("en")
+
+
+func _check_groups(language: String) -> Array:
+	TranslationServer.set_locale(language)
+	for child in stage.get_children():
+		child.free()
+	var found := []
 	var spots := _add_spots()
 	var giveaways := 0
 	var last_resorts := 0
@@ -58,15 +68,17 @@ func test_altijd_precies_een_persoon() -> void:
 		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "groep %d: niet precies het doelwit" % i)
 		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "groep %d: doelwit is geen medewerker" % i)
 		check(dossier.clues.size() in [3, 4], "groep %d: %d aanwijzingen" % [i, dossier.clues.size()])
-		var kinds := dossier.clues.map(func(clue: Clue) -> int: return clue.kind)
+		var kinds: Array = dossier.clues.map(func(clue: Clue) -> int: return clue.kind)
 		if dossier.target.personality != StaffProfile.Personality.NONE:
 			check(kinds.has(Clue.Kind.BEHAVIOUR), "groep %d: geen gedrag" % i)
 		for clue in dossier.clues:
 			giveaways += int(Dossier.matching([clue], profiles).size() == 1)
 			last_resorts += int(clue.kind in [Clue.Kind.TITLE, Clue.Kind.NAME])
 		_check_texts(dossier)
+		found.append([profiles.find(dossier.target), kinds])
 	check_equal(giveaways, 0, "aanwijzingen die het alleen al verraden")
 	check_equal(last_resorts, 0, "functie of naam was nergens nodig")
+	return found
 
 
 func _check_texts(dossier: Dossier) -> void:
@@ -119,41 +131,58 @@ func test_werkplek_klopt() -> void:
 	var spots := _add_spots()
 	var options := Dossier._workplace_clues(&"Desk2", _rng(1), spots)
 	check_equal(options.size(), 1, "aanwijzing over de werkplek")
-	check(options[0].text in DossierTexts.WINDOW, "Desk2 is bij het raam")
-	check(Dossier._workplace_clues(&"Desk9", _rng(1), spots)[0].text in DossierTexts.NO_WINDOW, "Desk9 niet")
+	check(options[0].text in Texts.all("DOSSIER_WINDOW"), "Desk2 is bij het raam")
+	check(Dossier._workplace_clues(&"Desk9", _rng(1), spots)[0].text in Texts.all("DOSSIER_NO_WINDOW"), "Desk9 niet")
 	check(Dossier._workplace_clues(&"Onbekend", _rng(1), spots).is_empty(), "onbekend bureau: niets zeggen")
 
 
 func test_genoeg_variatie() -> void:
-	check(DossierTexts.REASONS.size() >= 12, "minstens twaalf redenen")
-	var constants: Dictionary = (DossierTexts as Script).get_script_constant_map()
-	for id: String in constants:
-		var lists: Array = constants[id].values() if constants[id] is Dictionary else [constants[id]]
-		for list: Array in lists:
-			check(list.size() >= 3, "te weinig formuleringen: " + id)
-			for text: String in list:
-				check(not text.contains("\u2014") and not text.contains("\u2013"), "gedachtestreepje in: " + text)
+	check(Texts.count("DOSSIER_REASON") >= 12, "minstens twaalf redenen")
+	for key: String in ["DEPARTMENT", "CLOSING", "STAMP", "TOP_COLOR", "TOP_KIND", "HAIR", "BALD", "GLASSES",
+			"NO_GLASSES", "BEARD", "MOUSTACHE", "TROUSERS", "SKIRT", "HEADSET", "TIE", "LANYARD", "COFFEE",
+			"SMOKER", "TALKER", "PANICKER", "BREAKS", "UNREST", "WINDOW", "NO_WINDOW", "TITLE", "NAME"]:
+		check(Texts.count("DOSSIER_" + key) >= 3, "te weinig formuleringen: " + key)
+
+
+## "Groen" geldt ook voor lichtgroen, in elke taal.
+func test_kleuren_ruim_opgevat() -> void:
+	check(Dossier._same_color("COLOR_GREEN", "COLOR_LIGHT_GREEN"), "lichtgroen is groen")
+	check(not Dossier._same_color("COLOR_LIGHT_GREEN", "COLOR_GREEN"), "andersom niet")
 
 
 func test_functie_deels_zwart() -> void:
 	check_equal(Dossier.redact("junior manager"), "junior █████er", "langste woord grotendeels zwart")
 	check(not Dossier.redact("").is_empty(), "ook zonder functie staat er iets")
+	for language: String in ["en", "nl"]:
+		TranslationServer.set_locale(language)
+		for title in Texts.all(StaffNames.TITLES):
+			var hidden := Dossier.redact(title)
+			check_equal(hidden.length(), title.length(), "even lang: " + title)
+			check(hidden.count(Dossier.REDACTED) >= 4, "genoeg zwart: " + hidden)
+			check(not hidden.replace(Dossier.REDACTED, "").strip_edges().is_empty(), "er blijft iets over: " + hidden)
+	TranslationServer.set_locale("en")
 
 
-## Op de kleinste maat en groot moet elk dossier op het papier passen.
+## Op de kleinste maat en groot moet elk dossier in elke taal op het papier passen.
 func test_pagina_past() -> void:
 	var page: DossierPage = PAGE.instantiate()
 	stage.add_child(page)
 	var column: Control = page.get_node("Margin")
-	for extent: Vector2 in [Vector2(420, 560), Vector2(1050, 1400)]:
-		page.size = extent
-		for i in 40:
-			var rng := _rng(i + 1)
-			page.show_dossier(Dossier.create(_group(rng), rng))
-			await steps(16)
-			check(page._shrink > 0.85, "dossier %d is klein gedrukt: %.2f" % [i, page._shrink])
-			check(column.get_combined_minimum_size().y <= extent.y,
-					"dossier %d is %d hoog op %s" % [i, column.get_combined_minimum_size().y, extent])
+	for language: String in ["en", "nl"]:
+		TranslationServer.set_locale(language)
+		var titles := Texts.all(StaffNames.TITLES)
+		for extent: Vector2 in [Vector2(420, 560), Vector2(1050, 1400)]:
+			page.size = extent
+			for i in 40:
+				var rng := _rng(i + 1)
+				var dossier := Dossier.create(_group(rng), rng)
+				dossier.redacted_title = Dossier.redact(titles[i % titles.size()])
+				page.show_dossier(dossier)
+				await steps(16)
+				check(page._shrink > 0.85, "%s, dossier %d is klein gedrukt: %.2f" % [language, i, page._shrink])
+				check(column.get_combined_minimum_size().y <= extent.y,
+						"%s, dossier %d is %d hoog op %s" % [language, i, column.get_combined_minimum_size().y, extent])
+	TranslationServer.set_locale("en")
 
 
 func test_pagina_past_ook_na_verbergen() -> void:

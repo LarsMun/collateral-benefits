@@ -37,12 +37,12 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **StaffProfile** (`people/staff_profile.gd`): naam, functie, persoonlijkheid en uiterlijk. `person.profile` en `profile.person` verwijzen naar elkaar.
 - **Toetsen**: WASD lopen, `hurry` (Shift) snelwandelen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
 - **Personeel** (`people/staff/`): `StaffSpawner` zet iedereen neer en stuurt `Events.staff_ready`; `Routine` is het dagritme. `sit_down(plek, actie)` loopt naar een stoel, `sit_at` plaatst direct. Groepen: `staff`, `workstations`, `broken` (kapotte stoel of computer).
-- **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `dossier_texts.gd`.
+- **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `text/people.csv` (DOSSIER_).
 - **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`. Hoort bij het nieuwe spel.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) en **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
 - **RoomView** en **AccidentView** (`office/view/`): zet er van elk één in een level. Muren in `nav_static` zakken als ze in de weg staan. OfficeRoom-maten lopen tot het midden van de muren.
 - **OfficeRound** (`office/office_round.gd`): voegt alles samen tot een ronde. Speelbaar level: `office/play_office.tscn`.
-- **Ongevallen** (`office/accidents/`): losse scène als kind van het meubel waar het gebeurt (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), met `cause` en `REPORTS` voor de melding. `OfficeRound` hangt ze op hun plek. `Spot.user()` geeft wie ergens echt iets doet. Wie uitglijdend (`person.is_slipping()`) in een scherp ongeval belandt, is meteen raak via `strike_now`.
+- **Ongevallen** (`office/accidents/`): losse scène als kind van het meubel waar het gebeurt (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), met `cause` en `REPORT_<OORZAAK>_n` en `METHOD_<OORZAAK>` voor de melding. `OfficeRound` hangt ze op hun plek. `Spot.user()` geeft wie ergens echt iets doet. Wie uitglijdend (`person.is_slipping()`) in een scherp ongeval belandt, is meteen raak via `strike_now`.
 - **Voorwerpen** (`core/items.gd`): `Items.of(iemand)` met `has`, `add`, `remove`. Een Sabotage kan met `needs` een voorwerp eisen.
 - **Alles wat de speler stiekem doet is een Sabotage** (subklasse): neerslaan, stelen, wegslepen. Eigen eisen in `can_be_done_by(actor)`, het gevolg in `perform`. Getuigen reageren daar vanzelf op.
 - **Uitgeschakeld**: `person.knock_out(seconden)`, `wake()`, `is_unconscious()`, `is_helpless()` (dood of bewusteloos), `is_hidden` (weg, niemand ziet hem). Signals `knocked_out`, `woke_up`.
@@ -50,6 +50,8 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **AccidentPlan** (`core/accident_plan.gd`, groep `accident_plan`): de drie stappen voor een ongeval, als gegevens (`PlanStep`). Elk ongeval maakt zijn eigen plan, zie `ChairPlan`.
 - **Sabotage.blocked_reason(actor)**: wat er nog in de weg staat, komt achter de prompt. Ontbrekende voorwerpen gaan vanzelf.
 - **Gathering** (`people/staff/`): mensen ergens laten verzamelen en weer laten gaan. Gebruikt door `Crowd` (samenloop na een ongeval, voorrang 6) en `FireAlarm` (`office/alarm/`, voorrang 7).
+- **Teksten** staan nooit in code of scènes maar in `text/*.csv` (codes, Engels, Nederlands). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` voor een willekeurige variant (CODE_1, CODE_2). In een Label of Label3D zet je de code zelf als tekst; Godot vertaalt die. Engels is de standaard. Een nieuwe tekst krijgt altijd beide talen. Vergelijk in code nooit met een zichtbare tekst.
+- **Settings** (autoload): taal van de speler. `PauseMenu` (Escape) wisselt hem.
 - **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
 - Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
 

@@ -7,7 +7,7 @@ enum Job { EMPLOYEE, CLEANER, GUARD, HANDYMAN }
 enum Personality { NONE, COFFEE, SMOKER, TALKER, PANICKER }
 
 @export var display_name: String = "Medewerker"
-## Functie zoals op het dossier, bijvoorbeeld "junior synergiecoördinator".
+## Functie zoals op het dossier, al vertaald, bijvoorbeeld "Junior Synergy Coordinator".
 @export var title: String = ""
 @export var job: Job = Job.EMPLOYEE
 @export var personality: Personality = Personality.NONE

@@ -17,7 +17,7 @@ var _sneaked: float = 0.0
 
 
 func _init() -> void:
-	label = "neerslaan met klembord"
+	label = "ACTION_KNOCK_OUT"
 	work_time = 0.4
 	clip = PeopleClips.BONK
 	while_moving = true

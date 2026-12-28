@@ -120,7 +120,7 @@ func test_automaat_treft_er_drie_en_is_dan_leeg() -> void:
 		check(await until(_swallowed(person), DRINK_TIME), "slachtoffer %d drinkt" % i)
 		_leave(person, Vector3(4 - 4 * i, 0, 5))
 	check_equal(_accident.phase, Accident.Phase.DONE, "automaat leeg")
-	check_equal(_accident._popup.current_text(), CoffeeAccident.EMPTY_TEXT, "melding")
+	check_equal(_accident._popup.current_text(), Texts.one("COFFEE_EMPTY"), "melding")
 	var late := _add_drinker()
 	await steps(int((DRINK_TIME + FINALE_TIME) * 60))
 	for person in people:
@@ -267,11 +267,6 @@ func test_vliegt_niet_door_een_muur() -> void:
 		var at := person.look.bone_position(bone)
 		check(absf(at.x) < 1.7 and at.z < 3.1, "%s binnen de muren (%s)" % [bone, at])
 
-
-func test_teksten() -> void:
-	check(CoffeeAccident.REPORTS.size() >= 5, "genoeg meldingen")
-	for text in CoffeeAccident.REPORTS:
-		check(text.contains("{naam}"), "naam ontbreekt: " + text)
 
 
 func test_demo_loopt() -> void:

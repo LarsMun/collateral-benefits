@@ -129,7 +129,7 @@ func test_vaste_plekken_kijken_wel_en_niet_naar_de_gasveer() -> void:
 func test_gasveer_pakken_en_terugkomen() -> void:
 	await _load(Vector3(3.2, 0, 0.75))
 	var spring := _spring()
-	check_equal(spring.label, "afgekeurde gasveer meenemen", "tekst")
+	check_equal(spring.label, "ACTION_TAKE_GAS_SPRING", "tekst")
 	check(Reach.flat_distance(_player.global_position, spring.global_position) < Pencil.REACH
 			and not Reach.is_blocked(_player, spring.global_position), "binnen bereik")
 	check(spring.model.visible and spring.can_be_done_by(_player), "hij ligt er")

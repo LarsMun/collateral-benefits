@@ -4,16 +4,6 @@ extends Accident
 ## hangen. De eerste keer zet hij het nog netjes terug, daarna gaat hij mee.
 ## Zet deze scène als kind in LooseWindow.
 
-## Voor de ongevallenmelding. {naam} is het slachtoffer.
-const REPORTS: Array[String] = [
-	"{naam} heeft het pand verlaten via een niet aangewezen uitgang. Graag de volgende keer uitklokken.",
-	"Melding 4471 (raam zit los) is afgehandeld. Met dank aan {naam} voor het testen.",
-	"{naam} zocht frisse lucht en heeft die ruimschoots gevonden.",
-	"{naam} werkt met ingang van heden op de begane grond.",
-	"Wij hebben een open raambeleid. {naam} heeft daar als eerste volledig gebruik van gemaakt.",
-	"{naam} is vandaag boven verwachting ver naar buiten getreden. Er is een parkeerplaats vrijgekomen, en een bezet geraakt.",
-	"Op het briefje stond: niet leunen. {naam} is doorverwezen naar de cursus begrijpend lezen.",
-]
 
 ## Vloer tot onderkant van het raam.
 const SILL := 0.45

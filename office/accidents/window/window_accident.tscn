@@ -52,7 +52,7 @@ buildup_time = 3.1
 [node name="Sabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.0, -0.26)
 script = ExtResource("2")
-label = "sponning losmaken"
+label = "ACTION_WINDOW"
 work_time = 2.0
 accident = NodePath("..")
 

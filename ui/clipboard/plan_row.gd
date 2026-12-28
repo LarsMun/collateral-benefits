@@ -36,7 +36,7 @@ func text() -> String:
 
 ## Uit de losse hand: schuin, met blauwe pen.
 func _write_note() -> void:
-	_text.text = step.note
+	_text.text = Texts.one(step.note)
 	_text.add_theme_font_size_override("font_size", 18)
 	_text.add_theme_color_override("font_color", Stationery.BLUE)
 	_text.ready.connect(func() -> void:
@@ -48,7 +48,7 @@ func _write_note() -> void:
 
 func _write_hint() -> void:
 	add_theme_constant_override("margin_top", TOP + int(BAR_HEIGHT) + 10)
-	_text.text = "Hint: %s" % step.hint if step.is_hinted else ""
+	_text.text = Texts.one("CLIPBOARD_PLAN_HINT", {"hint": Texts.one(step.hint)}) if step.is_hinted else ""
 	_text.add_theme_font_size_override("font_size", 14)
 	_text.add_theme_color_override("font_color", Stationery.PENCIL)
 

@@ -4,7 +4,6 @@ extends Control
 
 const CELL := 46.0
 const PADDING := 7.0
-const CAPTION := "In bruikleen"
 const FONT_SIZE := 11
 
 var _items: Array[StringName] = []
@@ -30,7 +29,7 @@ func show_items(items: Array[StringName]) -> void:
 
 func _draw() -> void:
 	draw_style_box(_card, Rect2(Vector2.ZERO, size))
-	draw_string(get_theme_default_font(), Vector2(0, PADDING + 9.0), CAPTION,
+	draw_string(get_theme_default_font(), Vector2(0, PADDING + 9.0), Texts.one("HUD_ON_LOAN"),
 			HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, Stationery.PENCIL)
 	var left := (size.x - _items.size() * CELL) / 2.0
 	for i in _items.size():

@@ -257,11 +257,8 @@ func test_speler_kan_erbij() -> void:
 
 
 func test_teksten() -> void:
-	check(CakeAccident.REPORTS.size() >= 5, "genoeg meldingen")
-	for text in CakeAccident.REPORTS:
-		check(text.contains("{naam}"), "naam ontbreekt: " + text)
-	for text in TreatBreak.INVITATIONS:
-		check(text.contains("{van}") and text.contains("{tot}"), "tijd ontbreekt: " + text)
+	for text in Texts.all("TREAT_INVITATION"):
+		check(text.contains("{from}") and text.contains("{until}"), "tijd ontbreekt: " + text)
 	check_equal(TreatBreak._time_text(14 * 60 + 2), "14:02", "klok")
 
 

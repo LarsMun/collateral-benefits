@@ -30,11 +30,11 @@ size_flags_horizontal = 3
 
 [node name="Heading" type="Label" parent="Margin/Column/Header/Titles"]
 theme_type_variation = &"Heading"
-text = "PERSONEELSDOSSIER"
+text = "DOSSIER_HEADING"
 
 [node name="Subtitle" type="Label" parent="Margin/Column/Header/Titles"]
 theme_type_variation = &"Small"
-text = "Formulier 7-B. Opgesteld door uw bedrijfs-AI, met plezier."
+text = "DOSSIER_SUBTITLE"
 
 [node name="Line" type="HSeparator" parent="Margin/Column"]
 
@@ -57,7 +57,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/Fields/Row1/NameField/Box"]
 theme_type_variation = &"FormLabel"
-text = "Naam"
+text = "DOSSIER_FIELD_NAME"
 
 [node name="PersonName" type="RichTextLabel" parent="Margin/Column/Fields/Row1/NameField/Box"]
 unique_name_in_owner = true
@@ -76,7 +76,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/Fields/Row1/NumberField/Box"]
 theme_type_variation = &"FormLabel"
-text = "Dossiernummer"
+text = "DOSSIER_FIELD_NUMBER"
 
 [node name="Number" type="Label" parent="Margin/Column/Fields/Row1/NumberField/Box"]
 unique_name_in_owner = true
@@ -96,7 +96,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/Fields/Row2/TitleField/Box"]
 theme_type_variation = &"FormLabel"
-text = "Functie"
+text = "DOSSIER_FIELD_TITLE"
 
 [node name="JobTitle" type="RichTextLabel" parent="Margin/Column/Fields/Row2/TitleField/Box"]
 unique_name_in_owner = true
@@ -115,7 +115,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/Fields/Row3/DepartmentField/Box"]
 theme_type_variation = &"FormLabel"
-text = "Afdeling"
+text = "DOSSIER_FIELD_DEPARTMENT"
 
 [node name="Department" type="Label" parent="Margin/Column/Fields/Row3/DepartmentField/Box"]
 unique_name_in_owner = true
@@ -127,7 +127,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/ReasonSection"]
 theme_type_variation = &"SectionLabel"
-text = "1. REDEN VOOR ASSESSMENT"
+text = "DOSSIER_SECTION_REASON"
 
 [node name="Reason" type="Label" parent="Margin/Column/ReasonSection"]
 unique_name_in_owner = true
@@ -139,7 +139,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/ClueSection"]
 theme_type_variation = &"SectionLabel"
-text = "2. OBSERVATIES"
+text = "DOSSIER_SECTION_CLUES"
 
 [node name="Clues" type="VBoxContainer" parent="Margin/Column/ClueSection"]
 unique_name_in_owner = true
@@ -154,7 +154,7 @@ theme_type_variation = &"TightColumn"
 
 [node name="Label" type="Label" parent="Margin/Column/OutcomeSection"]
 theme_type_variation = &"SectionLabel"
-text = "3. AANBEVOLEN UITKOMST"
+text = "DOSSIER_SECTION_OUTCOME"
 
 [node name="Options" type="VBoxContainer" parent="Margin/Column/OutcomeSection"]
 theme_type_variation = &"TightColumn"
@@ -172,7 +172,7 @@ text = " "
 
 [node name="Text" type="Label" parent="Margin/Column/OutcomeSection/Options/Course"]
 theme_type_variation = &"Typed"
-text = "bijscholing"
+text = "DOSSIER_OUTCOME_COURSE"
 
 [node name="Talk" type="HBoxContainer" parent="Margin/Column/OutcomeSection/Options"]
 theme_type_variation = &"CheckRow"
@@ -187,7 +187,7 @@ text = " "
 
 [node name="Text" type="Label" parent="Margin/Column/OutcomeSection/Options/Talk"]
 theme_type_variation = &"Typed"
-text = "goed gesprek"
+text = "DOSSIER_OUTCOME_TALK"
 
 [node name="Chosen" type="HBoxContainer" parent="Margin/Column/OutcomeSection/Options"]
 theme_type_variation = &"CheckRow"
@@ -203,7 +203,7 @@ text = "X"
 [node name="Outcome" type="Label" parent="Margin/Column/OutcomeSection/Options/Chosen"]
 unique_name_in_owner = true
 theme_type_variation = &"Typed"
-text = "termination"
+text = "DOSSIER_OUTCOME_CHOSEN"
 
 [node name="WantedCause" type="Label" parent="Margin/Column/OutcomeSection"]
 unique_name_in_owner = true
@@ -242,10 +242,10 @@ theme_type_variation = &"TightColumn"
 [node name="StampText" type="Label" parent="StampAnchor/Stamp/Box"]
 unique_name_in_owner = true
 theme_type_variation = &"StampBig"
-text = "AKKOORD"
+text = "DOSSIER_STAMP_2"
 horizontal_alignment = 1
 
 [node name="StampNote" type="Label" parent="StampAnchor/Stamp/Box"]
 theme_type_variation = &"StampSmall"
-text = "automatisch, zonder tussenkomst"
+text = "DOSSIER_STAMP_NOTE"
 horizontal_alignment = 1

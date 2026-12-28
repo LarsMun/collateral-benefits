@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://people/staff/staff_spawner.gd" id="4"]
 [ext_resource type="PackedScene" path="res://ui/office_hud.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/clipboard/clipboard.tscn" id="6"]
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="menu"]
 
 [node name="PlayOffice" type="Node3D"]
 
@@ -24,3 +25,6 @@ script = ExtResource("4")
 [node name="Hud" parent="." instance=ExtResource("5")]
 
 [node name="Clipboard" parent="." instance=ExtResource("6")]
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("menu")

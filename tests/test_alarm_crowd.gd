@@ -59,7 +59,7 @@ func _run_alarm(staff_seed: int) -> void:
 	check(point.can_be_done_by(player), "melder werkt")
 	check(point.perform(player), "glaasje ingetikt")
 	check(not point.perform(player), "geen tweede keer")
-	check_equal(point.blocked_reason(player), "buiten gebruik", "melding bij de melder")
+	check_equal(point.blocked_reason(player), Texts.one("BLOCKED_ALARM"), "melding bij de melder")
 	check(await until(_is_empty, 20.0), "kantoortuin leeg binnen 20 s")
 	await until(func() -> bool: return _alarm._age > 38.0, 40.0)
 	check_equal(_alarm.gathering().arrived_count(), _staff().size(), "iedereen op de verzamelplaats")
@@ -68,7 +68,7 @@ func _run_alarm(staff_seed: int) -> void:
 		check(person.global_position.distance_to(_alarm.assembly_point()) < 5.0 \
 				and OfficeRoom.at(get_tree(), person.global_position) == null, "%s staat bij de liften" % person.name)
 	await until(func() -> bool: return _alarm.state == FireAlarm.State.OUT_OF_ORDER, 10.0)
-	check(not point.can_be_done_by(player), "buiten gebruik")
+	check(not point.can_be_done_by(player), Texts.one("BLOCKED_ALARM"))
 	await _check_back_to_work(60.0)
 	check(not _alarm.gathering().is_active(), "niemand blijft hangen")
 	check(await until(func() -> bool: return point.can_be_done_by(player), 95.0), "na 90 s weer in gebruik")

@@ -198,7 +198,7 @@ func _fall_in_cake(person: Variant) -> void:
 		_later(0.5, _celebrate)
 		return
 	CakeClips.play(person.look, CakeClips.FACEPLANT, 0.15)
-	Speech.say(person, "Is er nog koffie?", CakeClips.SPLAT - 0.35)
+	Speech.say(person, Texts.one("CAKE_ANY_COFFEE"), CakeClips.SPLAT - 0.35)
 	var front := _cake.global_basis.orthonormalized().z
 	var spot := _cake.global_position + front * FACE_DISTANCE
 	spot.y = _floor

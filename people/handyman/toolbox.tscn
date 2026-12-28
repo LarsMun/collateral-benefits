@@ -112,5 +112,5 @@ mesh = SubResource("jaw")
 [node name="StealTool" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 script = ExtResource("2")
-label = "steeksleutel pakken"
+label = "ACTION_TAKE_WRENCH"
 work_time = 1.5

@@ -13,14 +13,6 @@ signal ended
 
 enum Stage { WAITING, ANNOUNCED, GATHERING, CHEERING, EATING, CLOSED }
 
-const INVITATIONS: Array[String] = [
-	"Er is taart in de kantine. Vreugde is van {van} tot {tot}.",
-	"Er is opnieuw taart. Uw enthousiasme wordt verwacht van {van} tot {tot}.",
-	"Een collega is jarig of vertrekt. Meeleven kan in de kantine van {van} tot {tot}.",
-	"De kantine heeft taart. Spontaan samenkomen is van {van} tot {tot}.",
-]
-const CLOSED_TEXT := "Het vreugdemoment is eerder afgerond dan gepland. De resterende vreugde vervalt."
-const CHEERS: Array[String] = ["Hoera. Hoera. Hoera.", "Gefeliciteerd, [naam]!", "Lang leve de afdeling!", "Wie is er eigenlijk jarig?"]
 
 const OPENING_MINUTES := 14 * 60
 const DURATION_MINUTES := 2
@@ -89,7 +81,7 @@ func close() -> void:
 		return
 	_finish()
 	stage = Stage.CLOSED
-	_announce(CLOSED_TEXT)
+	_announce(Texts.one("TREAT_CLOSED"))
 
 
 ## Midden van de taart, op de vloer.
@@ -164,8 +156,8 @@ func _invite() -> void:
 		return
 	_enter(Stage.ANNOUNCED)
 	var from := OPENING_MINUTES + ceili(_next / 60.0)
-	var text := INVITATIONS[_round % INVITATIONS.size()]
-	_announce(text.format({"van": _time_text(from), "tot": _time_text(from + DURATION_MINUTES)}))
+	var texts := Texts.all("TREAT_INVITATION", {"from": _time_text(from), "until": _time_text(from + DURATION_MINUTES)})
+	_announce(texts[_round % texts.size()])
 	_round += 1
 	announced.emit()
 
@@ -239,7 +231,8 @@ func _start_cheering() -> void:
 		CakeClips.play(person.look, CakeClips.CLAP, 0.25, _rng.randf_range(0.92, 1.08), _rng.randf_range(0.0, 0.3))
 	_song.global_position = center() + Vector3.UP
 	_song.play()
-	Speech.say(guests[_rng.randi_range(0, guests.size() - 1)], CHEERS[(_round - 1) % CHEERS.size()], 3.0)
+	var cheers := Texts.all("TREAT_CHEER")
+	Speech.say(guests[_rng.randi_range(0, guests.size() - 1)], cheers[(_round - 1) % cheers.size()], 3.0)
 	gathered.emit(guests)
 
 

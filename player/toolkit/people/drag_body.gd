@@ -4,7 +4,7 @@ extends PersonSabotage
 
 
 func _init() -> void:
-	label = "wegslepen"
+	label = "ACTION_DRAG"
 	work_time = 0.25
 	icon = &"drag"
 

@@ -4,25 +4,8 @@ extends Accident
 ## Zet deze scène als kind in een Workstation. Ligt er een plas bij het bureau,
 ## dan krijgt iedereen die erin staat hem ook.
 
-## Voor de ongevallenmelding. Vul {naam} in met String.format.
-const REPORTS: Array[String] = [
-	"{naam} had vandaag opvallend veel energie. Daarna niet meer.",
-	"Goed nieuws: het toetsenbord doet het nog.",
-	"{naam} zocht verbinding op de werkvloer en heeft die gevonden.",
-	"De spanning op de afdeling is afgenomen. Met dank aan {naam}, die hem volledig heeft afgevoerd.",
-	"{naam} meldde eerder een schokkend hoge werkdruk. Deze melding is nu afgehandeld.",
-	"Laatste invoer van {naam}: jjjjjjjjjjjj. Wij beschouwen dit als akkoord.",
-	"{naam} reageerde niet op ons verzoek om opnieuw op te starten.",
-]
-const WARNINGS: Array[String] = [
-	"Toetsenbord reageert te goed.",
-	"Spanning op de werkvloer: 230 volt. Prima resultaat!",
-	"Kabel toont eigen initiatief.",
-]
-const NEAR_MISS_TEXT := "Kleine schok geregistreerd. Typ gerust door."
-const STRIKE_TEXT := "Verbinding gelukt!"
+## Zijn hoofd op het toetsenbord. In elke taal gelijk.
 const BONK_TEXT := "jjjjjjjjjjjjjjjjjj"
-const SENT_TEXT := "Bericht verzonden. Fijne dag!"
 
 const REACH := 0.9
 const DESK_HEIGHT := 0.74
@@ -121,7 +104,8 @@ func _on_buildup(_victim: Node3D) -> void:
 	_next_spark = 0.0
 	_is_flickering = true
 	_find_lamps()
-	_say(WARNINGS[_warning % WARNINGS.size()], buildup_time + 0.6)
+	var warnings := Texts.all("COMPUTER_WARNING")
+	_say(warnings[_warning % warnings.size()], buildup_time + 0.6)
 	_warning += 1
 
 
@@ -131,7 +115,7 @@ func _on_near_miss(victim: Node3D) -> void:
 	_burst(_at(KEYBOARD), 7, 0.3)
 	Flash.burst(self, _at(KEYBOARD), SparkArc.COLOR, 6.0, 3.0)
 	_play(CRACKLE, _at(KEYBOARD), 2.0)
-	_say(NEAR_MISS_TEXT, 2.6)
+	_say(Texts.one("COMPUTER_NEAR_MISS"), 2.6)
 	var person := victim as Person
 	if person == null:
 		return
@@ -152,7 +136,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	_light.visible = true
 	# Vanaf hier staat ook elke plas bij het bureau onder stroom.
 	_desk.add_trait(Traits.Type.POWERED)
-	_say(STRIKE_TEXT, ShockClips.POP)
+	_say(Texts.one("COMPUTER_STRIKE"), ShockClips.POP)
 	_play(ZAP, _at(KEYBOARD), 3.0)
 	Flash.burst(self, _at(KEYBOARD), SparkArc.COLOR, 14.0, 6.0)
 
@@ -166,7 +150,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	tween.tween_interval(ShockClips.BONK - ShockClips.POP)
 	tween.tween_callback(_bonk)
 	tween.tween_interval(ShockClips.TWITCH - ShockClips.BONK)
-	tween.tween_callback(_say.bind(SENT_TEXT, 2.8))
+	tween.tween_callback(_say.bind(Texts.one("COMPUTER_SENT"), 2.8))
 	tween.tween_callback(Sfx.play.bind(self, &"button", _at(KEYBOARD), -4.0))
 
 

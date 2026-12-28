@@ -2,7 +2,8 @@ class_name OfficeRoom
 extends Node3D
 ## Een ruimte op de verdieping. Staat in het midden; size is breedte en diepte.
 
-@export var display_name: String = "Ruimte"
+## Code uit text/office.csv; wie hem toont, vertaalt met Texts.one.
+@export var display_name: String = "ROOM_OTHER"
 @export var size: Vector2 = Vector2(8, 8)
 
 

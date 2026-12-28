@@ -61,8 +61,8 @@ func test_blad_toont_de_stappen() -> void:
 
 
 func test_hints() -> void:
-	for hints: Array[String] in [ChairPlan.TOOL_HINTS, ChairPlan.PART_HINTS, ChairPlan.OPPORTUNITY_HINTS]:
-		check_equal(hints.size(), 3, "drie hints per stap")
+	for key: String in ["TOOL", "PART", "OPPORTUNITY"]:
+		check_equal(Texts.count("PLAN_CHAIR_%s_HINT" % key), 3, "drie hints per stap")
 
 
 # --- In de ronde ---
@@ -84,19 +84,19 @@ func test_stoel_kan_pas_na_drie_stappen() -> void:
 	var desk: Workstation = get_tree().get_first_node_in_group("workstations")
 	var sabotage: ChairSabotage = desk.get_node("ChairAccident/Sabotage")
 	check_equal(game.plan.done_count(), 0, "nog niets gedaan")
-	check_equal(sabotage.blocked_reason(player), "steeksleutel nodig", "sleutel")
+	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"wrench")}), "sleutel")
 	Items.of(player).add(&"wrench")
-	check_equal(sabotage.blocked_reason(player), "afgekeurde gasveer nodig", "gasveer")
+	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"gas_spring")}), "gasveer")
 	Items.of(player).add(&"gas_spring")
-	check_equal(sabotage.blocked_reason(player), "te veel collega's", "collega's")
+	check_equal(sabotage.blocked_reason(player), Texts.one("BLOCKED_COLLEAGUES"), "collega's")
 	await steps(20)
 	check_equal(game.plan.done_count(), 2, "twee stappen")
 
 	# De prompt zegt het ook.
 	player.global_position = sabotage.global_position + Vector3(0.9, 0, 0.3)
 	desk.get_node("ComputerAccident/Sabotage").remove_from_group("sabotages")
-	await until(func() -> bool: return player.pencil.prompt.contains("collega"), 2.0)
-	check_equal(player.pencil.prompt, "gasveer verwisselen: te veel collega's", "prompt")
+	await until(func() -> bool: return player.pencil.prompt.contains(Texts.one("BLOCKED_COLLEAGUES")), 2.0)
+	check_equal(player.pencil.prompt, "%s: %s" % [Texts.one("ACTION_CHAIR"), Texts.one("BLOCKED_COLLEAGUES")], "prompt")
 
 	(get_tree().get_first_node_in_group("fire_alarm") as FireAlarm).ring()
 	check(await until(func() -> bool: return sabotage.can_be_done_by(player), 20.0), "mogelijk na het alarm")
@@ -123,8 +123,8 @@ func _score_for(cause: StringName) -> void:
 	var is_chair := cause == &"office_chair"
 	check_equal(game.score(), 1000 if is_chair else 500, "punten voor %s" % cause)
 	var body: String = game.get_parent().get_node("Hud/EndScreen/Center/Form/Margin/Lines/Body").text
-	check(body.contains("Stappen voltooid: 0 van 3"), "stappen op het formulier")
-	check_equal(body.contains("wijkt af van het plan"), not is_chair, "afwijking op het formulier")
+	check(body.contains(Texts.one("END_STEPS", {"done": 0, "total": 3})), "stappen op het formulier")
+	check_equal(body.contains(Texts.one("END_OFF_PLAN")), not is_chair, "afwijking op het formulier")
 
 
 func test_score_volgens_plan() -> void:

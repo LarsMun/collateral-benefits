@@ -1,6 +1,7 @@
 class_name PlanStep
 extends RefCounted
 ## Eén stap van een AccidentPlan. Een doel, nooit een voorgeschreven handeling.
+## Alle teksten zijn codes; wie ze toont, vertaalt.
 
 var id: StringName
 ## Komt op het klembord zodra de stap is voltooid.

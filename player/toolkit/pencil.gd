@@ -4,12 +4,12 @@ extends Node
 ## Kiest zelf het dichtstbijzijnde doel; de HUD leest prompt, progress en focus.
 
 const REACH := 1.4
-const CALM_TEXT := "geruststellen"
+const CALM_TEXT := "ACTION_CALM"
 const TICK_TIME := 0.4
 ## Zo lang na een voltooide handeling mag de beweging nog uitlopen.
 const FOLLOW_TIME := 0.38
 
-## Wat E nu doet, of leeg.
+## Wat E nu doet, in de taal van de speler, of leeg.
 var prompt: String = ""
 ## 0 tot 1 tijdens het werk.
 var progress: float = 0.0
@@ -69,7 +69,7 @@ func _choose() -> void:
 	alternatives.clear()
 	var witness := _nearest_witness()
 	if witness != null:
-		prompt = CALM_TEXT
+		prompt = Texts.one(CALM_TEXT)
 		focus = _place_of(witness)
 		if _is_fresh_press:
 			_is_fresh_press = false
@@ -82,11 +82,11 @@ func _choose() -> void:
 	if sabotage == null:
 		prompt = ""
 		return
-	prompt = sabotage.label
+	prompt = Texts.one(sabotage.label)
 	focus = sabotage.global_position
 	var reason := sabotage.blocked_reason(_player)
 	if not reason.is_empty():
-		prompt = "%s: %s" % [sabotage.label, reason]
+		prompt = "%s: %s" % [prompt, reason]
 		return
 	if sabotage is PersonSabotage:
 		alternatives = _others_like(sabotage)
@@ -99,12 +99,12 @@ func _choose() -> void:
 func _choose_while_dragging() -> void:
 	var place := _nearest_sabotage()
 	if place is StashBody:
-		prompt = place.label
+		prompt = Texts.one(place.label)
 		focus = place.global_position
 		if _is_fresh_press and not _player.is_steering:
 			_start(place)
 		return
-	prompt = BodyGrip.RELEASE_TEXT
+	prompt = Texts.one(BodyGrip.RELEASE_TEXT)
 	focus = _player.grip.feet_position() + Vector3.UP * 0.3
 	if _is_fresh_press:
 		_is_fresh_press = false

@@ -1,13 +1,14 @@
 class_name Items
 extends Node
 ## Wat iemand bij zich heeft. Hang hem als child "Items" onder de speler of een
-## Person. Voorwerpen zijn namen; wat er bestaat staat in NAMES.
+## Person. Voorwerpen zijn namen; wat er bestaat staat in NAMES,
+## met de code van de tekst.
 
 signal changed
 
 const NAMES: Dictionary[StringName, String] = {
-	&"wrench": "steeksleutel",
-	&"gas_spring": "afgekeurde gasveer",
+	&"wrench": "ITEM_WRENCH",
+	&"gas_spring": "ITEM_GAS_SPRING",
 }
 
 var held: Array[StringName] = []
@@ -21,6 +22,11 @@ static func of(owner_node: Node) -> Items:
 		items.name = "Items"
 		owner_node.add_child(items)
 	return items
+
+
+## Naam voor de speler, in zijn taal.
+static func name_of(item: StringName) -> String:
+	return Texts.one(NAMES.get(item, item))
 
 
 func has(item: StringName) -> bool:

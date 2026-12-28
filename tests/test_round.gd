@@ -106,7 +106,7 @@ func test_drie_stappen_tot_en_met_de_stoel() -> void:
 	check_equal(_round.plan.done_count(), 2, "twee stappen op het klembord")
 
 	for melder: Sabotage in get_tree().get_nodes_in_group("sabotages"):
-		if melder.label == "brandalarm activeren":
+		if melder is AlarmSabotage:
 			melder.perform(player)
 			break
 	check(await until(func() -> bool: return chair.can_be_done_by(player), 40.0), "kantoortuin loopt leeg")

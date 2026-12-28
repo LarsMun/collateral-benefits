@@ -57,7 +57,7 @@ func start(person: Person, look: BloatedLook) -> void:
 	_plan()
 	# Pas na de klap, want doodgaan zet zelf een houding.
 	CoffeeClips.play.call_deferred(person.look, CoffeeClips.FLOAT, 0.08)
-	Speech.say(person, "Hik.", 0.5)
+	Speech.say(person, Texts.one("COFFEE_HICCUP_1"), 0.5)
 	CoffeeDose.play_at(self, CoffeeDose.HICCUP, person.global_position + Vector3.UP * 1.6, 2.0, 1.3)
 	_enter(Step.HOVER)
 

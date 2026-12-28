@@ -6,8 +6,8 @@ extends Node3D
 signal performed
 signal restored
 
-## Tekst voor de speler, bijvoorbeeld "gasveer verwisselen".
-@export var label: String = "saboteren"
+## Code van de tekst voor de speler, zie text/*.csv.
+@export var label: String = "ACTION_SABOTAGE"
 ## Zo lang ben je bezig, en dus te betrappen.
 @export var work_time: float = 1.0
 @export var target: Reactive
@@ -33,10 +33,10 @@ func can_be_done_by(actor: Node3D) -> bool:
 	return can_perform() and blocked_reason(actor).is_empty()
 
 
-## Wat er nog in de weg staat, voor achter de prompt. Leeg als hij kan beginnen.
+## Wat er nog in de weg staat, al vertaald, voor achter de prompt. Leeg als hij kan beginnen.
 func blocked_reason(actor: Node3D) -> String:
 	var item := missing_item(actor)
-	return "" if item == &"" else "%s nodig" % Items.NAMES[item]
+	return "" if item == &"" else Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(item)})
 
 
 func is_missing_item(actor: Node3D) -> bool:

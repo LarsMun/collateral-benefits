@@ -15,7 +15,6 @@ const GURGLE := preload("res://office/accidents/coffee/gurgle.wav")
 const LOOK_TIME := 0.9
 ## Op deze delen van de wachttijd krijgt hij de hik.
 const HICCUPS: Array[float] = [0.34, 0.6, 0.8, 0.94]
-const HICCUP_TEXTS: Array[String] = ["Hik.", "Hik!", "Hik?!", "HIK!"]
 const HOP_TIME := 0.3
 ## Zo zwelt zijn buik op, in schokken: tijdstip en omvang.
 const PUMPS: Array[Vector2] = [Vector2(0.2, 0.4), Vector2(0.8, 0.7), Vector2(1.35, 1.0)]
@@ -192,7 +191,7 @@ func _carry() -> void:
 
 
 func _hiccup() -> void:
-	Speech.say(_person, HICCUP_TEXTS[_hiccups], 0.9)
+	Speech.say(_person, Texts.one("COFFEE_HICCUP_%d" % (_hiccups + 1)), 0.9)
 	play_at(self, HICCUP, _mouth(), 0.0, 1.0 + 0.12 * _hiccups)
 	$Bubbles.global_position = _mouth()
 	$Bubbles.restart()

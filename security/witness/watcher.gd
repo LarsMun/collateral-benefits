@@ -19,14 +19,11 @@ const LOOK_INTERVAL := 0.25
 ## Een collega wakker maken.
 const HELP_DISTANCE := 1.3
 const HELP_TIME := 1.1
-const HELP_LINE := "Slapen doet u in uw eigen tijd."
 ## Komt hij er dan nog niet, dan laat hij hem liggen.
 const HELP_PATIENCE := 20.0
 ## Verboden gebied: zo lang kijkt hij het aan, en zo lang mag de speler nog weg.
 const TRESPASS_TIME := 1.5
 const LEAVE_TIME := 5.0
-const TRESPASS_LINE := "U bent hier niet. Uw badge ook niet."
-const LEFT_LINE := "Dank u. U bent hier nooit geweest."
 
 ## 0 is niets aan de hand, 1 is zeker weten.
 var suspicion: float = 0.0
@@ -235,7 +232,7 @@ func _warn(player: Node3D) -> void:
 	person.act(CharacterLook.Action.TALK)
 	_face(player.global_position)
 	Sfx.play(self, &"question", global_position, -8.0)
-	Speech.say(person, TRESPASS_LINE, 3.0)
+	Speech.say(person, Texts.one("WITNESS_TRESPASS"), 3.0)
 
 
 func _wait_for_leaving(delta: float) -> void:
@@ -246,7 +243,7 @@ func _wait_for_leaving(delta: float) -> void:
 	if player == null or not _is_trespassing(player):
 		_leave_left = 0.0
 		suspicion = 0.0
-		Speech.say(person, LEFT_LINE)
+		Speech.say(person, Texts.one("WITNESS_LEFT"))
 		_let_go()
 		return
 	if can_see(player):
@@ -373,7 +370,7 @@ func _help(delta: float) -> void:
 	if person.is_walking or _help_left == HELP_TIME:
 		person.act(CharacterLook.Action.TALK)
 		_face(place)
-		Speech.say(person, HELP_LINE)
+		Speech.say(person, Texts.one("WITNESS_HELP"))
 	_help_left -= delta
 	if _help_left <= 0.0:
 		var woken := _sleeper

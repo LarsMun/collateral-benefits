@@ -25,10 +25,6 @@ const TIRED_GIVE_UP_TIME := 4.0
 const LOOK_TIME := 2.0
 const SEARCH_RADIUS := 5.0
 
-const GIVE_UP_LINES: Array[String] = ["Loos alarm. Ik schrijf het op.",
-		"Niemand gezien. Zaak gesloten.", "Mijn pauze begon tien minuten geleden."]
-
-const MURDER_LINE := "Dit is niet volgens de Arbo."
 
 var state := State.OFF
 
@@ -78,7 +74,7 @@ func _on_murder_found(body: Person) -> bool:
 	if not _start(body.global_position):
 		return false
 	body.set_meta(&"reported", true)
-	Speech.say(person, MURDER_LINE)
+	Speech.say(person, Texts.one("GUARD_MURDER"))
 	Events.alarm_raised.emit(person)
 	return true
 
@@ -161,7 +157,7 @@ func _catch(player: Node3D) -> void:
 	state = State.CAUGHT
 	person.act(CharacterLook.Action.TALK)
 	_face(player.global_position)
-	Speech.say(person, "Mag ik uw pasje even zien?", 4.0)
+	Speech.say(person, Texts.one("GUARD_PASS"), 4.0)
 	Events.player_caught.emit(person)
 
 
@@ -181,7 +177,7 @@ func _search_point() -> Vector3:
 
 
 func _give_up() -> void:
-	Speech.say(person, GIVE_UP_LINES.pick_random())
+	Speech.say(person, Texts.pick("GUARD_GIVE_UP"))
 	_let_go()
 	_abort()
 

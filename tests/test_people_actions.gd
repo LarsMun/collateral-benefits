@@ -124,7 +124,7 @@ func test_van_achteren_wel_van_voren_niet() -> void:
 	await steps(5)
 	check_equal(_player.pencil.prompt, "", "niet meteen")
 	await steps(25)
-	check_equal(_player.pencil.prompt, "neerslaan met klembord", "van achteren wel")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_KNOCK_OUT"), "van achteren wel")
 	await _hold(0.6)
 	check(person.is_unconscious() and not person.health.is_dead, "bewusteloos")
 	check_equal(_log.count(&"started"), 1, "één keer begonnen")
@@ -142,7 +142,7 @@ func test_langslopen_geeft_geen_prompt_achternalopen_wel() -> void:
 	_player.global_position = Vector3(0, 0, 1.0)
 	person.walk_to(Vector3(0, 0, -12))
 	Input.action_press("move_up")
-	check(await until(_prompt_is("neerslaan met klembord"), 2.0), "achter hem aan wel")
+	check(await until(_prompt_is(Texts.one("ACTION_KNOCK_OUT")), 2.0), "achter hem aan wel")
 	Input.action_press("interact")
 	check(await until(person.is_helpless, 1.0), "ook lopend raak")
 	_release()
@@ -171,7 +171,7 @@ func test_dichterbij_staande_sabotage_gaat_voor() -> void:
 	other.position = Vector3(0.5, 0, 1.2)
 	stage.add_child(other)
 	await steps(40)
-	check_equal(_player.pencil.prompt, other.label, "het voorwerp eerst")
+	check_equal(_player.pencil.prompt, Texts.one(other.label), "het voorwerp eerst")
 
 
 func test_getuige_ziet_neerslaan() -> void:
@@ -192,8 +192,8 @@ func test_fouilleren_en_de_plek_bepaalt_wat_e_doet() -> void:
 	Items.of(person).add(&"wrench")
 	await _down(person)
 	var actions := PersonActions.of(person)
-	var feet_first := {actions.frisk: "fouilleren", actions.drag: "wegslepen",
-			actions.review: "beoordeling afronden met potlood"}
+	var feet_first := {actions.frisk: Texts.one("ACTION_FRISK"), actions.drag: Texts.one("ACTION_DRAG"),
+			actions.review: Texts.one("ACTION_REVIEW")}
 	for sabotage: Sabotage in feet_first:
 		await _place_at(sabotage)
 		check_equal(_player.pencil.prompt, feet_first[sabotage], "prompt per plek")
@@ -204,7 +204,7 @@ func test_fouilleren_en_de_plek_bepaalt_wat_e_doet() -> void:
 	check(not Items.of(person).has(&"wrench"), "hij niet meer")
 	await steps(20)
 	check(stage.find_child("Pocket", true, false).visible, "vakje in beeld")
-	check(_player.pencil.prompt != "fouilleren", "niets meer te halen")
+	check(_player.pencil.prompt != Texts.one("ACTION_FRISK"), "niets meer te halen")
 
 
 func test_collega_wekt_een_bewusteloze() -> void:
@@ -260,7 +260,7 @@ func _grab(person: Person) -> BodyGrip:
 	var feet := PersonActions.of(person).drag.global_position
 	_player.global_position = Vector3(feet.x, 0, feet.z - 0.4)
 	await steps(4)
-	check_equal(_player.pencil.prompt, "wegslepen", "bij de voeten")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_DRAG"), "bij de voeten")
 	await _hold(0.4)
 	check(_player.grip.is_dragging(), "heeft hem vast")
 	return _player.grip
@@ -349,8 +349,8 @@ func test_in_de_kast_en_eruit() -> void:
 	stage.add_child(closet)
 	var person := _person(Vector3.ZERO)
 	await _grab(person)
-	check_equal(_player.pencil.prompt, "loslaten", "nog te ver van de kast")
-	check(await _walk(&"move_up", _prompt_is("in de kast leggen"), 8.0), "bij de kast")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_RELEASE"), "nog te ver van de kast")
+	check(await _walk(&"move_up", _prompt_is(Texts.one("ACTION_STASH")), 8.0), "bij de kast")
 	await steps(15)
 	await _hold(0.8)
 	check(closet.occupant == person and person.is_hidden, "zit erin")
@@ -425,4 +425,4 @@ func test_verdieping_kasten_dagritme_en_stoel() -> void:
 	Items.of(_player).add(&"wrench")
 	Items.of(_player).add(&"gas_spring")
 	check(not sabotage.can_be_done_by(_player), "stoel niet met collega's erbij")
-	check_equal(sabotage.blocked_reason(_player), "te veel collega's", "en dat staat erbij")
+	check_equal(sabotage.blocked_reason(_player), Texts.one("BLOCKED_COLLEAGUES"), "en dat staat erbij")

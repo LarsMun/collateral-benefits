@@ -2,8 +2,8 @@ class_name StashBody
 extends Sabotage
 ## Een lichaam in de bezemkast zetten, of het er weer uit halen.
 
-const PUT_IN := "in de kast leggen"
-const TAKE_OUT := "uit de kast halen"
+const PUT_IN := "ACTION_STASH"
+const TAKE_OUT := "ACTION_UNSTASH"
 
 @export var closet: BroomCloset
 

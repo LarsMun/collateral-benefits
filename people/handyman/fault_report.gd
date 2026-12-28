@@ -7,20 +7,17 @@ extends Sabotage
 const COOLDOWN := 30.0
 const GROUP := &"reported_faults"
 
-## Waar je iets kunt melden. Paden gaan vanaf de ruimte.
+## Waar je iets kunt melden. "room" is de naam van de node, paden
+## gaan vanaf daar.
 const PLACES: Array[Dictionary] = [
-	{"room": "Kantine", "node": ^"Furniture/VendingMachine", "where": "bij de frisdrankautomaat"},
-	{"room": "Kantoortuin", "node": ^"OpenOffice/Furniture/Printer", "where": "bij de printer"},
-	{"room": "Serverruimte", "node": ^"Furniture/Console", "where": "in de serverruimte"},
-	{"room": "Toiletten", "node": ^"Decor/HandDryer", "where": "in de toiletten"},
-	{"room": "Rookbalkon", "node": ^"Furniture/AirUnit", "where": "op het rookbalkon"},
-]
-const ANNOUNCEMENTS: Array[String] = [
-	"Storing gemeld {waar}. Bedankt voor uw observatie.",
-	"Storing gemeld {waar}. Er was niets kapot, maar nu wel iets te doen.",
-	"Storing gemeld {waar}. Uw melding is belangrijk voor de statistiek.",
+	{"room": "Kantine", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
+	{"room": "Kantoortuin", "node": ^"OpenOffice/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
+	{"room": "Serverruimte", "node": ^"Furniture/Console", "where": "FAULT_AT_SERVER"},
+	{"room": "Toiletten", "node": ^"Decor/HandDryer", "where": "FAULT_AT_TOILETS"},
+	{"room": "Rookbalkon", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},
 ]
 
+## Code van de plek, zie PLACES.
 var where: String = ""
 
 var _cooldown: float = 0.0
@@ -30,12 +27,12 @@ var _cooldown: float = 0.0
 static func place_all(tree: SceneTree) -> void:
 	for room: OfficeRoom in tree.get_nodes_in_group("rooms"):
 		for place in PLACES:
-			var node := room.get_node_or_null(place["node"]) if room.display_name == place["room"] else null
+			var node := room.get_node_or_null(place["node"]) if room.name == place["room"] else null
 			if node == null or node.has_node("FaultReport"):
 				continue
 			var report := FaultReport.new()
 			report.name = "FaultReport"
-			report.label = "storing melden"
+			report.label = "ACTION_REPORT_FAULT"
 			report.work_time = 0.0
 			report.where = place["where"]
 			report.position.z = 0.35 # de voorkant
@@ -61,8 +58,7 @@ func perform(_actor: Node3D) -> bool:
 		return false
 	add_to_group(GROUP)
 	get_tree().call_group("fault_reports", "start_cooldown")
-	var text: String = ANNOUNCEMENTS.pick_random()
-	get_tree().call_group("office_hud", "announce", text.format({"waar": where}))
+	get_tree().call_group("office_hud", "announce", Texts.pick("FAULT_REPORTED", {"where": Texts.one(where)}))
 	performed.emit()
 	return true
 

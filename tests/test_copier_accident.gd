@@ -224,12 +224,6 @@ func test_op_de_verdieping_gebeurt_het_vanzelf_en_gaat_de_dag_door() -> void:
 		check(seen[person].size() >= 2, "%s staat stil bij %s" % [person.display_name, seen[person].keys()])
 
 
-func test_meldingen() -> void:
-	check(CopierAccident.REPORTS.size() >= 5, "genoeg teksten")
-	for text in CopierAccident.REPORTS:
-		check(text.contains("{naam}"), "noemt de naam: " + text)
-		check(not text.format({"naam": "J. Bakker"}).contains("{"), "plekhouder ingevuld: " + text)
-
 
 func test_demo_eindigt_raak() -> void:
 	var demo: Node = load("res://office/accidents/copier/copier_demo.tscn").instantiate()

@@ -13,8 +13,6 @@ const BODY_LENGTH := 1.75
 ## Van de liggende houding naar die waaruit hij overeind krabbelt.
 const GET_UP_SHIFT := 0.55
 const GET_UP_FROM := 1.4
-const WAKE_LINES: Array[String] = ["Ik was even in overleg.", "Is de vergadering al voorbij?",
-		"Heb ik iets gemist? Nee zeker.", "Ik sloot mijn ogen om na te denken."]
 
 var person: Person
 var knock_out := KnockOut.new()
@@ -90,7 +88,7 @@ func is_within_reach_of(actor: Node3D) -> bool:
 func _physics_process(delta: float) -> void:
 	_wake_line_left -= delta
 	if _wake_line_left <= 0.0 and _wake_line_left + delta > 0.0 and not person.is_helpless():
-		Speech.say(person, WAKE_LINES.pick_random())
+		Speech.say(person, Texts.pick("STAFF_WAKE"))
 	if not is_down():
 		_still = 0.0
 		return

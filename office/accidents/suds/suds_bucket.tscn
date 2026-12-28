@@ -19,7 +19,7 @@ script = ExtResource("1")
 
 [node name="Sabotage" type="Node3D" parent="."]
 script = ExtResource("2")
-label = "emmer omstoten"
+label = "ACTION_BUCKET"
 work_time = 0.5
 
 [node name="Drops" type="CPUParticles3D" parent="."]

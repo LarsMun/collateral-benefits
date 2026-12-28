@@ -3,16 +3,6 @@ extends Spill
 ## Grote gladde plas zeepsop. Glijdt iemand uit, dan zorgt SlipShow voor de rest.
 ## Los te gebruiken: zet suds_puddle.tscn op de vloer, of roep pour() aan.
 
-## Voor de melding van de AI, hooguit één per plas. Vul {naam} in met format.
-const REPORTS: Array[String] = [
-	"De vloer is nat. Dat was de bedoeling van de vloer niet.",
-	"{naam} heeft de vloer getest. De vloer is geslaagd.",
-	"{naam} is tijdelijk horizontaal inzetbaar.",
-	"Wij zien {naam} vandaag grote stappen maken.",
-	"{naam} houdt zich niet aan de looproute, maar is wel eerder op de bestemming.",
-	"De vloer is schoner dan het beleid voorschrijft. Dank aan het schoonmaakteam.",
-	"Valincident met {naam}. Geen verzuim, dus geen incident.",
-]
 const SCENE := "res://office/accidents/suds/suds_puddle.tscn"
 ## Zoveel langzamer loopt de speler erdoorheen.
 const CAREFUL := 0.55
@@ -112,8 +102,7 @@ func _on_person_slipped(person: Person) -> void:
 	if _announced:
 		return
 	_announced = true
-	var text: String = REPORTS.pick_random()
-	get_tree().call_group("office_hud", "announce", text.format({"naam": person.display_name}))
+	get_tree().call_group("office_hud", "announce", Texts.pick("REPORT_SUDS", {"name": person.display_name}))
 	# De speler wil dit zien, maar alleen als hij erbij is.
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and player.global_position.distance_to(person.global_position) < 12.0 \

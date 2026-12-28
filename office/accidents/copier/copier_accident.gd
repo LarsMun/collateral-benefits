@@ -4,26 +4,6 @@ extends Accident
 ## scène als kind in een Copier. Wie op de Spot ervoor staat te kopiëren wordt
 ## eerst bijna en dan helemaal ingevoerd, en komt er dubbelzijdig weer uit.
 
-## Voor de ongevallenmelding. {naam} is het slachtoffer.
-const REPORTS: Array[String] = [
-	"{naam} is vanaf heden in twintigvoud beschikbaar. Wij zien geen reden om de vacature open te stellen.",
-	"{naam} is opgegaan in het werk. Dubbelzijdig, A3, geniet.",
-	"Goed nieuws: {naam} past nu wel in het archief.",
-	"{naam} heeft een blijvende afdruk achtergelaten op de afdeling. Neem gerust een exemplaar mee.",
-	"Het origineel van {naam} is helaas niet retour gekomen. De kopieën zijn van uitstekende kwaliteit.",
-	"{naam} vroeg eerder om meer uren in een dag. Wij hebben er twintig van gemaakt.",
-	"Herinnering: verwijder altijd nietjes, paperclips en {naam} voordat u de klep sluit.",
-]
-const WARNINGS: Array[String] = [
-	"Papier ontvangen.\nMeer, graag.",
-	"Nog steeds trek.\nPlaats origineel.",
-	"Ander formaat gedetecteerd.\nGeen probleem.",
-]
-const NEAR_MISS_TEXT := "Vastloper verholpen.\nDank voor uw geduld."
-const STRIKE_TEXT := "Origineel geaccepteerd."
-const COPY_TEXT := "20 kopieën.\nDubbelzijdig."
-const STAPLE_TEXT := "Geniet."
-const JAM_TEXT := "Papierstoring in lade 2."
 
 ## Buitenmaten van het apparaat op de vloer, x en z.
 const FOOTPRINT := Rect2(-1.3, -0.5, 2.62, 1.1)
@@ -145,7 +125,8 @@ func _wait_for_user(delta: float) -> void:
 
 func _on_buildup(_victim: Node3D) -> void:
 	_hunger_time = 0.0
-	_popup.say(WARNINGS[_warning % WARNINGS.size()], buildup_time + 0.4)
+	var warnings := Texts.all("COPIER_HUNGRY")
+	_popup.say(warnings[_warning % warnings.size()], buildup_time + 0.4)
 	_warning += 1
 
 
@@ -188,7 +169,7 @@ func _on_near_miss(victim: Node3D) -> void:
 			machine.chomp(50.0, 0.0, 4.0, 0.0)
 			get_tree().call_group("camera_rig", "shake", 0.05))
 	_at_time(_gag, CopierClips.SLAPS[1] + 0.1, func() -> void:
-		_popup.say(NEAR_MISS_TEXT, 2.0)
+		_popup.say(Texts.one("COPIER_NEAR_MISS"), 2.0)
 		Sfx.play(self, &"button", to_global(CopierMachine.MOUTH), -6.0))
 	_gag.parallel().tween_property(look, "position", Vector3.ZERO, 0.3).set_delay(CopierClips.SLAPS[1] + 0.15)
 	_at_time(_gag, CopierClips.TUG_TIME, _let_go)
@@ -207,7 +188,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	# Vanaf hier staat elke plas bij het apparaat onder stroom.
 	_is_live = true
 	_cable.add_trait(Traits.Type.POWERED)
-	_popup.say(STRIKE_TEXT, SWALLOWED)
+	_popup.say(Texts.one("COPIER_STRIKE"), SWALLOWED)
 	machine.hunger = 1.0
 	machine.move_lid(95.0, 0.1)
 	_watch()
@@ -224,10 +205,10 @@ func _on_strike(victims: Array[Node3D]) -> void:
 		_at_time(show, COPYING + i * COPY_INTERVAL, output.eject_copy)
 	for i in 4:
 		_at_time(show, COPYING - 0.1 + i * 0.5, machine.scan.bind(0.42))
-	_at_time(show, COPYING, _popup.say.bind(COPY_TEXT, 2.2))
+	_at_time(show, COPYING, _popup.say.bind(Texts.one("COPIER_COPIES"), 2.2))
 	_at_time(show, STAPLE, func() -> void:
 		output.staple()
-		_popup.say(STAPLE_TEXT, 0.45)
+		_popup.say(Texts.one("COPIER_STAPLED"), 0.45)
 		Gore.pool(self, CopierOutput.STACK + Vector3(0.1, 0.0, 0.25), 0.22, 7))
 	_at_time(show, JAM, _jam)
 	_at_time(show, FINISHED, _finish)
@@ -434,7 +415,7 @@ func _burp() -> void:
 func _jam() -> void:
 	machine.jam()
 	output.jam_original()
-	_popup.say(JAM_TEXT, 6.0)
+	_popup.say(Texts.one("COPIER_JAM"), 6.0)
 
 
 func _finish() -> void:

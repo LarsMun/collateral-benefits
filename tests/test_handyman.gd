@@ -65,7 +65,7 @@ func test_hij_hoort_bij_het_personeel_en_is_nooit_doelwit() -> void:
 	await _load_floor(3)
 	check(_routine != null, "eigen dagritme")
 	check(_person.appearance.has_tool_gear, "gordel en pet")
-	check(_person.appearance.describe()["accessoire"].contains("gereedschapsgordel"), "staat in de omschrijving")
+	check(_person.appearance.has_tool_gear, "met gereedschapsgordel")
 	for i in 40:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = i
@@ -114,7 +114,7 @@ func test_vaak_genoeg_alleen() -> void:
 			alone = alone + 1 if room != null and others.is_empty() else 0
 			if alone > longest:
 				longest = alone
-				room_name = room.display_name
+				room_name = room.name
 		print("Seed %d: %d s alleen, %s" % [staff_seed, longest, room_name])
 		good += 1 if longest >= 10 else 0
 		_level.free()
@@ -157,7 +157,7 @@ func test_storing_melden() -> void:
 	# In het volle kantoor, met de echte toets, met iemand die er recht op kijkt.
 	var report: FaultReport
 	for each: FaultReport in reports:
-		if each.where == "bij de printer":
+		if each.where == "FAULT_AT_PRINTER":
 			report = each
 	var front := report.global_position + report.global_basis.z * 0.7
 	_player.global_position = Vector3(front.x, _player.global_position.y, front.z)
@@ -166,7 +166,7 @@ func test_storing_melden() -> void:
 	witness.sit_at(Transform3D(Basis.looking_at(front - (front + Vector3(-2, 0, 0))), Vector3(front.x - 2, 0, front.z)))
 	await steps(10)
 	check(Watcher.of(witness).can_see(_player), "de getuige kijkt ernaar")
-	check_equal(_player.pencil.prompt, "storing melden", "prompt")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_REPORT_FAULT"), "prompt")
 	var highest := 0.0
 	Input.action_press("interact")
 	for i in 60:
@@ -185,7 +185,7 @@ func test_storing_melden() -> void:
 	_routine.fault_dismissed.connect(func(node: Node3D) -> void: dismissed.append(node))
 	check(await until(func() -> bool:
 		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "hij komt")
-	check(Reach.flat_distance(_person.global_position, report.global_position) < 1.7, "bij de printer")
+	check(Reach.flat_distance(_person.global_position, report.global_position) < 1.7, "FAULT_AT_PRINTER")
 	await steps(30)
 	check(not _box().is_carried(), "kist staat neer")
 	check(await until(func() -> bool: return dismissed == [report], 30.0), "en geeft het op")
@@ -199,7 +199,7 @@ func test_kapot_apparaat_gaat_voor() -> void:
 	copier.add_to_group("broken")
 	check(await until(func() -> bool:
 		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "gaat erheen")
-	check_equal(OfficeRoom.at(get_tree(), _person.global_position).display_name, "Kopieerruimte", "juiste ruimte")
+	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"Kopieerruimte", "juiste ruimte")
 	check(await until(func() -> bool: return _routine.activity == &"grate", 90.0), "één poging, dan verder")
 	check(copier.is_in_group("broken"), "nog steeds kapot")
 

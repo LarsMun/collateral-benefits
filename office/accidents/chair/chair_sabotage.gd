@@ -9,7 +9,7 @@ const PART := &"gas_spring"
 func blocked_reason(actor: Node3D) -> String:
 	var reason := super(actor)
 	if reason.is_empty() and not is_deserted(self):
-		return "te veel collega's"
+		return Texts.one("BLOCKED_COLLEAGUES")
 	return reason
 
 

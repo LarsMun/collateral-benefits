@@ -4,7 +4,7 @@ extends PersonSabotage
 
 
 func _init() -> void:
-	label = "fouilleren"
+	label = "ACTION_FRISK"
 	work_time = 0.8
 	clip = PeopleClips.SEARCH
 	icon = &"frisk"
@@ -24,7 +24,7 @@ func _do(actor: Node3D) -> bool:
 	for item: StringName in pockets.held.duplicate():
 		pockets.remove(item)
 		Items.of(actor).add(item)
-		var text := "%s in bruikleen genomen." % String(Items.NAMES.get(item, item))
+		var text := Texts.one("HUD_ITEM_TAKEN", {"item": Items.name_of(item)})
 		get_tree().call_group("office_hud", "announce", text[0].to_upper() + text.substr(1))
 	Sfx.play(person, &"pickup", global_position, -8.0)
 	return true

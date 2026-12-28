@@ -44,7 +44,7 @@ size = Vector3(1.2, 0.26, 0.03)
 
 [node name="Serverruimte" type="Node3D"]
 script = ExtResource("1")
-display_name = "Serverruimte"
+display_name = "ROOM_SERVER"
 size = Vector2(8.25, 6.25)
 
 [node name="Server1" type="Marker3D" parent="."]
@@ -132,7 +132,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0025
 shaded = true
 modulate = Color(0.78, 0.77, 0.66, 1)
-text = "IK SLAAP NOOIT."
+text = "SIGN_NEVER_SLEEP"
 font_size = 38
 outline_size = 0
 outline_modulate = Color(0.78, 0.77, 0.66, 1)
@@ -155,9 +155,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31008, 0.014)
 pixel_size = 0.00155
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "NIET VOEREN.
-IK HEB AL
-GEGETEN."
+text = "SIGN_DO_NOT_FEED"
 font_size = 48
 outline_size = 5
 outline_modulate = Color(0.07, 0.11, 0.12, 1)
@@ -174,7 +172,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0025
 shaded = true
 modulate = Color(0.78, 0.77, 0.66, 1)
-text = "DEZE STEKKER NIET."
+text = "SIGN_NOT_THIS_PLUG"
 font_size = 40
 outline_size = 0
 outline_modulate = Color(0.78, 0.77, 0.66, 1)

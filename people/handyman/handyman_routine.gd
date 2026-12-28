@@ -18,33 +18,24 @@ const FETCH := &"fetch"
 const JOBS: Array[Dictionary] = [
 	{"id": &"lamp", "room": "Kantoortuin", "node": ^"OpenOffice/Shell/Lights/FlickerFixture",
 		"stand": Vector3(-1.3, 0, 0.3), "seconds": 15.0, "action": CharacterLook.Action.REPAIR_HIGH,
-		"line": "Volgens het systeem is deze lamp nieuw."},
+		"line": "HANDYMAN_LAMP"},
 	{"id": &"grate", "room": "Rookbalkon", "node": ^"Furniture/LooseGrate",
 		"stand": Vector3(0, 0, 1.05), "seconds": 18.0, "action": CharacterLook.Action.REPAIR,
-		"line": "Rooster zit los. Genoteerd in 2019."},
+		"line": "HANDYMAN_GRATE"},
 	{"id": &"server", "kind": Spot.Kind.SERVER, "seconds": 16.0, "action": CharacterLook.Action.REPAIR,
-		"line": "Uit en weer aan. Dat is mijn vak."},
+		"line": "HANDYMAN_SERVER"},
 	{"id": &"fridge", "room": "Kantine", "node": ^"Furniture/Fridge",
 		"stand": Vector3(0, 0, 1.3), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
-		"line": "Hij koelt wel. Alleen niet hier."},
+		"line": "HANDYMAN_FRIDGE"},
 	{"id": &"workshop", "kind": Spot.Kind.WORKSHOP, "seconds": 20.0, "action": CharacterLook.Action.REPAIR,
-		"line": "Afgekeurd. Door mij."},
+		"line": "HANDYMAN_WORKSHOP"},
 	{"id": &"toilets", "room": "Toiletten", "node": ^"Furniture/Washbasins",
 		"stand": Vector3(0, 0, 1.0), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
-		"line": "Ik ben hier niet voor opgeleid."},
+		"line": "HANDYMAN_TOILETS"},
 ]
-const CALLED_LINES: Array[String] = ["Storing. Natuurlijk.", "Ik kom eraan. Ooit.", "Dat stond niet op mijn lijst."]
-const BROKEN_LINES: Array[String] = ["Dit onderdeel wordt niet meer gemaakt.",
-		"Kapot. Dat kan ik bevestigen.", "Ik zet hem op de lijst. De lijst is vol."]
-const REPORTED_LINES: Array[String] = ["Doet het gewoon. Dat is ook een storing.",
-		"Kan de storing niet reproduceren.", "Opgelost door ernaar te kijken."]
-const MISSING_LINES: Array[String] = ["Mijn steeksleutel. Die lag hier net nog.",
-		"Steeksleutel weg. Moet ik weer een formulier halen.", "Alles raakt hier kwijt. Behalve de formulieren."]
 ## In de werkplaats houdt hij soms pauze, met zijn rug naar de werkbank.
 const REST_SPOT := &"WorkshopBreak"
 const REST_CHANCE := 0.4
-const REST_LINE := "Pauze. Die staat wel in het systeem."
-const WAKE_LINE := "Waar was ik."
 
 const FAULT_SECONDS := 12.0
 const PICK_UP_SECONDS := 1.3
@@ -86,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	if _check_left <= 0.0:
 		_check_left = CHECK_INTERVAL
 		if task in [Task.JOB, Task.BREAK] and _search_left <= 0.0 and _open_fault() != null:
-			_mutter(CALLED_LINES.pick_random())
+			_mutter("HANDYMAN_CALLED")
 			_drop_task() # de klus zelf doet hij straks opnieuw
 
 
@@ -173,7 +164,7 @@ func _job_stop(job: Dictionary) -> Stop:
 				else _spot_stop(job["id"], spot, job["seconds"],
 						CharacterLook.Action.IDLE if spot.name == REST_SPOT else job["action"])
 	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
-		var node := room.get_node_or_null(job["node"]) as Node3D if room.display_name == job["room"] else null
+		var node := room.get_node_or_null(job["node"]) as Node3D if room.name == job["room"] else null
 		if node == null:
 			continue
 		var point: Vector3 = node.global_position + job["stand"]
@@ -245,7 +236,7 @@ func _settle() -> void:
 			if toolbox.is_carried():
 				_put_box_down()
 				if _search_left <= 0.0:
-					_mutter(_line_for_job() if task == Task.JOB else "Eens even kijken.")
+					_mutter(_line_for_job() if task == Task.JOB else "HANDYMAN_LOOK")
 		Task.FETCH:
 			var offset := toolbox.global_position - _person.global_position
 			if _flat(offset) > 0.1:
@@ -264,7 +255,7 @@ func _put_box_down() -> void:
 
 
 func _line_for_job() -> String:
-	return REST_LINE if _is_resting() else JOBS[_next_job]["line"]
+	return "HANDYMAN_REST" if _is_resting() else JOBS[_next_job]["line"]
 
 
 func _is_resting() -> bool:
@@ -279,7 +270,7 @@ func _miss_wrench() -> void:
 	_search_left = SEARCH_SECONDS
 	_fidget_left = 0.0
 	_person.act(CharacterLook.Action.IDLE)
-	_mutter(MISSING_LINES.pick_random(), 3.5)
+	_mutter("HANDYMAN_MISSING", 3.5)
 	wrench_missed.emit()
 
 
@@ -307,7 +298,7 @@ func _finish() -> void:
 			_advance()
 		Task.FAULT:
 			var is_report := is_instance_valid(fault) and fault is FaultReport
-			_mutter((REPORTED_LINES if is_report else BROKEN_LINES).pick_random())
+			_mutter("HANDYMAN_WORKING" if is_report else "HANDYMAN_BROKEN")
 			_dismiss(fault)
 		Task.FETCH:
 			_take_box()
@@ -363,12 +354,12 @@ func _drop() -> void:
 func _on_woke_up() -> void:
 	_woke = true
 	_left = WAKE_SECONDS
-	Speech.say(_person, WAKE_LINE)
+	Speech.say(_person, Texts.one("HANDYMAN_WAKE"))
 
 
-## Mompelen is alleen te horen als je erbij staat.
-func _mutter(text: String, seconds: float = 2.8) -> void:
+## Mompelen is alleen te horen als je erbij staat. `line` is een code.
+func _mutter(line: String, seconds: float = 2.8) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and _distance(player.global_position) < EARSHOT \
 			and OfficeRoom.at(get_tree(), player.global_position) == OfficeRoom.at(get_tree(), _person.global_position):
-		Speech.say(_person, text, seconds)
+		Speech.say(_person, Texts.pick(line), seconds)

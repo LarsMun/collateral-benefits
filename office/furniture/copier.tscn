@@ -65,10 +65,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.58, 0.497)
 pixel_size = 0.0022
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "NIET
-AANRAKEN
-(TENZIJ U
-WEET HOE)"
+text = "SIGN_DO_NOT_TOUCH"
 font_size = 17
 outline_size = 0
 outline_modulate = Color(0.07, 0.11, 0.12, 1)
@@ -79,8 +76,7 @@ transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 1, 0.56
 pixel_size = 0.0021
 shaded = true
 modulate = Color(0.07, 0.11, 0.12, 1)
-text = "Lijkt defect.
-Is humeur."
+text = "SIGN_MOODY"
 font_size = 16
 outline_size = 0
 outline_modulate = Color(0.07, 0.11, 0.12, 1)

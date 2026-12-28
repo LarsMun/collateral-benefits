@@ -62,7 +62,7 @@ mesh = SubResource("dome")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.092)
 pixel_size = 0.0012
 modulate = Color(0.06, 0.07, 0.075, 1)
-text = "BRAND"
+text = "SIGN_FIRE"
 font_size = 36
 outline_size = 0
 
@@ -76,5 +76,5 @@ omni_range = 5.0
 [node name="Sabotage" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 script = ExtResource("1")
-label = "brandalarm activeren"
+label = "ACTION_FIRE_ALARM"
 work_time = 0.6

@@ -100,9 +100,7 @@ anchor_bottom = 1.0
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "Nog geen opdracht
-
-Oogt u in de tussentijd bezig."
+text = "CLIPBOARD_NO_DOSSIER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -118,7 +116,7 @@ offset_bottom = -8.0
 
 [node name="Title" type="Label" parent="Board/Pages/Map"]
 theme_override_font_sizes/font_size = 18
-text = "Plattegrond"
+text = "CLIPBOARD_MAP_TITLE"
 
 [node name="Drawing" type="Control" parent="Board/Pages/Map"]
 size_flags_vertical = 3
@@ -127,7 +125,7 @@ script = ExtResource("3")
 [node name="Legend" type="Label" parent="Board/Pages/Map"]
 theme_override_colors/font_color = Color(0.184, 0.337, 0.455, 1)
 theme_override_font_sizes/font_size = 13
-text = "Pijl: uw positie. Personeel verplaatst zich op eigen risico."
+text = "CLIPBOARD_MAP_LEGEND"
 
 [node name="Notes" type="VBoxContainer" parent="Board/Pages"]
 visible = false
@@ -141,10 +139,10 @@ offset_bottom = -8.0
 
 [node name="Title" type="Label" parent="Board/Pages/Notes"]
 theme_override_font_sizes/font_size = 18
-text = "Waargenomen personeel"
+text = "CLIPBOARD_NOTES_TITLE"
 
 [node name="Empty" type="Label" parent="Board/Pages/Notes"]
-text = "Nog niemand gezien."
+text = "CLIPBOARD_NO_NOTES"
 
 [node name="Scroll" type="ScrollContainer" parent="Board/Pages/Notes"]
 size_flags_vertical = 3
@@ -157,7 +155,7 @@ theme_override_constants/separation = 8
 [node name="Legend" type="Label" parent="Board/Pages/Notes"]
 theme_override_colors/font_color = Color(0.184, 0.337, 0.455, 1)
 theme_override_font_sizes/font_size = 13
-text = "Vinkje: verdacht. Kruisje: valt af."
+text = "CLIPBOARD_NOTES_LEGEND"
 
 [node name="Plan" type="VBoxContainer" parent="Board/Pages"]
 visible = false
@@ -180,19 +178,19 @@ theme_override_constants/separation = 4
 [node name="Dossier" type="Button" parent="Board/Tabs"]
 focus_mode = 0
 toggle_mode = true
-text = "1  Dossier"
+text = "CLIPBOARD_TAB_DOSSIER"
 
 [node name="Map" type="Button" parent="Board/Tabs"]
 focus_mode = 0
 toggle_mode = true
-text = "2  Plattegrond"
+text = "CLIPBOARD_TAB_MAP"
 
 [node name="Notes" type="Button" parent="Board/Tabs"]
 focus_mode = 0
 toggle_mode = true
-text = "3  Notities"
+text = "CLIPBOARD_TAB_NOTES"
 
 [node name="Plan" type="Button" parent="Board/Tabs"]
 focus_mode = 0
 toggle_mode = true
-text = "4  Plan"
+text = "CLIPBOARD_TAB_PLAN"

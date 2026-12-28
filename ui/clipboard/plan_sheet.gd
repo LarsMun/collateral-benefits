@@ -3,25 +3,23 @@ extends VBoxContainer
 ## Het vel "Plan van aanpak": de stappen van het AccidentPlan. Wat de speler nog
 ## niet heeft uitgevoerd, is zwartgelakt.
 
-const EMPTY_TEXT := "Nog geen plan. Improviseren is niet toegestaan."
-const LEGEND := "Volgorde: vrij. Methode: onbesproken."
-
 
 func show_plan(plan: AccidentPlan) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	add_child(_text("Plan van aanpak", 18, Stationery.INK))
+	add_child(_text("CLIPBOARD_PLAN_TITLE", 18, Stationery.INK))
 	if plan == null:
-		add_child(_text(EMPTY_TEXT, 14, Stationery.INK))
+		add_child(_text("CLIPBOARD_NO_PLAN", 14, Stationery.INK))
 		return
-	add_child(_text("Voltooid: %d van %d" % [plan.done_count(), plan.steps.size()], 13, Stationery.PENCIL))
+	add_child(_text(Texts.one("CLIPBOARD_PLAN_DONE",
+			{"done": plan.done_count(), "total": plan.steps.size()}), 13, Stationery.PENCIL))
 	add_child(_space(6))
 	for i in plan.steps.size():
 		add_child(PlanRow.new(i + 1, plan.steps[i]))
 	add_child(_space(0))
 	get_child(-1).size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(_text(LEGEND, 13, Stationery.BLUE))
+	add_child(_text("CLIPBOARD_PLAN_LEGEND", 13, Stationery.BLUE))
 
 
 func rows() -> Array[PlanRow]:

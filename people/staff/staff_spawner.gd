@@ -67,7 +67,7 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 	if count < employee_count:
 		push_warning("Maar %d bureaus voor %d medewerkers" % [desks.size(), employee_count])
 	_shuffle(desks, rng)
-	var titles := StaffNames.TITLES.duplicate()
+	var titles := Texts.all(StaffNames.TITLES)
 	_shuffle(titles, rng)
 	var personalities := _personalities(count, rng)
 
@@ -98,7 +98,7 @@ func _service(job: StaffProfile.Job, title: String, looks: Array[Appearance]) ->
 	for look in looks:
 		var profile := StaffProfile.new()
 		profile.job = job
-		profile.title = title
+		profile.title = Texts.one(title)
 		profile.appearance = look
 		result.append(profile)
 	return result
@@ -116,10 +116,11 @@ func _personalities(count: int, rng: RandomNumberGenerator) -> Array[StaffProfil
 
 ## Unieke voornaam en achternaam, zodat "Bram" altijd één persoon is.
 func _give_names(staff: Array[StaffProfile], rng: RandomNumberGenerator) -> void:
-	var last_names := StaffNames.LAST_NAMES.duplicate()
+	var last_names := Texts.all(StaffNames.LAST_NAMES)
 	_shuffle(last_names, rng)
-	var first_names := StaffNames.FIRST_NAMES.duplicate(true)
-	for model in first_names:
+	var first_names: Dictionary[StringName, Array] = {}
+	for model in StaffNames.FIRST_NAMES:
+		first_names[model] = Texts.all(StaffNames.FIRST_NAMES[model])
 		_shuffle(first_names[model], rng)
 	for profile in staff:
 		var first: String = first_names[profile.appearance.model].pop_back()

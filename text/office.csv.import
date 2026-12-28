@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://djt1gp1ubo7as"
+
+[deps]
+
+files=["res://text/office.en.translation", "res://text/office.nl.translation"]
+
+source_file="res://text/office.csv"
+dest_files=["res://text/office.en.translation", "res://text/office.nl.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

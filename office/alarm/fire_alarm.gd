@@ -10,7 +10,6 @@ signal stopped
 enum State { READY, RINGING, OUT_OF_ORDER }
 
 const CALL_POINT := preload("res://office/alarm/call_point.tscn")
-const TEXT := "Dit is een oefening. Dit is altijd een oefening."
 const RING_SECONDS := 45.0
 const OUT_OF_ORDER_SECONDS := 90.0
 ## Hoger dan een samenloop: van brand wijkt men af, van een collega niet.
@@ -22,16 +21,6 @@ const LOUD_SECONDS := 9.0
 const PLACES: Array[Transform3D] = [
 	Transform3D(Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT), Vector3(-12.0, 0.98, -1.55)),
 	Transform3D(Basis.IDENTITY, Vector3(7.7, 0.98, -5.75)),
-]
-const LINES: Array[String] = [
-	"Ik had net koffie.",
-	"Is dit de oefening van maart?",
-	"Moet ik mijn jas eigenlijk mee?",
-	"Wie heeft de presentielijst? Niemand?",
-	"Bij brand mogen we de lift niet in. Handig, zo.",
-	"Mijn scherm staat nog open.",
-	"Telt dit als pauze?",
-	"Vorige keer duurde het drie kwartier. Heerlijk.",
 ]
 
 var state := State.READY
@@ -48,7 +37,7 @@ func _ready() -> void:
 	_gathering.name = "Gathering"
 	_gathering.priority = PRIORITY
 	_gathering.speed = WALK_SPEED
-	_gathering.lines = LINES
+	_gathering.lines = Texts.all("ALARM_LINE")
 	add_child(_gathering)
 	for place in PLACES:
 		var point: Node3D = CALL_POINT.instantiate()
@@ -81,7 +70,7 @@ func ring() -> void:
 	_age = 0.0
 	_siren = Sfx.loop(self, &"alarm", -14.0)
 	_call_everyone()
-	get_tree().call_group("office_hud", "announce", TEXT)
+	get_tree().call_group("office_hud", "announce", Texts.one("ALARM_ANNOUNCEMENT"))
 	started.emit()
 
 

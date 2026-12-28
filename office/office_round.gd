@@ -24,17 +24,6 @@ const OFF_PLAN_POINTS := 500
 const BYSTANDER_COST := 250
 const ALARM_COST := 150
 
-const METHODS: Dictionary[StringName, String] = {
-	&"office_chair": "bureaustoel",
-	&"computer": "computer",
-	&"window": "raam",
-	&"pencil": "potlood",
-	&"cake": "traktatie",
-	&"coffee": "koffieautomaat",
-	&"copier": "kopieerapparaat",
-	&"electrocution": "natte vloer onder stroom",
-}
-
 @export var assignment: Assignment
 ## Uit voor tests die zelf één ongeval ophangen.
 @export var with_furniture_accidents: bool = true
@@ -79,26 +68,17 @@ func is_as_planned() -> bool:
 	return plan == null or _cause == &"" or _cause == plan.cause
 
 
-## De ongevallenmelding van de AI.
+## De ongevallenmelding van de AI. Een nieuw ongeval met oorzaak "slide" heeft
+## alleen REPORT_SLIDE_1 en verder, en METHOD_SLIDE nodig.
 static func report(cause: StringName, person_name: String) -> String:
-	var texts: Array[String] = ["{naam} is met onmiddellijke ingang niet meer inzetbaar."]
-	match cause:
-		&"office_chair":
-			texts = ChairAccident.REPORTS
-		&"computer", &"electrocution":
-			texts = ComputerAccident.REPORTS
-		&"coffee":
-			texts = CoffeeAccident.REPORTS
-		&"cake":
-			texts = CakeAccident.REPORTS
-		&"pencil":
-			texts = PencilReview.REPORTS
-		&"window":
-			texts = WindowAccident.REPORTS
-		&"copier":
-			texts = CopierAccident.REPORTS
-	var text: String = texts.pick_random()
-	return text.format({"naam": person_name})
+	var key := "REPORT_" + String(cause).to_upper()
+	return Texts.pick(key if Texts.count(key) > 0 else "REPORT_OTHER", {"name": person_name})
+
+
+## Hoe een oorzaak op het eindformulier heet.
+static func method(cause: StringName) -> String:
+	var key := "METHOD_" + String(cause).to_upper()
+	return Texts.one(key if Texts.has(key) else "METHOD_UNKNOWN")
 
 
 func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
@@ -116,7 +96,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	get_parent().get_node("Floor").add_child(FireAlarm.new())
 	add_child(Crowd.new())
 	_start_plan()
-	_announce("Welkom, consultant. Uw dossier ligt op uw klembord. Druk op Tab.")
+	_announce("ROUND_WELCOME")
 
 
 func _start_plan() -> void:
@@ -124,7 +104,7 @@ func _start_plan() -> void:
 	plan = ChairPlan.create(player, get_tree().get_first_node_in_group("workstations"))
 	plan.step_completed.connect(_on_step_completed)
 	plan.completed.connect(func() -> void:
-		_announce("Het plan is volledig. De uitvoering is aan u."))
+		_announce("ROUND_PLAN_DONE"))
 	add_child(plan)
 
 
@@ -147,7 +127,7 @@ func _on_alarm_raised(_person: Person) -> void:
 	if is_won:
 		return
 	alarms += 1
-	_announce("De beveiliging is onderweg. Blijf staan voor een optimale ervaring.")
+	_announce("ROUND_ALARM")
 
 
 func _on_player_caught(_guard: Person) -> void:
@@ -158,11 +138,8 @@ func _on_player_died() -> void:
 	if is_over or is_won:
 		return
 	is_over = true
-	var lines: Array[String] = [
-		"U heeft uzelf beoordeeld en te licht bevonden.",
-		"De factuur wordt niet voldaan.",
-	]
-	get_tree().call_group("office_hud", "show_end", "Assessment onderbroken", "NIET AFGEROND", lines)
+	get_tree().call_group("office_hud", "show_end", "END_INTERRUPTED", "END_STAMP_OPEN",
+			Texts.all("END_SELF"))
 
 
 func _on_target_eliminated(cause: StringName) -> void:
@@ -177,18 +154,19 @@ func _on_target_eliminated(cause: StringName) -> void:
 	player.finish()
 	var seconds := int(_elapsed)
 	var lines: Array[String] = [
-		"Medewerker: %s" % assignment.dossier.target.display_name,
-		"Oorzaak: %s" % METHODS.get(_cause, "onbekend"),
-		"Stappen voltooid: %d van %d" % [plan.done_count(), plan.steps.size()],
-		"Onbedoeld beschikbaar gekomen: %d" % assignment.bystanders.size(),
-		"Meldingen bij de bewaking: %d" % alarms,
-		"Doorlooptijd: %d:%02d" % [seconds / 60, seconds % 60],
-		"Beoordeling: %d van %d punten" % [score(), TARGET_POINTS],
+		Texts.one("END_SUBJECT", {"name": assignment.dossier.target.display_name}),
+		Texts.one("END_CAUSE", {"cause": method(_cause)}),
+		Texts.one("END_STEPS", {"done": plan.done_count(), "total": plan.steps.size()}),
+		Texts.one("END_BYSTANDERS", {"count": assignment.bystanders.size()}),
+		Texts.one("END_ALARMS", {"count": alarms}),
+		Texts.one("END_TIME", {"time": "%d:%02d" % [seconds / 60, seconds % 60]}),
+		Texts.one("END_SCORE", {"points": score(), "total": TARGET_POINTS}),
 	]
 	if not is_as_planned():
-		lines.insert(2, "Oorzaak wijkt af van het plan.")
-	get_tree().call_group("office_hud", "show_end", "Assessment voltooid", "AFGEHANDELD", lines)
+		lines.insert(2, Texts.one("END_OFF_PLAN"))
+	get_tree().call_group("office_hud", "show_end", "END_COMPLETE", "END_STAMP_CLOSED", lines)
 
 
+## Een code, of een tekst die al vertaald is.
 func _announce(text: String) -> void:
-	get_tree().call_group("office_hud", "announce", text)
+	get_tree().call_group("office_hud", "announce", Texts.one(text))

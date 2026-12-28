@@ -41,6 +41,32 @@ func test_zelfde_seed_geeft_hetzelfde_personeel() -> void:
 	check_equal(heard, [13, 13, 13], "staff_ready na elke verdeling")
 
 
+## Een andere taal verandert de namen, niet de mensen.
+func test_zelfde_mensen_in_elke_taal() -> void:
+	var spawner := _load_floor(42)
+	var english := _in_language(spawner, "en")
+	var dutch := _in_language(spawner, "nl")
+	TranslationServer.set_locale("en")
+	check_equal(english.size(), dutch.size(), "evenveel mensen")
+	for i in english.size():
+		check_equal(english[i], dutch[i], "persoon %d" % i)
+
+
+## Per persoon de nummers van zijn naam en functie, zijn bureau en zijn uiterlijk.
+func _in_language(spawner: StaffSpawner, language: String) -> Array:
+	TranslationServer.set_locale(language)
+	var titles := Texts.all(StaffNames.TITLES)
+	return spawner.spawn().map(func(profile: StaffProfile) -> Array:
+		var names := []
+		for key: String in [StaffNames.FIRST_NAMES[profile.appearance.model], StaffNames.LAST_NAMES]:
+			var options := Texts.all(key)
+			names.append(options.find_custom(func(name: String) -> bool:
+				return profile.display_name.begins_with(name + " ") or profile.display_name.ends_with(" " + name)))
+		check(not names.has(-1), "naam uit de lijst: " + profile.display_name)
+		return [names, titles.find(profile.title), profile.desk, profile.personality,
+				profile.appearance.top_color, profile.appearance.head])
+
+
 func _describe(profiles: Array[StaffProfile]) -> Array:
 	return profiles.map(func(profile: StaffProfile) -> Array:
 		return [profile.display_name, profile.title, profile.job, profile.personality, profile.desk,

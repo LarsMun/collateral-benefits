@@ -6,6 +6,12 @@ extends RefCounted
 ## Zo ver mag een bureau van een raamplek staan om "bij het raam" te heten.
 const WINDOW_DISTANCE := 3.0
 const REDACTED := "█"
+const BEHAVIOUR: Dictionary[StaffProfile.Personality, String] = {
+	StaffProfile.Personality.COFFEE: "DOSSIER_COFFEE",
+	StaffProfile.Personality.SMOKER: "DOSSIER_SMOKER",
+	StaffProfile.Personality.TALKER: "DOSSIER_TALKER",
+	StaffProfile.Personality.PANICKER: "DOSSIER_PANICKER",
+}
 
 var target: StaffProfile
 var clues: Array[Clue] = []
@@ -15,9 +21,9 @@ var department: String
 ## Functietitel met zwarte balken (REDACTED).
 var redacted_title: String
 var reason: String
-var outcome: String = "termination"
+var outcome: String = Texts.one("DOSSIER_OUTCOME_CHOSEN")
 ## Vage omschrijving van de oorzaak die het plan voorschrijft, zie ChairPlan.
-var wanted_cause: String = "zittend"
+var wanted_cause: String = Texts.one("DOSSIER_CAUSE_SEATED")
 var closing: String
 var stamp: String
 
@@ -46,11 +52,11 @@ static func create(profiles: Array[StaffProfile], rng: RandomNumberGenerator,
 		result.clues = _fallback(result.target, profiles, rng, spots)
 
 	result.number = "PO-%04d-%s" % [rng.randi_range(1000, 9999), _pick(rng, ["A", "B", "C", "X"])]
-	result.department = _pick(rng, DossierTexts.DEPARTMENTS)
+	result.department = Texts.pick("DOSSIER_DEPARTMENT", {}, rng)
 	result.redacted_title = redact(result.target.title)
-	result.reason = _pick(rng, DossierTexts.REASONS)
-	result.closing = _pick(rng, DossierTexts.CLOSINGS)
-	result.stamp = _pick(rng, DossierTexts.STAMPS)
+	result.reason = Texts.pick("DOSSIER_REASON", {}, rng)
+	result.closing = Texts.pick("DOSSIER_CLOSING", {}, rng)
+	result.stamp = Texts.pick("DOSSIER_STAMP", {}, rng)
 	return result
 
 
@@ -114,9 +120,9 @@ static func _fallback(who: StaffProfile, profiles: Array[StaffProfile],
 
 	options.sort_custom(func(a: Clue, b: Clue) -> bool: return a.weight > b.weight)
 	if not who.title.is_empty():
-		options.append(_clue(Clue.Kind.TITLE, -5, DossierTexts.TITLE, {"titel": who.title}, rng,
+		options.append(_clue(Clue.Kind.TITLE, -5, "DOSSIER_TITLE", {"title": who.title}, rng,
 				func(profile: StaffProfile) -> bool: return profile.title == who.title))
-	options.append(_clue(Clue.Kind.NAME, -5, DossierTexts.NAME, {"naam": who.display_name}, rng,
+	options.append(_clue(Clue.Kind.NAME, -5, "DOSSIER_NAME", {"name": who.display_name}, rng,
 			func(profile: StaffProfile) -> bool: return profile == who))
 	# Drie gewone, aangevuld met alleen wat de groep nog kleiner maakt.
 	var kinds: Dictionary[Clue.Kind, bool] = {}
@@ -145,52 +151,53 @@ static func _candidate_clues(who: StaffProfile, rng: RandomNumberGenerator, spot
 
 static func _look_clues(look: Appearance, rng: RandomNumberGenerator) -> Array[Clue]:
 	var result: Array[Clue] = []
-	var top_name := look.top_color_name()
-	result.append(_look_clue(Clue.Kind.TOP_COLOR, 3, DossierTexts.TOP_COLOR,
-			{"kleur": top_name, "verbogen": look.top_color_name(true)}, rng,
+	var top_code := look.top_color_code()
+	result.append(_look_clue(Clue.Kind.TOP_COLOR, 3, "DOSSIER_TOP_COLOR",
+			{"color": Texts.one(top_code), "inflected": Texts.one(top_code + "_INFLECTED")}, rng,
 			func(other: Appearance) -> bool:
-				return other.top_color_name().contains(top_name) \
+				return _same_color(top_code, other.top_color_code()) \
 						or Appearance.colors_alike(look.top_color, other.top_color)))
 	var garment := _garment(look)
 	if not garment.is_empty():
-		result.append(_look_clue(Clue.Kind.TOP_KIND, 2, DossierTexts.TOP_KIND, {"stuk": garment}, rng,
+		result.append(_look_clue(Clue.Kind.TOP_KIND, 2, "DOSSIER_TOP_KIND", {"garment": Texts.one(garment)}, rng,
 				func(other: Appearance) -> bool: return _garment(other) == garment))
 
 	if look.is_bald():
-		result.append(_look_clue(Clue.Kind.HAIR, 3, DossierTexts.BALD, {}, rng,
+		result.append(_look_clue(Clue.Kind.HAIR, 3, "DOSSIER_BALD", {}, rng,
 				func(other: Appearance) -> bool: return other.is_bald()))
 	else:
-		var hair_name := look.hair_color_name()
-		result.append(_look_clue(Clue.Kind.HAIR, 3, DossierTexts.HAIR, {"kleur": hair_name}, rng,
+		var hair_code := look.hair_color_code()
+		result.append(_look_clue(Clue.Kind.HAIR, 3, "DOSSIER_HAIR", {"color": Texts.one(hair_code)}, rng,
 				func(other: Appearance) -> bool:
-					return not other.is_bald() and (other.hair_color_name().contains(hair_name) \
+					return not other.is_bald() and (_same_color(hair_code, other.hair_color_code()) \
 							or Appearance.colors_alike(look.hair_color, other.hair_color))))
 
 	if look.has_beard() or look.has_moustache:
 		# Van een afstand is een snor niet van een baard te onderscheiden.
-		result.append(_look_clue(Clue.Kind.FACIAL_HAIR, 2, DossierTexts.FACIAL_HAIR,
-				{"wat": "baard" if look.has_beard() else "snor"}, rng,
+		result.append(_look_clue(Clue.Kind.FACIAL_HAIR, 2,
+				"DOSSIER_BEARD" if look.has_beard() else "DOSSIER_MOUSTACHE", {}, rng,
 				func(other: Appearance) -> bool: return other.has_beard() or other.has_moustache))
 	if look.has_glasses:
-		result.append(_look_clue(Clue.Kind.GLASSES, 2, DossierTexts.GLASSES, {}, rng,
+		result.append(_look_clue(Clue.Kind.GLASSES, 2, "DOSSIER_GLASSES", {}, rng,
 				func(other: Appearance) -> bool: return other.has_glasses))
 	else:
-		result.append(_look_clue(Clue.Kind.NO_GLASSES, -3, DossierTexts.NO_GLASSES, {}, rng,
+		result.append(_look_clue(Clue.Kind.NO_GLASSES, -3, "DOSSIER_NO_GLASSES", {}, rng,
 				func(other: Appearance) -> bool: return not other.has_glasses))
 	if look.top != &"dress" and not Appearance.colors_alike(look.top_color, look.trouser_color):
-		result.append(_look_clue(Clue.Kind.TROUSERS, 1, DossierTexts.TROUSERS,
-				{"stuk": look.describe()["broek"]}, rng,
+		result.append(_look_clue(Clue.Kind.TROUSERS, 1,
+				"DOSSIER_SKIRT" if look.wears_skirt() else "DOSSIER_TROUSERS",
+				{"color": Texts.one(look.trouser_color_code() + "_INFLECTED")}, rng,
 				func(other: Appearance) -> bool:
 					return other.wears_skirt() == look.wears_skirt() \
 							and Appearance.colors_alike(other.trouser_color, look.trouser_color)))
 	if look.has_headset:
-		result.append(_look_clue(Clue.Kind.HEADSET, 1, DossierTexts.HEADSET, {}, rng,
+		result.append(_look_clue(Clue.Kind.HEADSET, 1, "DOSSIER_HEADSET", {}, rng,
 				func(other: Appearance) -> bool: return other.has_headset))
 	if look.wears_tie():
-		result.append(_look_clue(Clue.Kind.TIE, -3, DossierTexts.TIE, {}, rng,
+		result.append(_look_clue(Clue.Kind.TIE, -3, "DOSSIER_TIE", {}, rng,
 				func(other: Appearance) -> bool: return other.wears_tie()))
 	if look.has_lanyard:
-		result.append(_look_clue(Clue.Kind.LANYARD, -3, DossierTexts.LANYARD, {}, rng,
+		result.append(_look_clue(Clue.Kind.LANYARD, -3, "DOSSIER_LANYARD", {}, rng,
 				func(other: Appearance) -> bool: return other.has_lanyard))
 	return result
 
@@ -203,9 +210,9 @@ static func _behaviour_clues(personality: StaffProfile.Personality, rng: RandomN
 	var noisy: Array = [StaffProfile.Personality.TALKER, StaffProfile.Personality.PANICKER]
 	var similar := pauses if personality in pauses else noisy
 	return [
-		_clue(Clue.Kind.BEHAVIOUR, 3, DossierTexts.BEHAVIOUR[personality], {}, rng,
+		_clue(Clue.Kind.BEHAVIOUR, 3, BEHAVIOUR[personality], {}, rng,
 				func(profile: StaffProfile) -> bool: return profile.personality == personality),
-		_clue(Clue.Kind.BEHAVIOUR, 1, DossierTexts.BREAKS if similar == pauses else DossierTexts.UNREST, {}, rng,
+		_clue(Clue.Kind.BEHAVIOUR, 1, "DOSSIER_BREAKS" if similar == pauses else "DOSSIER_UNREST", {}, rng,
 				func(profile: StaffProfile) -> bool: return profile.personality in similar),
 	]
 
@@ -220,30 +227,35 @@ static func _workplace_clues(desk: StringName, rng: RandomNumberGenerator, spots
 	if windows.is_empty() or not near.has(desk):
 		return []
 	var by_window := near[desk]
-	return [_clue(Clue.Kind.WORKPLACE, 2, DossierTexts.WINDOW if by_window else DossierTexts.NO_WINDOW, {}, rng,
+	return [_clue(Clue.Kind.WORKPLACE, 2, "DOSSIER_WINDOW" if by_window else "DOSSIER_NO_WINDOW", {}, rng,
 			func(profile: StaffProfile) -> bool: return near.get(profile.desk) == by_window)]
 
 
-## Soort bovenkleding, voor zover van een afstand te zien. Leeg voor werkkleding.
+## "Groen" slaat ook op lichtgroen en zeegroen. Andersom niet.
+static func _same_color(said: String, seen: String) -> bool:
+	return seen.contains(said.trim_prefix("COLOR_"))
+
+
+## Code van de bovenkleding, voor zover van een afstand te zien. Leeg voor werkkleding.
 static func _garment(look: Appearance) -> String:
 	match look.top:
-		&"suit": return "een pak of colbert"
-		&"shirt", &"shirt_tie": return "een overhemd of blouse"
-		&"sweater": return "een capuchontrui"
-		&"polo": return "een T-shirt"
-		&"dress": return "een jurk"
+		&"suit": return "DOSSIER_GARMENT_SUIT"
+		&"shirt", &"shirt_tie": return "DOSSIER_GARMENT_SHIRT"
+		&"sweater": return "DOSSIER_GARMENT_HOODIE"
+		&"polo": return "DOSSIER_GARMENT_TSHIRT"
+		&"dress": return "DOSSIER_GARMENT_DRESS"
 	return ""
 
 
-static func _look_clue(kind: Clue.Kind, weight: float, texts: Array, values: Dictionary,
+static func _look_clue(kind: Clue.Kind, weight: float, key: String, values: Dictionary,
 		rng: RandomNumberGenerator, test: Callable) -> Clue:
-	return _clue(kind, weight, texts, values, rng, func(profile: StaffProfile) -> bool:
+	return _clue(kind, weight, key, values, rng, func(profile: StaffProfile) -> bool:
 		return profile.appearance != null and test.call(profile.appearance))
 
 
-static func _clue(kind: Clue.Kind, weight: float, texts: Array, values: Dictionary,
+static func _clue(kind: Clue.Kind, weight: float, key: String, values: Dictionary,
 		rng: RandomNumberGenerator, test: Callable) -> Clue:
-	return Clue.new(kind, (_pick(rng, texts) as String).format(values), weight, test)
+	return Clue.new(kind, Texts.pick(key, values, rng), weight, test)
 
 
 static func _pick(rng: RandomNumberGenerator, options: Array) -> Variant:

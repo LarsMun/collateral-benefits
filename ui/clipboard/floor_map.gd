@@ -66,7 +66,7 @@ func _draw() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var rects := room_rects()
 	if rects.is_empty():
-		_write(Rect2(Vector2.ZERO, size), "Geen plattegrond beschikbaar", Stationery.PENCIL)
+		_write(Rect2(Vector2.ZERO, size), Texts.one("CLIPBOARD_NO_MAP"), Stationery.PENCIL)
 		return
 	for room in rects:
 		var rect := rects[room]
@@ -80,7 +80,7 @@ func _draw() -> void:
 		var rect := rects[room]
 		if player != null and room.contains(player.global_position):
 			rect = _half_without(rect, to_paper(player.global_position))
-		_write(rect, room.display_name, Stationery.INK)
+		_write(rect, Texts.one(room.display_name), Stationery.INK)
 	if player != null:
 		_draw_player(player)
 

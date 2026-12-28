@@ -5,24 +5,6 @@ extends Accident
 ## Dit ongeval is de automaat zelf en slaat nooit toe: per slachtoffer loopt er
 ## een CoffeeDose mee. Zet hem als kind in een CoffeeMachine, bij een COFFEE-Spot.
 
-## Voor de ongevallenmelding. {naam} is het slachtoffer.
-const REPORTS: Array[String] = [
-	"{naam} is vandaag even flink leeggelopen. Fijn dat dat bij ons kan!",
-	"De koffie van {naam} is als onvergetelijk beoordeeld. Er volgen geen verdere beoordelingen.",
-	"{naam} is volledig kalkvrij verklaard. Wij danken {naam} voor de deelname.",
-	"{naam} zat de laatste tijd niet lekker in zijn vel. Dat vel is inmiddels ruimer bemeten.",
-	"Goed nieuws: {naam} heeft tijdens de pauze alle hoeken van het kantoor gezien. Dat noemen wij betrokkenheid.",
-	"{naam} had last van een opgeblazen gevoel. De klacht is verholpen, {naam} ook.",
-	"Herinnering: koffie drinkt u op eigen risico en op eigen vloer. Met dank aan {naam} voor de demonstratie.",
-]
-const SERVE_TEXTS: Array[String] = [
-	"Nieuw recept! Uw mening wordt niet gevraagd.",
-	"Uw koffie is bijna klaar. U ook.",
-	"Extra sterk. Net als onze bedrijfscultuur.",
-]
-const CUP_TEXT := "Iemand heeft aan u gedacht!"
-const SIP_TEXT := "Smaakt het? Antwoorden is niet nodig."
-const EMPTY_TEXT := "Automaat leeg. Uw geduld wordt gewaardeerd."
 
 const DOSE := preload("res://office/accidents/coffee/coffee_dose.tscn")
 const GURGLE := preload("res://office/accidents/coffee/gurgle.wav")
@@ -108,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		_serve(drinker, self, TAP_COLOR)
 	elif phase == Phase.DONE and drinker != _refused:
 		_refused = drinker
-		_say(EMPTY_TEXT, 4.0)
+		_say(Texts.one("COFFEE_EMPTY"), 4.0)
 
 
 func _find_spot() -> Spot:
@@ -139,9 +121,10 @@ func _serve(drinker: Person, source: Accident, color: Color) -> void:
 	add_child(_dose)
 	_dose.swallowed.connect(_on_swallowed.bind(source))
 	if source == cup:
-		_say(CUP_TEXT, 3.0)
+		_say(Texts.one("COFFEE_CUP"), 3.0)
 	else:
-		_say(SERVE_TEXTS[_text % SERVE_TEXTS.size()], 3.0)
+		var servings := Texts.all("COFFEE_SERVING")
+		_say(servings[_text % servings.size()], 3.0)
 		_text += 1
 		_shake = 1.0
 	_next_gurgle = 0.0
@@ -154,9 +137,9 @@ func _on_swallowed(person: Person, source: Accident) -> void:
 	if source == self:
 		portions -= 1
 		if portions > 0:
-			_say(SIP_TEXT, 2.5)
+			_say(Texts.one("COFFEE_SIP"), 2.5)
 			return
-		_say(EMPTY_TEXT, 6.0)
+		_say(Texts.one("COFFEE_EMPTY"), 6.0)
 		Sfx.play(self, &"denied", global_position + Vector3.UP * 1.4, -8.0)
 	source._set_phase(Phase.DONE)
 

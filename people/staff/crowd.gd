@@ -15,16 +15,6 @@ const OUTER_RADIUS := 5.0
 const STAY_SECONDS := 18.0
 ## En nooit langer dan dit na de klap.
 const MAX_SECONDS := 36.0
-const LINES: Array[String] = [
-	"Is zijn parkeerplaats nu vrij?",
-	"Had hij die offerte nog verstuurd?",
-	"Ik had hem net een agendaverzoek gestuurd.",
-	"Dit moet in het logboek. Wie heeft het logboek?",
-	"Niet aanraken. Straks is het onze afdeling.",
-	"Gaat de borrel wel gewoon door?",
-	"Vorige week zei hij nog niets bijzonders.",
-	"Ik neem zijn bureau. Het staat bij het raam.",
-]
 
 var _age: float = 0.0
 var _since_first: float = 0.0
@@ -32,7 +22,7 @@ var _since_first: float = 0.0
 
 func _ready() -> void:
 	speed = 3.0
-	lines = LINES
+	lines = Texts.all("CROWD_LINE")
 	Events.accident_struck.connect(_on_accident_struck)
 
 

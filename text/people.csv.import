@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://wywxosahxe6w"
+
+[deps]
+
+files=["res://text/people.en.translation", "res://text/people.nl.translation"]
+
+source_file="res://text/people.csv"
+dest_files=["res://text/people.en.translation", "res://text/people.nl.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

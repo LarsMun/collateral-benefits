@@ -13,7 +13,7 @@ func _init(new_mark: Notebook.Mark = Notebook.Mark.SUSPECT, marked: bool = false
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	focus_mode = Control.FOCUS_NONE
 	flat = true
-	tooltip_text = "verdacht" if mark == Notebook.Mark.SUSPECT else "valt af"
+	tooltip_text = "CLIPBOARD_MARK_SUSPECT" if mark == Notebook.Mark.SUSPECT else "CLIPBOARD_MARK_CLEARED"
 
 
 func _draw() -> void:

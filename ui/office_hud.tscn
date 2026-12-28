@@ -151,12 +151,12 @@ theme_override_constants/separation = 12
 [node name="Header" type="Label" parent="EndScreen/Center/Form/Margin/Lines"]
 theme_override_colors/font_color = Color(0.29, 0.29, 0.28, 1)
 theme_override_font_sizes/font_size = 13
-text = "Formulier 12-C, afsluiting van het assessment"
+text = "END_FORM"
 
 [node name="Title" type="Label" parent="EndScreen/Center/Form/Margin/Lines"]
 theme_override_colors/font_color = Color(0.18, 0.17, 0.16, 1)
 theme_override_font_sizes/font_size = 27
-text = "Assessment onderbroken"
+text = "END_INTERRUPTED"
 
 [node name="Rule" type="HSeparator" parent="EndScreen/Center/Form/Margin/Lines"]
 theme_override_styles/separator = SubResource("rule")
@@ -173,7 +173,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 8
 theme_override_colors/font_color = Color(0.184, 0.337, 0.455, 1)
 theme_override_font_sizes/font_size = 15
-text = "R  opnieuw beginnen"
+text = "END_RESTART"
 
 [node name="Stamp" type="Label" parent="EndScreen/Center/Form/Margin/Lines/Bottom"]
 theme_override_colors/font_color = Color(0.184, 0.337, 0.455, 0.8)

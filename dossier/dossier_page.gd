@@ -71,7 +71,7 @@ func show_dossier(dossier: Dossier) -> void:
 	_department.text = dossier.department
 	_reason.text = dossier.reason
 	_outcome.text = dossier.outcome
-	_wanted_cause.text = "Gewenste oorzaak: %s." % dossier.wanted_cause
+	_wanted_cause.text = Texts.one("DOSSIER_WANTED_CAUSE", {"cause": dossier.wanted_cause})
 	_closing.text = dossier.closing
 	_stamp_text.text = dossier.stamp
 	for child in _clue_list.get_children():

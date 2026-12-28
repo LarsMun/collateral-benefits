@@ -13,7 +13,7 @@ const DAMPING := 14.0
 ## Zit hij klem, dan houdt dat de speler tegen.
 const SLACK := 0.25
 const MAX_STRETCH := 0.75
-const RELEASE_TEXT := "loslaten"
+const RELEASE_TEXT := "ACTION_RELEASE"
 
 var person: Person
 

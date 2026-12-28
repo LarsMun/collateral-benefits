@@ -1,0 +1,8 @@
+keys,en,nl
+MENU_FORM,"Form 3-B, interruption of duties","Formulier 3-B, onderbreking van werkzaamheden"
+MENU_TITLE,"On a break","Pauze"
+MENU_CONTINUE,"Back to work","Weer aan het werk"
+MENU_RESTART,"New assessment","Nieuw assessment"
+MENU_LANGUAGE,"Language","Taal"
+MENU_LANGUAGE_NOTE,"Changing the language starts a new assessment.","Bij een andere taal begint een nieuw assessment."
+MENU_QUIT,"Hand in badge and leave","Badge inleveren en vertrekken"

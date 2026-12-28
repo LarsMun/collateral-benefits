@@ -3,7 +3,6 @@ extends CanvasLayer
 ## Rustige regel bovenin beeld zolang de speler in verboden gebied is.
 ## Hangt onder een RestrictedArea, die hem zelf aanmaakt.
 
-const TEXT := "Verboden gebied"
 const TOP := 18.0
 const FADE_TIME := 0.25
 
@@ -29,7 +28,7 @@ func _ready() -> void:
 	_tag.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_tag.offset_top = TOP
 	var text := Label.new()
-	text.text = TEXT
+	text.text = "HUD_RESTRICTED"
 	text.add_theme_font_size_override("font_size", 16)
 	text.add_theme_color_override("font_color", Stationery.PAPER)
 	_tag.add_child(text)

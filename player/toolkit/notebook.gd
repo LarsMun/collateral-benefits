@@ -16,7 +16,7 @@ class Entry:
 	var appearance: Appearance
 	var mark: Mark = Mark.NONE
 	var was_spoken: bool = false
-	## Ruimte waar hij het laatst gezien is, of leeg op de gang.
+	## Code van de ruimte waar hij het laatst gezien is, of leeg op de gang.
 	var last_room: String = ""
 
 
