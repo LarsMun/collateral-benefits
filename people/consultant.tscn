@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://player/toolkit/call_out.gd" id="6"]
 [ext_resource type="Script" path="res://player/toolkit/notebook.gd" id="7"]
 [ext_resource type="Script" path="res://player/toolkit/people/body_grip.gd" id="8"]
+[ext_resource type="Script" path="res://player/toolkit/fight/fight.gd" id="9"]
+[ext_resource type="Script" path="res://player/toolkit/fight/fitness.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -43,3 +45,9 @@ script = ExtResource("6")
 
 [node name="Notebook" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Fight" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Fitness" type="Node" parent="."]
+script = ExtResource("10")

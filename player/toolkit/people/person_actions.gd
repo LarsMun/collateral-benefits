@@ -53,7 +53,8 @@ func _ready() -> void:
 
 ## Uitgeschakeld, en zijn lichaam is er nog.
 func is_down() -> bool:
-	if not person.is_helpless() or person.is_hidden or not person.is_visible_in_tree():
+	if not person.is_helpless() or person.is_hidden or not person.is_visible_in_tree() \
+			or person.look.is_falling():
 		return false
 	var rig := person.look.get_node_or_null("Rig") as Node3D
 	return person.look.visible and rig != null and rig.visible
@@ -75,6 +76,8 @@ func stop_turning() -> void:
 func is_lying() -> bool:
 	if not has_settled():
 		return false
+	if person.look.is_limp:
+		return true
 	var feet := _feet()
 	return _last_head.y - person.global_position.y < LYING_HEIGHT and feet.y - person.global_position.y < LYING_HEIGHT \
 			and Reach.flat_distance(_last_head, feet) > 0.7

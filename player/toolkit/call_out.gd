@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
 	if listener != null:
 		_hold(delta)
-	elif _player.is_active() and not _player.pencil.is_working() and cooldown_left == 0.0 \
+	elif _player.is_active() and not _player.pencil.is_working() and not _player.fight.is_busy() and cooldown_left == 0.0 \
 			and Input.is_action_just_pressed("call_out"):
 		_call_nearest()
 

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/office_hud_sign.gd" id="3"]
 [ext_resource type="Script" path="res://ui/office_hud_zone.gd" id="4"]
 [ext_resource type="Script" path="res://ui/office_hud_pocket.gd" id="5"]
+[ext_resource type="Script" path="res://ui/office_hud_fitness.gd" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="screen"]
 bg_color = Color(0.02, 0.1, 0.11, 0.92)
@@ -75,6 +76,13 @@ script = ExtResource("4")
 visible = false
 mouse_filter = 2
 script = ExtResource("5")
+
+[node name="Fitness" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6")
 
 [node name="Prompt" type="Control" parent="."]
 visible = false

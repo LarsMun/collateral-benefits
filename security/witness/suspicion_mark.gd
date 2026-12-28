@@ -23,6 +23,12 @@ func _ready() -> void:
 	visible = false
 
 
+## Hij haalt uit voor een zware klap: het teken wordt groot, licht en klopt.
+func warn(on: bool) -> void:
+	scale = Vector3.ONE * (1.9 + 0.25 * sin(Time.get_ticks_msec() * 0.03)) if on else Vector3.ONE
+	_material.set_shader_parameter(&"mark_color", Color(1.0, 0.98, 0.86) if on else Color(1.0, 0.68, 0.2))
+
+
 func display(new_amount: float, new_alert: bool) -> void:
 	amount = new_amount
 	alert = new_alert

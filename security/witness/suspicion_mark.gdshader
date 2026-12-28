@@ -11,6 +11,7 @@ void vertex() {
 	// Altijd naar de camera gericht, hoe de persoon ook staat.
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1],
 			INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	VERTEX *= length(MODEL_MATRIX[1].xyz);
 }
 
 float fill(float distance_to_edge) {

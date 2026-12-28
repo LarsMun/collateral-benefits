@@ -8,6 +8,7 @@ const Bubble := preload("res://ui/office_hud_bubble.gd")
 const PromptTag := preload("res://ui/office_hud_prompt.gd")
 const ZoneMark := preload("res://ui/office_hud_zone.gd")
 const Pocket := preload("res://ui/office_hud_pocket.gd")
+const FitnessCard := preload("res://ui/office_hud_fitness.gd")
 
 const EDGE := 10.0
 const TYPE_SPEED := 45.0
@@ -21,6 +22,7 @@ var _has_ended: bool = false
 @onready var _prompt: PromptTag = $Prompt
 @onready var _zones: Control = $Zones
 @onready var _pocket: Pocket = $Pocket
+@onready var _fitness: FitnessCard = $Fitness
 @onready var _announcement: Control = $Announcement
 @onready var _announcement_text: Label = $Announcement/Margin/Line/Text
 @onready var _end_screen: Control = $EndScreen
@@ -74,6 +76,7 @@ func _process(delta: float) -> void:
 	_update_prompt()
 	_update_zones()
 	_update_pocket()
+	_fitness.follow(get_tree().get_first_node_in_group("player") as Consultant, delta)
 	for bubble: Bubble in _bubbles.get_children():
 		if is_instance_valid(bubble.speaker):
 			_place_above(bubble, _head_of(bubble.speaker), Bubble.TAIL + 4.0)

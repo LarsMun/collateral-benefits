@@ -37,6 +37,7 @@ const FAVOURITES: Dictionary[StaffProfile.Personality, StringName] = {
 ## Hier staat iemand van wie de werkplek onbruikbaar is.
 const WITHOUT_DESK: Array[StringName] = [&"window", &"meeting", &"coffee"]
 const FAVOURITE_RATE := 2.5
+const COMPANY_RATE := 2.0
 const WORK_SECONDS := 13.0
 const POST_SECONDS := 18.0
 const CLEAN_SECONDS := 6.0
@@ -100,6 +101,7 @@ var _failures: int = 0
 var _waited: float = 0.0
 var _partner: Routine
 var _last_partner: Routine
+var _seeks_company: bool = false
 var _chat_left: float = 0.0
 var _fidget_left: float = 0.0
 var _glancing: bool = false
@@ -257,6 +259,9 @@ func _choose() -> void:
 		if not _begin(_queue.pop_front()):
 			_left = 0.2
 		return
+	_feel_tension()
+	if job() == StaffProfile.Job.GUARD and Nerves.level_of(get_tree()) >= 3 and _begin(_errand_stop(PATROL)):
+		return # bij paniek blijft hij lopen
 	var base_wanted := CLEAN_BEFORE_BREAK if job() == StaffProfile.Job.CLEANER else 1
 	if _base_done < base_wanted and _begin(_base_stop()):
 		return
@@ -275,6 +280,19 @@ func _choose() -> void:
 	if not _begin(_base_stop()):
 		_left = 1.0
 		_person.act(CharacterLook.Action.IDLE)
+
+
+## Bij spanning zoekt men elkaar op: praten wordt ook voor stille types een uitstapje.
+func _feel_tension() -> void:
+	var is_tense := Nerves.level_of(get_tree()) >= 2 and job() == StaffProfile.Job.EMPLOYEE
+	if is_tense and not rates.has(CHAT):
+		_seeks_company = true
+		rates[CHAT] = COMPANY_RATE
+		needs[CHAT] = 30.0
+	elif not is_tense and _seeks_company:
+		_seeks_company = false
+		rates.erase(CHAT)
+		needs.erase(CHAT)
 
 
 ## Zijn vaste bezigheid. Null als hij geen plek heeft.
@@ -503,16 +521,18 @@ func _walk(delta: float) -> void:
 		_fail()
 
 
-## Schichtige mensen kijken onderweg telkens achterom.
+## Schichtige mensen kijken onderweg telkens achterom. Zijn de zenuwen
+## gespannen, dan doet iedereen dat weleens.
 func _glance(delta: float) -> bool:
-	if personality() != StaffProfile.Personality.PANICKER:
+	var tension := Nerves.level_of(get_tree())
+	if personality() != StaffProfile.Personality.PANICKER and tension == 0:
 		return false
 	_fidget_left -= delta
 	if _glancing:
 		if _fidget_left > 0.0:
 			return true
 		_glancing = false
-		_fidget_left = 3.5
+		_fidget_left = 3.5 if personality() == StaffProfile.Personality.PANICKER else randf_range(4.0, 8.0) - tension
 		_go()
 	elif _fidget_left <= 0.0:
 		_glancing = true

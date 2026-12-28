@@ -52,12 +52,24 @@ const STANDING: Dictionary = {
 }
 
 static var _libraries: Dictionary = {}
+static var _lying: Dictionary = {}
 
 
 static func library(model: StringName) -> AnimationLibrary:
 	if not _libraries.has(model):
 		_libraries[model] = _build(model)
 	return _libraries[model]
+
+
+## Waar heupen, hoofd en voeten liggen aan het eind van DEAD, voor lengtefactor 1.
+static func lying(model: StringName) -> Dictionary:
+	if not _lying.has(model):
+		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
+		var dead := library(model).get_animation(&"dead")
+		rig.sample(dead, dead.length)
+		var feet := (rig.pose_of(rig.bone("Foot.L")).origin + rig.pose_of(rig.bone("Foot.R")).origin) / 2.0
+		_lying[model] = {"hips": rig.pose_of(rig.bone("Hips")).origin, "head": rig.pose_of(rig.bone("Head")).origin, "feet": feet}
+	return _lying[model]
 
 
 static func _build(model: StringName) -> AnimationLibrary:
@@ -67,7 +79,7 @@ static func _build(model: StringName) -> AnimationLibrary:
 		copy.loop_mode = Animation.LOOP_LINEAR if IMPORTED[id][1] else Animation.LOOP_NONE
 		result.add_animation(id, copy)
 	var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
-	var clips := _clips()
+	var clips := _clips().merged(GestureClips.clips())
 	for id: StringName in clips:
 		result.add_animation(id, _bake(rig, model, clips[id]))
 	return result

@@ -15,7 +15,6 @@ func _ready() -> void:
 	Events.person_calmed.connect(func(_p: Person) -> void: _log.append(&"calmed"))
 	Events.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
 	Events.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
-	Events.player_caught.connect(func(_g: Person) -> void: _log.append(&"caught"))
 
 
 # --- Hulpjes ---
@@ -53,6 +52,7 @@ func _add_player(at: Vector3) -> void:
 	_player.position = at
 	stage.add_child(_player)
 	_player.set_physics_process(false)
+	_player.health.damaged.connect(func(_amount: float) -> void: _log.append(&"hit"))
 
 
 ## Iemand op een plek, kijkend naar een punt.
@@ -100,7 +100,7 @@ func _logged(what: StringName) -> Callable:
 ## Laat de speler zelf lopen op zijn eigen snelheid, langs vaste punten.
 func _walk_player(points: Array[Vector3]) -> void:
 	for point in points:
-		while _player.global_position.distance_to(point) > 0.05 and not _log.has(&"caught"):
+		while _player.global_position.distance_to(point) > 0.05 and not _log.has(&"hit"):
 			_player.global_position = _player.global_position.move_toward(
 					point, _player.speed * Consultant.HURRY / 60.0)
 			await get_tree().physics_frame
@@ -250,7 +250,7 @@ func test_zonder_levende_bewaker_vervalt_het_alarm() -> void:
 	await _sabotage_for(1.0)
 	check(await until(_logged(&"cleared"), 15.0), "alarm vervalt")
 	check(_log.has(&"raised"), "er was wel een melding")
-	check(not _log.has(&"caught"), "niemand kwam")
+	check(not _log.has(&"hit"), "niemand kwam")
 
 
 func test_dode_maakt_nerveus_maar_speler_niet_verdacht() -> void:
@@ -267,15 +267,14 @@ func test_dode_maakt_nerveus_maar_speler_niet_verdacht() -> void:
 
 # --- Bewaking ---
 
-func test_bewaker_pakt_stilstaande_speler() -> void:
+func test_bewaker_slaat_stilstaande_speler() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
 	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "sneller dan lopen, langzamer dan de speler")
-	check(await until(_logged(&"caught"), 15.0), "gepakt")
-	check(guard.global_position.distance_to(_player.global_position) <= 1.15, "vlakbij")
-	await steps(120)
-	check_equal(_log.count(&"caught"), 1, "één keer gemeld")
+	check(await until(_logged(&"hit"), 15.0), "geslagen")
+	check(guard.global_position.distance_to(_player.global_position) <= 1.8, "vlakbij")
+	check_equal(_player.health.last_cause, &"baton", "met zijn stok")
 
 
 func test_bewaker_die_het_zelf_ziet_gaat_meteen() -> void:
@@ -284,7 +283,7 @@ func test_bewaker_die_het_zelf_ziet_gaat_meteen() -> void:
 	await steps(5)
 	await _sabotage_for(1.0)
 	check_equal(_log, [&"raised"] as Array[StringName], "alarm zonder tussenkomst")
-	check(await until(_logged(&"caught"), 6.0), "gepakt")
+	check(await until(_logged(&"hit"), 6.0), "geslagen")
 
 
 func test_dode_bewaker_beeindigt_alarm() -> void:
@@ -327,7 +326,7 @@ func _load_office() -> void:
 				Vector3(-16, 0, -7), Vector3(17, 0, 4), true).size() > 2, 10.0), "looproutes")
 
 
-func test_kantoor_van_getuige_tot_gepakt() -> void:
+func test_kantoor_van_getuige_tot_bewaker() -> void:
 	await _load_office()
 	_add_player(Vector3(-8, 0, -10.6))
 	_begin()
@@ -341,7 +340,7 @@ func test_kantoor_van_getuige_tot_gepakt() -> void:
 	check(await until(_logged(&"raised"), 30.0), "getuige haalt de bewaking")
 	var room := OfficeRoom.at(get_tree(), person.global_position)
 	check(room != null and room.name == &"Bewaking", "hij staat bij de bewaking")
-	check(await until(_logged(&"caught"), 40.0), "bewaker pakt de stilstaande speler")
+	check(await until(_logged(&"hit"), 40.0), "bewaker slaat de stilstaande speler")
 
 
 func test_kantoor_ontkomen_kan() -> void:
@@ -360,11 +359,11 @@ func test_kantoor_ontkomen_kan() -> void:
 			guard.agent.get_navigation_map(), route[-1], hideout, true):
 		route.append(Vector3(point.x, 0.0, point.z))
 	await _walk_player(route)
-	check(not _log.has(&"caught"), "niet gepakt tijdens het rennen")
+	check(not _log.has(&"hit"), "niet geraakt tijdens het rennen")
 	var gap := guard.global_position.distance_to(_player.global_position)
 	check(gap > 8.0, "voorsprong was %.1f" % gap)
 	check(await until(_logged(&"cleared"), 60.0), "bewaker geeft het op")
-	check(not _log.has(&"caught"), "ontkomen")
+	check(not _log.has(&"hit"), "ontkomen")
 
 
 func test_kantoor_buiten_beeld_blijven_wist_het_alarm() -> void:
@@ -378,4 +377,4 @@ func test_kantoor_buiten_beeld_blijven_wist_het_alarm() -> void:
 	seed(4)
 	Events.alarm_raised.emit(witness)
 	check(await until(_logged(&"cleared"), 30.0), "zoektocht eindigt")
-	check(not _log.has(&"caught"), "speler zat ver weg")
+	check(not _log.has(&"hit"), "speler zat ver weg")

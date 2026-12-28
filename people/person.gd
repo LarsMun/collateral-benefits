@@ -23,6 +23,10 @@ signal woke_up
 
 const ACCELERATION := 20.0
 const TURN_SPEED := 8.0
+const ACCIDENT_PRIORITY := 10
+const FRIGHT_PRIORITY := 20
+const STAGGER_PRIORITY := 22
+const STAGGER_TIME := 0.3
 const ARRIVE_DISTANCE := 0.35
 const SLIP_SPEED := 5.0
 const SLIP_TIME := 0.7
@@ -44,10 +48,23 @@ var is_seated: bool = false
 ## Wie hem bestuurt. Alleen die mag hem laten lopen, zitten of iets doen.
 var controller: Object
 
+## Kans dat hij een klap incasseert zonder uit zijn doen te raken.
+var poise: float = 0.0
+## Heeft net misgeslagen: elke klap komt dan dubbel aan.
+var is_off_balance: bool = false
+
 ## Ligt in een kast of is op een andere manier weg: niemand ziet hem nog.
 var is_hidden: bool = false
 
 var _out_left: float = 0.0
+var _last_blow: Blow
+var _stagger_left: float = 0.0
+var _stagger_push: Vector3
+## Wie hem na het wankelen terugkrijgt, zie _stagger.
+var _resume: Object
+var _resume_priority: int = -1
+## Losse beweging uit StaffFightClips die over alles heen gaat, of leeg.
+var _pose: StringName = &""
 var _control_priority: int = -1
 var _goal: Vector3
 var _slip_left: float = 0.0
@@ -77,6 +94,8 @@ func _ready() -> void:
 		rng.randomize()
 		appearance = Appearance.random(rng, Appearance.Role.OFFICE)
 	look.apply(appearance)
+	if look.has_signal(&"settled"):
+		look.connect(&"settled", _on_settled)
 
 
 ## Vraagt de besturing. Hogere voorrang wint: dagritme 0, ongeval 10, schrik 20.
@@ -88,6 +107,7 @@ func take_control(holder: Object, priority: int) -> bool:
 		return false
 	_control_priority = priority
 	if controller != holder:
+		end_pose()
 		controller = holder
 		control_changed.emit(holder)
 	return true
@@ -96,9 +116,29 @@ func take_control(holder: Object, priority: int) -> bool:
 ## Geeft de besturing terug. Het dagritme pakt hem daarna zelf weer op.
 func release_control(holder: Object) -> void:
 	if controller == holder:
+		end_pose()
 		controller = null
 		_control_priority = -1
 		control_changed.emit(null)
+
+
+## Zit hij midden in een ongeval? Dan blijft iedereen van hem af.
+func is_in_accident() -> bool:
+	return is_instance_valid(controller) and _control_priority >= ACCIDENT_PRIORITY \
+			and _control_priority < FRIGHT_PRIORITY
+
+
+## Speelt een beweging uit StaffFightClips tot end_pose, of tot iemand anders hem krijgt.
+func pose(clip: StringName, speed: float = 1.0) -> void:
+	_pose = clip
+	StaffFightClips.play(look, clip, speed)
+
+
+func end_pose() -> void:
+	if _pose == &"":
+		return
+	_pose = &""
+	StaffFightClips.finish(look)
 
 
 ## Slaat hem bewusteloos. Hij houdt de besturing zelf vast tot hij bijkomt.
@@ -108,6 +148,8 @@ func knock_out(seconds: float) -> bool:
 		return true
 	if not take_control(self, 30):
 		return false
+	end_pose()
+	_stagger_left = 0.0
 	_out_left = seconds
 	_slip_left = 0.0
 	stop()
@@ -138,6 +180,64 @@ func wake() -> void:
 	look.play(CharacterLook.Action.IDLE)
 	release_control(self)
 	woke_up.emit()
+
+
+## Iemand slaat, steekt of gooit. Zie Blow. Wie het overleeft, wankelt even;
+## daarna bepaalt zijn Fighter wat hij terugdoet.
+func receive_blow(blow: Blow) -> Blow.Result:
+	if health.is_dead or is_hidden:
+		return Blow.Result.IGNORED
+	_last_blow = blow
+	health.take_damage(blow.damage * (2.0 if is_off_balance else 1.0), blow.kind)
+	if not health.is_dead:
+		_last_blow = null
+		if is_off_balance or randf() >= poise:
+			_stagger(blow)
+		elif look.has_method(&"flinch"):
+			look.call(&"flinch", blow.direction, blow.force / 2.5)
+	get_tree().call_group(&"fighters", &"see_blow", self, blow)
+	return Blow.Result.HIT
+
+
+## Dood door geweld in plaats van door een ongeval.
+func was_attacked() -> bool:
+	return health.is_dead and (_last_blow != null or health.last_cause == PencilReview.CAUSE)
+
+
+func is_staggering() -> bool:
+	return _stagger_left > 0.0
+
+
+## Even uit zijn doen. Wie hem om een dringende reden bestuurde (schrik, gevecht),
+## krijgt hem daarna terug; de rest begint opnieuw.
+func _stagger(blow: Blow) -> void:
+	if is_unconscious() or is_slipping() or is_in_accident():
+		return
+	if not is_staggering():
+		_resume = controller if _control_priority >= FRIGHT_PRIORITY else null
+		_resume_priority = _control_priority
+	if not take_control(self, STAGGER_PRIORITY):
+		return
+	is_off_balance = false
+	stop()
+	_activity = CharacterLook.Action.IDLE
+	_leave_seat(global_position)
+	_stagger_left = STAGGER_TIME * randf_range(0.85, 1.25)
+	_stagger_push = blow.direction * minf(blow.force, 4.0)
+	if look.has_method(&"stagger"):
+		look.call(&"stagger", blow.direction)
+	else:
+		_pose = &""
+		pose(StaffFightClips.HURT, randf_range(0.9, 1.3))
+
+
+func _end_stagger() -> void:
+	_stagger_left = 0.0
+	var next: Object = _resume if is_instance_valid(_resume) else null
+	_resume = null
+	release_control(self)
+	if next != null:
+		take_control(next, _resume_priority)
 
 
 func walk_to(point: Vector3) -> void:
@@ -274,7 +374,12 @@ func _physics_process(delta: float) -> void:
 			look.play(_activity)
 		return
 	var move := Vector3.ZERO
-	if is_slipping():
+	if is_staggering():
+		_stagger_left -= delta
+		move = _stagger_push * clampf(_stagger_left / STAGGER_TIME, 0.0, 1.0)
+		if _stagger_left <= 0.0:
+			_end_stagger()
+	elif is_slipping():
 		_slip_left -= delta
 		move = _slip_direction * SLIP_SPEED
 	elif is_walking and not look.is_busy(): # eerst overeind, dan weer lopen
@@ -295,7 +400,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _animate(pace: float) -> void:
-	if look.is_busy():
+	if _pose != &"" or look.is_busy():
 		return
 	if pace > 2.4:
 		look.play(CharacterLook.Action.RUN, pace / CharacterLook.RUN_PACE)
@@ -392,7 +497,21 @@ func _is_free(place: Vector3, from: Vector3) -> bool:
 
 func _on_died() -> void:
 	is_walking = false
+	_pose = &""
+	_stagger_left = 0.0
 	set_physics_process(false)
 	collision_layer = 0
-	look.play(CharacterLook.Action.DEAD)
+	if _last_blow != null and _last_blow.kind == health.last_cause:
+		look.go_limp(_last_blow.direction * _last_blow.force, _last_blow.point)
+	else:
+		look.play(CharacterLook.Action.DEAD)
 	Events.person_died.emit(self, health.last_cause)
+
+
+## Het lichaam is uitgerold: de Person verhuist mee naar waar het ligt.
+func _on_settled(place: Vector3, angle: float) -> void:
+	if not is_helpless():
+		return
+	global_position = Vector3(place.x, global_position.y, place.z)
+	rotation.y = angle
+	reset_physics_interpolation()

@@ -42,6 +42,12 @@ func test_meldingen_per_oorzaak() -> void:
 	TranslationServer.set_locale("en")
 
 
+func test_elk_wapen_heeft_teksten() -> void:
+	for kind: ThrownItem.Kind in ThrownItem.Kind.values():
+		var code := String(Weapon.STATS[kind][0]).to_upper()
+		check(Texts.has("METHOD_" + code) and Texts.has("ACTION_TAKE_" + code) and Texts.count("REPORT_" + code) >= 2, code)
+
+
 func _files(folder: String) -> Array[String]:
 	var result: Array[String] = []
 	for name in DirAccess.get_files_at(folder):

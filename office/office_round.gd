@@ -23,6 +23,12 @@ const TARGET_POINTS := 1000
 const OFF_PLAN_POINTS := 500
 const BYSTANDER_COST := 250
 const ALARM_COST := 150
+## Tekst voor het eindformulier als iemand de speler heeft omgebracht.
+const BEATEN_BY: Dictionary[StringName, String] = {
+	&"baton": "END_BEATEN",
+	&"fist": "END_COLLEAGUE",
+	&"thrown": "END_COLLEAGUE",
+}
 
 @export var assignment: Assignment
 ## Uit voor tests die zelf één ongeval ophangen.
@@ -38,6 +44,7 @@ var plan: AccidentPlan
 var _elapsed: float = 0.0
 var _last_reported: Dictionary[StringName, float] = {}
 var _cause: StringName = &""
+var _dead_backup: int = 0
 
 
 func _enter_tree() -> void:
@@ -60,7 +67,12 @@ func _process(delta: float) -> void:
 
 func score() -> int:
 	var points := TARGET_POINTS if is_as_planned() else OFF_PLAN_POINTS
-	return maxi(0, points - assignment.bystanders.size() * BYSTANDER_COST - alarms * ALARM_COST)
+	return maxi(0, points - vacancies() * BYSTANDER_COST - alarms * ALARM_COST)
+
+
+## Onbedoelde slachtoffers. Ingehuurde bewakers tellen niet als personeel.
+func vacancies() -> int:
+	return assignment.bystanders.size() - _dead_backup
 
 
 ## Viel het doelwit door de gewenste oorzaak? Tot die tijd kan dat nog.
@@ -82,9 +94,17 @@ static func method(cause: StringName) -> String:
 
 
 func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
+	var nerves := Nerves.new()
+	nerves.name = "Nerves"
+	add_child(nerves)
 	for profile in profiles:
-		Watcher.attach_to(profile.person)
-		PersonActions.attach_to(profile.person)
+		_equip(profile.person)
+		if profile.job == StaffProfile.Job.CLEANER:
+			BloodDuty.attach_to(profile.person)
+	var backup := Reinforcements.new()
+	backup.name = "Reinforcements"
+	backup.arrived.connect(_on_backup_arrived)
+	add_child(backup)
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
 		desk.add_child(CHAIR.instantiate())
 		desk.add_child(COMPUTER.instantiate())
@@ -95,8 +115,23 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	# Onder de verdieping, zodat de melders met hun muur mee vervagen.
 	get_parent().get_node("Floor").add_child(FireAlarm.new())
 	add_child(Crowd.new())
+	if with_furniture_accidents:
+		add_child(LooseWeapons.new())
 	_start_plan()
 	_announce("ROUND_WELCOME")
+
+
+## Wat iedereen nodig heeft om de speler te betrappen, aan te vallen en te
+## worden aangepakt.
+func _equip(person: Person) -> void:
+	Watcher.attach_to(person)
+	PersonActions.attach_to(person)
+	Fighter.attach_to(person)
+
+
+func _on_backup_arrived(guard: Person) -> void:
+	_equip(guard)
+	_announce("ROUND_BACKUP")
 
 
 func _start_plan() -> void:
@@ -114,6 +149,8 @@ func _on_step_completed(step: PlanStep) -> void:
 
 
 func _on_person_died(person: Person, cause: StringName) -> void:
+	if person.is_in_group("backup"):
+		_dead_backup += 1
 	# Valt er een hele groep, dan volstaat één melding.
 	if _last_reported.get(cause, -INF) > _elapsed - GROUP_TIME:
 		return
@@ -123,11 +160,12 @@ func _on_person_died(person: Person, cause: StringName) -> void:
 	_announce(text)
 
 
-func _on_alarm_raised(_person: Person) -> void:
+func _on_alarm_raised(person: Person) -> void:
 	if is_won:
 		return
 	alarms += 1
-	_announce("ROUND_ALARM")
+	var source := Watcher.of(person) if person != null else null
+	_announce("ROUND_ALARM" if source == null or source.knows_culprit else "ROUND_ALARM_UNKNOWN")
 
 
 func _on_player_caught(_guard: Person) -> void:
@@ -138,8 +176,11 @@ func _on_player_died() -> void:
 	if is_over or is_won:
 		return
 	is_over = true
-	get_tree().call_group("office_hud", "show_end", "END_INTERRUPTED", "END_STAMP_OPEN",
-			Texts.all("END_SELF"))
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	var lines := Texts.all("END_SELF")
+	if player.health.last_cause in BEATEN_BY:
+		lines = [Texts.pick(BEATEN_BY[player.health.last_cause]), Texts.one("END_SELF_2")]
+	get_tree().call_group("office_hud", "show_end", "END_INTERRUPTED", "END_STAMP_OPEN", lines)
 
 
 func _on_target_eliminated(cause: StringName) -> void:
@@ -157,7 +198,7 @@ func _on_target_eliminated(cause: StringName) -> void:
 		Texts.one("END_SUBJECT", {"name": assignment.dossier.target.display_name}),
 		Texts.one("END_CAUSE", {"cause": method(_cause)}),
 		Texts.one("END_STEPS", {"done": plan.done_count(), "total": plan.steps.size()}),
-		Texts.one("END_BYSTANDERS", {"count": assignment.bystanders.size()}),
+		Texts.one("END_BYSTANDERS", {"count": vacancies()}),
 		Texts.one("END_ALARMS", {"count": alarms}),
 		Texts.one("END_TIME", {"time": "%d:%02d" % [seconds / 60, seconds % 60]}),
 		Texts.one("END_SCORE", {"points": score(), "total": TARGET_POINTS}),

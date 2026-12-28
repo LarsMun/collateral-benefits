@@ -16,6 +16,8 @@ var is_steering: bool = false
 
 ## Zijn opdracht is geslaagd: niemand kan hem dat nog afnemen.
 var is_untouchable: bool = false
+## De klap die hij het laatst voelde.
+var last_blow: Blow
 
 var _is_caught: bool = false
 ## Beweging uit PeopleClips die nu loopt, of leeg.
@@ -27,6 +29,8 @@ var _clip: StringName = &""
 @onready var notebook: Notebook = $Notebook
 ## Wie hij achter zich aan sleept.
 @onready var grip: BodyGrip = $Grip
+@onready var fight: Fight = $Fight
+@onready var fitness: Fitness = $Fitness
 @onready var _call_out: CallOut = $CallOut
 
 
@@ -42,11 +46,11 @@ func is_active() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	var direction := _steering()
+	var direction := steering()
 	is_steering = direction.length() > 0.1
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
-	flat = flat.move_toward(direction * speed * _pace(direction), acceleration * delta)
+	flat = fight.motion(flat, direction * speed * _pace(direction), delta)
 	velocity = Vector3(flat.x, velocity.y, flat.z)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -56,7 +60,12 @@ func _physics_process(delta: float) -> void:
 	velocity.z = flat.z
 	carried = Vector3.ZERO
 
-	if is_steering:
+	var aimed := fight.facing()
+	if aimed != Vector3.ZERO:
+		_turn_to(aimed, delta, Fight.TURN_SPEED)
+	elif fight.holds_facing():
+		pass
+	elif is_steering:
 		_turn_to(direction, delta)
 	elif pencil.is_working():
 		_turn_to(pencil.focus - global_position, delta)
@@ -70,7 +79,8 @@ func _pace(direction: Vector3) -> float:
 	return HURRY if Input.is_action_pressed("hurry") else 1.0
 
 
-func _steering() -> Vector3:
+## Wat de speler met de looptoetsen vraagt, gezien vanaf de camera.
+func steering() -> Vector3:
 	if _is_caught:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -80,13 +90,16 @@ func _steering() -> Vector3:
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
 
 
-func _turn_to(direction: Vector3, delta: float) -> void:
+func _turn_to(direction: Vector3, delta: float, turn_speed: float = TURN_SPEED) -> void:
 	if Vector2(direction.x, direction.z).length() > 0.05:
 		var angle := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, angle, 1.0 - exp(-TURN_SPEED * delta))
+		rotation.y = lerp_angle(rotation.y, angle, 1.0 - exp(-turn_speed * delta))
 
 
 func _animate(pace: float) -> void:
+	if fight.animate(pace):
+		_clip = &""
+		return
 	if _animate_with_people(pace):
 		return
 	if pencil.is_working():
@@ -130,7 +143,17 @@ func _on_died() -> void:
 	_drop_everything()
 	set_physics_process(false)
 	collision_layer = 0
-	look.play(CharacterLook.Action.DEAD)
+	if last_blow != null and last_blow.kind == health.last_cause:
+		look.go_limp(last_blow.direction * last_blow.force, last_blow.point)
+	else:
+		look.play(CharacterLook.Action.DEAD)
+
+
+## Iemand slaat of gooit. Zie Blow.
+func receive_blow(blow: Blow) -> Blow.Result:
+	if not is_active() or is_untouchable:
+		return Blow.Result.IGNORED
+	return fight.receive(blow)
 
 
 ## De ronde is voorbij: hij doet niets meer.
@@ -145,6 +168,7 @@ func _on_caught(_guard: Person) -> void:
 
 
 func _drop_everything() -> void:
+	fight.cancel()
 	pencil.cancel()
 	grip.let_go()
 	_clip = &""

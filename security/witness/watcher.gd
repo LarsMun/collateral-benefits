@@ -34,7 +34,12 @@ var seen_at: Vector3
 ## Hij heeft de speler al eens uit verboden gebied gestuurd. Dat doet hij één keer.
 var has_warned: bool = false
 
+## Weet hij wie het deed? Wie alleen een lichaam of bloed vond, weet dat niet.
+var knows_culprit: bool = false
+
 var _saboteur: Node3D
+## Wat de speler doet is geweld, geen sabotage. Dan reageert zijn Fighter.
+var _is_attack: bool = false
 ## Zo lang mag de speler na de waarschuwing nog weg. Boven nul blijft hij kijken.
 var _leave_left: float = 0.0
 var _shock_left: float = 0.0
@@ -43,6 +48,8 @@ var _look_left: float = randf() * LOOK_INTERVAL
 var _sleeper: Person
 var _help_time: float = 0.0
 var _help_left: float = 0.0
+## Bloed dat hij heeft gevonden en nu bekijkt, of null.
+var _blood: BloodInquiry
 ## Daar kon hij niet bij komen.
 var _given_up: Dictionary[Person, bool] = {}
 var _dead_seen: Dictionary[Person, bool] = {}
@@ -78,8 +85,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if person.is_staggering():
+		return # hij krijgt de besturing zo terug
 	if person.is_helpless():
 		_sleeper = null
+		_blood = null
 		_leave_left = 0.0
 		suspicion = 0.0
 		mark.display(0.0, false)
@@ -100,7 +110,10 @@ func _physics_process(delta: float) -> void:
 			_let_go()
 	elif _is_busy():
 		_sleeper = null
+		_blood = null
 		_act(delta)
+	elif _blood != null:
+		_study_blood(delta)
 	elif _leave_left > 0.0:
 		_watch(delta)
 		_wait_for_leaving(delta)
@@ -109,7 +122,7 @@ func _physics_process(delta: float) -> void:
 		_watch(delta)
 	_look_for_dead(delta)
 	mark.position.y = 1.85 if person.is_seated else 2.3
-	mark.display(suspicion, _is_alert())
+	mark.display(suspicion, _is_alert() or _is_fighting())
 
 
 # --- Voor de subklassen ---
@@ -131,6 +144,11 @@ func _act(_delta: float) -> void:
 ## Volle verdenking. Geeft false als hij er nu niets mee kan.
 func _on_noticed(_player: Node3D) -> bool:
 	return true
+
+
+## Hij heeft bloed bekeken en gaat er iets mee doen. seen_at is die plek.
+func _on_blood_found() -> void:
+	pass
 
 
 ## Iets anders bestuurt hem nu, of hij is dood: stop waar je mee bezig was.
@@ -182,9 +200,24 @@ static func _flat(vector: Vector3) -> Vector3:
 
 # --- Verdenking ---
 
+## Reageert hij al op geweld? Dan valt er niets meer te ontdekken.
+func _is_fighting() -> bool:
+	var fighter := Fighter.of(person)
+	return fighter != null and fighter.is_active()
+
+
+## Ziet hij de speler nu mikken of uithalen?
+func sees_threat() -> bool:
+	return _is_attack and is_instance_valid(_saboteur) and _sees_sabotage(_saboteur)
+
+
 func _watch(delta: float) -> void:
+	if _is_fighting():
+		suspicion = 0.0
+		return
 	if is_instance_valid(_saboteur) and _sees_sabotage(_saboteur):
 		var time := lerpf(NOTICE_NEAR, NOTICE_FAR, _distance_to(_saboteur) / SIGHT_RANGE)
+		time *= Nerves.NOTICE_FACTORS[Nerves.level_of(get_tree())]
 		if nervous:
 			time *= NERVOUS_FACTOR
 		suspicion = minf(suspicion + delta / time, 1.0)
@@ -257,17 +290,21 @@ func _wait_for_leaving(delta: float) -> void:
 
 func _notice(actor: Node3D) -> void:
 	seen_at = actor.global_position
-	if _on_noticed(actor):
+	var fighter := Fighter.of(person)
+	if _is_attack and fighter != null and fighter.see_attack(actor):
+		suspicion = 0.0
+	elif _on_noticed(actor):
 		_sleeper = null
 		_leave_left = 0.0
 		suspicion = 0.0
 
 
 func _on_sabotage_started(sabotage: Sabotage, actor: Node3D) -> void:
-	if sabotage is FaultReport:
-		return # een storing melden is onschuldig
+	if sabotage is FaultReport or sabotage is PickUp:
+		return # een storing melden of een mok pakken is onschuldig
 	if actor.is_in_group("player"):
 		_saboteur = actor
+		_is_attack = Fighter.is_attack(sabotage)
 
 
 func _on_sabotage_stopped(_sabotage: Sabotage, actor: Node3D) -> void:
@@ -276,8 +313,9 @@ func _on_sabotage_stopped(_sabotage: Sabotage, actor: Node3D) -> void:
 
 
 ## Wie de laatste handeling ziet, weet genoeg.
-func _on_sabotage_performed(_sabotage: Sabotage, actor: Node3D) -> void:
+func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 	_saboteur = null
+	_is_attack = Fighter.is_attack(sabotage)
 	if actor == null or not actor.is_in_group("player") or person.is_helpless():
 		return
 	if _shock_left <= 0.0 and not _is_busy() and _sees_sabotage(actor):
@@ -300,6 +338,12 @@ func _look_for_dead(delta: float) -> void:
 			continue
 		if not _in_same_room(other) or not can_see(other):
 			continue
+		if not other.has_meta(&"unsettled"):
+			other.set_meta(&"unsettled", true)
+			if other.was_attacked():
+				Nerves.raise(get_tree(), 1.0)
+			else:
+				Nerves.raise(get_tree(), 0.25, Nerves.ACCIDENT_LIMIT)
 		if _is_murder(other):
 			# Geen ongeval. Zolang hij iets anders doet, onthoudt hij het nog niet.
 			if _shock_left > 0.0 or _is_busy():
@@ -316,11 +360,12 @@ func _look_for_dead(delta: float) -> void:
 			if not other.has_meta(&"found"):
 				other.set_meta(&"found", true)
 				Sfx.play(self, &"scream", global_position, -10.0)
+	_look_for_blood()
 
 
-## Met potlood, en nog niemand heeft het de bewaking verteld.
+## Door een aanval, en nog niemand heeft het de bewaking verteld.
 static func _is_murder(body: Person) -> bool:
-	return body.health.last_cause == PencilReview.CAUSE and not body.has_meta(&"reported")
+	return body.was_attacked() and not body.has_meta(&"reported")
 
 
 ## Hij vindt iemand die niet door een ongeval is gevallen. seen_at is die plek.
@@ -329,14 +374,50 @@ func _on_murder_found(_body: Person) -> bool:
 	return true
 
 
+# --- Bloed ---
+
+func _look_for_blood() -> void:
+	if _blood != null or _sleeper != null or _shock_left > 0.0 or _leave_left > 0.0 or _is_busy():
+		return
+	if person.profile != null and person.profile.job == StaffProfile.Job.CLEANER:
+		return # zie BloodDuty
+	for stain: Stain in get_tree().get_nodes_in_group("stains"):
+		# Een spetter valt pas van dichtbij op, een plas van ver.
+		var reach := clampf(2.5 + stain.size * 6.0, 2.5, SIGHT_RANGE)
+		if not stain.is_suspicious or stain.has_meta(&"found") \
+				or not _in_same_room(stain) or not can_see(stain, reach):
+			continue
+		if person.is_changing_seat() or not person.take_control(self, FRIGHT_PRIORITY):
+			return
+		_blood = BloodInquiry.find(get_tree(), person, stain)
+		nervous = true
+		Nerves.raise(get_tree(), 0.6)
+		_startle(stain.global_position)
+		Sfx.play(self, &"question", global_position, -6.0)
+		Speech.say(person, Texts.pick("WITNESS_BLOOD"), 2.2)
+		return
+
+
+func _study_blood(delta: float) -> void:
+	if person.controller != self:
+		_blood = null
+	elif _blood.update(delta):
+		seen_at = _blood.last_point()
+		_blood = null
+		_on_blood_found()
+		if not _is_busy():
+			_let_go()
+
+
 # --- Wakker maken ---
 
 func _consider_helping(other: Person) -> void:
-	if _sleeper != null or _leave_left > 0.0 or other == person or other.is_hidden or _shock_left > 0.0 or _is_busy() \
+	if _sleeper != null or _blood != null or _leave_left > 0.0 or other == person or other.is_hidden or _shock_left > 0.0 or _is_busy() \
 			or _given_up.has(other) or _someone_helps(other) \
 			or not _in_same_room(other) or not can_see(other):
 		return
 	if person.take_control(self, FRIGHT_PRIORITY):
+		Nerves.raise(get_tree(), 0.3)
 		_sleeper = other
 		_help_time = 0.0
 		_help_left = HELP_TIME
@@ -424,6 +505,7 @@ func _let_go() -> void:
 
 func _on_died() -> void:
 	suspicion = 0.0
+	_blood = null
 	_leave_left = 0.0
 	_shock_left = 0.0
 	_abort()

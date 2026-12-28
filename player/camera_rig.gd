@@ -19,7 +19,7 @@ extends Node3D
 @export var zoom_time: float = 1.0
 
 const SKIP_ACTIONS: Array[StringName] = [
-	&"move_left", &"move_right", &"move_up", &"move_down", &"fire", &"interact",
+	&"move_left", &"move_right", &"move_up", &"move_down", &"fire", &"interact", &"attack", &"block", &"dodge",
 ]
 const PUNCH_SPEED := 14.0
 const SIDE_SPEED := 7.0

@@ -13,6 +13,7 @@ const UNHEARD_TIME := 3.0
 const CALM_TIME := 2.4
 ## Komt hij er dan nog niet, dan is de weg versperd en laat hij het zitten.
 const MAX_RUN_TIME := 60.0
+const BLOOD_REPORT_CHANCE := 0.85
 
 
 var state := State.WATCHING
@@ -20,8 +21,11 @@ var state := State.WATCHING
 var was_fooled: bool = false
 
 var _timer: float = 0.0
+var _help_at: Vector3
 ## Het lichaam waar hij melding van gaat doen, of null.
 var _murdered: Person
+## Hij gaat bloed melden, geen mens.
+var _has_blood: bool = false
 
 
 func _ready() -> void:
@@ -63,6 +67,8 @@ func _on_noticed(player: Node3D) -> bool:
 	if not person.take_control(self, FRIGHT_PRIORITY):
 		return false
 	_murdered = null
+	_has_blood = false
+	knows_culprit = true
 	_enter(State.STARTLED)
 	_startle(player.global_position)
 	Sfx.play(self, &"exclaim", global_position, -4.0)
@@ -76,11 +82,41 @@ func _on_murder_found(body: Person) -> bool:
 	if not person.take_control(self, FRIGHT_PRIORITY):
 		return false
 	_murdered = body
+	knows_culprit = false
+	_has_blood = false
 	_enter(State.STARTLED)
 	_startle(body.global_position)
 	Sfx.play(self, &"scream", global_position, -10.0)
-	Speech.say(person, Texts.pick("WITNESS_MURDER"), 1.8)
+	Speech.say(person, Texts.pick("WITNESS_MURDER" if body.health.last_cause == PencilReview.CAUSE else "WITNESS_BEATEN"), 1.8)
 	Events.person_alarmed.emit(person)
+	return true
+
+
+## Niet elke vlek is het melden waard, maar meestal wel.
+func _on_blood_found() -> void:
+	if randf() > BLOOD_REPORT_CHANCE:
+		Speech.say(person, Texts.pick("WITNESS_BLOOD_LEAVE"))
+		return
+	_murdered = null
+	_has_blood = true
+	knows_culprit = false
+	Events.person_alarmed.emit(person)
+	_run_for_help()
+
+
+## Hij zag een aanval en gaat er meteen vandoor. Onwaar als dat nu niet kan.
+func run_from(attacker: Node3D) -> bool:
+	if attacker == null or person.is_helpless() or not person.take_control(self, FRIGHT_PRIORITY):
+		return false
+	_murdered = null
+	_has_blood = false
+	seen_at = attacker.global_position
+	knows_culprit = true
+	suspicion = 0.0
+	Sfx.play(self, &"scream", global_position, -10.0)
+	Speech.say(person, Texts.pick("FIGHT_FLEE"), 1.8)
+	Events.person_alarmed.emit(person)
+	_run_for_help()
 	return true
 
 
@@ -93,6 +129,8 @@ func _act(delta: float) -> void:
 		State.RUNNING:
 			if _timer >= MAX_RUN_TIME:
 				_finish()
+			elif not person.is_walking and not person.is_changing_seat():
+				_run_to(_help_at, RUN_SPEED) # iets hield hem op
 		State.REPORTING:
 			if _timer >= REPORT_TIME:
 				_finish()
@@ -117,7 +155,8 @@ func _run_for_help() -> void:
 			nearest = spot
 	_enter(State.RUNNING)
 	if nearest:
-		_run_to(nearest.global_position, RUN_SPEED)
+		_help_at = nearest.global_position
+		_run_to(_help_at, RUN_SPEED)
 	else:
 		_report() # geen bewakingsruimte: dan maar ter plekke
 
@@ -133,7 +172,10 @@ func _report() -> void:
 	var line := Texts.pick("WITNESS_REPORT")
 	if is_instance_valid(_murdered):
 		_murdered.set_meta(&"reported", true)
-		line = Texts.one("WITNESS_MURDER_REPORT")
+		line = Texts.one("WITNESS_MURDER_REPORT" if _murdered.health.last_cause == PencilReview.CAUSE \
+				else "WITNESS_BEATEN_REPORT")
+	elif _has_blood:
+		line = Texts.one("WITNESS_BLOOD_REPORT")
 	Events.alarm_raised.emit(person)
 	if GuardDuty.any_active(get_tree()):
 		Speech.say(person, line, REPORT_TIME)

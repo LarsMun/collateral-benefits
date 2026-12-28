@@ -52,6 +52,10 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Gathering** (`people/staff/`): mensen ergens laten verzamelen en weer laten gaan. Gebruikt door `Crowd` (samenloop na een ongeval, voorrang 6) en `FireAlarm` (`office/alarm/`, voorrang 7).
 - **Teksten** staan nooit in code of scènes maar in `text/*.csv` (codes, Engels, Nederlands). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` voor een willekeurige variant (CODE_1, CODE_2). In een Label of Label3D zet je de code zelf als tekst; Godot vertaalt die. Engels is de standaard. Een nieuwe tekst krijgt altijd beide talen. Vergelijk in code nooit met een zichtbare tekst.
 - **Settings** (autoload): taal van de speler. `PauseMenu` (Escape) wisselt hem.
+- **Klappen** (`core/blow.gd`): wie raakt maakt een `Blow`; Person en Consultant hebben `receive_blow(blow) -> Blow.Result`. Schade van 100; een gewone klap is 34. `is_heavy` is alleen te ontwijken, niet af te weren.
+- **Sporen** (`core/stain.gd`): `Stain` in groep `stains`; `is_suspicious` is waar bij een aanval en onwaar bij een ongeval.
+- **Ragdoll**: `look.go_limp(duw, punt)` laat een lichaam met physics vallen, laag 6.
+- **Muis**: links tikken is steken, links vasthouden en loslaten is een potlood gooien, rechts is afweren, spatie is wegduiken.
 - **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
 - Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
 
@@ -73,3 +77,12 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - Muren zijn CSG-blokken. Zet ze in de groep `nav_static`, meubilair in `nav_dynamic`, anders lopen mensen er dwars doorheen of helemaal niet.
 - Navigatiepunten liggen 0,5 m boven de vloer; `path_height_offset` op de agent vangt dat op.
 - Deuropeningen minstens 1,5 m breed.
+
+## Vechten en vallen (actieproef)
+
+- **Fight**, **Fitness**, **Assault** (`player/toolkit/fight/`): vechten van de speler. Andere code vraagt `player.fight.is_busy()`.
+- **Fighter**, **Nerves**, **Reinforcements** (`people/fight/`): personeel dat terugvecht, zenuwachtig wordt en versterking haalt.
+- Elke klap is een **Blow** en gaat via `receive_blow`. Een lichaam valt met `look.go_limp`; `settled` meldt waar het ligt.
+- **Gore** voor zichtbaar bloed, **Stain** voor het spoor dat iemand kan vinden. `Gore.wipe` dweilt.
+- **Weapon**, **PickUp** (`player/toolkit/fight/`) en **LooseWeapons** (`office/`): losse voorwerpen als wapen. Een nieuw wapen is een `ThrownItem.Kind` met een mesh, een regel in `Weapon.STATS` en de teksten `METHOD_`, `ACTION_TAKE_` en `REPORT_`.
+- `Watcher.knows_culprit`: alleen wie de speler het zag doen, mag hem aanwijzen. Een lichaam of bloed vinden is niet genoeg.

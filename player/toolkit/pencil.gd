@@ -59,6 +59,10 @@ func _physics_process(delta: float) -> void:
 		_is_fresh_press = false
 
 	_follow_left -= delta
+	if _player.fight.is_busy(): # zijn handen zitten vol
+		_is_fresh_press = false
+		cancel()
+		return
 	if is_working():
 		_work(delta)
 	else:
@@ -181,6 +185,8 @@ func _nearest_sabotage() -> Sabotage:
 	var best_distance := INF
 	for sabotage: Sabotage in get_tree().get_nodes_in_group("sabotages"):
 		var distance := Reach.flat_distance(_player.global_position, sabotage.global_position)
+		if sabotage is PickUp:
+			distance += 0.3 # rommel gaat niet voor werk
 		if distance < best_distance and _can_reach(sabotage):
 			best = sabotage
 			best_distance = distance
