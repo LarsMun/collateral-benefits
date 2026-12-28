@@ -12,6 +12,10 @@ func _ready() -> void:
 	label = "ACTION_TAKE_" + String(Weapon.id_of(_item)).to_upper()
 
 
+func is_innocent() -> bool:
+	return true
+
+
 func can_perform() -> bool:
 	return _item.holder == null and not _item.is_flying and not _item.is_queued_for_deletion()
 

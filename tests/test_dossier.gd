@@ -212,7 +212,7 @@ func test_opdracht_telt() -> void:
 	Events.target_chosen.connect(on_chosen)
 	var hits: Array[StringName] = []
 	var mistakes: Array[Person] = []
-	assignment.target_eliminated.connect(func(cause: StringName) -> void: hits.append(cause))
+	assignment.target_eliminated.connect(func(_person: Person, cause: StringName) -> void: hits.append(cause))
 	assignment.bystander_died.connect(func(person: Person, _cause: StringName) -> void: mistakes.append(person))
 
 	var profiles := _group(_rng(2), 3)

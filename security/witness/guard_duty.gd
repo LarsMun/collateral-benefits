@@ -98,6 +98,7 @@ func is_winding_up_heavy() -> bool:
 func fight_back(player: Node3D) -> void:
 	if state == State.OFF:
 		_attacker = player
+		remember_player()
 		_answer_attack()
 	elif state == State.GO_LOOK or state == State.LOOK_AROUND:
 		_recognise(player)
@@ -253,6 +254,7 @@ func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 
 
 func _spot_player() -> void:
+	remember_player()
 	state = State.CHASE
 	Sfx.play(self, &"exclaim", global_position, -4.0)
 

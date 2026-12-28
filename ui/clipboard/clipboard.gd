@@ -17,6 +17,9 @@ var tab: Tab = Tab.DOSSIER
 
 var _dossier_page: Control
 var _shown_dossier: Variant
+## Welk dossier voor ligt, als er meer zijn. -1: het eerste dat nog open is.
+var _dossier_index: int = -1
+var _pager: HBoxContainer
 var _slide: Tween
 var _shown: float = 0.0
 var _notebook: Notebook
@@ -49,6 +52,8 @@ func _input(event: InputEvent) -> void:
 	elif is_open and event is InputEventKey and event.pressed and not event.echo:
 		var index := TAB_KEYS.find((event as InputEventKey).physical_keycode)
 		if index >= 0:
+			if index == Tab.DOSSIER and tab == Tab.DOSSIER:
+				turn_dossier(1)
 			show_tab(index)
 			get_viewport().set_input_as_handled()
 
@@ -116,11 +121,21 @@ func _place(shown: float) -> void:
 func _fill_dossier() -> void:
 	var assignment := get_tree().get_first_node_in_group("assignment")
 	var dossier: Variant = assignment.get("dossier") if assignment != null else null
+	var is_closed := false
+	if assignment is Assignment:
+		var several := (assignment as Assignment).dossiers
+		if _dossier_index >= 0 and _dossier_index < several.size():
+			dossier = several[_dossier_index]
+		is_closed = dossier != null and (assignment as Assignment).is_done(dossier.target)
+		if (assignment as Assignment).is_everyone():
+			(_no_dossier as Label).text = Texts.one("CLIPBOARD_EVERYONE", {"count": (assignment as Assignment).remaining()})
 	if _dossier_page == null and dossier != null and ResourceLoader.exists(dossier_page_path):
 		_dossier_page = (load(dossier_page_path) as PackedScene).instantiate()
 		_dossier_page.custom_minimum_size = Vector2.ZERO # schaalt mee met het vel
 		_dossier.add_child(_dossier_page)
 		_dossier_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if assignment is Assignment:
+		_show_pager((assignment as Assignment).dossiers, dossier)
 	var is_ready := _dossier_page != null and dossier != null
 	_no_dossier.visible = not is_ready
 	if _dossier_page != null:
@@ -128,6 +143,48 @@ func _fill_dossier() -> void:
 	if is_ready and dossier != _shown_dossier:
 		_shown_dossier = dossier
 		_dossier_page.call("show_dossier", dossier)
+	if is_ready and _dossier_page is DossierPage:
+		(_dossier_page as DossierPage).set_closed(is_closed)
+
+
+## Bladert door de dossiers, rond.
+func turn_dossier(step: int) -> void:
+	var assignment := get_tree().get_first_node_in_group("assignment") as Assignment
+	if assignment == null or assignment.dossiers.size() < 2:
+		return
+	var now := _dossier_index if _dossier_index >= 0 else assignment.dossiers.find(assignment.dossier)
+	_dossier_index = posmod(now + step, assignment.dossiers.size())
+	Sfx.play_ui(self, &"pickup", -24.0)
+	_fill_dossier()
+
+
+## Onder het vel, alleen als er meer dan één dossier is.
+func _show_pager(several: Array[Dossier], shown: Variant) -> void:
+	if several.size() < 2:
+		return
+	if _pager == null:
+		_pager = HBoxContainer.new()
+		_pager.alignment = BoxContainer.ALIGNMENT_CENTER
+		_dossier.add_child(_pager)
+		_pager.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_pager.offset_top = -30.0
+		for step: int in [-1, 0, 1]:
+			if step == 0:
+				var label := Label.new()
+				label.name = "Count"
+				label.custom_minimum_size.x = 150.0
+				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				_pager.add_child(label)
+				continue
+			var button := Button.new()
+			button.text = "<" if step < 0 else ">"
+			button.focus_mode = Control.FOCUS_NONE
+			button.custom_minimum_size.x = 34.0
+			button.pressed.connect(turn_dossier.bind(step))
+			_pager.add_child(button)
+	(_pager.get_node("Count") as Label).text = Texts.one("CLIPBOARD_DOSSIER_COUNT", {"number": several.find(shown) + 1, "total": several.size()})
+	if _dossier_page != null:
+		_dossier_page.offset_bottom = -34.0
 
 
 func _fill_plan() -> void:

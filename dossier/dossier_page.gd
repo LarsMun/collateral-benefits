@@ -82,6 +82,15 @@ func show_dossier(dossier: Dossier) -> void:
 	_fit_text()
 
 
+## Het doelwit is dood: de stempel zegt dat het klaar is.
+func set_closed(closed: bool) -> void:
+	if closed:
+		_stamp_text.text = Texts.one("END_STAMP_CLOSED")
+		_stamp.modulate = Color(0.62, 0.13, 0.1, 0.85)
+	else:
+		_stamp.modulate = Color(0.27, 0.2, 0.52, 0.8)
+
+
 func _clue_row(index: int, text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.theme_type_variation = &"CheckRow"

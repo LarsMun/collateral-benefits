@@ -116,20 +116,11 @@ func test_bewusteloos_en_verstopt_tellen_niet_mee() -> void:
 	check(ChairSabotage.is_deserted(desk), "iedereen slaapt")
 
 
-func _score_for(cause: StringName) -> void:
-	var game := await _start()
-	game.assignment.dossier.target.person.health.take_damage(INF, cause)
-	check(await until(func() -> bool: return game.is_over, 15.0), "ronde klaar")
-	var is_chair := cause == &"office_chair"
-	check_equal(game.score(), 1000 if is_chair else 500, "punten voor %s" % cause)
-	var body: String = game.get_parent().get_node("Hud/EndScreen/Center/Form/Margin/Lines/Body").text
-	check(body.contains(Texts.one("END_STEPS", {"done": 0, "total": 3})), "stappen op het formulier")
-	check_equal(body.contains(Texts.one("END_OFF_PLAN")), not is_chair, "afwijking op het formulier")
-
-
-func test_score_volgens_plan() -> void:
-	await _score_for(&"office_chair")
-
-
-func test_score_op_een_andere_manier() -> void:
-	await _score_for(&"computer")
+func test_toeslag_volgens_plan_ongeval_of_aanval() -> void:
+	for cause: StringName in [&"office_chair", &"computer", &"pencil"]:
+		for child in stage.get_children():
+			child.free()
+		var game := await _start()
+		game.assignment.dossier.target.person.health.take_damage(INF, cause)
+		var bonus: int = {&"office_chair": OfficeRound.PLAN_BONUS, &"computer": OfficeRound.ACCIDENT_BONUS, &"pencil": 0}[cause]
+		check_equal(game.earnings(), OfficeRound.TARGET_FEE + bonus, "bedrag voor %s" % cause)

@@ -23,6 +23,10 @@ var where: String = ""
 var _cooldown: float = 0.0
 
 
+func is_innocent() -> bool:
+	return true
+
+
 ## Hangt aan elke plek in dit level een melding, als die er nog niet hangt.
 static func place_all(tree: SceneTree) -> void:
 	for room: OfficeRoom in tree.get_nodes_in_group("rooms"):

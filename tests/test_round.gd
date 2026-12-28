@@ -16,6 +16,15 @@ func _start() -> void:
 	await until(func() -> bool: return _round.assignment.dossier != null, 10.0)
 
 
+## Naar de lift en eruit, zoals de speler dat zou doen.
+func _leave() -> void:
+	var player: Consultant = get_tree().get_first_node_in_group("player")
+	check((_level.get_node("LiftExit") as LiftExit).perform(player), "de lift werkt")
+	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "formulier in beeld")
+	Career.level = 1
+	Career.money = 0
+
+
 func _desk_of(profile: StaffProfile) -> Workstation:
 	for spot in Spot.of_kind(get_tree(), Spot.Kind.DESK):
 		if spot.name == profile.desk:
@@ -45,8 +54,9 @@ func test_doelwit_uitschakelen(accident_name := "ChairAccident") -> void:
 	var sabotage: Sabotage = desk.get_node(accident_name + "/Sabotage")
 	sabotage.perform(get_tree().get_first_node_in_group("player"))
 	check(await until(func() -> bool: return _round.assignment.is_target_dead, 400.0), "doelwit valt")
-	check(await until(func() -> bool: return _round.is_over, 15.0), "ronde sluit af")
-	check(_level.get_node("Hud/EndScreen").visible, "beoordeling in beeld")
+	await steps(60)
+	check(not _round.is_over, "de ronde loopt door tot hij weg is")
+	await _leave()
 
 
 func test_doelwit_uitschakelen_met_de_computer() -> void:
@@ -115,6 +125,7 @@ func test_drie_stappen_tot_en_met_de_stoel() -> void:
 	check_equal(_round.plan.done_count(), 3, "plan compleet")
 	check(await until(func() -> bool: return _round.is_won, 400.0), "doelwit gaat weer zitten")
 	check_equal(target.person.health.last_cause, &"office_chair", "door de stoel")
-	check(await until(func() -> bool: return _round.is_over, 15.0), "ronde sluit af")
-	check(_round.is_as_planned(), "volgens plan")
+	check_equal(_round.earnings() - (_round.vacancies() * OfficeRound.EXTRA_FEE if _round.witnesses().is_empty() else 0),
+			OfficeRound.TARGET_FEE + OfficeRound.PLAN_BONUS, "volgens plan")
+	await _leave()
 	check(not player.is_active(), "speler doet niets meer")

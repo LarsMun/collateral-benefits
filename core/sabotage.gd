@@ -51,6 +51,11 @@ func missing_item(actor: Node3D) -> StringName:
 	return &""
 
 
+## Mag iedereen dit zien? Dan is het geen sabotage en let niemand erop.
+func is_innocent() -> bool:
+	return false
+
+
 ## Voert de sabotage uit. Het wachten van work_time doet de speler zelf.
 func perform(actor: Node3D) -> bool:
 	if not can_perform():

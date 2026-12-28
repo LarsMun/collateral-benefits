@@ -29,12 +29,12 @@ var stamp: String
 
 
 ## Kiest een doelwit onder de medewerkers. `spots` zijn de plekken op de
-## verdieping; zonder is er geen aanwijzing over de werkplek. Geeft null als er
-## geen medewerkers zijn.
+## verdieping; zonder is er geen aanwijzing over de werkplek. Wie in `taken` staat,
+## heeft al een dossier. Geeft null als er niemand over is.
 static func create(profiles: Array[StaffProfile], rng: RandomNumberGenerator,
-		spots: Array = []) -> Dossier:
+		spots: Array = [], taken: Array[StaffProfile] = []) -> Dossier:
 	var candidates: Array[StaffProfile] = profiles.filter(func(profile: StaffProfile) -> bool:
-		return profile.job == StaffProfile.Job.EMPLOYEE)
+		return profile.job == StaffProfile.Job.EMPLOYEE and not taken.has(profile))
 	if candidates.is_empty():
 		push_warning("Geen medewerkers om een dossier over te maken.")
 		return null

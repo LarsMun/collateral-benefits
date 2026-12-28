@@ -36,6 +36,9 @@ var has_warned: bool = false
 
 ## Weet hij wie het deed? Wie alleen een lichaam of bloed vond, weet dat niet.
 var knows_culprit: bool = false
+## Heeft de speler zelf iets zien doen. Blijft zo tot hij sterft of zich laat
+## geruststellen; zolang hij leeft, telt hij als getuige.
+var saw_player: bool = false
 
 var _saboteur: Node3D
 ## Wat de speler doet is geweld, geen sabotage. Dan reageert zijn Fighter.
@@ -92,7 +95,7 @@ func _physics_process(delta: float) -> void:
 		_blood = null
 		_leave_left = 0.0
 		suspicion = 0.0
-		mark.display(0.0, false)
+		mark.display(0.0, false, saw_player and not person.health.is_dead and not person.is_hidden)
 		if _shock_left > 0.0 or _is_busy():
 			_shock_left = 0.0
 			_restore_speed()
@@ -122,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		_watch(delta)
 	_look_for_dead(delta)
 	mark.position.y = 1.85 if person.is_seated else 2.3
-	mark.display(suspicion, _is_alert() or _is_fighting())
+	mark.display(suspicion, _is_alert() or _is_fighting(), saw_player)
 
 
 # --- Voor de subklassen ---
@@ -198,6 +201,12 @@ static func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)
 
 
+func remember_player() -> void:
+	if not saw_player and not person.is_helpless():
+		saw_player = true
+		Events.player_recognised.emit(person)
+
+
 # --- Verdenking ---
 
 ## Reageert hij al op geweld? Dan valt er niets meer te ontdekken.
@@ -222,6 +231,7 @@ func _watch(delta: float) -> void:
 			time *= NERVOUS_FACTOR
 		suspicion = minf(suspicion + delta / time, 1.0)
 		if suspicion >= 1.0:
+			remember_player()
 			_notice(_saboteur)
 		return
 	var player := _player()
@@ -300,8 +310,8 @@ func _notice(actor: Node3D) -> void:
 
 
 func _on_sabotage_started(sabotage: Sabotage, actor: Node3D) -> void:
-	if sabotage is FaultReport or sabotage is PickUp:
-		return # een storing melden of een mok pakken is onschuldig
+	if sabotage.is_innocent():
+		return
 	if actor.is_in_group("player"):
 		_saboteur = actor
 		_is_attack = Fighter.is_attack(sabotage)
@@ -318,7 +328,10 @@ func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 	_is_attack = Fighter.is_attack(sabotage)
 	if actor == null or not actor.is_in_group("player") or person.is_helpless():
 		return
-	if _shock_left <= 0.0 and not _is_busy() and _sees_sabotage(actor):
+	if not _sees_sabotage(actor):
+		return
+	remember_player()
+	if _shock_left <= 0.0 and not _is_busy():
 		_notice(actor)
 
 

@@ -46,6 +46,7 @@ func calm(actor: Node3D) -> bool:
 	if not can_be_calmed_by(actor):
 		return false
 	was_fooled = true
+	saw_player = false
 	_murdered = null
 	_enter(State.CALMED)
 	person.act(CharacterLook.Action.IDLE)

@@ -47,6 +47,11 @@ func choose_language(code: String) -> void:
 		restart()
 
 
+func choose_level(number: int) -> void:
+	Career.level = number
+	restart()
+
+
 func restart() -> void:
 	close()
 	get_tree().reload_current_scene.call_deferred()
@@ -81,6 +86,15 @@ func _build() -> void:
 	_continue = _button("MENU_CONTINUE", close)
 	rows.add_child(_continue)
 	rows.add_child(_button("MENU_RESTART", restart))
+	var levels := HBoxContainer.new()
+	levels.add_theme_constant_override("separation", 14)
+	levels.add_child(_label("MENU_ASSIGNMENT", 19, INK))
+	for number in range(1, Career.TARGETS.size() + 1):
+		var choice := _button(str(number), choose_level.bind(number))
+		choice.toggle_mode = true
+		choice.button_pressed = number == Career.level
+		levels.add_child(choice)
+	rows.add_child(levels)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 14)
 	line.add_child(_label("MENU_LANGUAGE", 19, INK))

@@ -13,6 +13,8 @@ signal accident_struck(accident: Accident, victims: Array[Node3D])
 signal person_died(person: Person, cause: StringName)
 ## Iemand zag de speler saboteren en gaat het melden.
 signal person_alarmed(person: Person)
+## Iemand weet nu wie de speler is: een getuige, zolang hij leeft.
+signal player_recognised(person: Person)
 ## De getuige is kalm of tegengehouden en meldt niets.
 signal person_calmed(person: Person)
 ## De bewaking weet het en komt eraan.

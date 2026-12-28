@@ -208,6 +208,7 @@ text = "DOSSIER_OUTCOME_CHOSEN"
 [node name="WantedCause" type="Label" parent="Margin/Column/OutcomeSection"]
 unique_name_in_owner = true
 theme_type_variation = &"Typed"
+autowrap_mode = 3
 
 [node name="Closing" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true

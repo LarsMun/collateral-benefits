@@ -86,3 +86,11 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Gore** voor zichtbaar bloed, **Stain** voor het spoor dat iemand kan vinden. `Gore.wipe` dweilt.
 - **Weapon**, **PickUp** (`player/toolkit/fight/`) en **LooseWeapons** (`office/`): losse voorwerpen als wapen. Een nieuw wapen is een `ThrownItem.Kind` met een mesh, een regel in `Weapon.STATS` en de teksten `METHOD_`, `ACTION_TAKE_` en `REPORT_`.
 - `Watcher.knows_culprit`: alleen wie de speler het zag doen, mag hem aanwijzen. Een lichaam of bloed vinden is niet genoeg.
+
+## Opdrachten en geld
+
+- **Career** (`core/career.gd`): welke opdracht het is, hoeveel doelwitten en het saldo. Alleen zolang het spel aanstaat.
+- **Assignment**: `targets`, `dossiers`, `remaining()`. Bij `Career.EVERYONE` zijn er geen dossiers en is `dossier` null.
+- **OfficeRound**: `earnings()`, `witnesses()`. `is_won` is alle doelwitten weg, `is_over` is vertrokken of dood. **LiftExit** is de uitgang.
+- `Watcher.saw_player`: getuige zolang hij leeft; geruststellen wist het.
+- `Sabotage.is_innocent()`: handelingen waar niemand op let.

@@ -8,7 +8,6 @@ signal arrived(guard: Person)
 
 const MAX_GUARDS := 3
 const DELAY := Vector2(20.0, 30.0)
-const LIFT := ^"Floor/Corridor/Furniture/Lift"
 
 var _left: float = 0.0
 ## Waar het om gaat, en of iemand weet wie het deed.
@@ -88,21 +87,9 @@ func _send() -> void:
 	guard.add_child(routine)
 	routine.plan([Routine.PATROL])
 	guard.shift_to(spot.global_position)
-	_open_lift()
+	LiftExit.open_doors(get_parent().get_parent())
 	arrived.emit(guard)
 	var duty := Watcher.of(guard) as GuardDuty
 	if duty != null:
 		duty.send_to(_last_seen, _knows)
 	Speech.say(guard, Texts.pick("BACKUP_ARRIVES"))
-
-
-func _open_lift() -> void:
-	var lift := get_parent().get_parent().get_node_or_null(LIFT) as Node3D
-	if lift == null:
-		return
-	Sfx.play(self, &"door", lift.global_position, -4.0)
-	for door: Node3D in [lift.get_node("DoorLeft"), lift.get_node("DoorRight")]:
-		var closed := 0.49 * signf(door.position.x)
-		var tween := door.create_tween()
-		tween.tween_property(door, "position:x", closed * 2.1, 0.35)
-		tween.tween_property(door, "position:x", closed, 0.6).set_delay(1.8)

@@ -183,6 +183,7 @@ func _alert() -> void:
 	Nerves.raise(get_tree(), 0.12)
 	if Watcher.of(person) != null:
 		Watcher.of(person).nervous = true
+		Watcher.of(person).remember_player()
 
 
 ## Er komt een bewaker: hij mag zijn plaats hebben.

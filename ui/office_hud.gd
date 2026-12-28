@@ -8,6 +8,7 @@ const Bubble := preload("res://ui/office_hud_bubble.gd")
 const PromptTag := preload("res://ui/office_hud_prompt.gd")
 const ZoneMark := preload("res://ui/office_hud_zone.gd")
 const Pocket := preload("res://ui/office_hud_pocket.gd")
+const Goals := preload("res://ui/office_hud_goals.gd")
 const FitnessCard := preload("res://ui/office_hud_fitness.gd")
 
 const EDGE := 10.0
@@ -23,11 +24,13 @@ var _has_ended: bool = false
 @onready var _zones: Control = $Zones
 @onready var _pocket: Pocket = $Pocket
 @onready var _fitness: FitnessCard = $Fitness
+@onready var _goals: Goals = $Goals
 @onready var _announcement: Control = $Announcement
 @onready var _announcement_text: Label = $Announcement/Margin/Line/Text
 @onready var _end_screen: Control = $EndScreen
 @onready var _end_title: Label = $EndScreen/Center/Form/Margin/Lines/Title
 @onready var _end_body: Label = $EndScreen/Center/Form/Margin/Lines/Body
+@onready var _end_hint: Label = $EndScreen/Center/Form/Margin/Lines/Bottom/Hint
 @onready var _end_stamp: Label = $EndScreen/Center/Form/Margin/Lines/Bottom/Stamp
 
 
@@ -51,13 +54,14 @@ func say(speaker: Node3D, text: String, seconds: float = 2.8) -> void:
 
 
 ## Het formulier aan het eind van een ronde, goed of slecht. De eerste keer telt.
-## Titel en stempel zijn codes, de regels zijn al vertaald.
-func show_end(title: String, stamp: String, lines: Array[String]) -> void:
+## Titel, stempel en `hint` (wat R nu doet) zijn codes, de regels zijn al vertaald.
+func show_end(title: String, stamp: String, lines: Array[String], hint: String = "END_RESTART") -> void:
 	if _has_ended:
 		return
 	_has_ended = true
 	_end_title.text = title
 	_end_stamp.text = stamp
+	_end_hint.text = hint
 	_end_body.text = "\n".join(lines)
 	_end_screen.modulate.a = 0.0
 	_end_screen.visible = true
@@ -77,6 +81,9 @@ func _process(delta: float) -> void:
 	_update_zones()
 	_update_pocket()
 	_fitness.follow(get_tree().get_first_node_in_group("player") as Consultant, delta)
+	var clipboard := get_tree().get_first_node_in_group("clipboard") as Clipboard
+	_goals.follow(get_tree().get_first_node_in_group("office_round") as OfficeRound,
+			clipboard.free_width() if clipboard != null else _end_screen.size.x)
 	for bubble: Bubble in _bubbles.get_children():
 		if is_instance_valid(bubble.speaker):
 			_place_above(bubble, _head_of(bubble.speaker), Bubble.TAIL + 4.0)

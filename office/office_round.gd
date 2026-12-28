@@ -1,7 +1,10 @@
 class_name OfficeRound
 extends Node
 ## Eén speelronde: hangt getuigen en ongevallen aan wat er in het level staat,
-## meldt wat er gebeurt en sluit af zodra het doelwit is uitgeschakeld.
+## meldt wat er gebeurt en rekent af als de speler met de lift vertrekt.
+##
+## Een doelwit levert altijd geld op. Extra slachtoffers ook, maar alleen als er
+## bij vertrek geen getuige meer leeft.
 
 const CHAIR := preload("res://office/accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://office/accidents/computer/computer_accident.tscn")
@@ -15,14 +18,13 @@ const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
 }
 ## Zo lang blijft het beeld na de klap bij het ongeval.
 const REPORT_DELAY := 5.0
-const END_DELAY := 9.0
 ## Doden door hetzelfde binnen deze tijd horen bij één melding.
 const GROUP_TIME := 6.0
-const TARGET_POINTS := 1000
-## Het doelwit is weg, maar niet zoals afgesproken.
-const OFF_PLAN_POINTS := 500
-const BYSTANDER_COST := 250
-const ALARM_COST := 150
+const TARGET_FEE := 1000
+## Toeslag als een doelwit door een ongeval omkwam, of door dat uit het plan.
+const ACCIDENT_BONUS := 250
+const PLAN_BONUS := 500
+const EXTRA_FEE := 250
 ## Tekst voor het eindformulier als iemand de speler heeft omgebracht.
 const BEATEN_BY: Dictionary[StringName, String] = {
 	&"baton": "END_BEATEN",
@@ -36,14 +38,16 @@ const BEATEN_BY: Dictionary[StringName, String] = {
 
 var alarms: int = 0
 var is_over: bool = false
-## Het doelwit is uitgeschakeld. Wat er nu nog gebeurt, maakt er geen nederlaag van.
+## Alle doelwitten zijn weg; hij moet alleen nog wegkomen.
 var is_won: bool = false
 ## De stappen van deze ronde, vanaf dat het personeel er is.
 var plan: AccidentPlan
 
 var _elapsed: float = 0.0
 var _last_reported: Dictionary[StringName, float] = {}
-var _cause: StringName = &""
+## Toeslag per doelwit dat al weg is.
+var _bonuses: Array[int] = []
+var _has_warned: bool = false
 var _dead_backup: int = 0
 
 
@@ -52,10 +56,13 @@ func _enter_tree() -> void:
 	Events.person_died.connect(_on_person_died)
 	Events.alarm_raised.connect(_on_alarm_raised)
 	Events.player_caught.connect(_on_player_caught)
+	Events.player_recognised.connect(_on_player_recognised)
 
 
 func _ready() -> void:
+	add_to_group("office_round")
 	assignment.target_eliminated.connect(_on_target_eliminated)
+	assignment.completed.connect(_on_targets_done)
 	var player := get_tree().get_first_node_in_group("player") as Consultant
 	player.health.died.connect(_on_player_died)
 
@@ -65,19 +72,24 @@ func _process(delta: float) -> void:
 		_elapsed += delta
 
 
-func score() -> int:
-	var points := TARGET_POINTS if is_as_planned() else OFF_PLAN_POINTS
-	return maxi(0, points - vacancies() * BYSTANDER_COST - alarms * ALARM_COST)
+## Wat hij krijgt als hij nu vertrekt.
+func earnings() -> int:
+	return _bonuses.size() * TARGET_FEE + _bonuses.reduce(func(sum: int, bonus: int) -> int: return sum + bonus, 0) \
+			+ (vacancies() * EXTRA_FEE if witnesses().is_empty() else 0)
 
 
-## Onbedoelde slachtoffers. Ingehuurde bewakers tellen niet als personeel.
+## Extra slachtoffers. Ingehuurde bewakers tellen niet als personeel.
 func vacancies() -> int:
 	return assignment.bystanders.size() - _dead_backup
 
 
-## Viel het doelwit door de gewenste oorzaak? Tot die tijd kan dat nog.
-func is_as_planned() -> bool:
-	return plan == null or _cause == &"" or _cause == plan.cause
+## Iedereen die de speler iets zag doen en nog leeft.
+func witnesses() -> Array[Person]:
+	var result: Array[Person] = []
+	for watcher: Watcher in get_tree().get_nodes_in_group("watchers"):
+		if watcher.saw_player and not watcher.person.health.is_dead:
+			result.append(watcher.person)
+	return result
 
 
 ## De ongevallenmelding van de AI. Een nieuw ongeval met oorzaak "slide" heeft
@@ -118,7 +130,13 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	if with_furniture_accidents:
 		add_child(LooseWeapons.new())
 	_start_plan()
-	_announce("ROUND_WELCOME")
+	var exit := LiftExit.new()
+	exit.name = "LiftExit"
+	exit.assignment = assignment
+	exit.performed.connect(_leave)
+	get_parent().add_child(exit)
+	_announce("ROUND_WELCOME_ALL" if assignment.is_everyone() else "ROUND_WELCOME" if assignment.targets.size() == 1 \
+			else "ROUND_WELCOME_MORE")
 
 
 ## Wat iedereen nodig heeft om de speler te betrappen, aan te vallen en te
@@ -161,7 +179,7 @@ func _on_person_died(person: Person, cause: StringName) -> void:
 
 
 func _on_alarm_raised(person: Person) -> void:
-	if is_won:
+	if is_over:
 		return
 	alarms += 1
 	var source := Watcher.of(person) if person != null else null
@@ -173,7 +191,7 @@ func _on_player_caught(_guard: Person) -> void:
 
 
 func _on_player_died() -> void:
-	if is_over or is_won:
+	if is_over:
 		return
 	is_over = true
 	var player := get_tree().get_first_node_in_group("player") as Consultant
@@ -183,29 +201,64 @@ func _on_player_died() -> void:
 	get_tree().call_group("office_hud", "show_end", "END_INTERRUPTED", "END_STAMP_OPEN", lines)
 
 
-func _on_target_eliminated(cause: StringName) -> void:
-	_cause = cause
+func _on_player_recognised(person: Person) -> void:
+	if not _has_warned and not is_over:
+		_has_warned = true
+		_announce(Texts.one("ROUND_WITNESS", {"name": person.display_name}))
+
+
+func _on_target_eliminated(person: Person, cause: StringName) -> void:
+	_bonuses.append(PLAN_BONUS if cause == plan.cause else 0 if person.was_attacked() else ACCIDENT_BONUS)
+
+
+func _on_targets_done() -> void:
 	is_won = true
-	var player := get_tree().get_first_node_in_group("player") as Consultant
-	player.is_untouchable = true
-	await get_tree().create_timer(END_DELAY).timeout
+	_announce("ROUND_LIFT")
+
+
+## De lift in. Vanaf hier kan niemand hem nog iets maken.
+func _leave() -> void:
 	if is_over:
 		return
 	is_over = true
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	player.is_untouchable = true
 	player.finish()
+	player.fight.drop_weapon()
+	player.set_physics_process(false)
+	var lines := _bill()
+	Career.complete(earnings())
+	lines.append(Texts.one("END_BALANCE", {"amount": Career.euros(Career.money)}))
+	LiftExit.open_doors(get_parent(), 0.9)
+	player.look.play(CharacterLook.Action.WALK)
+	player.rotation.y = 0.0
+	var walk := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	walk.tween_property(player, "global_position", Vector3(0, player.global_position.y, 0.72), 1.0).set_delay(0.3)
+	walk.tween_callback(player.look.hide)
+	walk.tween_interval(0.7)
+	await walk.finished
+	get_tree().call_group("office_hud", "show_end", "END_COMPLETE", "END_STAMP_CLOSED", lines,
+			"END_NEXT" if Career.level > 1 else "END_AGAIN")
+
+
+## De factuur, regel voor regel.
+func _bill() -> Array[String]:
+	var bonus: int = _bonuses.reduce(func(sum: int, each: int) -> int: return sum + each, 0)
+	var lines: Array[String] = [Texts.one("END_TARGETS", {"count": _bonuses.size(), "amount": Career.euros(_bonuses.size() * TARGET_FEE)})]
+	if bonus > 0:
+		lines.append(Texts.one("END_ACCIDENTS", {"count": _bonuses.filter(func(each: int) -> bool: return each > 0).size(),
+				"amount": Career.euros(bonus)}))
+	if vacancies() > 0:
+		var seen := witnesses().size()
+		lines.append(Texts.one("END_EXTRA", {"count": vacancies(), "amount": Career.euros(vacancies() * EXTRA_FEE)}) if seen == 0 \
+				else Texts.one("END_EXTRA_LOST", {"count": vacancies(), "witnesses": seen}))
 	var seconds := int(_elapsed)
-	var lines: Array[String] = [
-		Texts.one("END_SUBJECT", {"name": assignment.dossier.target.display_name}),
-		Texts.one("END_CAUSE", {"cause": method(_cause)}),
-		Texts.one("END_STEPS", {"done": plan.done_count(), "total": plan.steps.size()}),
-		Texts.one("END_BYSTANDERS", {"count": vacancies()}),
+	lines.append_array([
 		Texts.one("END_ALARMS", {"count": alarms}),
 		Texts.one("END_TIME", {"time": "%d:%02d" % [seconds / 60, seconds % 60]}),
-		Texts.one("END_SCORE", {"points": score(), "total": TARGET_POINTS}),
-	]
-	if not is_as_planned():
-		lines.insert(2, Texts.one("END_OFF_PLAN"))
-	get_tree().call_group("office_hud", "show_end", "END_COMPLETE", "END_STAMP_CLOSED", lines)
+		Texts.one("END_PAID", {"amount": Career.euros(earnings())}),
+	])
+	return lines
 
 
 ## Een code, of een tekst die al vertaald is.
