@@ -19,6 +19,8 @@ const CORRIDOR_MARGIN := 0.6
 const FADE_TIME := 0.3
 ## Hoe doorschijnend een kast voor de speler wordt.
 const GHOST := 0.8
+## Wat zo hoog begint, hangt aan het plafond: dat mag helemaal weg.
+const HANGING := 2.2
 ## Zelfde laag als de bovenkanten in het omhulsel: licht van buiten slaat die over.
 const CAP_LAYERS := 2
 const CHECK_TIME := 0.1
@@ -141,7 +143,7 @@ func _check(shown: Array[bool], player: Vector3) -> void:
 			# Achter een bureau zie je zijn benen niet; een kast moet helemaal wijken.
 			for from in rays if blocker.box.end.y < TALL else rays + low_rays:
 				if blocker.box.intersects_segment(from, from + to_camera) != null:
-					goal = 1.0 if blocker.is_wall else GHOST
+					goal = 1.0 if blocker.is_wall or blocker.box.position.y > HANGING else GHOST
 					break
 		blocker.goal = goal
 		if goal > 0.0:

@@ -563,7 +563,7 @@ layers = 2
 mesh = SubResource("box_17")
 
 [node name="CapEnd" type="MeshInstance3D" parent="Structure/WallNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.26, 1.5, -4.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.26, 1.5, -4.121)
 layers = 2
 mesh = SubResource("box_18")
 
@@ -646,11 +646,11 @@ mesh = SubResource("box_33")
 [node name="Doorways" type="Node3D" parent="."]
 
 [node name="Jamb1Left" type="MeshInstance3D" parent="Doorways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.57, 4.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.57, 4.125)
 mesh = SubResource("box_34")
 
 [node name="Jamb1Right" type="MeshInstance3D" parent="Doorways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.03, 0.57, 4.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.022, 0.57, 4.125)
 mesh = SubResource("box_34")
 
 [node name="Threshold1" type="MeshInstance3D" parent="Doorways"]
@@ -659,11 +659,11 @@ cast_shadow = 0
 mesh = SubResource("box_35")
 
 [node name="Jamb2Left" type="MeshInstance3D" parent="Doorways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.97, 0.57, 4.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.978, 0.57, 4.125)
 mesh = SubResource("box_34")
 
 [node name="Jamb2Right" type="MeshInstance3D" parent="Doorways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.03, 0.57, 4.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.022, 0.57, 4.125)
 mesh = SubResource("box_34")
 
 [node name="Threshold2" type="MeshInstance3D" parent="Doorways"]

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://office/accidents/computer/computer_accident.gd" id="1"]
-[ext_resource type="Script" path="res://core/sabotage.gd" id="2"]
+[ext_resource type="Script" path="res://office/accidents/computer/computer_sabotage.gd" id="2"]
 [ext_resource type="Script" path="res://core/reactive.gd" id="3"]
 [ext_resource type="Script" path="res://office/accidents/computer/ai_popup.gd" id="4"]
 [ext_resource type="Material" path="res://office/furniture/materials/plastic_dark.tres" id="5"]
@@ -30,7 +30,7 @@ buildup_time = 1.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.8, -0.05)
 script = ExtResource("2")
 label = "ACTION_COMPUTER"
-work_time = 1.4
+work_time = 3.0
 accident = NodePath("..")
 
 [node name="Desk" type="Area3D" parent="."]

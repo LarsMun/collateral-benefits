@@ -9,6 +9,8 @@ signal completed
 
 const CHECK_INTERVAL := 0.2
 
+## Code van de naam op het klembord.
+var title: String
 ## Oorzaak die de opdrachtgever wil zien, dezelfde als Accident.cause.
 var cause: StringName
 var steps: Array[PlanStep] = []
@@ -16,7 +18,8 @@ var steps: Array[PlanStep] = []
 var _check_left: float = 0.0
 
 
-func _init(new_cause: StringName = &"", new_steps: Array[PlanStep] = []) -> void:
+func _init(new_cause: StringName = &"", new_steps: Array[PlanStep] = [], new_title: String = "") -> void:
+	title = new_title
 	cause = new_cause
 	steps = new_steps
 	_show_next_hint()
@@ -31,7 +34,7 @@ func done_count() -> int:
 
 
 func is_complete() -> bool:
-	return done_count() == steps.size()
+	return not steps.is_empty() and done_count() == steps.size()
 
 
 func step(id: StringName) -> PlanStep:

@@ -35,8 +35,14 @@ const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 ## zodat herhaling niet opvalt.
 static func play(from: Node, sound: StringName, at: Vector3,
 		volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	play_stream(from, SOUNDS[sound], at, volume_db, pitch)
+
+
+## Hetzelfde voor een geluid dat niet in SOUNDS staat.
+static func play_stream(from: Node, stream: AudioStream, at: Vector3,
+		volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var speaker := AudioStreamPlayer3D.new()
-	speaker.stream = SOUNDS[sound]
+	speaker.stream = stream
 	speaker.volume_db = volume_db
 	speaker.pitch_scale = pitch * randf_range(0.94, 1.06)
 	speaker.unit_size = 9.0

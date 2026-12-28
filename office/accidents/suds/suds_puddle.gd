@@ -38,6 +38,7 @@ static func pour(parent: Node, from: Vector3, direction: Vector3) -> SudsPuddle:
 
 
 func _ready() -> void:
+	add_to_group("suds_puddles")
 	super()
 	person_slipped.connect(_on_person_slipped)
 	var multi := MultiMesh.new()

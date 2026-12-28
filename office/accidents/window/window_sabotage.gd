@@ -1,11 +1,25 @@
+class_name WindowSabotage
 extends Sabotage
-## Kan alleen als er niemand bij het raam staat: die kijkt er recht op.
+## De sponning losdraaien. Dat vraagt een schroevendraaier (die blijft heel), en
+## niemand die bij het raam staat: die kijkt er recht op.
 
 const CLEARANCE := 0.9
 
 
-func can_perform() -> bool:
-	return super() and not _is_watched()
+func blocked_reason(actor: Node3D) -> String:
+	var reason := super(actor)
+	if not reason.is_empty():
+		return reason
+	if not has_screwdriver(actor):
+		return Texts.one("HUD_ITEM_NEEDED", {"item": Texts.one("METHOD_SCREWDRIVER")})
+	return Texts.one("BLOCKED_AT_WINDOW") if _is_watched() else ""
+
+
+## In zijn hand of in zijn jas.
+static func has_screwdriver(actor: Node3D) -> bool:
+	var player := actor as Consultant
+	return player != null and is_instance_valid(player.fight.weapon) \
+			and player.fight.weapon.kind == ThrownItem.Kind.SCREWDRIVER
 
 
 func _is_watched() -> bool:
@@ -14,7 +28,7 @@ func _is_watched() -> bool:
 		return false
 	for node in get_tree().get_nodes_in_group("people"):
 		var person := node as Person
-		if person and not person.is_walking and not person.health.is_dead \
+		if person and not person.is_walking and not person.is_helpless() \
 				and person.global_position.distance_to(spot.global_position) < CLEARANCE:
 			return true
 	return false

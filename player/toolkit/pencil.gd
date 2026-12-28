@@ -185,8 +185,10 @@ func _nearest_sabotage() -> Sabotage:
 	var best_distance := INF
 	for sabotage: Sabotage in get_tree().get_nodes_in_group("sabotages"):
 		var distance := Reach.flat_distance(_player.global_position, sabotage.global_position)
-		if sabotage is PickUp:
+		if sabotage is PickUp or sabotage is NetworkLabel:
 			distance += 0.3 # rommel gaat niet voor werk
+		elif sabotage is ComputerSabotage and sabotage.can_be_done_by(_player):
+			distance -= REACH # kan maar even, dus gaat voor de stoel en de spullen
 		if distance < best_distance and _can_reach(sabotage):
 			best = sabotage
 			best_distance = distance

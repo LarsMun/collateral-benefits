@@ -51,6 +51,8 @@ var pencils: int = PENCILS
 var aim := Aim.new()
 ## Een los voorwerp in zijn hand, in plaats van het potlood. Of null.
 var weapon: ThrownItem
+## Het zit in zijn jas: niemand ziet het, en hij vecht met zijn potlood.
+var is_hidden: bool = false
 ## Wat hij nu uithaalt; voor de HUD en tests.
 var tool: StringName = &"pencil"
 
@@ -200,6 +202,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		press_block()
 	elif event.is_action_pressed("dodge"):
 		dodge()
+	elif event.is_action_pressed("stash"):
+		toggle_hidden()
 
 
 func press_attack() -> void:
@@ -316,9 +320,9 @@ func strike() -> void:
 		return
 	if not can_fight() or state in [State.DODGE, State.STAGGER]:
 		return
-	tool = Weapon.id_of(weapon) if weapon != null else &"pencil" if pencils > 0 else &"clipboard"
+	tool = Weapon.id_of(weapon) if drawn() != null else &"pencil" if pencils > 0 else &"clipboard"
 	var is_stab := tool != &"clipboard"
-	var is_blunt := weapon != null and not Weapon.is_blade(weapon)
+	var is_blunt := drawn() != null and not Weapon.is_blade(weapon)
 	_enter(State.STRIKE)
 	_wants_more = false
 	_direction = aim.direction()
@@ -346,7 +350,7 @@ func _land_strike() -> void:
 	if victim == null:
 		_report_assault(null)
 		return
-	var is_armed := weapon != null and tool == Weapon.id_of(weapon)
+	var is_armed := drawn() != null and tool == Weapon.id_of(weapon)
 	var is_stab := tool == &"pencil" or is_armed and Weapon.is_blade(weapon)
 	var hurt := Weapon.damage_of(weapon) if is_armed else STAB_DAMAGE if is_stab else SWAT_DAMAGE
 	if is_armed and _is_surprised(victim):
@@ -449,6 +453,29 @@ func take_weapon(item: ThrownItem) -> void:
 	item.tree_exiting.connect(_forget_weapon.bind(item))
 
 
+## Het voorwerp in zijn hand, of null als het in zijn jas zit.
+func drawn() -> ThrownItem:
+	return null if is_hidden else weapon
+
+
+## Loopt hij zichtbaar rond met iets waar mensen van schrikken?
+func shows_blade() -> bool:
+	return drawn() != null and Weapon.is_blade(weapon)
+
+
+## Stopt het voorwerp weg of haalt het weer tevoorschijn.
+func toggle_hidden() -> void:
+	if weapon == null or is_busy() or not _player.is_active():
+		return
+	if not is_hidden and not Weapon.can_hide(weapon):
+		Sfx.play_ui(self, &"denied", -16.0)
+		Speech.say(_player, Texts.one("CONSULTANT_TOO_BIG"), 1.6)
+		return
+	is_hidden = not is_hidden
+	weapon.visible = not is_hidden
+	Sfx.play(self, &"pickup", _player.global_position, -14.0, 0.8 if is_hidden else 1.1)
+
+
 func drop_weapon() -> void:
 	if weapon == null:
 		return
@@ -460,6 +487,8 @@ func drop_weapon() -> void:
 func _forget_weapon(item: ThrownItem) -> void:
 	if weapon == item:
 		weapon = null
+		is_hidden = false
+		item.visible = true
 		item.tree_exiting.disconnect(_forget_weapon.bind(item))
 
 
@@ -491,11 +520,11 @@ func land_item(item: ThrownItem, victim: Person, at: Vector3) -> void:
 # --- Gooien ---
 
 func _has_throw() -> bool:
-	return weapon != null or pencils > 0
+	return drawn() != null or pencils > 0
 
 
 func _throw_tool() -> StringName:
-	return Weapon.id_of(weapon) if weapon != null else &"thrown"
+	return Weapon.id_of(weapon) if drawn() != null else &"thrown"
 
 
 ## Gooit wat hij vastheeft, en anders een potlood.
@@ -513,7 +542,7 @@ func throw_pencil() -> void:
 
 func _let_fly() -> void:
 	var start := _throw_start()
-	if weapon != null:
+	if drawn() != null:
 		var item := weapon
 		_forget_weapon(item)
 		var target := _throw_target(_direction)
@@ -755,7 +784,7 @@ func _stop_announcing() -> void:
 ## Geen potlood in zijn hand als ze op zijn, of als hij er net een gooide.
 func _show_pencil() -> void:
 	var prop := _prop("Pencil")
-	if prop != null and (weapon != null or pencils == 0 or (state == State.THROW and _has_hit)):
+	if prop != null and (drawn() != null or pencils == 0 or (state == State.THROW and _has_hit)):
 		prop.visible = false
 	elif prop != null and is_busy():
 		prop.visible = true

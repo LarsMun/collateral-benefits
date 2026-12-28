@@ -24,6 +24,8 @@ const HELP_PATIENCE := 20.0
 ## Verboden gebied: zo lang kijkt hij het aan, en zo lang mag de speler nog weg.
 const TRESPASS_TIME := 1.5
 const LEAVE_TIME := 5.0
+## Zo dichtbij valt een mes in de hand van de speler op.
+const BLADE_RANGE := 6.0
 
 ## 0 is niets aan de hand, 1 is zeker weten.
 var suspicion: float = 0.0
@@ -33,6 +35,8 @@ var nervous: bool = false
 var seen_at: Vector3
 ## Hij heeft de speler al eens uit verboden gebied gestuurd. Dat doet hij één keer.
 var has_warned: bool = false
+## Hetzelfde voor een mes, schaar of schroevendraaier in zijn hand.
+var has_warned_blade: bool = false
 
 ## Weet hij wie het deed? Wie alleen een lichaam of bloed vond, weet dat niet.
 var knows_culprit: bool = false
@@ -235,12 +239,12 @@ func _watch(delta: float) -> void:
 			_notice(_saboteur)
 		return
 	var player := _player()
-	if player != null and _sees_trespassing(player):
+	if player != null and _sees_offence(player):
 		if _leave_left > 0.0:
 			suspicion = 1.0 - _leave_left / LEAVE_TIME
 			return
 		suspicion = minf(suspicion + delta / TRESPASS_TIME, 1.0)
-		if suspicion >= 1.0 and has_warned:
+		if suspicion >= 1.0 and (has_warned if _is_trespassing(player) else has_warned_blade):
 			_notice(player)
 		elif suspicion >= 1.0:
 			_warn(player)
@@ -257,6 +261,20 @@ func _sees_trespassing(player: Node3D) -> bool:
 	return _is_trespassing(player) and can_see(player)
 
 
+## Een mes open en bloot. Wie het wegstopt, was er alleen maar even mee aan het werk.
+func _shows_blade(player: Node3D) -> bool:
+	return player is Consultant and (player as Consultant).fight.shows_blade()
+
+
+func _is_offending(player: Node3D) -> bool:
+	return _is_trespassing(player) or _shows_blade(player)
+
+
+func _sees_offence(player: Node3D) -> bool:
+	return _sees_trespassing(player) \
+			or _shows_blade(player) and _in_same_room(player) and can_see(player, BLADE_RANGE)
+
+
 func _is_trespassing(body: Node3D) -> bool:
 	return RestrictedArea.at(get_tree(), body.global_position) != null
 
@@ -266,7 +284,11 @@ func _is_trespassing(body: Node3D) -> bool:
 func _warn(player: Node3D) -> void:
 	if person.is_changing_seat() or not person.take_control(self, FRIGHT_PRIORITY):
 		return
-	has_warned = true
+	var is_blade := not _is_trespassing(player)
+	if is_blade:
+		has_warned_blade = true
+	else:
+		has_warned = true
 	_sleeper = null
 	_leave_left = LEAVE_TIME
 	suspicion = 0.0
@@ -275,7 +297,7 @@ func _warn(player: Node3D) -> void:
 	person.act(CharacterLook.Action.TALK)
 	_face(player.global_position)
 	Sfx.play(self, &"question", global_position, -8.0)
-	Speech.say(person, Texts.one("WITNESS_TRESPASS"), 3.0)
+	Speech.say(person, Texts.pick("WITNESS_BLADE") if is_blade else Texts.one("WITNESS_TRESPASS"), 3.0)
 
 
 func _wait_for_leaving(delta: float) -> void:
@@ -283,10 +305,10 @@ func _wait_for_leaving(delta: float) -> void:
 		return # net iets ergers gezien
 	_leave_left -= delta
 	var player := _player()
-	if player == null or not _is_trespassing(player):
+	if player == null or not _is_offending(player):
 		_leave_left = 0.0
 		suspicion = 0.0
-		Speech.say(person, Texts.one("WITNESS_LEFT"))
+		Speech.say(person, Texts.one("WITNESS_LEFT" if not has_warned_blade else "WITNESS_BLADE_GONE"))
 		_let_go()
 		return
 	if can_see(player):

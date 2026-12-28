@@ -377,10 +377,10 @@ static func coffee_cabinet() -> ArrayMesh:
 static func coffee_body() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.box("plastic_dark", Vector3(0.78, 0.05, 0.54), Vector3(0, 0.025, 0), 0.01)
-	b.box("server_dark", Vector3(0.76, 0.86, 0.32), Vector3(0, 0.47, -0.1), 0.02)
+	b.box("server_dark", Vector3(0.74, 0.8, 0.32), Vector3(0, 0.45, -0.1), 0.02)
 	b.box("steel", Vector3(0.78, 0.36, 0.52), Vector3(0, 0.72, 0), 0.03)
 	for x: float in [-0.35, 0.35]:
-		b.box("steel", Vector3(0.08, 0.52, 0.5), Vector3(x, 0.3, 0), 0.018)
+		b.box("steel", Vector3(0.08, 0.64, 0.5), Vector3(x, 0.36, 0), 0.018)
 	_print(b, Vector2(0.4, 0.3), Vector3(-0.12, 0.73, 0.2615), DRINKS, Vector3.ZERO, "floor_screens")
 	for i in 3:
 		b.cylinder("accent_mustard" if i == 2 else "chrome", 0.028, 0.016, Vector3(0.22, 0.83 - i * 0.09, 0.258), 0.005, 14, Vector3(90, 0, 0))

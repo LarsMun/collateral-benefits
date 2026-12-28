@@ -25,6 +25,15 @@ const ZAP := preload("res://office/accidents/computer/zap.wav")
 ## Zo lang moet iemand rustig zitten voordat het begint.
 @export var settle_time: float = 1.0
 
+## Uit: de werkplek is losgekoppeld, zie PatchPanel. Dan kan er niets misgaan.
+var is_powered: bool = true:
+	set(value):
+		is_powered = value
+		if _screen != null:
+			_screen.visible = value
+		if not value:
+			_popup.dismiss()
+
 var _calm: float = 0.0
 var _next_spark: float = 0.0
 var _buildup: float = 0.0
@@ -63,7 +72,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if phase != Phase.ARMED:
 		return
-	var typist := _find_typist()
+	var typist := _find_typist() if is_powered else null
 	if typist == null:
 		_calm = settle_time
 		return
@@ -90,11 +99,27 @@ func _process(delta: float) -> void:
 	if phase == Phase.BUILDUP:
 		_next_spark = lerpf(0.2, 0.06, _buildup)
 		_spark_along_cable()
-	elif phase == Phase.ARMED:
+	elif phase == Phase.ARMED and is_powered:
 		# Af en toe een vonkje: de speler ziet dat de kabel open ligt.
 		_next_spark = randf_range(1.2, 2.6)
 		SparkArc.burst(self, _at(PLUG), _at(PLUG + _random(0.09)), 0.016)
 		_play(CRACKLE, _at(PLUG), -20.0)
+
+
+## Iemand heeft zichzelf net weer ingeplugd. Ligt de kabel open, dan knettert dat.
+func greet() -> void:
+	_play(preload("res://audio/button.wav"), _at(PLUG), 0.0)
+	_say(Texts.pick("COMPUTER_BACK"), 1.6)
+	if phase == Phase.ARMED:
+		_burst(_at(PLUG), 4, 0.16)
+		_play(CRACKLE, _at(PLUG), -6.0)
+
+
+## Zit hier iemand, of gaat hij net zitten?
+func is_occupied() -> bool:
+	return get_tree().get_nodes_in_group("people").any(func(body: Node) -> bool:
+		return body is Person and _is_alive(body) and (body.is_seated or body.is_changing_seat()) \
+				and _distance(body) <= REACH)
 
 
 # --- Verloop van het ongeval ---
@@ -155,7 +180,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 
 
 func _in_reach(victim: Node3D) -> bool:
-	return victim is Person and victim.is_seated and _distance(victim) <= REACH
+	return is_powered and victim is Person and victim.is_seated and _distance(victim) <= REACH
 
 
 # --- Slachtoffers ---

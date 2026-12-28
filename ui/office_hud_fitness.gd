@@ -16,6 +16,7 @@ var _strokes: float = Fitness.STROKES
 var _hurt_left: float = 0.0
 ## Naam van wat hij opgepakt heeft, of leeg.
 var _weapon: String = ""
+var _weapon_hint: String = ""
 var _player: Consultant
 var _card := StyleBoxFlat.new()
 var _edge := GradientTexture2D.new()
@@ -45,7 +46,9 @@ func follow(player: Consultant, delta: float) -> void:
 	if player != null:
 		_pencils = player.fight.pencils
 		_strokes = player.fitness.strokes()
-		_weapon = Weapon.name_of(player.fight.weapon) if player.fight.weapon != null else ""
+		var fight := player.fight
+		_weapon = "" if fight.weapon == null else Texts.one("HUD_HIDDEN" if fight.is_hidden else "HUD_IN_HAND", {"item": Weapon.name_of(fight.weapon)})
+		_weapon_hint = "" if fight.weapon == null or not Weapon.can_hide(fight.weapon) else Texts.one("HUD_DRAW" if fight.is_hidden else "HUD_HIDE")
 		is_needed = player.fight.is_engaged() or _weapon != "" or _pencils < Fight.PENCILS or _strokes < Fitness.STROKES - 0.01
 	var before := shown
 	shown = move_toward(shown, 1.0 if is_needed else 0.0, FADE * delta)
@@ -61,10 +64,12 @@ func _draw() -> void:
 		return
 	# Schuift van boven in beeld, zoals een kaartje onder een klem.
 	draw_set_transform(CARD.position + Vector2(0, (shown - 1.0) * (CARD.end.y + 10.0)))
-	draw_style_box(_card, Rect2(Vector2.ZERO, CARD.size + Vector2(0, 20 if _weapon != "" else 0)))
+	draw_style_box(_card, Rect2(Vector2.ZERO, CARD.size + Vector2(0, 0 if _weapon == "" else 20 if _weapon_hint == "" else 37)))
 	if _weapon != "":
-		draw_string(get_theme_default_font(), Vector2(12, CARD.size.y + 9), Texts.one("HUD_IN_HAND", {"item": _weapon}),
+		draw_string(get_theme_default_font(), Vector2(12, CARD.size.y + 9), _weapon,
 				HORIZONTAL_ALIGNMENT_LEFT, CARD.size.x - 24, FONT_SIZE, Stationery.INK)
+		draw_string(get_theme_default_font(), Vector2(12, CARD.size.y + 26), _weapon_hint,
+				HORIZONTAL_ALIGNMENT_LEFT, CARD.size.x - 24, FONT_SIZE, Stationery.BLUE)
 	for i in Fight.PENCILS:
 		_draw_pencil(Vector2(14, 13 + i * 9), i < _pencils)
 	draw_string(get_theme_default_font(), Vector2(12, 50), Texts.one("HUD_FITNESS"),

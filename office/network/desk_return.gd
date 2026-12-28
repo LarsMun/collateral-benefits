@@ -1,0 +1,149 @@
+class_name DeskReturn
+extends Node
+## Brengt iemand na het zoeken rechtstreeks terug naar zijn bureau en laat hem
+## zichzelf weer inpluggen. Raakt hij onderweg uit de besturing (alarm, schrik,
+## knock-out), dan wacht dit en gaat hij daarna verder waar hij was.
+
+## Hij heeft zichzelf ingeplugd.
+signal plugged_in
+## Het is voorbij, gelukt of niet. Volgt ook als hij onderweg is overleden.
+signal finished
+
+## Gelijk aan Gathering: boven het dagritme, onder brandalarm en ongeval.
+const PRIORITY := 6
+## Even op adem komen voordat hij de kabel pakt.
+const SETTLE_TIME := 0.4
+## Lukt het hem zo lang niet, dan is het voorbij. Telt alleen als hij vrij is.
+const GIVE_UP_TIME := 50.0
+const TRIES := 3
+
+var speed: float = 2.2
+
+var _person: Person
+var _desk: Workstation
+var _normal_speed: float
+var _is_held: bool = false
+var _left: float = 0.0
+## Hoelang hij al zit, of negatief als hij nog niet zit.
+var _seated: float = -1.0
+var _is_plugged: bool = false
+var _still: float = 0.0
+var _last_position: Vector3
+var _tries: int = 0
+
+
+func start(person: Person, desk: Workstation) -> void:
+	_person = person
+	_desk = desk
+	_left = GIVE_UP_TIME
+	_is_held = false
+	_seated = -1.0
+	_is_plugged = false
+	_tries = 0
+	_person.control_changed.connect(_on_control_changed)
+	_take()
+
+
+func is_active() -> bool:
+	return _desk != null
+
+
+## Kan hij daar nog zitten? Niet met een kapotte stoel, of met een ander erin.
+static func is_usable(desk: Workstation) -> bool:
+	for part: String in ["Chair", "Computer"]:
+		if desk.get_node(part).is_in_group("broken"):
+			return false
+	return not desk.get_tree().get_nodes_in_group("people").any(func(body: Node) -> bool:
+		return body is Person and body.is_helpless() and _flat(body.global_position - desk.global_position) < 1.2)
+
+
+func _physics_process(delta: float) -> void:
+	if _desk == null:
+		return
+	if not is_instance_valid(_person) or _person.health.is_dead:
+		_finish()
+		return
+	if not _is_held:
+		_take()
+		return
+	_left -= delta
+	if _left <= 0.0 or not is_usable(_desk):
+		_finish()
+	elif _person.is_seated:
+		_sit(delta)
+	elif not _person.is_changing_seat() and not _person.look.is_busy():
+		_seated = -1.0
+		_walk(delta)
+
+
+func _take() -> void:
+	if _person.is_helpless() or not _person.take_control(self, PRIORITY):
+		return
+	# Wie hem kwijtraakt, heeft zijn gewone tempo nu al teruggezet.
+	_normal_speed = _person.walk_speed
+	_is_held = true
+	_still = 0.0
+	_person.walk_speed = speed * randf_range(0.95, 1.05)
+	_person.sit_down(_desk.occupy(), CharacterLook.Action.SIT)
+
+
+func _walk(delta: float) -> void:
+	if not _person.is_walking:
+		_person.sit_down(_desk.occupy(), CharacterLook.Action.SIT)
+	_still += delta
+	if _person.global_position.distance_to(_last_position) > 0.3:
+		_last_position = _person.global_position
+		_still = 0.0
+	elif _still > Gathering.STUCK_SECONDS:
+		_still = 0.0
+		_tries += 1
+		if _tries >= TRIES:
+			_finish()
+			return
+		_person.shift_to(_person.nearest_walkable(_person.global_position))
+
+
+## Zitten, naar de kabel reiken, klik, en weer aan het werk.
+func _sit(delta: float) -> void:
+	var before := _seated
+	_seated = maxf(_seated, 0.0) + delta
+	if before < SETTLE_TIME and _seated >= SETTLE_TIME:
+		ShockClips.play(_person.look, ShockClips.PLUG_IN, 0.2)
+		Speech.say(_person, Texts.pick("NETWORK_BACK"), 2.2)
+	if not _is_plugged and _seated >= SETTLE_TIME + ShockClips.PLUG_CLICK:
+		_is_plugged = true
+		plugged_in.emit()
+	if _seated >= SETTLE_TIME + ShockClips.PLUG_TIME:
+		_finish()
+
+
+func _finish() -> void:
+	var person: Variant = _person
+	var is_working := _is_plugged and is_usable(_desk)
+	_person = null
+	_desk = null
+	if is_instance_valid(person):
+		person.control_changed.disconnect(_on_control_changed)
+		if _is_held and not person.health.is_dead:
+			person.walk_speed = _normal_speed
+			ShockClips.finish(person.look, ShockClips.PLUG_IN)
+			person.release_control(self)
+			# Meteen aan het werk, anders haalt hij eerst koffie.
+			var routine := Routine.of(person)
+			if routine != null and is_working:
+				routine.start_at_base()
+	_is_held = false
+	finished.emit()
+
+
+func _on_control_changed(holder: Object) -> void:
+	if holder == self or not _is_held:
+		return
+	_is_held = false
+	_seated = -1.0
+	_person.walk_speed = _normal_speed
+	ShockClips.finish(_person.look, ShockClips.PLUG_IN)
+
+
+static func _flat(offset: Vector3) -> float:
+	return Vector2(offset.x, offset.z).length()

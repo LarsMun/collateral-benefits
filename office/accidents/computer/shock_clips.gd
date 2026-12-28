@@ -11,6 +11,9 @@ const SEATED := &"seated"
 ## Voor wie in de plas staat. Daarna valt hij om met de gewone animatie.
 const STANDING := &"standing"
 
+## Zittend naar de stekker achter het scherm reiken en hem erin duwen.
+const PLUG_IN := &"plug_in"
+
 ## Tijdstippen waarop beeld en geluid moeten aansluiten.
 const FLINCH_TAPS: Array[float] = [1.45, 1.75]
 const FLINCH_TIME := 2.5
@@ -18,6 +21,8 @@ const POP := 1.3
 const BONK := 2.6
 const TWITCH := 4.0
 const STANDING_TIME := 1.0
+const PLUG_CLICK := 1.15
+const PLUG_TIME := 1.8
 
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
@@ -30,6 +35,7 @@ static func library(model: StringName) -> AnimationLibrary:
 		result.add_animation(FLINCH, OfficeClips._bake(rig, model, {"room": true, "length": 2.6, "keys": _flinch()}))
 		result.add_animation(SEATED, OfficeClips._bake(rig, model, {"room": true, "length": 4.4, "keys": _seated()}))
 		result.add_animation(STANDING, OfficeClips._bake(rig, model, {"room": true, "length": STANDING_TIME, "keys": _standing()}))
+		result.add_animation(PLUG_IN, OfficeClips._bake(rig, model, {"room": true, "length": 1.9, "keys": _plug_in()}))
 		_libraries[model] = result
 	return _libraries[model]
 
@@ -89,6 +95,26 @@ static func _flinch() -> Array:
 	keys.append([2.4, start])
 	keys.append([2.6, start])
 	return keys
+
+
+static func _plug_in() -> Array:
+	var start := _typing_pose()
+	var reach := {"lean": Vector3(-30, -8, 0), "spine": Vector3(-16, -8, 0), "head": Vector3(-6, -24, 0),
+		"hand_r": Vector3(0.40, 0.83, -0.70), "elbow_r": Vector3(1, 0.1, 0.4),
+		"fingers_r": Vector3(0.05, -0.1, -1), "palm_r": Vector3(-1, 0, 0), "curl_r": 0.6,
+		"hand_l": Vector3(-0.2, 0.80, -0.36)}
+	return [
+		[0.0, start],
+		[0.5, reach],
+		# Eerst zit hij ernaast.
+		[0.68, {"hand_r": Vector3(0.44, 0.87, -0.68)}],
+		[0.84, {"hand_r": Vector3(0.37, 0.82, -0.69)}],
+		[1.02, {"hand_r": Vector3(0.40, 0.85, -0.62)}],
+		[PLUG_CLICK, {"lean": Vector3(-34, -8, 0), "hand_r": Vector3(0.40, 0.81, -0.76)}],
+		[1.35, {}],
+		[PLUG_TIME, start],
+		[1.9, start],
+	]
 
 
 static func _seated() -> Array:

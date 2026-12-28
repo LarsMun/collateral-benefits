@@ -120,10 +120,24 @@ func test_eerst_bijna_dan_samen_met_het_raam_naar_buiten() -> void:
 
 func test_niet_saboteren_als_er_iemand_staat() -> void:
 	await _setup()
+	var player: Consultant = preload("res://people/consultant.tscn").instantiate()
+	player.position = PLACE + Vector3(1.0, 0, 2.0)
+	stage.add_child(player)
+	await steps(2)
+	check(not _sabotage.can_be_done_by(player), "zonder schroevendraaier lukt het niet")
+	check(_sabotage.blocked_reason(player).contains(Texts.one("METHOD_SCREWDRIVER")), "en dat staat bij de prompt")
+	player.fight.take_weapon(ThrownItem.make(stage, ThrownItem.Kind.SCISSORS, Vector3.UP))
+	check(not _sabotage.can_be_done_by(player), "met een schaar ook niet")
+	player.fight.take_weapon(ThrownItem.make(stage, ThrownItem.Kind.SCREWDRIVER, Vector3.UP))
+	check(_sabotage.can_be_done_by(player), "met een schroevendraaier wel")
+	player.fight.toggle_hidden()
+	check(_sabotage.can_be_done_by(player), "ook uit zijn jas")
 	var person := _visitor()
-	check(not _sabotage.can_perform(), "er staat iemand voor")
+	check_equal(_sabotage.blocked_reason(player), Texts.one("BLOCKED_AT_WINDOW"), "er staat iemand voor")
 	person.global_position += Vector3(0, 0, 3)
-	check(_sabotage.can_perform(), "nu wel")
+	check(_sabotage.can_be_done_by(player), "nu wel")
+	check(_sabotage.perform(player), "sponning los")
+	check(player.fight.weapon != null, "de schroevendraaier blijft heel")
 
 
 func test_wie_wordt_weggeroepen_overleeft_het() -> void:

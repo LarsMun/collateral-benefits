@@ -40,8 +40,12 @@ var alarms: int = 0
 var is_over: bool = false
 ## Alle doelwitten zijn weg; hij moet alleen nog wegkomen.
 var is_won: bool = false
-## De stappen van deze ronde, vanaf dat het personeel er is.
-var plan: AccidentPlan
+## De plannen van deze ronde, vanaf dat het personeel er is.
+var plans: Array[AccidentPlan] = []
+## Het eerste: de bureaustoel. Null tot het personeel er is.
+var plan: AccidentPlan:
+	get:
+		return null if plans.is_empty() else plans[0]
 
 var _elapsed: float = 0.0
 var _last_reported: Dictionary[StringName, float] = {}
@@ -129,6 +133,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	add_child(Crowd.new())
 	if with_furniture_accidents:
 		add_child(LooseWeapons.new())
+	PatchPanel.place(get_parent())
 	_start_plan()
 	var exit := LiftExit.new()
 	exit.name = "LiftExit"
@@ -154,11 +159,13 @@ func _on_backup_arrived(guard: Person) -> void:
 
 func _start_plan() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Consultant
-	plan = ChairPlan.create(player, get_tree().get_first_node_in_group("workstations"))
-	plan.step_completed.connect(_on_step_completed)
-	plan.completed.connect(func() -> void:
-		_announce("ROUND_PLAN_DONE"))
-	add_child(plan)
+	var level := get_parent()
+	plans = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
+			ComputerPlan.create(player, level), WindowPlan.create(player, level)]
+	for each in plans:
+		each.step_completed.connect(_on_step_completed)
+		each.completed.connect(_announce.bind("ROUND_PLAN_DONE"))
+		add_child(each)
 
 
 func _on_step_completed(step: PlanStep) -> void:
@@ -208,7 +215,7 @@ func _on_player_recognised(person: Person) -> void:
 
 
 func _on_target_eliminated(person: Person, cause: StringName) -> void:
-	_bonuses.append(PLAN_BONUS if cause == plan.cause else 0 if person.was_attacked() else ACCIDENT_BONUS)
+	_bonuses.append(PLAN_BONUS if plans.any(func(each: AccidentPlan) -> bool: return each.cause == cause and each.is_complete()) else 0 if person.was_attacked() else ACCIDENT_BONUS)
 
 
 func _on_targets_done() -> void:

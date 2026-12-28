@@ -4,7 +4,8 @@ extends VBoxContainer
 ## niet heeft uitgevoerd, is zwartgelakt.
 
 
-func show_plan(plan: AccidentPlan) -> void:
+## `number` en `total` als er meer plannen zijn; bladeren doet het klembord.
+func show_plan(plan: AccidentPlan, number: int = 1, total: int = 1) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -12,6 +13,8 @@ func show_plan(plan: AccidentPlan) -> void:
 	if plan == null:
 		add_child(_text("CLIPBOARD_NO_PLAN", 14, Stationery.INK))
 		return
+	if not plan.title.is_empty():
+		add_child(_text(Texts.one("CLIPBOARD_PLAN_NAME", {"name": Texts.one(plan.title), "number": number, "total": total}), 15, Stationery.BLUE))
 	add_child(_text(Texts.one("CLIPBOARD_PLAN_DONE",
 			{"done": plan.done_count(), "total": plan.steps.size()}), 13, Stationery.PENCIL))
 	add_child(_space(6))

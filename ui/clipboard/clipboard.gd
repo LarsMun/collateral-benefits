@@ -23,7 +23,7 @@ var _pager: HBoxContainer
 var _slide: Tween
 var _shown: float = 0.0
 var _notebook: Notebook
-var _plan: AccidentPlan
+var _plan_index: int = 0
 
 @onready var _board: Control = $Board
 @onready var _tabs: Array[Node] = $Board/Tabs.get_children()
@@ -54,6 +54,8 @@ func _input(event: InputEvent) -> void:
 		if index >= 0:
 			if index == Tab.DOSSIER and tab == Tab.DOSSIER:
 				turn_dossier(1)
+			elif index == Tab.PLAN and tab == Tab.PLAN:
+				_plan_index += 1
 			show_tab(index)
 			get_viewport().set_input_as_handled()
 
@@ -188,11 +190,36 @@ func _show_pager(several: Array[Dossier], shown: Variant) -> void:
 
 
 func _fill_plan() -> void:
-	var plan := get_tree().get_first_node_in_group("accident_plan") as AccidentPlan
-	if plan != _plan:
-		_plan = plan
-		plan.step_completed.connect(_on_step_completed.unbind(1))
-	_plan_sheet.show_plan(plan)
+	var plans := get_tree().get_nodes_in_group("accident_plan")
+	for plan: AccidentPlan in plans:
+		if not plan.step_completed.is_connected(_on_step_completed):
+			plan.step_completed.connect(_on_step_completed.unbind(1))
+	_plan_index = posmod(_plan_index, maxi(plans.size(), 1))
+	_plan_sheet.show_plan(null if plans.is_empty() else plans[_plan_index], _plan_index + 1, plans.size())
+	if plans.size() > 1:
+		_plan_sheet.add_child(_make_pager(turn_plan))
+
+
+## Bladert door de plannen, rond.
+func turn_plan(step: int) -> void:
+	_plan_index += step
+	Sfx.play_ui(self, &"pickup", -24.0)
+	_fill_plan.call_deferred()
+
+
+## Een pijltje terug en een vooruit.
+func _make_pager(turn: Callable) -> HBoxContainer:
+	var pager := HBoxContainer.new()
+	pager.alignment = BoxContainer.ALIGNMENT_CENTER
+	pager.add_theme_constant_override("separation", 120)
+	for step: int in [-1, 1]:
+		var button := Button.new()
+		button.text = "<" if step < 0 else ">"
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size.x = 34.0
+		button.pressed.connect(turn.bind(step))
+		pager.add_child(button)
+	return pager
 
 
 func _on_step_completed() -> void:

@@ -121,6 +121,9 @@ func test_toeslag_volgens_plan_ongeval_of_aanval() -> void:
 		for child in stage.get_children():
 			child.free()
 		var game := await _start()
+		if cause == &"office_chair":
+			for step in game.plan.steps:
+				step.is_done = true
 		game.assignment.dossier.target.person.health.take_damage(INF, cause)
 		var bonus: int = {&"office_chair": OfficeRound.PLAN_BONUS, &"computer": OfficeRound.ACCIDENT_BONUS, &"pencil": 0}[cause]
 		check_equal(game.earnings(), OfficeRound.TARGET_FEE + bonus, "bedrag voor %s" % cause)

@@ -206,8 +206,9 @@ func _build_mug(look: Appearance) -> void:
 
 
 func _build_clipboard(look: Appearance) -> void:
-	# Ligt op handpalm en onderarm, lange kant met de vingers mee.
-	var center := _palm(look, "L") + Vector3(0.02, -0.032, 0.0)
+	# Ligt op de vingers en stopt bij de pols: verder terug steekt hij door de
+	# onderarm zodra die schuin staat.
+	var center := _palm(look, "L") + Vector3(-0.07, -0.038, 0.0)
 	_box(Vector3(0.33, 0.010, 0.235), center, Color("5b4028"))
 	_box(Vector3(0.29, 0.006, 0.205), center + Vector3(0.008, -0.007, 0), PAPER)
 	_box(Vector3(0.035, 0.020, 0.10), center + Vector3(-0.145, -0.010, 0), STEEL)

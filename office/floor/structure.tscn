@@ -570,7 +570,7 @@ shape = SubResource("box_shape3d_20")
 [node name="SecurityWest2" type="StaticBody3D" parent="."]
 
 [node name="Mesh" type="MeshInstance3D" parent="SecurityWest2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.125, 1.5, 5.625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.129, 1.503, 5.621)
 mesh = SubResource("box_mesh_24")
 
 [node name="Shape" type="CollisionShape3D" parent="SecurityWest2"]
@@ -690,7 +690,7 @@ shape = SubResource("box_shape3d_46")
 [node name="CanteenNorth3" type="StaticBody3D" parent="."]
 
 [node name="Mesh" type="MeshInstance3D" parent="CanteenNorth3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.625, 1.5, 6.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.621, 1.5, 6.125)
 mesh = SubResource("box_mesh_47")
 
 [node name="Shape" type="CollisionShape3D" parent="CanteenNorth3"]
@@ -956,7 +956,7 @@ shape = SubResource("box_shape3d_80")
 [node name="SecurityFloor" type="StaticBody3D" parent="."]
 
 [node name="Mesh" type="MeshInstance3D" parent="SecurityFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, -0.25, 3.625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, -0.253, 3.625)
 mesh = SubResource("box_mesh_82")
 
 [node name="Shape" type="CollisionShape3D" parent="SecurityFloor"]

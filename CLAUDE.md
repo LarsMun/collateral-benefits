@@ -94,3 +94,11 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **OfficeRound**: `earnings()`, `witnesses()`. `is_won` is alle doelwitten weg, `is_over` is vertrokken of dood. **LiftExit** is de uitgang.
 - `Watcher.saw_player`: getuige zolang hij leeft; geruststellen wist het.
 - `Sabotage.is_innocent()`: handelingen waar niemand op let.
+
+## Kantoor: details
+
+- **Footsteps** (`components/`): stap als een voet neerkomt, geluid per vloer uit `audio/steps/<vloer>_<n>.wav`. Nieuwe ruimte met een andere vloer: regel in `FLOORS`.
+- **PatchPanel**, **NetworkLabel** (`office/network/`): werkplek loskoppelen, de eigenaar komt naar de serverruimte. `offline` is de losgekoppelde werkplek; **DeskReturn** brengt hem rechtstreeks terug en laat hem zichzelf inpluggen. Pas dan staat er weer stroom op (`ComputerAccident.is_powered`).
+- `Fight.drawn()` is wat hij in zijn hand heeft; `weapon` kan ook in zijn jas zitten (`is_hidden`). Een zichtbaar mes telt voor Watcher als overtreding.
+- **FloorMap** tekent uit botsvormen; een nieuwe muur of kast staat er dus vanzelf op.
+- Vlakken van verschillend materiaal nooit precies op elkaar leggen, dat flikkert: 3 tot 5 mm verschil is genoeg.
