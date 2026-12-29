@@ -1,25 +1,25 @@
 class_name BodyLanguage
 extends SkeletonModifier3D
-## Kleine verschillen bovenop de lopende animatie: ieders eigen houding, af en toe
-## een gebaar, en de ruk van een klap. Alleen voor het oog: bone_position en
-## ongevallen rekenen met de animatie zelf.
+## Small differences on top of the running animation: everyone's own posture, now and then
+## a gesture, and the jolt of a blow. For the eye only: bone_position and
+## accidents compute with the animation itself.
 
 const SPINE: PackedStringArray = ["Abdomen", "Torso", "Chest"]
 const GESTURE_BLEND := 0.3
-## Seconden tussen twee gebaren, staand of zittend en aan het typen.
+## Seconds between two gestures, standing or sitting and typing.
 const PAUSE := Vector2(6.0, 20.0)
 const PAUSE_TYPING := Vector2(14.0, 40.0)
 
 var look: CharacterLook
 
 var _rng := RandomNumberGenerator.new()
-## Vaste houding in graden: romp, hoofd.
+## Fixed posture in degrees: torso, head.
 var _spine: Vector3
 var _head: Vector3
 var _sway: float
 var _time: float
 var _calm: float = 1.0
-## De ruk: hoek (graden, assen van het personage) en snelheid, voor romp en hoofd.
+## The jolt: angle (degrees, axes of the character) and speed, for torso and head.
 var _jerk: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _jerk_speed: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _gesture: Animation
@@ -40,7 +40,7 @@ func _init() -> void:
 	_pause = _rng.randf_range(1.0, PAUSE.y)
 
 
-## `direction` is vlak, in de wereld. Kracht 1 is een gewone klap.
+## `direction` is flat, in the world. Strength 1 is an ordinary blow.
 func jerk(direction: Vector3, strength: float) -> void:
 	var local := look.global_basis.orthonormalized().inverse() * direction
 	local.y = 0.0
@@ -49,7 +49,7 @@ func jerk(direction: Vector3, strength: float) -> void:
 	var tilt := Vector3(local.z, _rng.randf_range(-0.7, 0.7), -local.x)
 	var force := clampf(strength, 0.0, 3.0) * _rng.randf_range(0.8, 1.25)
 	_jerk_speed[0] += tilt * 330.0 * force
-	# Het hoofd blijft eerst achter en slaat dan door.
+	# The head lags behind first and then snaps through.
 	_jerk[1] -= tilt * 7.0 * force
 	_jerk_speed[1] += tilt * 520.0 * force
 	_gesture = null
@@ -59,7 +59,7 @@ func is_gesturing() -> bool:
 	return _gesture != null
 
 
-## Begint nu een gebaar, als hij daar ruimte voor heeft.
+## Starts a gesture now, if he has room for it.
 func gesture() -> bool:
 	if not _may_gesture():
 		return false
@@ -76,7 +76,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	_spring(delta)
 	if not look.is_visible_in_tree():
 		return
-	# Speelt een ongeval zijn eigen gebaren, dan houdt deze zich in.
+	# If an accident plays its own gestures, this one holds back.
 	var alone := look.action != CharacterLook.Action.DEAD and not look.is_busy() and not _has_company()
 	_calm = move_toward(_calm, 1.0 if alone else 0.0, delta * 5.0)
 	_run_gesture(delta)
@@ -111,7 +111,7 @@ func _run_gesture(delta: float) -> void:
 			gesture()
 		return
 	if not _may_gesture() or look.action != _gesture_action:
-		# Snel maar niet schokkerig terug.
+		# Back quickly but not jerkily.
 		_gesture_time = maxf(_gesture_time, _gesture.length - GESTURE_BLEND)
 	_gesture_time += delta * _gesture_speed
 	if _gesture_time >= _gesture.length:
@@ -140,7 +140,7 @@ func _has_company() -> bool:
 	return false
 
 
-## Sporen van armen, vingers en hoofd; de rest blijft van de lopende animatie.
+## Tracks of arms, fingers and head; the rest stays with the running animation.
 func _tracks_of(animation: Animation) -> Dictionary:
 	if not _tracks.has(animation):
 		var found := {}
@@ -157,7 +157,7 @@ func _tracks_of(animation: Animation) -> Dictionary:
 	return _tracks[animation]
 
 
-## Draait een bot om de assen van het personage (kijkrichting -Z), in graden.
+## Rotates a bone around the axes of the character (facing -Z), in degrees.
 func _turn(bone_name: String, degrees: Vector3) -> void:
 	var skeleton := get_skeleton()
 	if not _bones.has(bone_name):

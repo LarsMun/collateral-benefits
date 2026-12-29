@@ -1,11 +1,11 @@
 class_name Reach
 extends RefCounted
-## Zit er een muur tussen? Muren herken je aan de groep "nav_static"; over een
-## bureau heen kun je gewoon kijken en werken.
+## Is there a wall in between? Walls are recognised by the group "nav_static"; over a
+## desk you can just look and work.
 
 const WORLD_LAYER := 1
 const HEIGHT := 0.6
-## Iets wat op of net in een muur zit (stopcontact, liftknop) telt niet als erachter.
+## Something on or just in a wall (socket, lift button) does not count as behind it.
 const WALL_SLACK := 0.2
 
 

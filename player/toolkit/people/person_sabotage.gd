@@ -1,28 +1,28 @@
 class_name PersonSabotage
 extends Sabotage
-## Iets wat de speler met een mens doet in plaats van met een voorwerp. Kan
-## vaker dan één keer. Hangt onder PersonActions, dat ook de plek bijhoudt.
+## Something the player does to a person instead of to an object. Can be done
+## more than once. Hangs under PersonActions, which also tracks the position.
 
 var actions: PersonActions
 var person: Person
-## Beweging van de speler tijdens het werk, zie PeopleClips. Leeg: gewoon pakken.
+## Movement of the player during the work, see PeopleClips. Empty: just grab.
 var clip: StringName = &""
-## Tekentje als dit ook kan, maar iets anders dichterbij is. Zie de HUD.
+## Mark when this is also possible but something else is closer. See the HUD.
 var icon: StringName = &""
-## Kan dit ook al lopend?
+## Can this be done while walking too?
 var while_moving: bool = false
 
 
 func perform(actor: Node3D) -> bool:
 	if not can_perform() or not _do(actor):
 		return false
-	# Niet via super: na het gevolg klopt can_perform al niet meer.
+	# Not via super: after the effect can_perform no longer holds.
 	performed.emit()
 	Events.sabotage_performed.emit(self, actor)
 	return true
 
 
-## Het gevolg. Gebeurt vóór de melding, zodat het slachtoffer zelf niets ziet.
+## The effect. Happens before the report, so that the victim himself sees nothing.
 func _do(_actor: Node3D) -> bool:
 	return true
 

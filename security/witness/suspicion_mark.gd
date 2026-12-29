@@ -1,8 +1,8 @@
 class_name SuspicionMark
 extends MeshInstance3D
-## Teken boven iemands hoofd: een oogje dat opengaat bij verdenking, een
-## uitroepteken als hij het zeker weet. Daarna een rood oog: hij heeft de speler
-## gezien.
+## Mark above someone's head: a little eye that opens with suspicion, an
+## exclamation mark when he is sure. After that a red eye: he has seen the
+## player.
 
 const SIZE := 0.54
 const SHADER := preload("res://security/witness/suspicion_mark.gdshader")
@@ -29,7 +29,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Hij haalt uit voor een zware klap: het teken wordt groot, licht en klopt.
+## He winds up for a heavy blow: the mark grows large, bright and pulses.
 func warn(on: bool) -> void:
 	scale = Vector3.ONE * (1.9 + 0.25 * sin(Time.get_ticks_msec() * 0.03)) if on else Vector3.ONE
 	_material.set_shader_parameter(&"mark_color", Color(1.0, 0.98, 0.86) if on else AMBER)

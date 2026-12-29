@@ -1,23 +1,23 @@
 class_name Assault
 extends Sabotage
-## Draagt een aanval van de speler naar de getuigen, zodat die hetzelfde
-## reageren als op saboteren. Zelf doet hij niets en de speler kan hem niet kiezen.
+## Carries an attack by the player to the witnesses, so that they react the same
+## as to sabotage. It does nothing itself and the player cannot choose it.
 
-## Waarmee hij aanvalt: &"pencil", &"clipboard" of &"thrown".
+## What he attacks with: &"pencil", &"clipboard" or &"thrown".
 var tool: StringName
-## Wie er geraakt is, of null bij een misser of tijdens het mikken.
+## Who was hit, or null for a miss or while aiming.
 var victim: Person
 
 
 func _ready() -> void:
-	pass # niet in de groep "sabotages"
+	pass # not in the group "sabotages"
 
 
 func can_perform() -> bool:
 	return false
 
 
-## Ziet of verwacht het slachtoffer niets? Dan is één steek genoeg.
+## Does the victim see or expect nothing? Then one stab is enough.
 static func is_unaware(someone: Person, attacker: Vector3) -> bool:
 	if someone.is_helpless():
 		return true

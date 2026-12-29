@@ -1,5 +1,5 @@
 extends Control
-## Het beeldmerk van de AI: open ring, oog en glimlach (zie office/look/ai_screen.gdshader).
+## The AI's logo: open ring, eye and smile (see office/look/ai_screen.gdshader).
 
 const COLOR := Color("8cf2db")
 

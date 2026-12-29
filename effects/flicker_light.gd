@@ -1,5 +1,5 @@
 extends Light3D
-## Lamp die af en toe hapert, als een kapotte tl-buis.
+## Lamp that flickers now and then, like a broken fluorescent tube.
 
 @export_range(0.0, 1.0, 0.05) var min_level: float = 0.25
 @export var average_pause: float = 2.5

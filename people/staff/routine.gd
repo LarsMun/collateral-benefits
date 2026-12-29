@@ -1,10 +1,10 @@
 class_name Routine
 extends Node
-## Dagritme van een Person (de ouder van deze node). Hij werkt op zijn vaste plek
-## en maakt daartussen uitstapjes. Elke behoefte stijgt gelijkmatig en de hoogste
-## wint, dus wie hem volgt, herkent na een paar minuten het patroon.
+## Daily routine of a Person (the parent of this node). He works at his fixed place
+## and makes outings in between. Every need rises evenly and the highest
+## wins, so whoever follows him recognises the pattern after a few minutes.
 
-## Hij begint aan iets anders. Leeg: iemand anders bestuurt hem.
+## He starts on something else. Empty: someone else controls him.
 signal activity_changed(activity: StringName)
 
 enum State { IDLE, WALKING, BUSY, CHATTING, FLEEING }
@@ -15,10 +15,10 @@ const PATROL := &"patrol"
 const CLEAN := &"clean"
 const GUARD_POST := &"guard_post"
 const FLEE := &"flee"
-## Uitgenodigd bij de taart, zie TreatBreak.
+## Invited to the cake, see TreatBreak.
 const TREAT := &"treat"
 
-## Uitstapjes naar een Spot: soort, duur in seconden en wat hij daar doet.
+## Outings to a Spot: kind, duration in seconds and what he does there.
 const ERRANDS: Dictionary[StringName, Dictionary] = {
 	&"coffee": {"kind": Spot.Kind.COFFEE, "seconds": 7.0, "action": CharacterLook.Action.DRINK},
 	&"lunch": {"kind": Spot.Kind.LUNCH, "seconds": 14.0, "action": CharacterLook.Action.DRINK},
@@ -28,13 +28,13 @@ const ERRANDS: Dictionary[StringName, Dictionary] = {
 	&"window": {"kind": Spot.Kind.WINDOW, "seconds": 9.0, "action": CharacterLook.Action.IDLE},
 	&"smoke": {"kind": Spot.Kind.SMOKE, "seconds": 12.0, "action": CharacterLook.Action.IDLE},
 }
-## Waar iemand met die persoonlijkheid steeds naar terugkeert.
+## Where someone with that personality keeps returning to.
 const FAVOURITES: Dictionary[StaffProfile.Personality, StringName] = {
 	StaffProfile.Personality.COFFEE: &"coffee",
 	StaffProfile.Personality.SMOKER: &"smoke",
 	StaffProfile.Personality.TALKER: CHAT,
 }
-## Hier staat iemand van wie de werkplek onbruikbaar is.
+## Here stands someone whose workplace is unusable.
 const WITHOUT_DESK: Array[StringName] = [&"window", &"meeting", &"coffee"]
 const FAVOURITE_RATE := 2.5
 const COMPANY_RATE := 2.0
@@ -44,7 +44,7 @@ const CLEAN_SECONDS := 6.0
 const PATROL_SECONDS := 2.5
 const CHAT_SECONDS := 8.0
 const PATROL_STOPS := 4
-## Zoveel plekken doet de schoonmaker voordat hij pauze neemt.
+## The cleaner does this many places before he takes a break.
 const CLEAN_BEFORE_BREAK := 4
 
 const WORKSTATION_DISTANCE := 1.2
@@ -52,14 +52,14 @@ const CHAT_DISTANCE := 1.25
 const FRIGHT_DISTANCE := 9.0
 const FRIGHT_PRIORITY := 20
 const FLEE_SPEED := 3.6
-## Zo lang werkt hij door als zijn favoriete uitstapje bezet is.
+## He keeps working this long if his favourite outing is taken.
 const PATIENCE := 15.0
-## Zo lang mag hij stilstaan terwijl hij hoort te lopen.
+## He may stand still this long while he should be walking.
 const STUCK_SECONDS := 2.5
 
 const SMOKE_PUFFS := preload("res://people/staff/cigarette_smoke.tscn")
 
-## Eén plek waar hij iets gaat doen.
+## One place where he is going to do something.
 class Stop:
 	var activity: StringName
 	var spot: Spot
@@ -68,20 +68,20 @@ class Stop:
 	var action := CharacterLook.Action.IDLE
 	var seconds: float = 0.0
 	var seat: Workstation
-	## Gewone stoel bij een Spot (kind "Seat"), zoals bij overleg en lunch.
+	## Ordinary chair at a Spot (child "Seat"), as at meetings and lunch.
 	var chair: Node3D
 	var colleague: Routine
-	## Vaste bezigheid (of de vervanging daarvan), geen uitstapje.
+	## Fixed activity (or its replacement), not an outing.
 	var is_base: bool = false
 
 	func is_sitting() -> bool:
 		return seat != null or chair != null
 
 
-## Versnelt wachten en behoeften, voor tests. Lopen blijft even snel.
+## Speeds up waiting and needs, for tests. Walking stays just as fast.
 @export var time_scale: float = 1.0
 
-## Snelheid waarmee elke behoefte stijgt. Alleen wat hierin staat, doet hij.
+## Rate at which every need rises. He only does what is in here.
 var rates: Dictionary[StringName, float] = {}
 var needs: Dictionary[StringName, float] = {}
 var state := State.IDLE
@@ -90,10 +90,10 @@ var activity: StringName = &""
 var _person: Person
 var _base_speed: float
 var _stop: Stop
-## Wat er nog over is van de huidige plek of van het wachten.
+## What is left of the current place or of the waiting.
 var _left: float = 0.0
 var _queue: Array[Stop] = []
-## Vast rondje langs de ruimtes, voor de schoonmaker en de bewaker.
+## Fixed round past the rooms, for the cleaner and the guard.
 var _route: Array[Stop] = []
 var _route_index: int = 0
 var _base_done: int = 0
@@ -129,8 +129,8 @@ func _ready() -> void:
 	Events.accident_struck.connect(_on_accident_struck)
 
 
-## Legt vast welke uitstapjes hij maakt; de eerste komt het eerst. Wat bij zijn
-## persoonlijkheid hoort, komt er vanzelf bij en stijgt sneller.
+## Sets which outings he makes; the first comes first. Whatever belongs to his
+## personality is added by itself and rises faster.
 func plan(errands: Array[StringName]) -> void:
 	rates.clear()
 	needs.clear()
@@ -151,8 +151,8 @@ func job() -> StaffProfile.Job:
 	return _person.profile.job if _person.profile != null else StaffProfile.Job.EMPLOYEE
 
 
-## Zet hem meteen aan het werk op zijn vaste plek, zonder erheen te lopen.
-## `part` is het deel van de werktijd dat hij nog voor zich heeft.
+## Puts him to work at his fixed place at once, without walking there.
+## `part` is the part of the working time he still has ahead of him.
 func start_at_base(part: float = 1.0) -> void:
 	var stop: Stop = null
 	if job() == StaffProfile.Job.CLEANER:
@@ -179,14 +179,14 @@ func start_at_base(part: float = 1.0) -> void:
 	_settle()
 
 
-## Staat of zit hij ergens rustig, zodat een collega hem kan aanspreken?
+## Is he standing or sitting somewhere quietly, so that a colleague can talk to him?
 func can_chat() -> bool:
 	return state == State.BUSY and _person.controller == self \
 			and not _person.is_changing_seat() and activity not in [&"toilet", TREAT]
 
 
-## Roept hem weg voor een groepsmoment. Hij loopt naar `point`, kijkt naar `angle`
-## en blijft daar tot dismiss(). Onwaar als hij nu niet weg kan.
+## Calls him away for a group moment. He walks to `point`, looks towards `angle`
+## and stays there until dismiss(). False if he cannot leave now.
 func invite(point: Vector3, angle: float) -> bool:
 	if _person.health.is_dead or _person.controller != self or state == State.FLEEING:
 		return false
@@ -201,18 +201,18 @@ func invite(point: Vector3, angle: float) -> bool:
 	return _begin(stop)
 
 
-## Het groepsmoment is voorbij: weer aan het werk.
+## The group moment is over: back to work.
 func dismiss() -> void:
 	if activity == TREAT:
 		_finish()
 
 
-## Staat hij op zijn plek bij het groepsmoment?
+## Is he in his place for the group moment?
 func is_attending() -> bool:
 	return activity == TREAT and state == State.BUSY and _person.controller == self
 
 
-## Een collega begint een gesprek. Daarna gaat hij verder waar hij was.
+## A colleague starts a conversation. Afterwards he continues where he was.
 func join_chat(other: Routine) -> bool:
 	if not can_chat():
 		return false
@@ -252,7 +252,7 @@ func _physics_process(delta: float) -> void:
 			_flee(delta)
 
 
-# --- Kiezen ---
+# --- Choosing ---
 
 func _choose() -> void:
 	if not _queue.is_empty():
@@ -261,7 +261,7 @@ func _choose() -> void:
 		return
 	_feel_tension()
 	if job() == StaffProfile.Job.GUARD and Nerves.level_of(get_tree()) >= 3 and _begin(_errand_stop(PATROL)):
-		return # bij paniek blijft hij lopen
+		return # in a panic he keeps walking
 	var base_wanted := CLEAN_BEFORE_BREAK if job() == StaffProfile.Job.CLEANER else 1
 	if _base_done < base_wanted and _begin(_base_stop()):
 		return
@@ -276,13 +276,13 @@ func _choose() -> void:
 			_left = 3.0
 			state = State.BUSY
 			return
-	# Alles bezet of onbereikbaar: gewoon doorwerken, of even wachten.
+	# Everything taken or unreachable: just keep working, or wait a moment.
 	if not _begin(_base_stop()):
 		_left = 1.0
 		_person.act(CharacterLook.Action.IDLE)
 
 
-## Bij spanning zoekt men elkaar op: praten wordt ook voor stille types een uitstapje.
+## Under tension people seek each other out: talking becomes an outing for quiet types too.
 func _feel_tension() -> void:
 	var is_tense := Nerves.level_of(get_tree()) >= 2 and job() == StaffProfile.Job.EMPLOYEE
 	if is_tense and not rates.has(CHAT):
@@ -295,7 +295,7 @@ func _feel_tension() -> void:
 		needs.erase(CHAT)
 
 
-## Zijn vaste bezigheid. Null als hij geen plek heeft.
+## His fixed activity. Null if he has no place.
 func _base_stop() -> Stop:
 	var stop := _find_base()
 	if stop != null:
@@ -316,7 +316,7 @@ func _find_base() -> Stop:
 	for spot in Spot.of_kind(get_tree(), Spot.Kind.DESK):
 		if spot.name == _person.profile.desk and _is_usable(spot):
 			return _spot_stop(WORK, spot, WORK_SECONDS, CharacterLook.Action.INTERACT)
-	# Zijn werkplek is onbruikbaar: ergens anders druk staan te zijn.
+	# His workplace is unusable: be busy standing somewhere else.
 	for id in WITHOUT_DESK:
 		var stop := _errand_stop(id)
 		if stop != null and _can_reach(stop.point):
@@ -363,7 +363,7 @@ func _workstation_at(spot: Spot) -> Workstation:
 	return best
 
 
-## Onwaar als de stoel of computer kapot is, of als er een dode ligt.
+## False if the chair or computer is broken, or if a body lies there.
 func _is_usable(spot: Spot) -> bool:
 	var workstation := _workstation_at(spot)
 	if workstation != null:
@@ -381,14 +381,14 @@ func _has_body(point: Vector3, radius: float) -> bool:
 	return false
 
 
-## Op een stoel waar een dode in hangt, gaat niemand zitten.
+## Nobody sits on a chair with a body slumped in it.
 func _is_chair_free(spot: Spot) -> bool:
 	var chair := spot.get_node_or_null("Seat") as Node3D
 	return chair == null or not _has_body(chair.global_position, 0.7)
 
 
-## De dichtstbijzijnde vrije plek. Waar hij al staat telt niet mee, dan wisselt
-## een bewaker vanzelf van post.
+## The nearest free place. Where he already stands does not count, so a
+## guard changes post by himself.
 func _free_spot(spots: Array[Spot]) -> Spot:
 	var here := _stop.spot if _stop != null else null
 	var best: Spot = null
@@ -413,8 +413,8 @@ func _next_on_route(id: StringName, seconds: float, action: CharacterLook.Action
 	return stop
 
 
-## Rondje langs alle ruimtes, met de klok mee. In een ruimte met een
-## CLEANING-spot gaat de schoonmaker daarheen, anders ongeveer naar het midden.
+## Round past all rooms, clockwise. In a room with a
+## CLEANING spot the cleaner goes there, otherwise roughly to the centre.
 func _plan_route() -> void:
 	var cleaning := job() == StaffProfile.Job.CLEANER
 	var center := Vector3.ZERO
@@ -433,13 +433,13 @@ func _plan_route() -> void:
 	_route.sort_custom(func(a: Stop, b: Stop) -> bool:
 		return atan2(a.point.z - center.z, a.point.x - center.x) \
 				< atan2(b.point.z - center.z, b.point.x - center.x))
-	# Begin bij de plek waar hij nu het dichtst bij is.
+	# Start at the place he is closest to now.
 	for i in _route.size():
 		if _distance(_route[i].point) < _distance(_route[_route_index].point):
 			_route_index = i
 
 
-## Een punt in de ruimte waar niemand anders een vaste plek heeft.
+## A point in the room where nobody else has a fixed place.
 func _open_point(room: OfficeRoom, side: float) -> Vector3:
 	var best := room.global_position
 	var best_space := -1.0
@@ -458,9 +458,9 @@ func _open_point(room: OfficeRoom, side: float) -> Vector3:
 	return best
 
 
-# --- Lopen en bezig zijn ---
+# --- Walking and being busy ---
 
-## Gaat op weg. Onwaar als de plek bezet of onbereikbaar is.
+## Sets off. False if the place is taken or unreachable.
 func _begin(stop: Stop) -> bool:
 	if stop == null or not _can_reach(stop.point):
 		return false
@@ -504,7 +504,7 @@ func _walk(delta: float) -> void:
 	if _person.is_changing_seat() or _person.look.is_busy():
 		return
 	if _stop.is_base and _stop.spot != null and not _person.is_seated and not _is_usable(_stop.spot):
-		_fail() # onderweg kapotgegaan
+		_fail() # broke on the way
 		return
 	if _stop.is_sitting():
 		if _person.is_seated:
@@ -516,13 +516,13 @@ func _walk(delta: float) -> void:
 	if _glance(delta):
 		return
 	if not _person.is_walking:
-		_go() # iets heeft hem laten stoppen
+		_go() # something made him stop
 	if _is_stuck(delta):
 		_fail()
 
 
-## Schichtige mensen kijken onderweg telkens achterom. Zijn de zenuwen
-## gespannen, dan doet iedereen dat weleens.
+## Jumpy people keep looking back on the way. When nerves
+## are tense, everyone does that now and then.
 func _glance(delta: float) -> bool:
 	var tension := Nerves.level_of(get_tree())
 	if personality() != StaffProfile.Personality.PANICKER and tension == 0:
@@ -563,7 +563,7 @@ func _be_busy(delta: float) -> void:
 		if not _person.is_seated:
 			_approach()
 		return
-	if _distance(_stop.point) > 1.0: # weggeduwd of uitgegleden
+	if _distance(_stop.point) > 1.0: # pushed away or slipped
 		_approach()
 		return
 	if activity == TREAT:
@@ -597,7 +597,7 @@ func _finish() -> void:
 	_left = 0.0
 
 
-## Dit lukt nu niet. Laat los en probeer iets anders.
+## This does not work now. Let go and try something else.
 func _fail() -> void:
 	if needs.has(activity):
 		needs[activity] *= 0.5
@@ -620,7 +620,7 @@ func _is_stuck(delta: float) -> bool:
 	return _still_time > STUCK_SECONDS
 
 
-## Zijn de looproutes al berekend? In een ruimte zonder routes loopt hij rechtuit.
+## Has navigation been baked yet? In a room without navigation he walks straight ahead.
 func _has_paths() -> bool:
 	var map := _person.agent.get_navigation_map()
 	return NavigationServer3D.map_get_regions(map).is_empty() \
@@ -630,7 +630,7 @@ func _has_paths() -> bool:
 func _can_reach(point: Vector3) -> bool:
 	var map := _person.agent.get_navigation_map()
 	if NavigationServer3D.map_get_regions(map).is_empty():
-		return true # ruimte zonder looproutes: rechtuit
+		return true # room without navigation: straight ahead
 	var path := NavigationServer3D.map_get_path(map, _person.global_position, point, true)
 	return not path.is_empty() and _flat(path[-1] - point) < 0.5
 
@@ -654,7 +654,7 @@ func _release_spot(keep: Spot = null) -> void:
 		_stop.spot.release(_person)
 
 
-## Rookwolkjes, zodat je een roker van ver herkent.
+## Puffs of smoke, so that you recognise a smoker from far away.
 func _show_puffs(on: bool) -> void:
 	if _puffs == null:
 		if not on:
@@ -665,13 +665,13 @@ func _show_puffs(on: bool) -> void:
 	_puffs.emitting = on
 
 
-# --- Praten ---
+# --- Talking ---
 
 func _can_join(other: Routine) -> bool:
 	return is_instance_valid(other) and other.can_chat()
 
 
-## De dichtstbijzijnde collega die stilstaat, en liefst niet steeds dezelfde.
+## The nearest colleague standing still, and preferably not the same one every time.
 func _chat_stop() -> Stop:
 	var best: Routine = null
 	var best_score := INF
@@ -679,7 +679,7 @@ func _chat_stop() -> Stop:
 		var other := Routine.of(person)
 		if person == _person or not _can_join(other):
 			continue
-		# Wie al weg is voordat hij er aankomt, slaat hij over.
+		# Whoever is already gone before he gets there is skipped.
 		if other._left / time_scale < _distance(person.global_position) / _base_speed + 1.0:
 			continue
 		var score := _distance(person.global_position) + (30.0 if other == _last_partner else 0.0)
@@ -730,10 +730,10 @@ func _end_chat() -> void:
 	if _stop.colleague != null:
 		_finish()
 	else:
-		_approach() # terug naar waar hij mee bezig was
+		_approach() # back to what he was busy with
 
 
-# --- Schrikken en besturing ---
+# --- Fright and control ---
 
 func _on_accident_struck(accident: Accident, _victims: Array[Node3D]) -> void:
 	if personality() != StaffProfile.Personality.PANICKER \
@@ -754,7 +754,7 @@ func _on_accident_struck(accident: Accident, _victims: Array[Node3D]) -> void:
 	_person.look.play(CharacterLook.Action.STARTLE)
 
 
-## Naar zijn bureau, of naar de gang als het daar juist gebeurde.
+## To his desk, or to the corridor if it happened right there.
 func _shelter(danger: Vector3) -> Vector3:
 	var places: Array[Vector3] = []
 	var desk := _base_stop()
@@ -775,7 +775,7 @@ func _flee(delta: float) -> void:
 		return
 	if _person.is_walking and not _is_stuck(delta):
 		return
-	# Aangekomen: nog even schichtig om zich heen kijken.
+	# Arrived: look around jumpily for a moment.
 	_person.stop()
 	_left -= delta
 	_fidget_left -= delta
@@ -790,7 +790,7 @@ func _flee(delta: float) -> void:
 		state = State.IDLE
 
 
-## Laat alles los waar hij mee bezig was.
+## Lets go of everything he was busy with.
 func _drop() -> void:
 	_release_spot()
 	_stop = null

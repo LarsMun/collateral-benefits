@@ -1,6 +1,6 @@
 class_name DizzyStars
 extends Node3D
-## Sterretjes boven wie bewusteloos is. Een dode heeft ze niet: zo zie je het verschil.
+## Little stars above whoever is unconscious. A dead person has none: that is how you tell the difference.
 
 const COUNT := 4
 const RADIUS := 0.32

@@ -1,8 +1,8 @@
 class_name OfficeHud
 extends CanvasLayer
-## Alles wat over het beeld heen komt: prompt, tekstballonnen, meldingen van de
-## AI en het eindscherm. Aanroepen kan ook via de groep:
-## get_tree().call_group("office_hud", "announce", "tekst").
+## Everything drawn over the screen: prompt, speech bubbles, announcements by the
+## AI and the end screen. Can also be called through the group:
+## get_tree().call_group("office_hud", "announce", "text").
 
 const Bubble := preload("res://ui/office_hud_bubble.gd")
 const PromptTag := preload("res://ui/office_hud_prompt.gd")
@@ -40,12 +40,12 @@ func _ready() -> void:
 	_end_stamp.get_parent().sort_children.connect(_tilt_stamp)
 
 
-## Korte melding van de AI onderin. Meer tegelijk komen na elkaar.
+## Short AI announcement at the bottom. Several at once come one after another.
 func announce(text: String) -> void:
 	_messages.append(text)
 
 
-## Tekstballon boven iemand. Per persoon één tegelijk.
+## Speech bubble above someone. One at a time per person.
 func say(speaker: Node3D, text: String, seconds: float = 2.8) -> void:
 	for bubble: Bubble in _bubbles.get_children():
 		if bubble.speaker == speaker:
@@ -53,8 +53,8 @@ func say(speaker: Node3D, text: String, seconds: float = 2.8) -> void:
 	_bubbles.add_child(Bubble.new(speaker, text, seconds))
 
 
-## Het formulier aan het eind van een ronde, goed of slecht. De eerste keer telt.
-## Titel, stempel en `hint` (wat R nu doet) zijn codes, de regels zijn al vertaald.
+## The form at the end of a round, good or bad. The first one counts.
+## Title, stamp and `hint` (what R does now) are codes, the lines are already translated.
 func show_end(title: String, stamp: String, lines: Array[String], hint: String = "END_RESTART") -> void:
 	if _has_ended:
 		return
@@ -71,7 +71,7 @@ func show_end(title: String, stamp: String, lines: Array[String], hint: String =
 
 func _input(event: InputEvent) -> void:
 	if _has_ended and event.is_action_pressed("restart"):
-		# Ook het level luistert naar R; één keer herladen is genoeg.
+		# The level listens to R as well; reloading once is enough.
 		get_viewport().set_input_as_handled()
 		get_tree().reload_current_scene.call_deferred()
 
@@ -99,14 +99,14 @@ func _update_prompt() -> void:
 		return
 	_prompt.show_prompt(player.pencil.prompt, player.pencil.progress)
 	_place_above(_prompt, player.pencil.focus, 26.0)
-	# Niet voor het gezicht van de speler hangen.
+	# Do not hang in front of the player's face.
 	var head := _to_screen(_head_of(player))
 	var is_beside := head.x < _prompt.position.x - 10.0 or head.x > _prompt.get_rect().end.x + 10.0
 	if not is_beside:
 		_prompt.position.y = maxf(EDGE, minf(_prompt.position.y, head.y - _prompt.size.y - 4.0))
 
 
-## Tekentjes op een lichaam: hier kan ook iets als je er dichterbij gaat staan.
+## Marks on a body: more can be done here if you step closer.
 func _update_zones() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Consultant
 	var others: Array[Sabotage] = []
@@ -120,7 +120,7 @@ func _update_zones() -> void:
 			mark.position = _to_screen(others[i].global_position) - mark.size / 2.0
 
 
-## Wat de speler bij zich heeft, rechtsonder, naast een open klembord.
+## What the player carries, bottom right, next to an open clipboard.
 func _update_pocket() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	var items := player.get_node_or_null("Items") as Items if player != null else null
@@ -151,7 +151,7 @@ func _update_announcement(delta: float) -> void:
 			(typed + TYPE_SPEED * delta) / maxf(_announcement_text.text.length(), 1.0))
 
 
-## Zet iets op het scherm boven een plek in de wereld, binnen het vrije beeld.
+## Puts something on screen above a place in the world, within the free area.
 func _place_above(control: Control, point: Vector3, gap: float) -> void:
 	var limit := _end_screen.size
 	var clipboard := get_tree().get_first_node_in_group("clipboard") as Clipboard
@@ -175,7 +175,7 @@ func _on_player_caught(_guard: Person) -> void:
 	show_end("END_INTERRUPTED", "END_STAMP_OPEN", [Texts.pick("END_CAUGHT")])
 
 
-## De rij zet hem bij elke indeling weer recht.
+## The row straightens it again on every layout.
 func _tilt_stamp() -> void:
 	_end_stamp.pivot_offset = _end_stamp.size / 2.0
 	_end_stamp.rotation = -0.07

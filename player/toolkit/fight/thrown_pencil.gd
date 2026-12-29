@@ -1,31 +1,31 @@
 class_name ThrownPencil
 extends Node3D
-## Een potlood in de lucht. Blijft steken in wat het raakt, ook in mensen.
-## Vliegt ook als iets wat de speler terugkaatst, zie `is_returned`.
+## A pencil in the air. Sticks in whatever it hits, people included.
+## Also flies as something the player bounces back, see `is_returned`.
 
 signal landed
 
 const SPEED := 17.0
 const RANGE := 12.0
 const GRAVITY := 4.0
-## Voorbij zijn bereik valt hij snel.
+## Beyond its range it drops quickly.
 const SPENT_GRAVITY := 30.0
 const MAX_TIME := 3.0
 const BLOCKERS := 1 | 4 # world, props
 const PEOPLE := 8
-## De muren in beeld zijn laag, maar in het echt gaan ze door tot het plafond.
+## The walls on screen are low, but in reality they go up to the ceiling.
 const WALL_CHECK := 1.1
 const HEAD_RADIUS := 0.3
-## Alleen voor wat de speler terugkaatst: een potlood is altijd raak.
+## Only for what the player bounces back: a pencil always hits.
 const DAMAGE := 60.0
 const STEP := 1.0 / 60.0
 
 var velocity: Vector3
 var thrower: Consultant
-## Een afgeweerd voorwerp, op weg terug naar de gooier.
+## A parried object, on its way back to the thrower.
 var is_returned: bool = false
 var is_flying: bool = true
-## Wat hij geraakt heeft, of null.
+## What it has hit, or null.
 var hit: Node3D
 
 var _travelled: float = 0.0
@@ -43,7 +43,7 @@ static func launch(by: Consultant, start: Vector3, speed: Vector3, returned: boo
 	return pencil
 
 
-## Beginsnelheid met een lichte boog die precies op het doel uitkomt.
+## Initial velocity with a slight arc that ends exactly on the target.
 static func velocity_to(start: Vector3, target: Vector3) -> Vector3:
 	var flat := Vector3(target.x - start.x, 0.0, target.z - start.z)
 	var time := maxf(flat.length() / SPEED, 0.02)
@@ -52,7 +52,7 @@ static func velocity_to(start: Vector3, target: Vector3) -> Vector3:
 	return result
 
 
-## Waar hij zou neerkomen. Voor de lijn tijdens het mikken.
+## Where it would land. For the line while aiming.
 static func landing(by: Consultant, start: Vector3, speed: Vector3) -> Vector3:
 	var at := start
 	for i in ceili(RANGE / SPEED / STEP):
@@ -65,7 +65,7 @@ static func landing(by: Consultant, start: Vector3, speed: Vector3) -> Vector3:
 	return at
 
 
-## Eerste botsing tussen twee punten, of leeg.
+## First collision between two points, or empty.
 static func trace(by: Consultant, from: Vector3, to: Vector3) -> Dictionary:
 	var space := by.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(from, to, BLOCKERS | PEOPLE)
@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-## Onwaar: hij ontwijkt, dus het potlood vliegt door.
+## False: he dodges, so the pencil flies on.
 func _hit_person(someone: Person, at: Vector3) -> bool:
 	if someone.health.is_dead:
 		return false
@@ -137,13 +137,13 @@ func _hit_person(someone: Person, at: Vector3) -> bool:
 	if is_returned:
 		_drop()
 	elif someone.health.is_dead and Fight.has_finisher():
-		queue_free() # de afwerking heeft zijn eigen potlood
+		queue_free() # the finisher has its own pencil
 	else:
 		_stay_in(someone, "Head" if is_head else "Chest", nearest)
 	return true
 
 
-## Vast aan een bot, dan gaat hij mee als het lichaam valt.
+## Attached to a bone, so it goes along when the body falls.
 func _stay_in(someone: Person, bone: String, at: Vector3) -> void:
 	var skeleton := someone.look._skeleton
 	if not is_instance_valid(skeleton) or skeleton.find_bone(bone) < 0:
@@ -180,7 +180,7 @@ func _land(on: Node3D) -> void:
 	landed.emit()
 
 
-## Valt langs wat hij raakte naar beneden.
+## Falls down along whatever it hit.
 func _drop() -> void:
 	var ground := thrower.global_position.y
 	var back := -Vector3(velocity.x, 0.0, velocity.z).normalized() * randf_range(0.2, 0.5)
@@ -201,7 +201,7 @@ func _point_along(way: Vector3) -> void:
 		global_basis = Basis.looking_at(way, Vector3.UP if absf(way.normalized().y) < 0.95 else Vector3.RIGHT)
 
 
-## De punt wijst naar -Z. Iets groter dan echt, anders zie je hem niet.
+## The tip points towards -Z. A bit bigger than real, otherwise you do not see it.
 func _build() -> void:
 	if is_returned:
 		_part(0.05, 0.05, 0.11, 0.0, Color("b9b2a0"))
@@ -234,5 +234,5 @@ func _part(top: float, bottom: float, length: float, at: float, color: Color) ->
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position.z = at
-	node.rotation.x = -PI / 2.0 # de bovenkant wijst naar voren
+	node.rotation.x = -PI / 2.0 # the top points forward
 	add_child(node)

@@ -1,15 +1,15 @@
 class_name Reactive
 extends Area3D
-## Geeft een voorwerp of stuk vloer eigenschappen, en merkt wat ernaast ligt.
-## Geef hem een CollisionShape3D die iets ruimer is dan het voorwerp.
+## Gives an object or piece of floor properties, and notices what lies next to it.
+## Give it a CollisionShape3D slightly larger than the object.
 
 signal traits_changed
 
-const LAYER := 16 # physics-laag 5, "reactive"
+const LAYER := 16 # physics layer 5, "reactive"
 
-## Eigenschappen vanaf het begin.
+## Properties from the start.
 @export var traits: Array[Traits.Type] = []
-## Geleidt stroom, ook als hij droog is. Natte dingen geleiden altijd.
+## Conducts electricity, even when dry. Wet things always conduct.
 @export var conducts: bool = false
 
 var _own: Dictionary[Traits.Type, bool] = {}
@@ -28,12 +28,12 @@ func _ready() -> void:
 	Reactions.request_update()
 
 
-## Waar als hij de eigenschap zelf heeft, of stroom krijgt van iets ernaast.
+## True if it has the property itself, or gets power from something next to it.
 func has_trait(type: Traits.Type) -> bool:
 	return _own.has(type) or (type == Traits.Type.POWERED and _receives_power)
 
 
-## Alleen de eigen eigenschappen, dus zonder ontvangen stroom.
+## Only its own properties, so without received power.
 func owns_trait(type: Traits.Type) -> bool:
 	return _own.has(type)
 
@@ -61,7 +61,7 @@ func neighbours() -> Array[Reactive]:
 	return result
 
 
-## Wordt aangeroepen door Reactions.
+## Called by Reactions.
 func set_receives_power(value: bool) -> void:
 	if _receives_power != value:
 		_receives_power = value

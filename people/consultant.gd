@@ -1,33 +1,33 @@
 class_name Consultant
 extends CharacterBody3D
-## De speler: een onopvallend mannetje met een klembord en een potlood.
+## The player: an inconspicuous little man with a clipboard and a pencil.
 
-## Gewone wandelpas. Met `hurry` (Shift) gaat hij snelwandelen; rennen doet hij niet.
+## Ordinary walking pace. With `hurry` (Shift) he walks briskly; he does not run.
 @export var speed: float = 1.8
 @export var acceleration: float = 12.0
 
 const HURRY := 1.65
 const TURN_SPEED := 9.0
 
-## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
+## Speed at which something carries him along, like a conveyor belt.
 var carried: Vector3
-## Waar zolang de speler een looptoets vasthoudt.
+## True while the player holds a movement key.
 var is_steering: bool = false
 
-## Zijn opdracht is geslaagd: niemand kan hem dat nog afnemen.
+## His assignment has succeeded: nobody can take that away from him.
 var is_untouchable: bool = false
-## De klap die hij het laatst voelde.
+## The blow he felt last.
 var last_blow: Blow
 
 var _is_caught: bool = false
-## Beweging uit PeopleClips die nu loopt, of leeg.
+## Movement from PeopleClips that is playing now, or empty.
 var _clip: StringName = &""
 
 @onready var health: Health = $Health
 @onready var look: CharacterLook = $Look
 @onready var pencil: Pencil = $Pencil
 @onready var notebook: Notebook = $Notebook
-## Wie hij achter zich aan sleept.
+## Whom he is dragging behind him.
 @onready var grip: BodyGrip = $Grip
 @onready var fight: Fight = $Fight
 @onready var fitness: Fitness = $Fitness
@@ -40,7 +40,7 @@ func _ready() -> void:
 	Events.player_caught.connect(_on_caught)
 
 
-## Onwaar als hij dood is of is opgepakt: dan doet hij niets meer.
+## False if he is dead or arrested: then he does nothing any more.
 func is_active() -> bool:
 	return not health.is_dead and not _is_caught
 
@@ -72,19 +72,19 @@ func _physics_process(delta: float) -> void:
 	_animate(flat.length())
 
 
-## Wie sleept, loopt langzaam en kan niet snelwandelen.
+## Whoever drags walks slowly and cannot walk briskly.
 func _pace(direction: Vector3) -> float:
 	if grip.is_dragging():
 		return grip.pace_toward(direction)
 	return HURRY if Input.is_action_pressed("hurry") else 1.0
 
 
-## Wat de speler met de looptoetsen vraagt, gezien vanaf de camera.
+## What the player asks with the movement keys, seen from the camera.
 func steering() -> Vector3:
 	if _is_caught:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	# Draai de invoer mee met de camera, zodat W altijd "omhoog op het scherm" is.
+	# Rotate the input with the camera, so that W is always "up on the screen".
 	var camera := get_viewport().get_camera_3d()
 	var yaw := camera.global_rotation.y if camera != null else 0.0
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
@@ -106,7 +106,7 @@ func _animate(pace: float) -> void:
 		if not look.is_busy():
 			look.play(CharacterLook.Action.INTERACT)
 		return
-	# Breekt hij af, dan loopt de beweging niet door: INTERACT hoort bij het werk.
+	# If he breaks off, the movement does not continue: INTERACT belongs to the work.
 	if look.is_busy() and look.action != CharacterLook.Action.INTERACT:
 		return
 	if pace > 2.1:
@@ -117,7 +117,7 @@ func _animate(pace: float) -> void:
 		look.play(CharacterLook.Action.IDLE)
 
 
-## Bewegingen voor wat hij met mensen doet. Onwaar: gewoon lopen of staan.
+## Movements for what he does with people. False: just walking or standing.
 func _animate_with_people(pace: float) -> bool:
 	var work := pencil.current as PersonSabotage
 	if work != null and work.clip != &"":
@@ -131,7 +131,7 @@ func _animate_with_people(pace: float) -> bool:
 		return true
 	if _clip == &"":
 		return false
-	# Een klap of krabbel mag uitlopen als hij is geraakt en blijft staan.
+	# A blow or scribble may play out if he is hit and stays standing.
 	if _clip in [PeopleClips.BONK, PeopleClips.REVIEW] and pencil.has_just_finished() and not is_steering:
 		return true
 	_clip = &""
@@ -149,14 +149,14 @@ func _on_died() -> void:
 		look.play(CharacterLook.Action.DEAD)
 
 
-## Iemand slaat of gooit. Zie Blow.
+## Someone hits or throws. See Blow.
 func receive_blow(blow: Blow) -> Blow.Result:
 	if not is_active() or is_untouchable:
 		return Blow.Result.IGNORED
 	return fight.receive(blow)
 
 
-## De ronde is voorbij: hij doet niets meer.
+## The round is over: he does nothing any more.
 func finish() -> void:
 	_on_caught(null)
 

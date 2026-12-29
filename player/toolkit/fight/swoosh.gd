@@ -1,6 +1,6 @@
 class_name Swoosh
 extends MeshInstance3D
-## Een bleke veeg achter de hand tijdens een uithaal, zodat je hem van ver ziet.
+## A pale smear behind the hand during a swing, so that you see it from far away.
 
 const LENGTH := 7
 
@@ -24,7 +24,7 @@ func _ready() -> void:
 	material_override = material
 
 
-## `source` geeft elke stap de plek van de hand.
+## `source` gives the position of the hand every step.
 func start(source: Callable, seconds: float, width: float) -> void:
 	_source = source
 	_left = seconds

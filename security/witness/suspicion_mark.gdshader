@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, shadows_disabled, cull_disabled, fog_disabled;
-// Oogje dat opengaat naarmate de verdenking oploopt, daarna een uitroepteken.
+// Little eye that opens as suspicion rises, then an exclamation mark.
 
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform bool alert = false;
@@ -8,7 +8,7 @@ uniform vec3 mark_color : source_color = vec3(1.0, 0.68, 0.2);
 uniform vec3 back_color : source_color = vec3(0.07, 0.075, 0.085);
 
 void vertex() {
-	// Altijd naar de camera gericht, hoe de persoon ook staat.
+	// Always facing the camera, however the person stands.
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1],
 			INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	VERTEX *= length(MODEL_MATRIX[1].xyz);
@@ -37,7 +37,7 @@ void fragment() {
 	vec2 p = (UV * 2.0 - 1.0) * vec2(1.0, -1.0);
 	float r = length(p);
 	float ring = fill(abs(r - 0.88) - 0.06);
-	// De rand loopt met de klok mee vol.
+	// The rim fills clockwise.
 	float turn = fract(atan(p.x, p.y) / TAU);
 	float filled = alert ? 1.0 : step(turn, amount);
 	float mark = max(alert ? exclamation(p) : eye(p), ring * filled);

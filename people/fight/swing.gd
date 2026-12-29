@@ -1,7 +1,7 @@
 class_name Swing
 extends RefCounted
-## Eén uithaal van dichtbij: aanloop, raken of missen. Hij draait mee tot vlak
-## voor het eind; wie daarna opzij of weg stapt, wordt gemist.
+## One swing at close range: wind-up, hit or miss. He turns along until just
+## before the end; whoever steps aside or away after that is missed.
 
 enum Outcome { PENDING, LANDED, BLOCKED, MISSED }
 
@@ -11,9 +11,9 @@ var force: float = 2.5
 var is_heavy: bool = false
 var wind_up: float = 0.5
 var reach: float = 1.5
-## Halve breedte van de baan waarin hij raakt.
+## Half width of the path in which he hits.
 var width: float = 0.75
-## Deel van de aanloop waarin hij nog meedraait.
+## Part of the wind-up in which he still turns along.
 var tracking: float = 0.6
 var clip: StringName = StaffFightClips.PUNCH
 
@@ -37,7 +37,7 @@ func update(delta: float) -> Outcome:
 		var offset := _target.global_position - _person.global_position
 		_person.face(atan2(-offset.x, -offset.z))
 	elif _elapsed - delta < wind_up * tracking:
-		_person.face(_person.rotation.y) # nu ligt de richting vast
+		_person.face(_person.rotation.y) # now the direction is fixed
 	if _elapsed < wind_up:
 		return Outcome.PENDING
 	Sfx.play(_person, &"step", _person.global_position + Vector3.UP, -4.0, 0.6)

@@ -1,17 +1,17 @@
 class_name StaffFightClips
 extends RefCounted
-## Bewegingen voor wie vecht of schrikt, in de notatie van OfficeClips. Speel ze
-## via Person.pose. Bij een uithaal is HIT_TIME het moment waarop hij raakt.
+## Movements for whoever fights or is startled, in the notation of OfficeClips. Play them
+## via Person.pose. For a swing, HIT_TIME is the moment it hits.
 
 const LIBRARY := &"fight"
 const THROW := &"throw"
-## Met twee handen boven het hoofd, voor zware dingen.
+## With two hands above the head, for heavy things.
 const LOB := &"lob"
 const PUNCH := &"punch"
 const SMASH := &"smash"
 const BATON := &"baton"
 const BATON_BACK := &"baton_back"
-## Traag boven het hoofd, en dan alles eruit.
+## Slowly above the head, and then everything into it.
 const BATON_HEAVY := &"baton_heavy"
 const OFF_BALANCE := &"off_balance"
 const COWER := &"cower"
@@ -54,7 +54,7 @@ static func play(look: CharacterLook, clip: StringName, speed: float = 1.0) -> v
 	if not player.has_animation_library(LIBRARY):
 		player.add_animation_library(LIBRARY, library(look.appearance.model))
 	if look.is_busy():
-		look.action = CharacterLook.Action.IDLE # anders blijft het schrikken of wankelen hangen
+		look.action = CharacterLook.Action.IDLE # otherwise the fright or stagger gets stuck
 	var path := "%s/%s" % [LIBRARY, clip]
 	player.speed_scale = speed
 	if player.current_animation == path and player.get_animation(path).loop_mode != Animation.LOOP_NONE:
@@ -64,13 +64,13 @@ static func play(look: CharacterLook, clip: StringName, speed: float = 1.0) -> v
 	player.play(path, 0.08 if clip == HURT else 0.12)
 
 
-## Terug naar wat hij deed, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook) -> void:
 	if _player_of(look).assigned_animation.begins_with(LIBRARY + "/"):
 		look._start(look.action, 1.0, 0.2)
 
 
-## Punt in de rechterhand: -Z is de kant van de duim. Voor wat hij vasthoudt.
+## Point in the right hand: -Z is the thumb side. For what he holds.
 static func grip_of(look: CharacterLook) -> Node3D:
 	var known := look._skeleton.get_node_or_null("FightGrip/Palm") as Node3D
 	if known != null:
@@ -92,7 +92,7 @@ static func _player_of(look: CharacterLook) -> AnimationPlayer:
 	return look.get_node("Rig/AnimationPlayer")
 
 
-## Vechthouding: vuisten voor de borst, knieën los.
+## Fighting stance: fists in front of the chest, knees loose.
 static func _ready_stance() -> Dictionary:
 	return {
 		"arm_l": 1.0, "arm_r": 1.0, "curl_l": 0.9, "curl_r": 0.9,
@@ -160,7 +160,7 @@ static func _smashing() -> Array:
 	]
 
 
-## Zijwaartse klap met de stok, voor- of achterhands.
+## Sideways blow with the baton, forehand or backhand.
 static func _sweeping(back: bool) -> Array:
 	var side := -1.0 if back else 1.0
 	return [
@@ -190,7 +190,7 @@ static func _crushing() -> Array:
 	]
 
 
-## Voorover, armen maaien: hij zoekt zijn evenwicht.
+## Bent forward, arms flailing: he is trying to keep his balance.
 static func _reeling() -> Array:
 	var start := _ready_stance().merged({"spine": Vector3(-38, -8, 10), "head": Vector3(16, 10, 0), "hop": Vector3(-0.04, -0.08, -0.08), "curl_l": 0.1,
 		"hand_l": Vector3(-0.5, 1.3, -0.2), "hand_r": Vector3(0.44, 1.0, -0.2), "fingers_l": Vector3(-1, 0.2, 0), "fingers_r": Vector3(0.6, -0.8, 0)}, true)
@@ -202,7 +202,7 @@ static func _reeling() -> Array:
 	]
 
 
-## Op de hurken, handen boven het hoofd.
+## Crouching, hands above the head.
 static func _cowering() -> Array:
 	var start := {
 		"hips": Vector3(0, 0.36, 0.14), "lean": Vector3(-26, 0, 0), "spine": Vector3(-34, 0, 0), "head": Vector3(-22, 0, 0),
@@ -222,7 +222,7 @@ static func _cowering() -> Array:
 	return keys
 
 
-## Stokstijf, handen half omhoog, trillend.
+## Rigid, hands half raised, trembling.
 static func _freezing() -> Array:
 	var start := {
 		"arm_l": 1.0, "arm_r": 1.0, "curl_l": 0.1, "curl_r": 0.1,

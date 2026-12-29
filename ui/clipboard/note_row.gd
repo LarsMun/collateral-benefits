@@ -1,6 +1,6 @@
 class_name NoteRow
 extends HBoxContainer
-## Eén regel op het notitievel: schetsje, omschrijving en oordeel.
+## One line on the notes sheet: sketch, description and verdict.
 
 signal mark_pressed(entry: Notebook.Entry, mark: Notebook.Mark)
 
@@ -33,7 +33,7 @@ func _init(new_entry: Notebook.Entry) -> void:
 		lines.modulate.a = 0.5
 
 
-## Twee korte regels: hoofd, en dan kleding met wat er opvalt.
+## Two short lines: head, and then clothing with what stands out.
 static func describe(appearance: Appearance) -> PackedStringArray:
 	var parts := appearance.describe()
 	var head: PackedStringArray = [parts["hair"]]

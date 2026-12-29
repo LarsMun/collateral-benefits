@@ -1,6 +1,6 @@
 extends Control
-## Wat de speler bij zich heeft: een kaartje met per voorwerp een tekeningetje.
-## Zit er niets in, dan is het er niet.
+## What the player carries: a card with a small drawing per item.
+## If it is empty, it is not shown.
 
 const CELL := 46.0
 const PADDING := 7.0
@@ -60,7 +60,7 @@ func _draw_key(middle: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Fles met etiket; bij gif een doodshoofdje.
+## Bottle with a label; a small skull for poison.
 func _draw_bottle(middle: Vector2, color: Color, is_poison: bool) -> void:
 	for layer: Array in [[Stationery.INK, 1.5], [color, 0.0]]:
 		draw_rect(Rect2(middle + Vector2(-9, -8), Vector2(18, 25)).grow(layer[1]), layer[0])
@@ -76,7 +76,7 @@ func _draw_bottle(middle: Vector2, color: Color, is_poison: bool) -> void:
 		draw_circle(middle + Vector2(x, 4), 1.1, Stationery.PAPER, true, -1.0, true)
 
 
-## Emmer met schuim, of een kopje.
+## Bucket with foam, or a cup.
 func _draw_vessel(middle: Vector2, is_bucket: bool) -> void:
 	var top := 13.0 if is_bucket else 10.0
 	var low := 9.0 if is_bucket else 8.0
@@ -92,7 +92,7 @@ func _draw_vessel(middle: Vector2, is_bucket: bool) -> void:
 	draw_polyline(shape, Stationery.INK, 1.5, true)
 
 
-## Steeksleutel, schuin, met twee open bekken.
+## Open-end wrench, at an angle, with two open jaws.
 func _draw_wrench(middle: Vector2) -> void:
 	draw_set_transform(middle, -PI / 4.0)
 	var steel := Color("8d9796")
@@ -103,7 +103,7 @@ func _draw_wrench(middle: Vector2) -> void:
 		for side: float in [-1.0, 1.0]:
 			var points: PackedVector2Array = []
 			var radius := (8.0 if side > 0.0 else 6.8) + edge
-			# Rond met een hap eruit aan de buitenkant.
+			# Round with a bite taken out on the outside.
 			var gap := 0.55 - edge * 0.06
 			for step in 21:
 				points.append(Vector2.from_angle(lerpf(gap, TAU - gap, step / 20.0)) * radius)
@@ -115,13 +115,13 @@ func _draw_wrench(middle: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Gasveer van een bureaustoel, schuin, met waarschuwingssticker.
+## Gas spring of an office chair, at an angle, with a warning sticker.
 func _draw_gas_spring(middle: Vector2) -> void:
 	draw_set_transform(middle, PI / 4.0)
 	var parts: Array[Array] = [
-		[Rect2(-2.6, -20, 5.2, 16), Color("aeb7b5")], # stang
+		[Rect2(-2.6, -20, 5.2, 16), Color("aeb7b5")], # rod
 		[Rect2(-4.5, -21, 9, 4), Color("5b605f")],
-		[Rect2(-6, -6, 12, 24), Color("5b605f")], # huis
+		[Rect2(-6, -6, 12, 24), Color("5b605f")], # housing
 		[Rect2(-7, 13, 14, 6), Color("c0933a")],
 	]
 	for part in parts:

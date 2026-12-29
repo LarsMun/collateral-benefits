@@ -1,7 +1,7 @@
 class_name PickUp
 extends Sabotage
-## Een los voorwerp oppakken om mee te vechten. Hangt onder elk ThrownItem. Dat
-## mag iedereen zien: een mok pakken is geen misdrijf.
+## Picking up a loose object to fight with. Hangs under every ThrownItem. Anyone
+## may see that: picking up a mug is no crime.
 
 @onready var _item: ThrownItem = get_parent()
 

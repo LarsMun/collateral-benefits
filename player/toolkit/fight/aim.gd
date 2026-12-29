@@ -1,14 +1,14 @@
 class_name Aim
 extends Node3D
-## Waar de speler met de muis naar wijst: een klein ringetje op de vloer, en
-## tijdens het mikken een dunne lijn.
+## Where the player points with the mouse: a small ring on the floor, and
+## a thin line while aiming.
 
 const FADE := 6.0
-## Zo ruim om iemand heen telt de muis als aanwijzen.
+## This wide around someone the mouse counts as pointing at him.
 const BODY_RADIUS := 0.35
 const COLOR := Color("e9e4d4")
 
-## Door Fight gezet: is het ringetje nu nuttig?
+## Set by Fight: is the ring useful now?
 var is_shown: bool = false
 
 var _screen: Vector2
@@ -17,7 +17,7 @@ var _alpha: float = 0.0
 var _ring := MeshInstance3D.new()
 var _line := MeshInstance3D.new()
 
-## Zet dit voor hij in de boom komt.
+## Set this before it enters the tree.
 var _player: Consultant
 
 
@@ -59,8 +59,8 @@ func _process(delta: float) -> void:
 		_ring.global_position = point() + Vector3.UP * 0.03
 
 
-## Punt op de vloer onder de muis, op de hoogte van de speler. Zonder camera
-## recht vooruit.
+## Point on the floor under the mouse, at the player's height. Without a camera
+## straight ahead.
 func point() -> Vector3:
 	var ahead := _player.global_position - _player.global_basis.z * 3.0
 	var camera := get_viewport().get_camera_3d()
@@ -73,8 +73,8 @@ func point() -> Vector3:
 	return origin + ray * ((_player.global_position.y - origin.y) / ray.y)
 
 
-## Vlakke richting waarin hij uithaalt. Wie iemand aanwijst, bedoelt die ook,
-## al ligt het punt op de vloer achter hem.
+## Flat direction in which he swings. Whoever points at someone means him,
+## even if the point on the floor lies behind him.
 func direction() -> Vector3:
 	var someone := person()
 	var offset := (someone.global_position if someone != null else point()) - _player.global_position
@@ -82,7 +82,7 @@ func direction() -> Vector3:
 	return offset.normalized() if offset.length() > 0.15 else -_player.global_basis.z
 
 
-## Wie er onder de muis staat, of null.
+## Who stands under the mouse, or null.
 func person() -> Person:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:

@@ -1,7 +1,7 @@
 class_name Health
 extends Node
-## Levenspunten als los component. Hang dit als child-node "Health" onder
-## alles wat kapot kan: speler, krat, vat, straks ook vijanden en deuren.
+## Hit points as a separate component. Hang this as child node "Health" under
+## anything that can break: player, crate, barrel, later also enemies and doors.
 
 signal damaged(amount: float)
 signal died
@@ -10,7 +10,7 @@ signal died
 
 var current: float
 var is_dead: bool = false
-## Oorzaak van de laatste schade, bijvoorbeeld &"coffee" of &"window".
+## Cause of the last damage, for example &"coffee" or &"window".
 var last_cause: StringName
 
 
@@ -29,6 +29,6 @@ func take_damage(amount: float, cause: StringName = &"") -> void:
 		died.emit()
 
 
-## Geeft het Health-component van een node terug, of null als het er geen heeft.
+## Returns the Health component of a node, or null if it has none.
 static func of(node: Node) -> Health:
 	return node.get_node_or_null("Health") as Health

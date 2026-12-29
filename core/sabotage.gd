@@ -1,19 +1,19 @@
 class_name Sabotage
 extends Node3D
-## Iets wat de speler met zijn potlood kan saboteren. Verandert eigenschappen
-## van een voorwerp, zet een ongeval op scherp, of allebei.
+## Something the player can sabotage with his pencil. Changes properties
+## of an object, arms an accident, or both.
 
 signal performed
 signal restored
 
-## Code van de tekst voor de speler, zie text/*.csv.
+## Code of the text for the player, see text/*.csv.
 @export var label: String = "ACTION_SABOTAGE"
-## Zo lang ben je bezig, en dus te betrappen.
+## This is how long you are busy, and so can be caught.
 @export var work_time: float = 1.0
 @export var target: Reactive
 @export var adds: Array[Traits.Type] = []
 @export var accident: Accident
-## Voorwerpen die de speler hiervoor bij zich moet hebben, zie Items.
+## Items the player must carry for this, see Items.
 @export var needs: Array[StringName] = []
 
 var is_done: bool = false
@@ -27,13 +27,13 @@ func can_perform() -> bool:
 	return not is_done and (accident == null or accident.phase != Accident.Phase.DONE)
 
 
-## Mag deze speler er nu mee beginnen? Subklassen stellen hier eigen eisen aan,
-## bijvoorbeeld dat hij achter iemand staat.
+## May this player start on it now? Subclasses set their own requirements here,
+## for example that he stands behind someone.
 func can_be_done_by(actor: Node3D) -> bool:
 	return can_perform() and blocked_reason(actor).is_empty()
 
 
-## Wat er nog in de weg staat, al vertaald, voor achter de prompt. Leeg als hij kan beginnen.
+## What is still in the way, already translated, to go after the prompt. Empty if he can start.
 func blocked_reason(actor: Node3D) -> String:
 	var item := missing_item(actor)
 	return "" if item == &"" else Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(item)})
@@ -43,7 +43,7 @@ func is_missing_item(actor: Node3D) -> bool:
 	return missing_item(actor) != &""
 
 
-## Het eerste voorwerp dat nog ontbreekt, of leeg.
+## The first item still missing, or empty.
 func missing_item(actor: Node3D) -> StringName:
 	for item in needs:
 		if not Items.of(actor).has(item):
@@ -51,12 +51,12 @@ func missing_item(actor: Node3D) -> StringName:
 	return &""
 
 
-## Mag iedereen dit zien? Dan is het geen sabotage en let niemand erop.
+## May everyone see this? Then it is no sabotage and nobody pays attention.
 func is_innocent() -> bool:
 	return false
 
 
-## Voert de sabotage uit. Het wachten van work_time doet de speler zelf.
+## Performs the sabotage. The player does the waiting for work_time himself.
 func perform(actor: Node3D) -> bool:
 	if not can_perform():
 		return false
@@ -71,7 +71,7 @@ func perform(actor: Node3D) -> bool:
 	return true
 
 
-## Maakt de sabotage ongedaan, bijvoorbeeld door een regelneef.
+## Undoes the sabotage, for example by a stickler.
 func restore() -> void:
 	if not is_done:
 		return

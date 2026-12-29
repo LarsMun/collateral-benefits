@@ -1,16 +1,16 @@
 class_name Finisher
 extends Node3D
-## De afwerking van wie rechtstreeks gedood wordt met potlood of klembord: elke keer
-## een andere, binnen een seconde, en daarna go_limp.
+## The finisher for whoever is killed directly with pencil or clipboard: a different one
+## every time, within a second, and then go_limp.
 ##
-## Roep play aan vlak VOOR victim.receive_blow(blow): het lichaam wacht dan met
-## vallen tot de afwerking klaar is. De dood zelf gaat via die Blow.
+## Call play just BEFORE victim.receive_blow(blow): the body then waits to
+## fall until the finisher is done. Death itself goes through that Blow.
 
 const PENCIL: Array[StringName] = [&"eye", &"neck", &"wall", &"chest"]
 const BLADE: Array[StringName] = [&"eye", &"neck", &"chest", &"throat", &"behead"]
 const BLUNT: Array[StringName] = [&"uppercut", &"crush"]
 const CLIPBOARD: Array[StringName] = [&"behead", &"split", &"throat", &"uppercut"]
-## Zo dichtbij moet een muur zijn om hem eraan vast te prikken.
+## A wall has to be this close to pin him to it.
 const WALL_REACH := 1.1
 const WOOD := Color("c9962e")
 const BOARD := Color("5b4028")
@@ -18,14 +18,14 @@ const PAPER := Color("bdbbb0")
 
 static var _last: Dictionary[StringName, StringName] = {}
 static var _stump: Mesh
-## Voor tests en demo's: deze variant, als hij kan. Geldt één keer.
+## For tests and demos: this variant, if it can. Applies once.
 static var forced: StringName = &""
 
 var variant: StringName
 
 var _victim: Person
 var _look: CharacterLook
-## Vlak, van de aanvaller naar het slachtoffer.
+## Flat, from the attacker to the victim.
 var _way: Vector3
 var _size: float
 var _is_down: bool = false
@@ -33,8 +33,8 @@ var _stuck: Mesh
 var _is_blade: bool = false
 
 
-## `tool` is de oorzaak van de Blow. `stuck` is wat er blijft zitten; zonder dat laat
-## een mes alleen een wond na.
+## `tool` is the cause of the Blow. `stuck` is what stays stuck; without it
+## a knife only leaves a wound.
 static func play(victim: Person, attacker: Node3D, tool: StringName, stuck: Mesh = null) -> Finisher:
 	var finisher := Finisher.new()
 	finisher.name = "Finisher"
@@ -58,7 +58,7 @@ func _choose(tool: StringName) -> StringName:
 			else &"clipboard" if tool == &"clipboard" else &"blunt"
 	var options: Array[StringName] = {&"pencil": PENCIL, &"blade": BLADE, &"clipboard": CLIPBOARD, &"blunt": BLUNT}[kind].duplicate()
 	if _stuck != null:
-		options.assign([&"eye", &"neck", &"chest", &"wall"]) # het moet ergens in blijven zitten
+		options.assign([&"eye", &"neck", &"chest", &"wall"]) # it has to stay stuck in something
 	if _is_down or _wall_behind().is_empty():
 		options.erase(&"wall")
 	if not _look._has_head:
@@ -78,9 +78,9 @@ func _run() -> void:
 	queue_free()
 
 
-# --- Potlood ---
+# --- Pencil ---
 
-## In het oog. Blijft zitten.
+## In the eye. Stays stuck.
 func _do_eye() -> void:
 	var eyes := AccessoryBuilder._eyes(_look.appearance)
 	var side: float = [-1.0, 1.0].pick_random()
@@ -96,7 +96,7 @@ func _do_eye() -> void:
 	_let_fall(_way * randf_range(0.6, 2.2))
 
 
-## In de hals, met een fontein die langzaam ophoudt.
+## In the neck, with a fountain that slowly stops.
 func _do_neck() -> void:
 	var side: float = [-1.0, 1.0].pick_random()
 	var neck := _rest("Neck")
@@ -109,7 +109,7 @@ func _do_neck() -> void:
 	_let_fall((_side() * side + _way * 0.5) * randf_range(0.7, 1.6))
 
 
-## Door de borst in de muur. Daar hangt hij even, en glijdt dan omlaag.
+## Through the chest into the wall. He hangs there a moment, and then slides down.
 func _do_wall() -> void:
 	var wall := _wall_behind()
 	var normal: Vector3 = wall["normal"]
@@ -134,7 +134,7 @@ func _do_wall() -> void:
 		_look._ragdoll.pin(Ragdoll.CHEST, _bone("Chest"), randf_range(1.0, 2.4))
 
 
-## Recht in het hart, tussen de pennen. Eén rechte straal.
+## Straight into the heart, between the pens. One straight jet.
 func _do_chest() -> void:
 	_look.stick("Torso", _pencil(_rest("Chest") + Vector3(-0.05, -0.05, -0.1), Vector3(randf_range(-0.3, 0.3), 0.2, -1)))
 	_look.flinch(_way, 1.3)
@@ -144,9 +144,9 @@ func _do_chest() -> void:
 	_let_fall(_way * randf_range(0.8, 2.6))
 
 
-# --- Klembord ---
+# --- Clipboard ---
 
-## Het hoofd eraf. Het rolt weg, met bril en haar.
+## The head off. It rolls away, with glasses and hair.
 func _do_behead() -> void:
 	_look.flinch(_side(), 1.4)
 	await _wait(randf_range(0.02, 0.08))
@@ -155,12 +155,12 @@ func _do_behead() -> void:
 	_shake(0.2)
 	_look.behead(_way * randf_range(1.2, 3.2) + _side() * randf_range(-1.6, 1.6) + Vector3.UP * randf_range(1.6, 3.4))
 	_fountain("Neck", Vector3.UP, randi_range(7, 11))
-	# Even blijft hij staan. Hij had nog een vergadering.
+	# He stays standing for a moment. He still had a meeting.
 	await _wait(randf_range(0.2, 0.7))
 	_let_fall((_way * randf_range(-0.4, 1.4) + _side() * randf_range(-0.8, 0.8)))
 
 
-## Het klembord blijft bovenin steken.
+## The clipboard stays stuck at the top.
 func _do_split() -> void:
 	var board := _box(Vector3(0.012, 0.24, 0.33), BOARD)
 	board.add_child(_box(Vector3(0.016, 0.2, 0.28), PAPER))
@@ -180,7 +180,7 @@ func _do_split() -> void:
 	_let_fall(_way * randf_range(-0.8, 1.2))
 
 
-## De rand van het klembord langs de keel: een waaier.
+## The edge of the clipboard along the throat: a fan.
 func _do_throat() -> void:
 	var side: float = [-1.0, 1.0].pick_random()
 	_look.flinch(_side() * side, 1.2)
@@ -195,7 +195,7 @@ func _do_throat() -> void:
 	_let_fall((front + _side() * randf_range(-0.6, 0.6)) * randf_range(0.6, 1.6))
 
 
-## Van onderen tegen de kin: hij gaat van de vloer.
+## From below against the chin: he leaves the floor.
 func _do_uppercut() -> void:
 	_look.flinch(_way, 2.2)
 	_sound(&"clang")
@@ -206,7 +206,7 @@ func _do_uppercut() -> void:
 	_let_fall(_way * randf_range(1.6, 3.0) + Vector3.UP * randf_range(2.2, 3.6))
 
 
-## Iets hards tegen de slaap. Eén tel lijkt het mee te vallen.
+## Something hard against the temple. For one second it seems not so bad.
 func _do_crush() -> void:
 	var side: float = [-1.0, 1.0].pick_random()
 	_look.flinch(_side() * side + _way * 0.4, 2.0)
@@ -217,7 +217,7 @@ func _do_crush() -> void:
 	_let_fall((_side() * side + _way * randf_range(0.0, 0.9)) * randf_range(1.0, 2.6))
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _let_fall(push: Vector3) -> void:
 	if not is_instance_valid(_look) or not _look._is_held:
@@ -226,13 +226,13 @@ func _let_fall(push: Vector3) -> void:
 	_look.release_limp(push, _bone("Neck"))
 
 
-## Waar hij blijft liggen, komt nog een plas bij.
+## Where he ends up lying, a pool is added.
 static func _leave_pool(_place: Vector3, _angle: float, look: CharacterLook) -> void:
 	var chest := look.bone_position("Neck")
 	Gore.pool(Gore.ground_of(look), Vector3(chest.x, look.global_position.y, chest.z), randf_range(0.28, 0.5), 5, Gore.BLOOD, true)
 
 
-## Stootjes bloed uit een bot. `out` staat in de assen van de rusthouding.
+## Spurts of blood from a bone. `out` is in the axes of the rest pose.
 func _fountain(bone: String, out: Vector3, beats: int) -> void:
 	var fountain := BloodFountain.new()
 	fountain.look = _look
@@ -243,7 +243,7 @@ func _fountain(bone: String, out: Vector3, beats: int) -> void:
 	_look.add_child(fountain)
 
 
-## De muur waar hij naartoe geduwd wordt, of een lege Dictionary.
+## The wall he is pushed towards, or an empty Dictionary.
 func _wall_behind() -> Dictionary:
 	var from := _victim.global_position + Vector3.UP * 1.25
 	var ray := PhysicsRayQueryParameters3D.create(from, from + _way * WALL_REACH, 1)
@@ -261,7 +261,7 @@ func _bone(bone_name: String) -> Vector3:
 	return _look.bone_position(bone_name)
 
 
-## Plek van een bot in rusthouding, zoals AccessoryBuilder rekent.
+## Position of a bone in the rest pose, as AccessoryBuilder computes it.
 func _rest(bone_name: String) -> Vector3:
 	var skeleton := CharacterParts.skeleton_of(_look.appearance.model)
 	return CharacterParts.placement(_look.appearance.model) * skeleton.get_bone_global_rest(skeleton.find_bone(bone_name)).origin
@@ -283,7 +283,7 @@ func _shake(amount: float) -> void:
 	get_tree().call_group("camera_rig", "shake", amount)
 
 
-## Een potlood dat er voor een derde in zit; `out` wijst van het lichaam af.
+## A pencil that is a third of the way in; `out` points away from the body.
 func _pencil(at: Vector3, out: Vector3) -> Node3D:
 	var result := Node3D.new()
 	result.position = at
@@ -292,7 +292,7 @@ func _pencil(at: Vector3, out: Vector3) -> Node3D:
 		var blade := MeshInstance3D.new()
 		blade.mesh = _stuck
 		var box := _stuck.get_aabb()
-		blade.rotation.x = -PI / 2.0 # de punt wijst naar binnen
+		blade.rotation.x = -PI / 2.0 # the tip points inwards
 		blade.position = Vector3(0, box.size.z * 0.5 - 0.09 - box.get_center().z, box.get_center().y)
 		result.add_child(blade)
 		return result
@@ -318,7 +318,7 @@ func _box(size: Vector3, color: Color) -> MeshInstance3D:
 	return node
 
 
-## Het vlak waar een hoofd gezeten heeft.
+## The surface where a head used to be.
 static func stump_mesh() -> Mesh:
 	if _stump == null:
 		var mesh := CylinderMesh.new()

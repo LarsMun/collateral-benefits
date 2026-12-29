@@ -1,10 +1,10 @@
 class_name PlanSheet
 extends VBoxContainer
-## Het vel "Plan van aanpak": de stappen van het AccidentPlan. Wat de speler nog
-## niet heeft uitgevoerd, is zwartgelakt.
+## The "Plan of action" sheet: the steps of the AccidentPlan. Whatever the player has
+## not yet carried out is blacked out.
 
 
-## `number` en `total` als er meer plannen zijn; bladeren doet het klembord.
+## `number` and `total` if there are more plans; the clipboard does the paging.
 func show_plan(plan: AccidentPlan, number: int = 1, total: int = 1) -> void:
 	for child in get_children():
 		remove_child(child)

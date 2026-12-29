@@ -1,14 +1,14 @@
 class_name FaultReport
 extends Sabotage
-## Een storing melden: onschuldig, zonder gereedschap, en het roept de
-## klusjesman hierheen. Het potlood ziet er een Sabotage in, maar er gaat geen
-## sabotage_performed uit en het duurt geen tel, dus getuigen reageren niet.
+## Reporting a fault: innocent, without tools, and it calls the
+## handyman over here. The pencil sees a Sabotage in it, but no
+## sabotage_performed goes out and it takes no time at all, so witnesses do not react.
 
 const COOLDOWN := 30.0
 const GROUP := &"reported_faults"
 
-## Waar je iets kunt melden. "room" is de naam van de node, paden
-## gaan vanaf daar.
+## Where you can report something. "room" is the name of the node, paths
+## go from there.
 const PLACES: Array[Dictionary] = [
 	{"room": "Canteen", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
 	{"room": "OpenOffice", "node": ^"OpenOffice/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
@@ -17,7 +17,7 @@ const PLACES: Array[Dictionary] = [
 	{"room": "SmokingBalcony", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},
 ]
 
-## Code van de plek, zie PLACES.
+## Code of the place, see PLACES.
 var where: String = ""
 
 var _cooldown: float = 0.0
@@ -27,7 +27,7 @@ func is_innocent() -> bool:
 	return true
 
 
-## Hangt aan elke plek in dit level een melding, als die er nog niet hangt.
+## Hangs a report on every place in this level, if there is none yet.
 static func place_all(tree: SceneTree) -> void:
 	for room: OfficeRoom in tree.get_nodes_in_group("rooms"):
 		for place in PLACES:
@@ -39,7 +39,7 @@ static func place_all(tree: SceneTree) -> void:
 			report.label = "ACTION_REPORT_FAULT"
 			report.work_time = 0.0
 			report.where = place["where"]
-			report.position.z = 0.35 # de voorkant
+			report.position.z = 0.35 # the front
 			node.add_child(report)
 
 
@@ -56,7 +56,7 @@ func can_perform() -> bool:
 	return _cooldown <= 0.0 and not is_in_group(GROUP)
 
 
-## Bewust zonder super(): die meldt het aan de getuigen.
+## Deliberately without super(): that reports it to the witnesses.
 func perform(_actor: Node3D) -> bool:
 	if not can_perform():
 		return false
@@ -71,6 +71,6 @@ func start_cooldown() -> void:
 	_cooldown = COOLDOWN
 
 
-## De klusjesman heeft ernaar gekeken.
+## The handyman has looked at it.
 func close() -> void:
 	remove_from_group(GROUP)

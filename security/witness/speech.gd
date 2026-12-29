@@ -1,6 +1,6 @@
 class_name Speech
 extends Label3D
-## Korte tekst boven iemands hoofd. Verdwijnt vanzelf; een nieuwe vervangt de oude.
+## Short text above someone's head. Disappears by itself; a new one replaces the old.
 
 const HEIGHT := 2.7
 

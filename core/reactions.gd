@@ -1,6 +1,6 @@
 extends Node
-## Laat eigenschappen op elkaar reageren (autoload "Reactions"). Rekent alleen
-## opnieuw als er iets verandert. Nieuwe reactie? Voeg hem toe in _update().
+## Lets properties react to each other (autoload "Reactions"). Only recalculates
+## when something changes. New reaction? Add it in _update().
 
 var _dirty: bool = false
 
@@ -19,7 +19,7 @@ func _update() -> void:
 	_spread_power()
 
 
-## Stroom loopt vanaf elke bron door alles wat geleidt en elkaar raakt.
+## Power flows from every source through everything that conducts and touches.
 func _spread_power() -> void:
 	var reached: Dictionary[Reactive, bool] = {}
 	var queue: Array[Reactive] = []

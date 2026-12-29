@@ -1,7 +1,7 @@
 class_name DossierPage
 extends Control
-## Het dossier als velletje papier. Schaalt mee met zijn eigen grootte, zodat het
-## op elk formaat hetzelfde oogt. De maten hieronder horen bij 420 x 560.
+## The dossier as a sheet of paper. Scales with its own size, so that it
+## looks the same at any size. The sizes below belong to 420 x 560.
 
 const BASE_SIZE := Vector2(420, 560)
 const PAPER := Color("e9e4d4")
@@ -11,7 +11,7 @@ const FORM_INK := Color("5b5f66")
 const COFFEE := Color("7a5a35")
 const TYPED_SIZE := 14
 
-## Lettergrootte per stijl (theme_type_variation in de scène).
+## Font size per style (theme_type_variation in the scene).
 const FONT_SIZES: Dictionary[StringName, int] = {
 	&"Heading": 21,
 	&"FormLabel": 10,
@@ -22,7 +22,7 @@ const FONT_SIZES: Dictionary[StringName, int] = {
 	&"StampBig": 19,
 	&"StampSmall": 9,
 }
-## Ruimte tussen onderdelen per stijl.
+## Space between parts per style.
 const SEPARATIONS: Dictionary[StringName, int] = {
 	&"PageColumn": 8,
 	&"TightColumn": 1,
@@ -32,7 +32,7 @@ const SEPARATIONS: Dictionary[StringName, int] = {
 }
 
 var _unit: float = 0.0
-## Kleiner dan 1 als de tekst anders niet op het papier past.
+## Smaller than 1 if the text would otherwise not fit on the paper.
 var _shrink: float = 1.0
 var _fit_run: int = 0
 var _typed_font: Font
@@ -53,7 +53,7 @@ var _form_font: Font
 
 
 func _ready() -> void:
-	# Op Mac en Windows staan Courier New en Arial; Liberation is even breed.
+	# Mac and Windows have Courier New and Arial; Liberation is just as wide.
 	_typed_font = _system_font(["Courier New", "Liberation Mono", "DejaVu Sans Mono", "monospace"])
 	_form_font = _system_font(["Arial", "Liberation Sans", "DejaVu Sans", "sans-serif"])
 	_stamp.resized.connect(_center_stamp)
@@ -82,7 +82,7 @@ func show_dossier(dossier: Dossier) -> void:
 	_fit_text()
 
 
-## Het doelwit is dood: de stempel zegt dat het klaar is.
+## The target is dead: the stamp says it is done.
 func set_closed(closed: bool) -> void:
 	if closed:
 		_stamp_text.text = Texts.one("END_STAMP_CLOSED")
@@ -108,21 +108,21 @@ func _clue_row(index: int, text: String) -> HBoxContainer:
 	return row
 
 
-## Zet blokken om in zwarte balken. De letters eronder staan er echt niet.
+## Turns blocks into black bars. The letters underneath really are not there.
 func _with_bars(text: String) -> String:
 	var ink := INK.to_html(false)
 	var blocks := RegEx.create_from_string("%s+" % Dossier.REDACTED)
 	return blocks.sub(text.replace("[", "[lb]"), "[bgcolor=#%s][color=#%s]$0[/color][/bgcolor]" % [ink, ink], true)
 
 
-## Zet alles op maat en maakt de letters kleiner tot het past.
+## Sizes everything and makes the letters smaller until it fits.
 func _fit_text() -> void:
 	_fit_run += 1
 	var run := _fit_run
 	_shrink = 1.0
 	_rescale()
 	for attempt in 6:
-		# Labels weten hun hoogte pas als de breedte verwerkt is.
+		# Labels only know their height once the width has been processed.
 		await get_tree().process_frame
 		await get_tree().process_frame
 		if run != _fit_run or not is_visible_in_tree():
@@ -149,7 +149,7 @@ func _build_theme() -> Theme:
 		var is_form := style in [&"FormLabel", &"SectionLabel", &"Heading", &"Small", &"StampBig", &"StampSmall"]
 		var color := INK if style in [&"Typed", &"Check", &"Heading"] else FORM_INK
 		if style in [&"StampBig", &"StampSmall"]:
-			color = Color.WHITE # kleur komt van de stempel zelf
+			color = Color.WHITE # colour comes from the stamp itself
 		var font := _form_font if is_form else _typed_font
 		var font_size := maxi(roundi(FONT_SIZES[style] * _unit), 1)
 		result.set_type_variation(style, &"Label")
@@ -160,7 +160,7 @@ func _build_theme() -> Theme:
 	result.set_font(&"normal_font", &"RichTextLabel", _typed_font)
 	result.set_font_size(&"normal_font_size", &"RichTextLabel", roundi(TYPED_SIZE * _unit))
 	result.set_color(&"default_color", &"RichTextLabel", INK)
-	# Anders steekt een zwarte balk over de letter ernaast.
+	# Otherwise a black bar sticks out over the next letter.
 	result.set_constant(&"text_highlight_h_padding", &"RichTextLabel", 0)
 	result.set_constant(&"text_highlight_v_padding", &"RichTextLabel", 0)
 
@@ -217,7 +217,7 @@ func _center_stamp() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
-	# Kring van een koffiekop, half van het papier af.
+	# Ring from a coffee cup, half off the paper.
 	var center := Vector2(size.x - 34.0 * _unit, 22.0 * _unit)
 	draw_arc(center, 43.0 * _unit, 0.0, TAU, 96, Color(COFFEE, 0.13), 4.5 * _unit, true)
 	draw_arc(center, 41.0 * _unit, 1.2, 4.4, 64, Color(COFFEE, 0.16), 1.6 * _unit, true)

@@ -1,10 +1,10 @@
 class_name GestureClips
 extends RefCounted
-## Tussengebaren en wankelen, in de notatie van OfficeClips. Van een gebaar
-## gebruikt BodyLanguage alleen romp, hoofd en armen.
+## Gestures in between and staggering, in the notation of OfficeClips. Of a gesture
+## BodyLanguage uses only torso, head and arms.
 
 const IDS: Array[StringName] = [&"gesture_scratch", &"gesture_watch", &"gesture_stretch", &"gesture_neck"]
-## Wankelen naar vier kanten, gezien vanuit het personage.
+## Staggering in four directions, seen from the character.
 const STAGGERS: Dictionary[StringName, Vector3] = {
 	&"stagger_back": Vector3.BACK,
 	&"stagger_front": Vector3.FORWARD,
@@ -25,7 +25,7 @@ static func clips() -> Dictionary:
 	return result
 
 
-## Welke kant hij op wankelt bij deze richting (in zijn eigen assen).
+## Which way he staggers for this direction (in his own axes).
 static func stagger_for(local: Vector3) -> StringName:
 	var best: StringName = &"stagger_back"
 	for id in STAGGERS:
@@ -67,7 +67,7 @@ static func _rubbing_neck() -> Array:
 		[1.4, {"head": Vector3(-8, -14, -6), "hand_l": Vector3(-0.12, 1.53, 0.08)}], [2.4, up]]
 
 
-## Twee stappen op de plaats, romp de kant van de klap op, armen wijd.
+## Two steps on the spot, torso towards the blow, arms wide.
 static func _staggering(way: Vector3) -> Array:
 	var start := OfficeClips.STANDING
 	var tilt := Vector3(way.z, 0, -way.x)

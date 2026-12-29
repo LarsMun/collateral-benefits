@@ -1,12 +1,12 @@
 shader_type spatial;
 render_mode depth_draw_never, cull_disabled;
-// Plas met een grillige rand en eventueel schuim. Maten in meters.
+// Puddle with an irregular edge and optional foam. Sizes in metres.
 
 uniform vec4 tint : source_color = vec4(0.45, 0.6, 0.7, 0.55);
 uniform float foam = 0.0;
 uniform float dryness = 0.0;
 uniform float live = 0.0;
-// Midden (x, z) en straal van wat er nu ligt.
+// Centre (x, z) and radius of what is there now.
 uniform vec3 spot = vec3(0.0, 0.0, 1.0);
 uniform float seed = 0.0;
 
@@ -29,7 +29,7 @@ float layers(vec2 p) {
 	return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15;
 }
 
-// Rand van bellen: x is de afstand tot het midden, y een getal per bel.
+// Edge of bubbles: x is the distance to the centre, y a number per bubble.
 vec2 bubbles(vec2 p) {
 	vec2 cell = floor(p);
 	vec2 best = vec2(9.0, 0.0);
@@ -59,7 +59,7 @@ void fragment() {
 	float patches = layers(place * 2.6 + seed);
 	wet *= smoothstep(dryness * 0.8 - 0.12, dryness * 0.8, patches + 0.02);
 
-	// Schuim ligt in slierten en hoopt zich op aan de rand.
+	// Foam lies in streaks and piles up at the edge.
 	vec2 drift = place * 1.5 - seed + vec2(TIME * 0.02, TIME * 0.013);
 	float amount = layers(drift + 0.8 * vec2(noise(place * 2.0), noise(place.yx * 2.0 + 5.0)));
 	amount += 0.22 * smoothstep(0.3, 0.05, inside);
@@ -68,7 +68,7 @@ void fragment() {
 	vec2 fine = bubbles(place * 16.0 + seed);
 	vec2 large = bubbles(place * 6.5 - seed);
 	float cells = 0.6 + 0.4 * smoothstep(1.0, 0.35, fine.x);
-	// Losse bellen op het open water: een dun randje met een glimplek.
+	// Loose bubbles on the open water: a thin rim with a highlight.
 	float loose = foam > 0.0 && large.y > 0.45 ? 1.0 : 0.0;
 	float ring = loose * smoothstep(0.72, 0.86, large.x) * smoothstep(1.0, 0.9, large.x) * (1.0 - froth);
 
@@ -81,7 +81,7 @@ void fragment() {
 	SPECULAR = 0.6;
 	vec2 ripple = vec2(noise(place * 7.0 + TIME * 0.25), noise(place * 7.0 - TIME * 0.2 + 9.0)) - 0.5;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(ripple.x, 0.0, ripple.y, 0.0)).xyz * 0.22);
-	// Schuim is ook in een donkere ruimte te zien.
+	// Foam is visible in a dark room too.
 	EMISSION = suds * max(froth, ring) * 0.12;
 	float jolt = 0.7 + 0.3 * noise(vec2(TIME * 30.0, seed));
 	EMISSION += live * jolt * vec3(0.4, 0.75, 1.0) * wet;

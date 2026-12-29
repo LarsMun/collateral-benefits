@@ -1,7 +1,7 @@
 class_name Texts
 extends Object
-## Alle tekst die de speler ziet, uit text/*.csv. Eén code per tekst; varianten
-## heten CODE_1, CODE_2, enzovoort. Een variant erbij is dus één regel erbij.
+## All text the player sees, from text/*.csv. One code per text; variants
+## are called CODE_1, CODE_2 and so on. An extra variant is therefore one extra line.
 
 
 static func has(key: StringName) -> bool:
@@ -12,7 +12,7 @@ static func one(key: StringName, values: Dictionary = {}) -> String:
 	return String(TranslationServer.translate(key)).format(values)
 
 
-## Hoeveel varianten er zijn van een code.
+## How many variants of a code there are.
 static func count(key: String) -> int:
 	var found := 0
 	while has(StringName("%s_%d" % [key, found + 1])):
@@ -27,7 +27,7 @@ static func all(key: String, values: Dictionary = {}) -> Array[String]:
 	return texts
 
 
-## Een willekeurige variant. Met `rng` steeds dezelfde bij dezelfde seed.
+## A random variant. With `rng`, always the same one for the same seed.
 static func pick(key: String, values: Dictionary = {}, rng: RandomNumberGenerator = null) -> String:
 	var total := count(key)
 	if total == 0:

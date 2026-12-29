@@ -1,8 +1,8 @@
 class_name AccessoryBuilder
 extends RefCounted
-## Bouwt accessoires uit eenvoudige vormen. Alles staat in de rusthouding
-## (T-pose, zie PoseRig) op zijn plek; CharacterLook hangt het aan het bot.
-## Maten komen uit de meshes zelf, zodat het op elk model past.
+## Builds accessories from simple shapes. Everything is in place in the rest pose
+## (T-pose, see PoseRig); CharacterLook attaches it to the bone.
+## Sizes come from the meshes themselves, so that it fits on every model.
 
 const STEEL := Color("4c4f52")
 const DARK := Color("1d1e20")
@@ -16,7 +16,7 @@ static var _cache: Dictionary = {}
 var _tools: Dictionary = {}
 
 
-## Onderdelen voor dit uiterlijk: [{"bone", "mesh", "id"}].
+## Parts for this appearance: [{"bone", "mesh", "id"}].
 static func for_look(look: Appearance) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var head := look.head
@@ -109,7 +109,7 @@ func _build_work_cap(look: Appearance) -> void:
 	_cap(look, Color("2b4a6b"), Color("2b4a6b"), PAPER)
 
 
-## Leren riem rond het middel met een tas aan elke kant, een hamer en een rolmaat.
+## Leather belt around the waist with a pouch on each side, a hammer and a tape measure.
 func _build_tool_belt(look: Appearance) -> void:
 	var y := 0.985 * _size(look)
 	var waist: PackedVector3Array = []
@@ -139,7 +139,7 @@ func _build_tool_belt(look: Appearance) -> void:
 
 
 func _build_screwdriver(look: Appearance) -> void:
-	# In rust kijkt de duim naar -Z: daar komt de schacht uit de vuist.
+	# At rest the thumb faces -Z: that is where the shaft comes out of the fist.
 	var grip := _palm(look, "R") + Vector3(0, -0.035, 0)
 	_rod(grip + Vector3.BACK * 0.05, grip + Vector3.FORWARD * 0.06, 0.02, Color("c9a227"))
 	_rod(grip + Vector3.FORWARD * 0.06, grip + Vector3.FORWARD * 0.2, 0.007, STEEL)
@@ -151,7 +151,7 @@ func _cap(look: Appearance, color: Color, trim: Color, emblem: Color) -> void:
 	var width := maxf(skull.size.x, 0.17) * 0.5 + 0.002
 	var depth := (skull.end.z - eyes.position.z) * 0.5 + 0.006
 	var center := Vector3(0, eyes.end.y + 0.045, eyes.position.z + depth - 0.012)
-	# Band, bol en klep.
+	# Band, crown and peak.
 	var band := CylinderMesh.new()
 	band.top_radius = 1.0
 	band.bottom_radius = 1.0
@@ -182,11 +182,11 @@ func _build_badge(look: Appearance) -> void:
 	var s := _size(look)
 	var star := _on_body(look, -0.075, 1.27 * s, 0.006)
 	_box(Vector3(0.042, 0.05, 0.012), star, GOLD)
-	# Portofoon op de borst, met antenne.
+	# Walkie-talkie on the chest, with antenna.
 	var radio := _on_body(look, 0.085, 1.26 * s, 0.014)
 	_box(Vector3(0.046, 0.085, 0.03), radio, DARK)
 	_rod(radio + Vector3(0.014, 0.04, 0), radio + Vector3(0.014, 0.11, 0), 0.005, DARK)
-	# Wie geen stropdas in het model heeft, krijgt er hier een.
+	# Whoever has no tie in the model gets one here.
 	if not CharacterParts.entry(look.model, "tops", look.top).get("tie", false):
 		var points: PackedVector3Array = []
 		for i in 8:
@@ -195,7 +195,7 @@ func _build_badge(look: Appearance) -> void:
 
 
 func _build_mug(look: Appearance) -> void:
-	# In rust kijkt de duim naar -Z: dat is de bovenkant van de mok.
+	# At rest the thumb faces -Z: that is the top of the mug.
 	var center := _palm(look, "R") + Vector3(0, -0.042, -0.005)
 	var up := Vector3.FORWARD
 	_rod(center - up * 0.05, center + up * 0.05, 0.042, PAPER)
@@ -206,8 +206,8 @@ func _build_mug(look: Appearance) -> void:
 
 
 func _build_clipboard(look: Appearance) -> void:
-	# Ligt op de vingers en stopt bij de pols: verder terug steekt hij door de
-	# onderarm zodra die schuin staat.
+	# Lies on the fingers and stops at the wrist: further back it pokes through the
+	# forearm as soon as that is at an angle.
 	var center := _palm(look, "L") + Vector3(-0.07, -0.038, 0.0)
 	_box(Vector3(0.33, 0.010, 0.235), center, Color("5b4028"))
 	_box(Vector3(0.29, 0.006, 0.205), center + Vector3(0.008, -0.007, 0), PAPER)
@@ -223,7 +223,7 @@ func _build_pencil(look: Appearance) -> void:
 	_rod(grip + along * 0.065, grip + along * 0.085, 0.004, DARK)
 
 
-## Midden van de handpalm in rusthouding.
+## Centre of the palm in the rest pose.
 static func _palm(look: Appearance, side: String) -> Vector3:
 	var skeleton := CharacterParts.skeleton_of(look.model)
 	var place := CharacterParts.placement(look.model)
@@ -232,7 +232,7 @@ static func _palm(look: Appearance, side: String) -> Vector3:
 	return wrist.lerp(knuckle, 0.8)
 
 
-## Schaal ten opzichte van de maten waarop de romp is ingemeten.
+## Scale relative to the sizes the torso was measured at.
 static func _size(look: Appearance) -> float:
 	return CharacterParts.MODELS[look.model]["height"] / 1.78
 
@@ -262,7 +262,7 @@ static func _enclose(points: PackedVector3Array) -> AABB:
 	return result
 
 
-## Punt op de voorkant van de romp, `gap` meter ervoor.
+## Point on the front of the torso, `gap` metres in front of it.
 static func _on_body(look: Appearance, x: float, y: float, gap: float) -> Vector3:
 	var hit := _body(look).intersect_ray(Vector3(x, y, -1.0), Vector3.BACK)
 	if hit.is_empty():
@@ -296,7 +296,7 @@ func _rod(from: Vector3, to: Vector3, radius: float, color: Color) -> void:
 	_add(mesh, Transform3D(turn, (from + to) / 2.0), color)
 
 
-## Plat lint langs punten, met de voorkant naar -Z.
+## Flat ribbon along points, with the front towards -Z.
 func _strip(points: PackedVector3Array, width: float, color: Color) -> void:
 	for i in points.size() - 1:
 		var along := points[i + 1] - points[i]

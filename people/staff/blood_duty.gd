@@ -1,13 +1,13 @@
 class_name BloodDuty
 extends Node
-## De schoonmaker ruimt bloed op dat gevonden is, door hemzelf of een ander.
-## Mopperend, maar hij meldt niets: dat is een andere afdeling.
+## The cleaner cleans up blood that has been found, by himself or someone else.
+## Grumbling, but he reports nothing: that is another department.
 
-## Boven zijn dagritme en een samenloop, onder een ongeval.
+## Above his daily routine and a crowd, below an accident.
 const PRIORITY := 8
 const CHECK_INTERVAL := 1.0
 const REACH := 1.0
-## Alles binnen deze straal gaat in één keer mee.
+## Everything within this radius goes at once.
 const MOP_RADIUS := 1.1
 const PATIENCE := 40.0
 
@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 			_look_for_work()
 		return
 	if person.controller != self:
-		stain = null # straks weer
+		stain = null # again later
 		return
 	if not is_instance_valid(stain) or stain.is_queued_for_deletion():
 		_let_go()

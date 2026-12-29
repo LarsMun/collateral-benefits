@@ -1,5 +1,5 @@
 extends Control
-## Tekent het klembord zelf: plank, vellen en metalen klem.
+## Draws the clipboard itself: board, sheets and metal clip.
 
 const PAPER_RECT := Rect2(20, 62, 420, 546)
 
@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	_draw_plank()
-	# Een paar vellen eronder, niet helemaal recht.
+	# A few sheets underneath, not quite straight.
 	_draw_sheet(-0.012, Vector2(-1, 4), Stationery.PAPER_SHADE.darkened(0.12))
 	_draw_sheet(0.008, Vector2(2, 2), Stationery.PAPER_SHADE)
 	_draw_sheet(0.0, Vector2.ZERO, Stationery.PAPER)

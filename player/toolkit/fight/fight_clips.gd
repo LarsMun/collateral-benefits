@@ -1,14 +1,14 @@
 class_name FightClips
 extends RefCounted
-## Bewegingen van het vechten, in de notatie van OfficeClips. Ze gaan net als
-## PeopleClips over de gewone animatie van CharacterLook heen.
+## Fighting movements, in the notation of OfficeClips. Like
+## PeopleClips they go over the ordinary animation of CharacterLook.
 
 const LIBRARY := &"fight"
-## Elke uithaal raakt in de clip op deze tijd; het tempo wisselt per keer.
+## Every swing hits at this time in the clip; the tempo varies each time.
 const STAB_HIT := 0.25
 const SWAT_HIT := 0.4
 const STABS: Array[StringName] = [&"jab", &"swipe", &"under", &"over"]
-## Slaan met iets stomps in de rechterhand.
+## Hitting with something blunt in the right hand.
 const BLUNT: Array[StringName] = [&"over", &"swipe"]
 const SWATS: Array[StringName] = [&"swat", &"slam"]
 const AIM := &"aim"
@@ -52,7 +52,7 @@ static func library(model: StringName) -> AnimationLibrary:
 	return _libraries[model]
 
 
-## Eenmalige bewegingen beginnen altijd opnieuw; een herhaling loopt door.
+## One-off movements always start over; a loop keeps running.
 static func play(look: CharacterLook, clip: StringName, blend: float = 0.06, speed: float = 1.0) -> void:
 	var player: AnimationPlayer = look._player
 	player.speed_scale = speed
@@ -68,13 +68,13 @@ static func play(look: CharacterLook, clip: StringName, blend: float = 0.06, spe
 		item.visible = true
 
 
-## Terug naar gewoon staan of lopen, tenzij iets anders het al overnam.
+## Back to plain standing or walking, unless something else already took over.
 static func finish(look: CharacterLook) -> void:
 	if look._player.assigned_animation.begins_with(LIBRARY + "/"):
 		look._start(look.action, 1.0, 0.18)
 
 
-## Uitgangshouding: iets door de knieën, klembord half omhoog, potlood als dolk.
+## Starting stance: knees slightly bent, clipboard half raised, pencil as a dagger.
 static func _ready_pose() -> Dictionary:
 	return {
 		"hop": Vector3(0, -0.05, 0), "spine": Vector3(-8, 0, 0), "head": Vector3(4, 0, 0),
@@ -87,7 +87,7 @@ static func _ready_pose() -> Dictionary:
 	}
 
 
-## Diepe uitvalspas met het rechterbeen.
+## Deep lunge with the right leg.
 static func _lunging(depth: float = 1.0) -> Dictionary:
 	return {
 		"hop": Vector3(0, -0.13 * depth, -0.12 * depth),
@@ -143,7 +143,7 @@ static func _over() -> Array:
 	]
 
 
-## Backhand met het klembord.
+## Backhand with the clipboard.
 static func _swat() -> Array:
 	return [
 		[0.0, _ready_pose()],
@@ -155,7 +155,7 @@ static func _swat() -> Array:
 	]
 
 
-## Met twee handen boven het hoofd, en dan plat naar beneden.
+## With two hands above the head, and then flat down.
 static func _slam() -> Array:
 	return [
 		[0.0, _ready_pose()],
@@ -187,7 +187,7 @@ static func _throwing() -> Array:
 	]
 
 
-## Het klembord rechtop voor het gezicht, met de bovenrand net onder de ogen.
+## The clipboard upright in front of the face, with the top edge just below the eyes.
 static func _guarding() -> Dictionary:
 	return {
 		"spine": Vector3(-14, 0, 0), "head": Vector3(8, 0, 0), "hop": Vector3(0, -0.06, 0),
@@ -205,7 +205,7 @@ static func _flinch(side: float) -> Array:
 	]
 
 
-## Achteruit struikelen, armen alle kanten op.
+## Stumbling backwards, arms flailing.
 static func _stumble() -> Array:
 	return [
 		[0.0, _ready_pose()],
@@ -217,7 +217,7 @@ static func _stumble() -> Array:
 	]
 
 
-## Zo klein mogelijk. Het rollen zelf doet Fight door het hele lichaam te draaien.
+## As small as possible. Fight does the rolling itself by turning the whole body.
 static func _tuck() -> Array:
 	var ball := {
 		"hips": Vector3(0, 0.42, 0.1), "lean": Vector3(-30, 0, 0), "spine": Vector3(-60, 0, 0), "head": Vector3(-35, 0, 0),
@@ -229,7 +229,7 @@ static func _tuck() -> Array:
 	return [[0.0, ball], [0.4, ball]]
 
 
-## Zijsprong: benen onder hem vandaan, klembord tegen zich aan.
+## Side jump: legs out from under him, clipboard held close.
 static func _hop() -> Array:
 	return [
 		[0.0, _ready_pose()],

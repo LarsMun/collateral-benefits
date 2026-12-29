@@ -1,6 +1,6 @@
 class_name Sfx
 extends RefCounted
-## Speelt geluiden af. Vervangen? Zet een ander bestand met dezelfde naam in audio/.
+## Plays sounds. Replace one? Put another file with the same name in audio/.
 
 const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 	&"alarm": preload("res://audio/alarm.wav"),
@@ -27,14 +27,14 @@ const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 }
 
 
-## Geluid op een plek in het level. Elke keer een beetje andere toonhoogte,
-## zodat herhaling niet opvalt.
+## Sound at a place in the level. Slightly different pitch every time,
+## so that repetition is not noticeable.
 static func play(from: Node, sound: StringName, at: Vector3,
 		volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	play_stream(from, SOUNDS[sound], at, volume_db, pitch)
 
 
-## Hetzelfde voor een geluid dat niet in SOUNDS staat.
+## The same for a sound that is not in SOUNDS.
 static func play_stream(from: Node, stream: AudioStream, at: Vector3,
 		volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var speaker := AudioStreamPlayer3D.new()
@@ -49,14 +49,14 @@ static func play_stream(from: Node, stream: AudioStream, at: Vector3,
 	from.get_tree().current_scene.add_child(speaker)
 
 
-## Geluid zonder plek, voor het scherm zelf.
+## Sound without a place, for the screen itself.
 static func play_ui(from: Node, sound: StringName, volume_db: float = 0.0) -> void:
 	var speaker := _flat_speaker(sound, volume_db)
 	speaker.finished.connect(speaker.queue_free)
 	from.add_child(speaker)
 
 
-## Geluid dat blijft doorlopen tot je de teruggegeven speler stopt.
+## Sound that keeps playing until you stop the returned player.
 static func loop(from: Node, sound: StringName, volume_db: float = 0.0) -> AudioStreamPlayer:
 	var stream := SOUNDS[sound]
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD

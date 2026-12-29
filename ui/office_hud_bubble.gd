@@ -1,5 +1,5 @@
 extends Control
-## Tekstballon die boven iemands hoofd blijft hangen.
+## Speech bubble that stays above someone's head.
 
 const MAX_WIDTH := 230.0
 const PADDING := Vector2(11, 7)

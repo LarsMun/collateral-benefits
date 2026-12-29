@@ -1,7 +1,7 @@
 class_name StaffSpawner
 extends Node3D
-## Verdeelt bij het begin van een ronde het personeel over de verdieping en
-## stuurt dan Events.staff_ready. Dezelfde seed geeft hetzelfde personeel.
+## At the start of a round distributes the staff over the floor and
+## then sends Events.staff_ready. The same seed gives the same staff.
 
 const PERSON := preload("res://people/person.tscn")
 const SPECIAL: Array[StaffProfile.Personality] = [
@@ -10,38 +10,38 @@ const SPECIAL: Array[StaffProfile.Personality] = [
 	StaffProfile.Personality.TALKER,
 	StaffProfile.Personality.PANICKER,
 ]
-## Zoveel persoonlijkheden komen dubbel voor. De rest is gewoon.
+## This many personalities occur twice. The rest are ordinary.
 const DOUBLES := 2
-## Uitstapjes die onder het personeel worden verdeeld. Wat er vaker staat, komt
-## vaker voor.
+## Outings that are distributed among the staff. Whatever is listed more often occurs
+## more often.
 const ERRAND_POOL: Array[StringName] = [
 	&"coffee", &"lunch", &"copier", &"toilet", &"meeting", &"window",
 	&"lunch", &"toilet", &"meeting", &"window", &"smoke",
 ]
 
-## 0: elke ronde ander personeel.
+## 0: different staff every round.
 @export var staff_seed: int = 0
 @export var employee_count: int = 10
 @export var cleaner_count: int = 1
 @export var guard_count: int = 1
 @export var handyman_count: int = 1
-## Uit: het level roept zelf spawn() aan.
+## Off: the level calls spawn() itself.
 @export var autostart: bool = true
-## Versnelt het wachten in het dagritme, voor tests.
+## Speeds up waiting in the daily routine, for tests.
 @export var time_scale: float = 1.0
 
 var profiles: Array[StaffProfile] = []
-## De seed waarmee dit personeel gemaakt is, ook als staff_seed 0 was.
+## The seed this staff was made with, even if staff_seed was 0.
 var used_seed: int = 0
 
 
 func _ready() -> void:
 	if autostart:
-		# Pas als het hele level klaarstaat, zodat iedereen staff_ready hoort.
+		# Only when the whole level is ready, so that everyone hears staff_ready.
 		spawn.call_deferred()
 
 
-## Maakt het personeel en zet iedereen op zijn plek. Eerder personeel verdwijnt.
+## Makes the staff and puts everyone in place. Earlier staff disappears.
 func spawn() -> Array[StaffProfile]:
 	for profile in profiles:
 		if is_instance_valid(profile.person):
@@ -65,7 +65,7 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 		desks.append(spot.name)
 	var count := mini(employee_count, desks.size())
 	if count < employee_count:
-		push_warning("Maar %d bureaus voor %d medewerkers" % [desks.size(), employee_count])
+		push_warning("Only %d desks for %d employees" % [desks.size(), employee_count])
 	_shuffle(desks, rng)
 	var titles := Texts.all(StaffNames.TITLES)
 	_shuffle(titles, rng)
@@ -84,7 +84,7 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 	result.append_array(_service(StaffProfile.Job.CLEANER, StaffNames.CLEANER_TITLE, cleaners))
 	var guards := Appearance.random_group(rng, Appearance.Role.GUARD, guard_count, looks + cleaners)
 	result.append_array(_service(StaffProfile.Job.GUARD, StaffNames.GUARD_TITLE, guards))
-	# Eigen toeval, zodat de rest van het personeel niet verandert als hij erbij komt.
+	# Its own randomness, so that the rest of the staff does not change when he is added.
 	var own_rng := RandomNumberGenerator.new()
 	own_rng.seed = hash([used_seed, "klusjesman"])
 	var handymen := Appearance.random_group(own_rng, Appearance.Role.HANDYMAN, handyman_count, looks + cleaners + guards)
@@ -104,17 +104,17 @@ func _service(job: StaffProfile.Job, title: String, looks: Array[Appearance]) ->
 	return result
 
 
-## Eerst van alles één, dan een paar dubbele, de rest gewoon.
+## First one of everything, then a few doubles, the rest ordinary.
 func _personalities(count: int, rng: RandomNumberGenerator) -> Array[StaffProfile.Personality]:
 	var extra := SPECIAL.duplicate()
 	_shuffle(extra, rng)
 	var result := SPECIAL + extra.slice(0, DOUBLES)
-	result.resize(count) # vult aan met NONE
+	result.resize(count) # fills up with NONE
 	_shuffle(result, rng)
 	return result
 
 
-## Unieke voornaam en achternaam, zodat "Bram" altijd één persoon is.
+## Unique first name and last name, so that "Bram" is always one person.
 func _give_names(staff: Array[StaffProfile], rng: RandomNumberGenerator) -> void:
 	var last_names := Texts.all(StaffNames.LAST_NAMES)
 	_shuffle(last_names, rng)
@@ -127,12 +127,12 @@ func _give_names(staff: Array[StaffProfile], rng: RandomNumberGenerator) -> void
 		profile.display_name = "%s %s" % [first, last_names.pop_back()]
 
 
-## Vaste uitstapjes, van een gedeelde stapel zodat niet iedereen hetzelfde doet.
+## Fixed outings, from a shared pile so that not everyone does the same.
 func _errands_for(profile: StaffProfile, deck: Array[StringName],
 		rng: RandomNumberGenerator) -> Array[StringName]:
 	match profile.job:
 		StaffProfile.Job.CLEANER: return [&"window", &"lunch"]
-		StaffProfile.Job.HANDYMAN: return [] # hij heeft zijn eigen ronde
+		StaffProfile.Job.HANDYMAN: return [] # he has his own round
 		StaffProfile.Job.GUARD: return [Routine.PATROL, &"toilet", &"window"]
 	var favourite: StringName = Routine.FAVOURITES.get(profile.personality, &"")
 	var result: Array[StringName] = []
@@ -171,7 +171,7 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 	routine.start_at_base(rng.randf_range(0.1, 1.0))
 
 
-## Array.shuffle gebruikt de algemene toevalsgenerator, en die is niet te herhalen.
+## Array.shuffle uses the global random generator, and that cannot be repeated.
 func _shuffle(list: Array, rng: RandomNumberGenerator) -> void:
 	for i in range(list.size() - 1, 0, -1):
 		var other := rng.randi_range(0, i)

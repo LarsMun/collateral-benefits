@@ -1,13 +1,13 @@
 class_name CharacterLook
 extends Node3D
-## Toont een Appearance en speelt de bewegingen. Oorsprong op de vloer, kijkt
-## naar -Z. Bij SIT en TYPE ligt de oorsprong midden onder de zitting (0,48 m).
+## Shows an Appearance and plays the movements. Origin on the floor, facing
+## -Z. For SIT and TYPE the origin lies centred under the seat (0.48 m).
 
-## Een eenmalige actie is klaar. Daarna gaat hij vanzelf naar IDLE, behalve DEAD.
+## A one-off action has finished. Then he goes to IDLE by himself, except DEAD.
 signal action_finished(action: Action)
-## Na go_limp ligt het lichaam stil. Zet de Person in de ontvanger zelf (dus meteen,
-## niet uitgesteld) op `position` met rotation.y = `angle`: dan ligt hij ten opzichte
-## van de Person zoals bij de animatie DEAD, en het lichaam verspringt niet.
+## After go_limp the body lies still. In the receiver itself (so at once,
+## not deferred) put the Person at `position` with rotation.y = `angle`: then he lies relative
+## to the Person as in the animation DEAD, and the body does not jump.
 signal settled(position: Vector3, angle: float)
 
 enum Action { IDLE, WALK, RUN, SIT, TYPE, TALK, DRINK, STARTLE, SLIP, INTERACT, DEAD, HURRY, REPAIR, REPAIR_HIGH, STAGGER }
@@ -31,32 +31,32 @@ const CLIPS: Dictionary = {
 }
 const SEATED: Array[Action] = [Action.SIT, Action.TYPE]
 const ONE_SHOTS: Array[Action] = [Action.STARTLE, Action.SLIP, Action.INTERACT, Action.STAGGER]
-## Ruimte die een personage bij elke actie nodig heeft, om de oorsprong.
+## Room a character needs for each action, around the origin.
 const REACH := AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, 2.4, 2.4))
-## Loopsnelheid (m/s) waarbij de voeten bij `speed` 1 niet glijden.
+## Walking speed (m/s) at which the feet do not slide at `speed` 1.
 const WALK_PACE := 1.35
 const RUN_PACE := 2.9
 const HURRY_PACE := 1.65
 const BLEND := 0.2
 const SEAT_BLEND := 0.35
-## Tussen deze tijden (s) ligt hij bij SLIP op de grond.
+## Between these times (s) he lies on the ground during SLIP.
 const SLIP_DOWN := Vector2(0.45, 1.9)
-## Vanaf hier krabbelt hij bij SLIP overeind.
+## From here he scrambles up during SLIP.
 const GET_UP_FROM := 1.4
-## Bewegingen op de plaats: ieder heeft zijn eigen tempo.
+## Movements on the spot: everyone has his own tempo.
 const OWN_PACE: Array[Action] = [Action.IDLE, Action.SIT, Action.TYPE, Action.TALK, Action.DRINK]
-## De houding waarin hij na go_limp is blijven liggen.
+## The pose in which he ended up lying after go_limp.
 const LIMP_CLIP := &"limp/pose"
-## Wat hij kan verliezen bij het vallen: knoop, kans, gewicht.
+## What he can lose when falling: node, chance, weight.
 const LOOSE: Dictionary[String, Array] = {
 	"Clipboard": [1.0, 0.4], "Pencil": [1.0, 0.05], "Mug": [1.0, 0.35], "Screwdriver": [1.0, 0.2], "Glasses": [0.6, 0.05],
 }
 
-## Uiterlijk bij het laden. Leeg: niets te zien tot apply().
+## Appearance on load. Empty: nothing visible until apply().
 @export var appearance: Appearance
 
 var action: Action = Action.IDLE
-## Hij is of wordt slap (go_limp), tot recover of een andere actie.
+## He is or goes limp (go_limp), until recover or another action.
 var is_limp: bool = false
 
 var _rig: Node3D
@@ -71,7 +71,7 @@ var _language: BodyLanguage
 var _pace: float = randf_range(0.88, 1.12)
 var _head_parts: Array[Node3D] = []
 var _has_head: bool = true
-## Een Finisher is bezig: go_limp wacht tot die klaar is.
+## A Finisher is busy: go_limp waits until it is done.
 var _is_held: bool = false
 var _held_push: Array[Vector3] = []
 
@@ -82,7 +82,7 @@ func _ready() -> void:
 		apply(appearance)
 
 
-## Bouwt het personage opnieuw op en gaat verder met de huidige actie.
+## Rebuilds the character and continues with the current action.
 func apply(new_appearance: Appearance) -> void:
 	appearance = new_appearance
 	if _ragdoll != null:
@@ -123,7 +123,7 @@ func play(new_action: Action, speed: float = 1.0) -> void:
 		action = new_action
 		return
 	if new_action == action and new_action not in ONE_SHOTS:
-		# Een ongeval kan er zijn eigen beweging overheen spelen; die houdt zijn tijd.
+		# An accident can play its own movement over it; that one keeps its time.
 		var is_own := String(_player.current_animation).begins_with(CLIPS[action])
 		_player.speed_scale = _own_speed(speed) if is_own else speed
 		return
@@ -137,7 +137,7 @@ func play(new_action: Action, speed: float = 1.0) -> void:
 	action = new_action
 
 	if new_action == Action.DEAD and lying:
-		# Hij ligt al: niet eerst overeind om opnieuw te vallen.
+		# He is already lying down: do not get up first to fall again.
 		_start(new_action, speed, BLEND)
 		_player.seek(_player.current_animation_length - 0.02)
 	elif new_action == Action.DEAD and previous in SEATED:
@@ -151,8 +151,8 @@ func play(new_action: Action, speed: float = 1.0) -> void:
 		_fit_height()
 
 
-## Alle spieren los: het lichaam valt met echte physics, vanuit deze houding en met
-## de snelheid die hij had. `push` in m/s, `at` in de wereld. Daarna komt settled.
+## All muscles loose: the body falls with real physics, from this pose and with
+## the velocity he had. `push` in m/s, `at` in the world. Then settled follows.
 func go_limp(push: Vector3, at: Vector3) -> void:
 	if _is_held:
 		_held_push = [push, at]
@@ -179,13 +179,13 @@ func go_limp(push: Vector3, at: Vector3) -> void:
 	_ragdoll.rested.connect(_on_ragdoll_rest)
 
 
-## Valt hij nu nog? Pas daarna mag iemand anders het lichaam verplaatsen.
+## Is he still falling? Only after that may someone else move the body.
 func is_falling() -> bool:
 	return _ragdoll != null or _is_held
 
 
-## Terug naar de animatie: hij krabbelt overeind, in `blend` seconden vanuit de
-## houding waarin hij lag. Zet de Person eerst op de plek uit settled.
+## Back to the animation: he scrambles up, in `blend` seconds from the
+## pose he lay in. Put the Person at the place from settled first.
 func recover(blend: float = SEAT_BLEND) -> void:
 	if not is_limp:
 		return
@@ -198,19 +198,19 @@ func recover(blend: float = SEAT_BLEND) -> void:
 	_fit_height()
 
 
-## Waar het lichaam nu ligt (de heupen). De Person zelf blijft tot settled staan.
+## Where the body lies now (the hips). The Person itself stays put until settled.
 func body_position() -> Vector3:
 	return bone_position("Hips")
 
 
-## Korte ruk van romp en hoofd door een klap, bovenop wat hij doet. Kracht 1 is gewoon.
+## Short jolt of torso and head from a blow, on top of what he is doing. Strength 1 is ordinary.
 func flinch(direction: Vector3, strength: float = 1.0) -> void:
 	if _language != null and not is_limp:
 		_language.jerk(direction, strength)
 
 
-## Twee stappen wankelen, de kant van de klap op. Blijft op de plaats; wie hem echt
-## achteruit wil, verplaatst de Person zelf. Zittend is het alleen een ruk.
+## Two staggering steps, in the direction of the blow. Stays on the spot; whoever really wants him
+## to move back moves the Person himself. Seated it is only a jolt.
 func stagger(direction: Vector3) -> void:
 	if _player == null or is_limp or action == Action.DEAD:
 		return
@@ -224,7 +224,7 @@ func stagger(direction: Vector3) -> void:
 	_fit_height()
 
 
-## Steekt iets in een bot. `node` staat in rusthouding (zie AccessoryBuilder).
+## Sticks something into a bone. `node` is in the rest pose (see AccessoryBuilder).
 func stick(bone: String, node: Node3D) -> void:
 	var attachment := BoneAttachment3D.new()
 	_skeleton.add_child(attachment)
@@ -236,7 +236,7 @@ func stick(bone: String, node: Node3D) -> void:
 		_head_parts.append(attachment)
 
 
-## Het hoofd gaat er los af, met haar, bril en pet. Geeft het hoofd terug, of null.
+## The head comes off, with hair, glasses and cap. Returns the head, or null.
 func behead(velocity: Vector3) -> LooseItem:
 	if not _has_head or _player == null:
 		return null
@@ -267,23 +267,23 @@ func behead(velocity: Vector3) -> LooseItem:
 	return head
 
 
-## Speelt er nog een eenmalige actie (schrikken, uitglijden, pakken)?
+## Is a one-off action still playing (startle, slip, grab)?
 func is_busy() -> bool:
 	return action in ONE_SHOTS
 
 
-## Duur van een actie in seconden op snelheid 1. Bij een herhaling: één ronde.
+## Duration of an action in seconds at speed 1. For a loop: one round.
 func duration(of_action: Action) -> float:
 	return _player.get_animation(CLIPS[of_action]).length
 
 
-## Plek van een bot in de wereld, bijvoorbeeld "Head" voor een spreekballon.
+## Position of a bone in the world, for example "Head" for a speech bubble.
 func bone_position(bone_name: String) -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone(bone_name)).origin
 
 
 func _build_rig() -> void:
-	# De namen volgen het modelbestand: de animaties zoeken CharacterArmature/Skeleton3D.
+	# The names follow the model file: the animations look for CharacterArmature/Skeleton3D.
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	add_child(_rig)
@@ -310,8 +310,8 @@ func _add_part(part: Dictionary) -> MeshInstance3D:
 	node.skin = CharacterParts.skin_of(appearance.model, part)
 	_skeleton.add_child(node)
 	node.skeleton = NodePath("..")
-	# Ruime vaste doos: de berekende doos van dit skelet klopt niet, waardoor
-	# hoofden aan de schermrand verdwenen.
+	# Generous fixed box: the computed box of this skeleton is wrong, which made
+	# heads disappear at the edge of the screen.
 	node.custom_aabb = CharacterParts.placement(appearance.model).affine_inverse() * REACH
 	for i in node.mesh.get_surface_count():
 		var slot := CharacterParts.slot_of(part, node.mesh.surface_get_material(i).resource_name)
@@ -319,7 +319,7 @@ func _add_part(part: Dictionary) -> MeshInstance3D:
 	return node
 
 
-## Hangt een accessoire dat in rusthouding is gebouwd aan zijn bot.
+## Attaches an accessory built in the rest pose to its bone.
 func _attach(item: Dictionary) -> Node3D:
 	var attachment := BoneAttachment3D.new()
 	attachment.name = String(item["id"]).capitalize()
@@ -344,7 +344,7 @@ func _start(new_action: Action, speed: float, blend: float) -> void:
 		clip = clip + "_clipboard"
 	_play_clip(clip, _own_speed(speed), blend)
 	if new_action not in ONE_SHOTS and new_action != Action.DEAD:
-		# Niet iedereen in de maat.
+		# Not everyone in step.
 		_player.seek(randf() * _player.current_animation_length)
 
 
@@ -363,7 +363,7 @@ func _show_props() -> void:
 		node.visible = action not in [Action.TYPE, Action.SIT, Action.DRINK, Action.TALK, Action.DEAD]
 
 
-## Zittend krijgt iedereen dezelfde lengte: stoelen en bureaus zijn even hoog.
+## Seated, everyone gets the same height: chairs and desks are equally high.
 func _scale_for(of_action: Action) -> Vector3:
 	var height := 1.0 if of_action in SEATED else appearance.height_factor
 	var width := appearance.build_factor * lerpf(1.0, height, 0.5)
@@ -392,9 +392,9 @@ func _own_speed(speed: float) -> float:
 	return speed * _pace if action in OWN_PACE else speed
 
 
-# --- Slap ---
+# --- Limp ---
 
-## Snelheid van elk bot in de lopende animatie, zodat een zwaaiende arm doorzwaait.
+## Velocity of every bone in the running animation, so that a swinging arm swings on.
 func _bone_speeds() -> Dictionary:
 	const STEP := 1.0 / 60.0
 	if not _player.is_playing():
@@ -423,7 +423,7 @@ func _lose_items(velocity: Vector3) -> void:
 		item.hide()
 
 
-## Waar losse spullen onder komen te hangen: naast de Person, niet eronder.
+## Where loose things get hung: next to the Person, not under it.
 func _ground() -> Node:
 	return Gore.ground_of(self)
 
@@ -438,27 +438,27 @@ func _on_ragdoll_rest(in_air: bool) -> void:
 	_ragdoll = null
 	var place := _resting_place()
 	settled.emit(place.origin, place.basis.get_euler().y)
-	# Opnieuw, want de Person kan net verplaatst zijn.
+	# Again, because the Person may just have been moved.
 	ragdoll.pose_bones(false)
 	ragdoll.queue_free()
 	_keep_pose()
 	_player.play(LIMP_CLIP)
 	_player.advance(0.0)
 	if in_air:
-		# Hij hing nog in de lucht: dan maar de gewone houding.
+		# He was still hanging in the air: then the ordinary pose.
 		_set_limp_clip(_player.get_animation(&"dead"))
 		_player.play(&"dead", 0.25)
 		_player.seek(_player.current_animation_length - 0.02)
 
 
-## Plek voor de Person waarbij de animatie DEAD het beste over dit lichaam valt.
+## Place for the Person at which the animation DEAD best fits this body.
 func _resting_place() -> Transform3D:
 	var dead := OfficeClips.lying(appearance.model)
 	var size := _rig.scale
 	var hips := bone_position("Hips")
 	var along := bone_position("Head") - (bone_position("Foot.L") + bone_position("Foot.R")) / 2.0
 	along.y = 0.0
-	if along.length() < 0.35: # opgerold: ga af op de romp
+	if along.length() < 0.35: # curled up: go by the torso
 		along = bone_position("Head") - hips
 	var lying: Vector3 = (dead["head"] - dead["feet"]) * size
 	var angle := atan2(along.x, along.z) - atan2(lying.x, lying.z)
@@ -467,8 +467,8 @@ func _resting_place() -> Transform3D:
 	return Transform3D(turn, Vector3(origin.x, global_position.y, origin.z))
 
 
-## Legt de houding van nu vast als animatie, zodat alles wat met de speler van de
-## animaties werkt (slepen, bijkomen) er gewoon vanaf en naartoe kan.
+## Records the current pose as an animation, so that everything the player does with the
+## animations (dragging, coming round) can just go from and to it.
 func _keep_pose() -> void:
 	var model := _player.get_animation(&"dead")
 	var pose := Animation.new()
@@ -497,7 +497,7 @@ func _set_limp_clip(pose: Animation) -> void:
 	_player.add_animation_library(&"limp", library)
 
 
-## Voor Finisher: houdt go_limp tegen tot release_limp.
+## For Finisher: holds go_limp back until release_limp.
 func hold_limp() -> void:
 	_is_held = true
 	_held_push.clear()

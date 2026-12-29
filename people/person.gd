@@ -1,24 +1,24 @@
 class_name Person
 extends CharacterBody3D
-## Basis voor al het personeel: lopen, uitglijden en doodgaan. Dagritme en
-## persoonlijkheid komen in subklassen of componenten.
+## Base for all staff: walking, slipping and dying. Daily routine and
+## personality come in subclasses or components.
 
 signal arrived
 signal slipped
-## Iets anders bestuurt hem nu (of null: niemand). Zie take_control.
+## Something else controls him now (or null: nobody). See take_control.
 signal control_changed(holder: Object)
-## Hij zit echt (na sit_down) of staat weer naast zijn stoel.
+## He really sits (after sit_down) or stands next to his chair again.
 signal sat_down
 signal stood_up
-## Hij is bewusteloos geslagen, of komt weer bij.
+## He has been knocked out, or comes round.
 signal knocked_out
 signal woke_up
 
 @export var display_name: String = "Medewerker"
 @export var walk_speed: float = 1.6
-## Leeg: een willekeurig uiterlijk.
+## Empty: a random appearance.
 @export var appearance: Appearance
-## Gezet door wie hem op de verdieping zet; mag leeg zijn.
+## Set by whoever puts him on the floor; may be empty.
 @export var profile: StaffProfile
 
 const ACCELERATION := 20.0
@@ -30,10 +30,10 @@ const STAGGER_TIME := 0.3
 const ARRIVE_DISTANCE := 0.35
 const SLIP_SPEED := 5.0
 const SLIP_TIME := 0.7
-## Zo lang duurt het om op een stoel te schuiven of ervan op te staan.
+## This is how long it takes to slide onto a chair or get up from it.
 const SEAT_TIME := 0.4
-## Plekken om naast een stoel te staan, gezien vanaf de zitting. Liefst opzij,
-## want achter hem staat de rugleuning.
+## Places to stand next to a chair, seen from the seat. Preferably to the side,
+## because behind him is the backrest.
 const BESIDE_SEAT: Array[Array] = [
 	[Vector3(-0.75, 0, 0.15), Vector3(0.75, 0, 0.15)],
 	[Vector3(-0.65, 0, 0.7), Vector3(0.65, 0, 0.7), Vector3(0, 0, 0.95)],
@@ -41,29 +41,29 @@ const BESIDE_SEAT: Array[Array] = [
 
 enum Slide { NONE, SITTING_DOWN, STANDING_UP, SHIFTING }
 
-## Snelheid waarmee iets hem meeneemt, zoals een lopende band.
+## Speed at which something carries him along, like a conveyor belt.
 var carried: Vector3
 var is_walking: bool = false
 var is_seated: bool = false
-## Wie hem bestuurt. Alleen die mag hem laten lopen, zitten of iets doen.
+## Who controls him. Only that one may make him walk, sit or do something.
 var controller: Object
 
-## Kans dat hij een klap incasseert zonder uit zijn doen te raken.
+## Chance that he takes a blow without being thrown off balance.
 var poise: float = 0.0
-## Heeft net misgeslagen: elke klap komt dan dubbel aan.
+## Just missed: every blow then lands double.
 var is_off_balance: bool = false
 
-## Ligt in een kast of is op een andere manier weg: niemand ziet hem nog.
+## Lies in a cupboard or is gone some other way: nobody sees him any more.
 var is_hidden: bool = false
 
 var _out_left: float = 0.0
 var _last_blow: Blow
 var _stagger_left: float = 0.0
 var _stagger_push: Vector3
-## Wie hem na het wankelen terugkrijgt, zie _stagger.
+## Who gets him back after staggering, see _stagger.
 var _resume: Object
 var _resume_priority: int = -1
-## Losse beweging uit StaffFightClips die over alles heen gaat, of leeg.
+## Separate movement from StaffFightClips that overrides everything, or empty.
 var _pose: StringName = &""
 var _control_priority: int = -1
 var _goal: Vector3
@@ -76,10 +76,10 @@ var _slide_left: float = 0.0
 var _slide_from: Transform3D
 var _slide_to: Transform3D
 var _seat: Transform3D
-## Hij zit in de stoel, ook als iemand anders is_seated al heeft uitgezet.
+## He sits in the chair, even if someone else has already switched is_seated off.
 var _in_seat: bool = false
 var _seat_action := CharacterLook.Action.SIT
-## Hij loopt naar zijn stoel.
+## He walks to his chair.
 var _seat_pending: bool = false
 
 @onready var health: Health = $Health
@@ -98,8 +98,8 @@ func _ready() -> void:
 		look.connect(&"settled", _on_settled)
 
 
-## Vraagt de besturing. Hogere voorrang wint: dagritme 0, ongeval 10, schrik 20.
-## Wie hem verliest, merkt dat aan control_changed en stopt zelf.
+## Requests control. Higher priority wins: daily routine 0, accident 10, fright 20.
+## Whoever loses it notices through control_changed and stops by himself.
 func take_control(holder: Object, priority: int) -> bool:
 	if health.is_dead:
 		return false
@@ -113,7 +113,7 @@ func take_control(holder: Object, priority: int) -> bool:
 	return true
 
 
-## Geeft de besturing terug. Het dagritme pakt hem daarna zelf weer op.
+## Gives control back. The daily routine then picks him up again by itself.
 func release_control(holder: Object) -> void:
 	if controller == holder:
 		end_pose()
@@ -122,13 +122,13 @@ func release_control(holder: Object) -> void:
 		control_changed.emit(null)
 
 
-## Zit hij midden in een ongeval? Dan blijft iedereen van hem af.
+## Is he in the middle of an accident? Then everyone leaves him alone.
 func is_in_accident() -> bool:
 	return is_instance_valid(controller) and _control_priority >= ACCIDENT_PRIORITY \
 			and _control_priority < FRIGHT_PRIORITY
 
 
-## Speelt een beweging uit StaffFightClips tot end_pose, of tot iemand anders hem krijgt.
+## Plays a movement from StaffFightClips until end_pose, or until someone else gets him.
 func pose(clip: StringName, speed: float = 1.0) -> void:
 	_pose = clip
 	StaffFightClips.play(look, clip, speed)
@@ -141,7 +141,7 @@ func end_pose() -> void:
 	StaffFightClips.finish(look)
 
 
-## Slaat hem bewusteloos. Hij houdt de besturing zelf vast tot hij bijkomt.
+## Knocks him out. He holds on to control himself until he comes round.
 func knock_out(seconds: float) -> bool:
 	if is_unconscious():
 		_out_left = maxf(_out_left, seconds)
@@ -166,7 +166,7 @@ func is_unconscious() -> bool:
 	return _out_left > 0.0 and not health.is_dead
 
 
-## Kan nu niets zien, horen of doen.
+## Cannot see, hear or do anything now.
 func is_helpless() -> bool:
 	return health.is_dead or is_unconscious()
 
@@ -182,8 +182,8 @@ func wake() -> void:
 	woke_up.emit()
 
 
-## Iemand slaat, steekt of gooit. Zie Blow. Wie het overleeft, wankelt even;
-## daarna bepaalt zijn Fighter wat hij terugdoet.
+## Someone hits, stabs or throws. See Blow. Whoever survives staggers briefly;
+## then his Fighter decides what he does back.
 func receive_blow(blow: Blow) -> Blow.Result:
 	if health.is_dead or is_hidden:
 		return Blow.Result.IGNORED
@@ -199,7 +199,7 @@ func receive_blow(blow: Blow) -> Blow.Result:
 	return Blow.Result.HIT
 
 
-## Dood door geweld in plaats van door een ongeval.
+## Death by violence instead of by an accident.
 func was_attacked() -> bool:
 	return health.is_dead and (_last_blow != null or health.last_cause == PencilReview.CAUSE)
 
@@ -208,8 +208,8 @@ func is_staggering() -> bool:
 	return _stagger_left > 0.0
 
 
-## Even uit zijn doen. Wie hem om een dringende reden bestuurde (schrik, gevecht),
-## krijgt hem daarna terug; de rest begint opnieuw.
+## Briefly off balance. Whoever controlled him for an urgent reason (fright, fight)
+## gets him back afterwards; the rest start over.
 func _stagger(blow: Blow) -> void:
 	if is_unconscious() or is_slipping() or is_in_accident():
 		return
@@ -255,8 +255,8 @@ func stop() -> void:
 	_seat_pending = false
 
 
-## Wat hij doet als hij stilstaat, bijvoorbeeld praten of drinken. Zit hij, dan
-## staat hij er eerst voor op, behalve bij SIT en TYPE.
+## What he does while standing still, for example talking or drinking. If he sits,
+## he gets up for it first, except for SIT and TYPE.
 func act(action: CharacterLook.Action) -> void:
 	stop()
 	if action not in CharacterLook.SEATED:
@@ -267,13 +267,13 @@ func act(action: CharacterLook.Action) -> void:
 		_activity = action
 
 
-## Draait rustig naar een kijkrichting (in radialen).
+## Turns calmly to a facing direction (in radians).
 func face(angle: float) -> void:
 	_facing = angle
 
 
-## Zet hem direct op een stoel, bijvoorbeeld bij het laden. De plek ligt op de
-## vloer, midden onder de zitting. Gebruik in het spel sit_down.
+## Puts him on a chair directly, for example when loading. The place is on the
+## floor, centred under the seat. In the game use sit_down.
 func sit_at(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
 	stop()
 	_slide = Slide.NONE
@@ -286,7 +286,7 @@ func sit_at(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
 	_activity = action
 
 
-## Loopt naar de stoel en gaat zitten. Daarna komt sat_down (en geen arrived).
+## Walks to the chair and sits down. Then sat_down follows (and no arrived).
 func sit_down(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
 	var seat := place.orthonormalized()
 	_seat_action = action
@@ -299,26 +299,26 @@ func sit_down(place: Transform3D, action := CharacterLook.Action.SIT) -> void:
 	_seat_pending = true
 
 
-## Staat op en gaat naast de stoel staan. Daarna komt stood_up.
+## Gets up and stands next to the chair. Then stood_up follows.
 func stand_up() -> void:
 	stop()
 	_activity = CharacterLook.Action.IDLE
 	_leave_seat(global_position)
 
 
-## Schuift hem in SEAT_TIME naar een punt vlakbij, dwars door obstakels heen.
-## Alleen om iemand los te krijgen die klem staat.
+## Slides him in SEAT_TIME to a point close by, straight through obstacles.
+## Only to free someone who is stuck.
 func shift_to(point: Vector3) -> void:
 	if not is_seated and _slide == Slide.NONE:
 		_start_slide(Slide.SHIFTING, Transform3D(global_basis, point))
 
 
-## Is hij aan het gaan zitten of opstaan?
+## Is he sitting down or getting up?
 func is_changing_seat() -> bool:
 	return _slide != Slide.NONE
 
 
-## Vrije plek om naast een stoel te staan, zo dicht mogelijk bij `toward`.
+## Free place to stand next to a chair, as close as possible to `toward`.
 func free_place_beside(seat: Transform3D, toward: Vector3) -> Vector3:
 	for places: Array in BESIDE_SEAT:
 		var best := Vector3.INF
@@ -331,8 +331,8 @@ func free_place_beside(seat: Transform3D, toward: Vector3) -> Vector3:
 	return nearest_walkable(seat.origin)
 
 
-## Dichtstbijzijnde punt waar gelopen kan worden, op dezelfde hoogte. Zonder
-## (berekende) looproutes is dat het punt zelf.
+## Nearest walkable point, at the same height. Without
+## (baked) navigation that is the point itself.
 func nearest_walkable(point: Vector3) -> Vector3:
 	var nearest := NavigationServer3D.map_get_closest_point(agent.get_navigation_map(), point)
 	return point if nearest == Vector3.ZERO else Vector3(nearest.x, point.y, nearest.z)
@@ -342,7 +342,7 @@ func is_slipping() -> bool:
 	return _slip_left > 0.0
 
 
-## Glijdt door in de looprichting. Wat hij daar raakt, is aan het ongeval.
+## Slides on in the walking direction. Whatever he hits there is up to the accident.
 func slip() -> void:
 	if is_helpless() or is_slipping():
 		return
@@ -382,7 +382,7 @@ func _physics_process(delta: float) -> void:
 	elif is_slipping():
 		_slip_left -= delta
 		move = _slip_direction * SLIP_SPEED
-	elif is_walking and not look.is_busy(): # eerst overeind, dan weer lopen
+	elif is_walking and not look.is_busy(): # first upright, then walk again
 		move = _next_step(delta) * walk_speed
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(move, ACCELERATION * delta)
@@ -423,20 +423,20 @@ func _next_step(delta: float) -> Vector3:
 			arrived.emit()
 		return Vector3.ZERO
 	var next := agent.get_next_path_position()
-	# Het laatste stukje gaat rechtstreeks, zodat hij precies uitkomt.
+	# The last bit goes straight, so that he ends up exactly there.
 	var direction := offset if agent.is_navigation_finished() else next - global_position
 	direction.y = 0.0
 	if direction.length() < 0.01:
 		if not NavigationServer3D.map_get_regions(agent.get_navigation_map()).is_empty():
 			return Vector3.ZERO
-		direction = offset # ruimte zonder looproutes: rechtuit
+		direction = offset # room without navigation: straight ahead
 	direction = direction.normalized()
 	rotation.y = rotate_toward(rotation.y, atan2(-direction.x, -direction.z), TURN_SPEED * delta)
 	return direction
 
 
 func _leave_seat(toward: Vector3) -> void:
-	# Wie schrikt, staat volgens is_seated al, maar moet nog wel de stoel uit.
+	# Whoever is startled is already standing according to is_seated, but still has to get out of the chair.
 	var stuck_in_seat := _in_seat and global_position.distance_to(_seat.origin) < 0.3
 	if not is_seated and not stuck_in_seat and _slide != Slide.SITTING_DOWN:
 		return
@@ -474,7 +474,7 @@ func _do_slide(delta: float) -> void:
 		stood_up.emit()
 
 
-## Kan hier iemand staan, en kan hij er vanaf de stoel komen?
+## Can someone stand here, and can he get there from the chair?
 func _is_free(place: Vector3, from: Vector3) -> bool:
 	for other: Node3D in get_tree().get_nodes_in_group("people"):
 		if other != self and other.global_position.distance_to(place) < 0.6:
@@ -508,7 +508,7 @@ func _on_died() -> void:
 	Events.person_died.emit(self, health.last_cause)
 
 
-## Het lichaam is uitgerold: de Person verhuist mee naar waar het ligt.
+## The body has finished rolling: the Person moves along to where it lies.
 func _on_settled(place: Vector3, angle: float) -> void:
 	if not is_helpless():
 		return

@@ -1,17 +1,17 @@
 class_name AccidentPlan
 extends Node
-## De stappen die een ongeval mogelijk maken, in vrije volgorde. De speler ziet
-## alleen hints; wat hij voltooit, komt op zijn klembord en blijft daar staan.
-## Elk ongeval maakt zijn eigen plan, zie ChairPlan. Groep: "accident_plan".
+## The steps that make an accident possible, in any order. The player sees
+## only hints; what he completes goes on his clipboard and stays there.
+## Every accident makes its own plan, see ChairPlan. Group: "accident_plan".
 
 signal step_completed(step: PlanStep)
 signal completed
 
 const CHECK_INTERVAL := 0.2
 
-## Code van de naam op het klembord.
+## Code of the name on the clipboard.
 var title: String
-## Oorzaak die de opdrachtgever wil zien, dezelfde als Accident.cause.
+## Cause the client wants to see, the same as Accident.cause.
 var cause: StringName
 var steps: Array[PlanStep] = []
 
@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		check()
 
 
-## Kijkt of er iets is gelukt. Gebeurt vanzelf een paar keer per seconde.
+## Checks whether something succeeded. Happens by itself a few times per second.
 func check() -> void:
 	for candidate in steps:
 		if candidate.is_done or not candidate.condition.call():
@@ -63,7 +63,7 @@ func check() -> void:
 			completed.emit()
 
 
-## Elke voltooide stap onthult de hint van de volgende die nog open is.
+## Every completed step reveals the hint of the next one still open.
 func _show_next_hint() -> void:
 	for candidate in steps:
 		if not candidate.is_done and not candidate.is_hinted:

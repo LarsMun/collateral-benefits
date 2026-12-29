@@ -1,6 +1,6 @@
 class_name StealTool
 extends Sabotage
-## De steeksleutel uit de neergezette kist halen.
+## Taking the wrench out of the toolbox that was put down.
 
 @onready var _box: Toolbox = get_parent()
 

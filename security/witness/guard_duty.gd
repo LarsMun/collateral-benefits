@@ -1,26 +1,26 @@
 class_name GuardDuty
 extends Watcher
-## Een bewaker met dienst. Na een melding gaat hij naar de plek waar de speler
-## gezien is, achtervolgt hem en slaat erop los met zijn wapenstok. Hij geeft het
-## op als hij de speler lang genoeg kwijt is. Weet hij niet wie het deed, dan
-## zoekt hij alleen: de speler is dan een gewone voorbijganger.
+## A guard on duty. After a report he goes to the place where the player
+## was seen, chases him and lays into him with his baton. He gives
+## up when he has lost the player for long enough. If he does not know who did it, he
+## only searches: the player is then an ordinary passer-by.
 ##
-## Gewone klappen wisselt hij af met een zware, die meteen dodelijk is. Die zie je
-## aankomen; ga opzij en hij is even uit balans. Dan komt elke klap dubbel aan.
+## He alternates ordinary blows with a heavy one, which is lethal at once. You see that
+## coming; step aside and he is briefly off balance. Then every blow lands double.
 
 enum State { OFF, GO_LOOK, CHASE, LOOK_AROUND, STRIKE, RECOVER }
 
-## Iets langzamer dan de consultant die snelwandelt (3,0).
+## Slightly slower than the consultant walking briskly (3.0).
 const CHASE_SPEED := 2.65
-## Na zoveel seconden achtervolgen is hij buiten adem. Zo kun je hem kwijtraken,
-## want anders blijft hij je om elke hoek net zien.
+## After this many seconds of chasing he is out of breath. That is how you can lose him,
+## because otherwise he keeps just spotting you around every corner.
 const BREATH_TIME := 6.0
 const TIRED_SPEED := 1.65
 const SEARCH_SPEED := 1.8
 const ATTACK_DISTANCE := 1.2
-## Is er geen plaats meer naast de speler, dan blijft hij hier staan.
+## If there is no room left next to the player, he stays here.
 const WAIT_DISTANCE := 2.7
-## Goed voor ongeveer vier steken.
+## Good for about four stabs.
 const HEALTH := 200.0
 const POISE := 0.55
 const WIND_UP := 0.45
@@ -29,15 +29,15 @@ const HEAVY_DAMAGE := 100.0
 const OFF_BALANCE_TIME := 1.0
 const HUNT_RANGE := 10.0
 const HUNT_ANGLE := 170.0
-## Zo dichtbij merkt hij je ook achter zijn rug.
+## This close he notices you behind his back too.
 const NEAR_RANGE := 2.0
-## Zo lang weet hij nog waar je heen ging nadat je uit beeld bent.
+## This long he still knows where you went after you are out of sight.
 const MEMORY_TIME := 0.5
 const GIVE_UP_TIME := 25.0
-## Buiten adem heeft hij er sneller genoeg van.
+## Out of breath he has had enough sooner.
 const TIRED_GIVE_UP_TIME := 4.0
 const LOOK_TIME := 2.0
-## Zo lang zoekt hij als niemand weet wie het was.
+## This long he searches if nobody knows who it was.
 const SEARCH_TIME := 14.0
 const SEARCH_RADIUS := 5.0
 
@@ -51,11 +51,11 @@ var _goal: Vector3
 var _chased: float = 0.0
 var _look_from: float = 0.0
 var _swing: Swing
-## Wie hem aanviel terwijl hij nog van niets wist.
+## Who attacked him while he still knew nothing.
 var _attacker: Node3D
-## Hij vroeg de speler al of die iets gezien heeft.
+## He already asked the player whether he saw anything.
 var _has_asked: bool = false
-## Zoveel gewone klappen nog, dan een zware.
+## This many ordinary blows left, then a heavy one.
 var _until_heavy: int = randi_range(1, 3)
 var _baton := MeshInstance3D.new()
 
@@ -89,12 +89,12 @@ func _is_alert() -> bool:
 	return state in [State.CHASE, State.STRIKE, State.RECOVER]
 
 
-## Staat hij op het punt een zware klap uit te delen?
+## Is he about to deal a heavy blow?
 func is_winding_up_heavy() -> bool:
 	return state == State.STRIKE and _swing != null and _swing.is_heavy
 
 
-## De speler sloeg hem, of een collega waar hij bij was.
+## The player hit him, or a colleague he was with.
 func fight_back(player: Node3D) -> void:
 	if state == State.OFF:
 		_attacker = player
@@ -103,11 +103,11 @@ func fight_back(player: Node3D) -> void:
 	elif state == State.GO_LOOK or state == State.LOOK_AROUND:
 		_recognise(player)
 	if person.is_staggering() and state in [State.STRIKE, State.RECOVER]:
-		_end_swing() # van zijn stuk gebracht
+		_end_swing() # thrown off his stride
 		state = State.CHASE
 
 
-## Wankelt hij nog, dan komt het zodra hij weer staat.
+## If he is still staggering, it comes as soon as he is standing again.
 func _answer_attack() -> void:
 	if person.is_staggering():
 		return
@@ -123,12 +123,12 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
-## Versterking: meteen naar waar de speler het laatst was.
+## Reinforcements: straight to where the player was last.
 func send_to(point: Vector3, knows: bool = true) -> void:
 	_start(point, knows)
 
 
-## Hij ziet nu zelf wie het doet, en geeft het door aan de rest.
+## He now sees for himself who is doing it, and passes it on to the rest.
 func _recognise(player: Node3D) -> void:
 	knows_culprit = true
 	_last_seen = player.global_position
@@ -143,7 +143,7 @@ func _be_told(at: Vector3) -> void:
 		_start(at, true)
 
 
-## Hij ziet het zelf: meteen erachteraan, zonder schrik.
+## He sees it himself: straight after him, without being startled.
 func _on_noticed(player: Node3D) -> bool:
 	seen_at = player.global_position
 	if not _start(player.global_position, true):
@@ -153,7 +153,7 @@ func _on_noticed(player: Node3D) -> bool:
 	return true
 
 
-## Hij vindt het lichaam zelf: zoeken in de buurt. Waar de speler is, weet hij niet.
+## He finds the body himself: search nearby. He does not know where the player is.
 func _on_murder_found(body: Person) -> bool:
 	if not _start(body.global_position, false):
 		return false
@@ -216,7 +216,7 @@ func _act(delta: float) -> void:
 		State.STRIKE:
 			_strike(delta)
 		State.RECOVER:
-			_chased = maxf(_chased - delta, 0.0) # even op adem komen
+			_chased = maxf(_chased - delta, 0.0) # catch his breath for a moment
 			_timer -= delta
 			if _timer <= 0.0:
 				_end_swing()
@@ -228,13 +228,13 @@ func _act(delta: float) -> void:
 				_look_from = person.rotation.y
 		State.LOOK_AROUND:
 			_timer += delta
-			person.face(_look_from + sin(_timer * 3.0) * 1.3) # links en rechts kijken
+			person.face(_look_from + sin(_timer * 3.0) * 1.3) # look left and right
 			if _timer >= LOOK_TIME:
 				state = State.GO_LOOK
 				_go(_search_point(), SEARCH_SPEED)
 
 
-## Zolang hij niet weet wie het was, valt de speler pas op als hij iets doet.
+## As long as he does not know who it was, the player only stands out when he does something.
 func _look_at_passer_by(player: Node3D) -> void:
 	if is_instance_valid(_saboteur) and _sees_sabotage(_saboteur):
 		_recognise(player)
@@ -243,7 +243,7 @@ func _look_at_passer_by(player: Node3D) -> void:
 		Speech.say(person, Texts.pick("GUARD_ASK"), 2.5)
 
 
-## Ook tijdens het zoeken ziet hij een klap.
+## He sees a blow while searching too.
 func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 	if is_active() and not knows_culprit and actor != null and actor.is_in_group("player") \
 			and not person.is_helpless() and _sees_sabotage(actor):
@@ -335,7 +335,7 @@ func _go(point: Vector3, speed: float) -> void:
 	_run_to(point, speed)
 
 
-## Een plek in de buurt van waar hij de speler het laatst zag.
+## A place near where he last saw the player.
 func _search_point() -> Vector3:
 	var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	var point := _last_seen + offset * randf_range(2.0, SEARCH_RADIUS)
@@ -351,7 +351,7 @@ func _give_up() -> void:
 	_abort()
 
 
-## Pas als de laatste bewaker stopt, is het alarm voorbij.
+## Only when the last guard stops is the alarm over.
 func _abort() -> void:
 	var was := state
 	state = State.OFF
@@ -363,7 +363,7 @@ func _abort() -> void:
 		Events.alarm_cleared.emit()
 
 
-## Een stok met een zijgreep, langs de duim.
+## A baton with a side handle, along the thumb.
 static func _baton_mesh() -> Mesh:
 	var builder := FurnitureBuilder.new()
 	builder.cylinder("plastic_dark", 0.019, 0.58, Vector3(0, 0, 0.12), 0.006, 10, Vector3(-90, 0, 0))

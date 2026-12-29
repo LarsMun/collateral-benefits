@@ -1,7 +1,7 @@
 extends Control
-## Linksboven een kaartje met zijn potloden en zijn inzetbaarheid. Alleen te
-## zien als er gevochten wordt of als er iets ontbreekt. Tekent ook de donkere
-## rand om het beeld na een klap.
+## Top left, a card with his pencils and his fitness for work. Only
+## visible during a fight or when something is missing. Also draws the dark
+## edge around the screen after a blow.
 
 const CARD := Rect2(22, 22, 168, 74)
 const FADE := 5.0
@@ -14,7 +14,7 @@ var shown: float = 0.0
 var _pencils: int = Fight.PENCILS
 var _strokes: float = Fitness.STROKES
 var _hurt_left: float = 0.0
-## Naam van wat hij opgepakt heeft, of leeg.
+## Name of what he picked up, or empty.
 var _weapon: String = ""
 var _weapon_hint: String = ""
 var _player: Consultant
@@ -62,7 +62,7 @@ func _draw() -> void:
 		draw_texture_rect(_edge, Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, _hurt_left / HURT_TIME))
 	if shown == 0.0:
 		return
-	# Schuift van boven in beeld, zoals een kaartje onder een klem.
+	# Slides in from the top, like a card under a clip.
 	draw_set_transform(CARD.position + Vector2(0, (shown - 1.0) * (CARD.end.y + 10.0)))
 	draw_style_box(_card, Rect2(Vector2.ZERO, CARD.size + Vector2(0, 0 if _weapon == "" else 20 if _weapon_hint == "" else 37)))
 	if _weapon != "":
@@ -84,7 +84,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Liggend, met de punt naar rechts. Weg is alleen nog een omtrek.
+## Lying down, tip to the right. A spent one is only an outline.
 func _draw_pencil(at: Vector2, is_there: bool) -> void:
 	var body := Rect2(at + Vector2(9, -2.5), Vector2(100, 5))
 	var tip: PackedVector2Array = [body.end - Vector2(0, 5), body.end + Vector2(13, -2.5), body.end]

@@ -1,16 +1,16 @@
 class_name Ragdoll
 extends Node
-## Laat een CharacterLook met echte physics vallen: elf losse lichamen met
-## gewrichten, die elk beeld de botten zetten. Bewust geen PhysicalBone3D: het
-## skelet is honderd keer verkleind en per persoon ongelijk geschaald.
+## Lets a CharacterLook fall with real physics: eleven separate bodies with
+## joints, which set the bones every frame. Deliberately no PhysicalBone3D: the
+## skeleton is scaled down a hundred times and scaled unevenly per person.
 ##
-## Een gewone Node, zodat de lichamen los in de wereld staan en niet meebewegen
-## met de Person.
+## An ordinary Node, so that the bodies stand loose in the world and do not move
+## with the Person.
 ##
-## Het lichaam ligt stil: dan ruimt hij zichzelf op en blijft de houding staan als
-## gewone animatie (zie CharacterLook._on_ragdoll_rest).
+## The body lies still: then it cleans itself up and the pose stays as
+## an ordinary animation (see CharacterLook._on_ragdoll_rest).
 
-## Klaar met vallen. `in_air`: hij moest halverwege stoppen, zijn houding is onaf.
+## Done falling. `in_air`: it had to stop halfway, its pose is unfinished.
 signal rested(in_air: bool)
 
 const LAYER := 32
@@ -19,22 +19,22 @@ const PROPS := 4
 const MAX_ACTIVE := 5
 const MAX_SPEED := 6.5
 const MAX_SPIN := 14.0
-## Zo lang stil, of zo lang in totaal, en hij is klaar.
+## Still for this long, or this long in total, and it is done.
 const STILL_TIME := 1.5
 const MAX_TIME := 6.0
 const STILL_SPEED := 0.12
-## Hierna remt alles steeds meer af, zodat niets blijft trillen.
+## After this everything slows down more and more, so that nothing keeps jittering.
 const CALM_FROM := 2.0
-## Tot zo dicht bij de vloer mag het midden van een deel komen.
+## The centre of a part may come this close to the floor.
 const FLOOR_MARGIN := 0.03
 const SEAT_HEIGHT := 0.44
 
 enum { PELVIS, CHEST, HEAD, UPPER_ARM_L, UPPER_ARM_R, LOWER_ARM_L, LOWER_ARM_R,
 	UPPER_LEG_L, UPPER_LEG_R, LOWER_LEG_L, LOWER_LEG_R }
 
-## "bone" stuurt het deel; het loopt van bot "from" naar bot "to". Een "box" heeft
-## een vaste maat. "joint" is het bot waar hij aan "parent" vastzit: een kogel met
-## "center" (middelste stand) en "swing", of een scharnier om "hinge".
+## "bone" drives the part; it runs from bone "from" to bone "to". A "box" has
+## a fixed size. "joint" is the bone where it attaches to "parent": a ball joint with
+## "center" (middle position) and "swing", or a hinge around "hinge".
 const PARTS: Array[Dictionary] = [
 	{"bone": "Body", "from": "Body", "to": "Abdomen", "box": Vector3(0.30, 0.22, 0.20), "mass": 12.0},
 	{"bone": "Torso", "from": "Torso", "to": "Neck", "box": Vector3(0.31, 0.38, 0.21), "mass": 20.0,
@@ -58,21 +58,21 @@ const PARTS: Array[Dictionary] = [
 	{"bone": "LowerLeg.R", "from": "LowerLeg.R", "to": "LowerLeg.R_end", "radius": 0.055, "mass": 4.5, "foot": true,
 		"parent": UPPER_LEG_R, "joint": "LowerLeg.R", "hinge": Vector3.LEFT, "bend": 135.0},
 ]
-## Botten die een deel volgen, ouders eerst.
+## Bones that follow a part, parents first.
 const FOLLOWERS: Array[Array] = [
 	["Body", PELVIS], ["Torso", CHEST], ["Head", HEAD],
 	["UpperArm.L", UPPER_ARM_L], ["LowerArm.L", LOWER_ARM_L], ["UpperArm.R", UPPER_ARM_R], ["LowerArm.R", LOWER_ARM_R],
 	["UpperLeg.L", UPPER_LEG_L], ["LowerLeg.L", LOWER_LEG_L], ["Foot.L", LOWER_LEG_L],
 	["UpperLeg.R", UPPER_LEG_R], ["LowerLeg.R", LOWER_LEG_R], ["Foot.R", LOWER_LEG_R],
 ]
-## Botten halverwege twee delen: zo buigt een taille of nek in plaats van te knikken.
+## Bones halfway between two parts: that way a waist or neck bends instead of kinking.
 const BETWEEN: Dictionary[String, Array] = {"Torso": ["Abdomen", PELVIS, CHEST], "Head": ["Neck", CHEST, HEAD]}
 
 class Follower:
 	var bone: int
 	var part: int
 	var other: int = -1
-	## Plek van het bot in het deel, of (tussen twee delen) in het onderste.
+	## Position of the bone in the part, or (between two parts) in the lower one.
 	var offset: Vector3
 	var turn: Basis
 	var other_turn: Basis
@@ -87,8 +87,8 @@ var _followers: Array[Follower] = []
 var _joints: Array[RID] = []
 var _pin: RID
 var _pin_left: float = 0.0
-## Meubels waar een deel bij het begin al in zat (benen onder een bureau): die
-## tellen voor dat deel pas mee als hij eruit is.
+## Furniture a part was already inside at the start (legs under a desk): those
+## only count for that part once it is out.
 var _inside: Array[Dictionary] = []
 var _time: float = 0.0
 var _still: float = 0.0
@@ -97,12 +97,12 @@ var _is_done: bool = false
 var _on_chair: bool = false
 
 
-## Hoeveel lichamen er nu vallen.
+## How many bodies are falling now.
 static func active_count() -> int:
 	return _active.size()
 
 
-## `carried`: de snelheid die hij al had. `motion`: snelheid per bot uit de animatie.
+## `carried`: the velocity it already had. `motion`: velocity per bone from the animation.
 static func start(on: CharacterLook, push: Vector3, at: Vector3, carried: Vector3, motion: Dictionary,
 		is_seated: bool, has_head: bool) -> Ragdoll:
 	if _active.size() >= MAX_ACTIVE:
@@ -122,7 +122,7 @@ static func start(on: CharacterLook, push: Vector3, at: Vector3, carried: Vector
 	return ragdoll
 
 
-## Zet een deel vast op zijn plek in de wereld, bijvoorbeeld met een potlood in de muur.
+## Fixes a part in place in the world, for example with a pencil in the wall.
 func pin(part: int, at: Vector3, seconds: float) -> void:
 	unpin()
 	_pin = PhysicsServer3D.joint_create()
@@ -136,8 +136,8 @@ func unpin() -> void:
 		_pin = RID()
 
 
-## Nu stoppen, waar hij ook is. `keep`: ook halverwege is deze houding goed, want
-## hij gaat vanaf hier verder met een animatie.
+## Stop now, wherever it is. `keep`: this pose is fine even halfway, because
+## it continues from here with an animation.
 func stop(keep: bool = false) -> void:
 	if _is_done:
 		return
@@ -181,7 +181,7 @@ func _physics_process(delta: float) -> void:
 		body.linear_velocity = body.linear_velocity.limit_length(MAX_SPEED)
 		body.angular_velocity = body.angular_velocity.limit_length(MAX_SPIN)
 		asleep = asleep and body.sleeping
-		# Vangnet; hoort nooit nodig te zijn.
+		# Safety net; should never be needed.
 		if body.global_position.y < _floor + FLOOR_MARGIN and _has_floor_below(body.global_position):
 			body.global_position.y = _floor + FLOOR_MARGIN * 2.0
 			body.linear_velocity.y = maxf(body.linear_velocity.y, 0.0)
@@ -190,8 +190,8 @@ func _physics_process(delta: float) -> void:
 		stop()
 
 
-## Zet de botten naar de lichamen. Rekent met waar de Person nu staat, dus die mag
-## bewegen zonder dat het lichaam meegaat.
+## Sets the bones to the bodies. Computes with where the Person stands now, so it may
+## move without the body moving along.
 func pose_bones(interpolated: bool) -> void:
 	var space := _place_of(skeleton, interpolated)
 	var into := space.affine_inverse()
@@ -218,7 +218,7 @@ func _speed() -> float:
 	return fastest
 
 
-## Wie er het rustigst bij ligt, moet als eerste plaatsmaken.
+## Whoever lies most quietly has to make way first.
 static func _calmest() -> Ragdoll:
 	var best := _active[0]
 	for ragdoll in _active:
@@ -227,7 +227,7 @@ static func _calmest() -> Ragdoll:
 	return best
 
 
-# --- Opbouw ---
+# --- Construction ---
 
 func _build(has_head: bool) -> void:
 	_floor = look.global_position.y
@@ -305,8 +305,8 @@ func _add_shape(body: RigidBody3D, part: Dictionary, from: Vector3, to: Vector3,
 		body.add_child(foot)
 
 
-## Rechtstreeks via de server, want alleen daar mag je de middelste stand opgeven;
-## een Joint3D neemt altijd de houding van dit moment als nulpunt.
+## Directly through the server, because only there can you set the middle position;
+## a Joint3D always takes the pose of this moment as zero.
 func _add_joint(part: Dictionary, index: int, middles: Array[Vector3], rest: Dictionary[String, Vector3]) -> void:
 	var parent: int = part["parent"]
 	var pivot := rest[part["joint"]]
@@ -355,7 +355,7 @@ func _new_follower(bone_name: String, part: int, other: int, space: Transform3D,
 	return follower
 
 
-## Stoelen hebben zelf geen botsing, dus zolang hij valt staat er hier een.
+## Chairs have no collision of their own, so while he falls there is one here.
 func _add_seat() -> void:
 	_on_chair = true
 	var seat := StaticBody3D.new()
@@ -385,19 +385,19 @@ func _kick(push: Vector3, at: Vector3, carried: Vector3, motion: Dictionary) -> 
 	var spin := Vector3(randf_range(-1.0, 1.0), randf_range(-2.0, 2.0), randf_range(-1.0, 1.0))
 	for i in bodies.size():
 		var body := bodies[i]
-		# De romp krijgt de klap, de benen blijven achter.
+		# The torso takes the blow, the legs lag behind.
 		var share := 0.35 if i >= UPPER_LEG_L else 0.8
 		if i == hit:
 			share = 1.5
 		var own: Vector3 = motion.get(PARTS[i]["bone"], Vector3.ZERO)
 		body.linear_velocity = (carried + own.limit_length(3.0) + swerve * share * randf_range(0.85, 1.15)).limit_length(MAX_SPEED)
 		body.angular_velocity = spin
-	# Eén knie knikt eerder dan de andere: daardoor valt hij elke keer anders.
+	# One knee buckles sooner than the other: that way he falls differently every time.
 	var knee: int = [LOWER_LEG_L, LOWER_LEG_R].pick_random()
 	bodies[knee].linear_velocity += look.global_basis.z.normalized() * randf_range(0.5, 1.8)
 
 
-## Staat hij nog op zijn benen, los of tegen een muur? Over een bureau hangen telt niet.
+## Is he still on his legs, free or against a wall? Hanging over a desk does not count.
 func _is_standing() -> bool:
 	var hips := bodies[PELVIS].global_position.y
 	if hips - _floor < 0.55 \
@@ -406,14 +406,14 @@ func _is_standing() -> bool:
 	var chest := bodies[CHEST].global_position
 	if chest.y - hips > 0.2:
 		return true
-	# Voorover met zijn hoofd tegen de muur is ook staan, tenzij er een meubel onder zit.
+	# Bent forward with his head against the wall counts as standing too, unless there is furniture under him.
 	var ray := PhysicsRayQueryParameters3D.create(chest, chest + Vector3.DOWN, PROPS)
 	ray.hit_from_inside = true
 	return look.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-## Niemand blijft slap overeind: de knieën knikken, en als dat niet helpt glijden de
-## voeten weg.
+## Nobody stays upright limp: the knees buckle, and if that does not help the
+## feet slide away.
 func _buckle() -> void:
 	if not _is_standing():
 		if _time > 0.8 and not _on_chair and _is_kneeling():
@@ -434,7 +434,7 @@ func _buckle() -> void:
 		shin.apply_central_impulse(slide)
 
 
-## Rechtop op zijn knieën in evenwicht: dat houdt een lichaam niet vol.
+## Upright on his knees in balance: a body cannot keep that up.
 func _is_kneeling() -> bool:
 	var hips := bodies[PELVIS].global_position.y
 	return hips - _floor > 0.33 and bodies[CHEST].global_position.y - hips > 0.2
@@ -450,7 +450,7 @@ func _smooth_feet() -> void:
 		bodies[part].physics_material_override = ice
 
 
-# --- Meubels waar hij al in zit ---
+# --- Furniture he is already inside ---
 
 func _note_furniture() -> void:
 	for i in bodies.size():
@@ -486,7 +486,7 @@ func _touching(body: RigidBody3D) -> Array[RID]:
 	return result
 
 
-## Is de vloer hier echt? Zo niet, dan valt hij gewoon door (een raam uit).
+## Is the floor here real? If not, he just falls through (out of a window).
 func _has_floor_below(point: Vector3) -> bool:
 	var from := Vector3(point.x, _floor + 0.3, point.z)
 	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 0.5, 1)

@@ -1,15 +1,15 @@
 class_name CallOut
 extends Node
-## Iemand aanspreken met Q. Hij blijft even staan en kijkt je aan.
+## Calling out to someone with Q. He stops for a moment and looks at you.
 
 const RANGE := 5.0
 const HOLD_TIME := 2.5
 const COOLDOWN := 6.0
 const PRIORITY := 5
-## Hoe ruim "voor je" is: 0 is een halve cirkel, 1 alleen recht vooruit.
+## How wide "in front of you" is: 0 is a half circle, 1 only straight ahead.
 const FRONT := 0.2
 
-## Wie nu wordt opgehouden, of null.
+## Who is being held up now, or null.
 var listener: Person
 var cooldown_left: float = 0.0
 
@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		_call_nearest()
 
 
-## Laat hem gaan. Het dagritme pakt hem daarna zelf weer op.
+## Lets him go. The daily routine then picks him up again by itself.
 func let_go() -> void:
 	if listener == null:
 		return
@@ -54,7 +54,7 @@ func _call_nearest() -> void:
 	people.sort_custom(func(a: Person, b: Person) -> bool:
 		return _distance_to(a) < _distance_to(b))
 	for person in people:
-		# Wie in paniek is, luistert niet; dan de volgende.
+		# Whoever panics does not listen; then the next one.
 		if person.take_control(self, PRIORITY):
 			_start(person)
 			return
@@ -79,8 +79,8 @@ func _start(person: Person) -> void:
 	Sfx.play(self, &"question", _player.global_position, -14.0, 0.8)
 
 
-## Waar hij na afloop mee verdergaat. Zittend alleen iets wat zittend kan, anders
-## staat hij ervoor op.
+## What he continues with afterwards. Seated only something that can be done seated, otherwise
+## he gets up for it.
 func _resting_action(person: Person) -> CharacterLook.Action:
 	var action := person.look.action
 	if person.is_seated:
@@ -106,7 +106,7 @@ func _on_control_changed(holder: Object) -> void:
 		_forget()
 
 
-## Vergeet hem zonder nog iets aan hem te veranderen.
+## Forgets him without changing anything else about him.
 func _forget() -> void:
 	if listener == null:
 		return

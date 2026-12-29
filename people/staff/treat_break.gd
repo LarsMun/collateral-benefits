@@ -1,12 +1,12 @@
 class_name TreatBreak
 extends Node
-## Het traktatiemoment. De AI kondigt het aan, een paar medewerkers gaan in een
-## halve kring om de taart staan, klappen, nemen een stukje en gaan weer aan het
-## werk. Zet er één in het level; de plek volgt uit de Spots van het soort CAKE.
-## Bij elke hap roept hij "on_bite" aan op de groep "cake", met wie er al at.
+## The treat moment. The AI announces it, a few employees stand in a
+## half circle around the cake, clap, take a piece and go back to
+## work. Put one in the level; the place follows from the Spots of kind CAKE.
+## On every bite it calls "on_bite" on the group "cake", with who has already eaten.
 
 signal announced
-## Iedereen die er is, staat klaar.
+## Everyone who is there stands ready.
 signal gathered(guests: Array[Person])
 signal bitten(eaters: Array[Person])
 signal ended
@@ -17,41 +17,41 @@ enum Stage { WAITING, ANNOUNCED, GATHERING, CHEERING, EATING, CLOSED }
 const OPENING_MINUTES := 14 * 60
 const DURATION_MINUTES := 2
 const RING_RADIUS := 1.65
-## Verder uit elkaar staan ze niet, in graden op de kring.
+## They stand no further apart than this, in degrees on the circle.
 const RING_STEP := 26.0
-## Van de plek voor de tafel tot het midden van de taart.
+## From the place in front of the table to the centre of the cake.
 const CAKE_DISTANCE := 1.25
-## Wie er dan nog niet is, eet niet mee.
+## Whoever is not there by then does not eat along.
 const GATHER_SECONDS := 45.0
 const CHEER_SECONDS := 5.0
 const BITES := 2
-## Zo lang na het invoeren van een verjaardag is er taart, als dat eerder is dan
-## gepland. Genoeg om van de bewaking naar de kantine te lopen.
+## This long after entering a birthday there is cake, if that is sooner than
+## planned. Enough to walk from security to the canteen.
 const BIRTHDAY_LEAD := 50.0
 const CLIPS: Array[StringName] = [CakeClips.CLAP, CakeClips.EAT, CakeClips.BURP, CakeClips.LAUGH]
 
 class Guest:
-	## Kan tussentijds opgeruimd zijn, zie _is_alive.
+	## May have been freed in the meantime, see _is_alive.
 	var person: Person
 	var place: Vector3
 	var plate: Node3D
 
 
 @export var first_after: float = 120.0
-## Tijd van het begin van de ene tot het begin van de volgende.
+## Time from the start of one to the start of the next.
 @export var interval_min: float = 210.0
 @export var interval_max: float = 240.0
-## Zo lang van tevoren komt de aankondiging.
+## The announcement comes this long in advance.
 @export var notice: float = 15.0
 @export var guests_min: int = 4
 @export var guests_max: int = 5
-## 0: elke keer anders.
+## 0: different every time.
 @export var random_seed: int = 0
 
 var stage := Stage.WAITING
-## Wie er dit moment een hap heeft genomen.
+## Who has taken a bite at this moment.
 var eaters: Array[Person] = []
-## Voor wie de taart is, of null. Hij is er altijd bij en eet als eerste.
+## Whom the cake is for, or null. He is always there and eats first.
 var honoured: Person
 
 var _clock: float = 0.0
@@ -81,7 +81,7 @@ func _ready() -> void:
 		CakeClips.library(model)
 
 
-## Geen taart meer: iedereen gaat weg en er komt geen volgende keer.
+## No more cake: everyone leaves and there is no next time.
 func close() -> void:
 	if stage == Stage.CLOSED:
 		return
@@ -90,12 +90,12 @@ func close() -> void:
 	_announce(Texts.one("TREAT_CLOSED"))
 
 
-## Kan er nu nog iemand jarig worden? Niet als ze al onderweg zijn.
+## Can someone still have a birthday now? Not if they are already on their way.
 func can_celebrate() -> bool:
 	return stage in [Stage.WAITING, Stage.ANNOUNCED]
 
 
-## Deze persoon is jarig. Het taartmoment komt eerder, nooit later.
+## This person has a birthday. The cake moment comes sooner, never later.
 func celebrate(person: Person) -> void:
 	if not can_celebrate():
 		return
@@ -103,7 +103,7 @@ func celebrate(person: Person) -> void:
 	_next = minf(_next, _clock + BIRTHDAY_LEAD)
 
 
-## Midden van de taart, op de vloer.
+## Centre of the cake, on the floor.
 func center() -> Vector3:
 	var spots := Spot.of_kind(get_tree(), Spot.Kind.CAKE)
 	var middle := Vector3.ZERO
@@ -112,8 +112,8 @@ func center() -> Vector3:
 	return middle + _toward_cake() * CAKE_DISTANCE
 
 
-## Plekken in een halve kring voor de tafel, van links naar rechts. Waar een muur
-## of tafel staat, komt niemand.
+## Places in a half circle in front of the table, from left to right. Where a wall
+## or table stands, nobody comes.
 func ring(count: int) -> Array[Vector3]:
 	var middle := center()
 	var back := -_toward_cake()
@@ -135,7 +135,7 @@ func ring(count: int) -> Array[Vector3]:
 	return result
 
 
-## Wie er nu op zijn plek staat.
+## Who is in his place now.
 func attending() -> Array[Person]:
 	var result: Array[Person] = []
 	for guest in _guests:
@@ -167,7 +167,7 @@ func _physics_process(delta: float) -> void:
 			_eat()
 
 
-# --- Verloop ---
+# --- Course ---
 
 func _invite() -> void:
 	if Spot.of_kind(get_tree(), Spot.Kind.CAKE).is_empty():
@@ -197,11 +197,11 @@ func _call_guests() -> void:
 		_guests.append(guest)
 
 
-## Willekeurig, maar het doelwit mist nooit twee keer achter elkaar.
+## Random, but the target never misses twice in a row.
 func _choose_guests() -> Array[Person]:
 	var pool: Array[Person] = []
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		# De bewaker blijft op zijn post; de klusjesman is extern en heeft geen recht op taart.
+		# The guard stays at his post; the handyman is external and has no right to cake.
 		var is_excluded := person.profile != null \
 				and person.profile.job in [StaffProfile.Job.GUARD, StaffProfile.Job.HANDYMAN]
 		if not person.health.is_dead and not is_excluded and Routine.of(person) != null:
@@ -243,12 +243,12 @@ func _gather(delta: float) -> void:
 		_start_cheering()
 
 
-## Zonder de jarige beginnen ze niet zomaar.
+## They do not just start without the birthday person.
 func _awaits_honoured() -> bool:
 	return _is_alive(honoured) and not _is_present(honoured)
 
 
-## Wie nog niet onderweg is of onderweg is afgehaakt, krijgt een herinnering.
+## Whoever is not on his way yet or dropped out on the way gets a reminder.
 func _call_missing() -> void:
 	_guests = _guests.filter(func(guest: Guest) -> bool: return _is_alive(guest.person))
 	for guest in _guests:
@@ -268,7 +268,7 @@ func _start_cheering() -> void:
 	var speaker := guests[_rng.randi_range(0, guests.size() - 1)]
 	if guests.has(honoured):
 		if speaker == honoured:
-			speaker = guests[guests.find(honoured) - 1] # niemand zingt voor zichzelf
+			speaker = guests[guests.find(honoured) - 1] # nobody sings for himself
 		Speech.say(speaker, Texts.pick("TREAT_CHEER_BIRTHDAY", {"name": honoured.display_name}), 3.0)
 	else:
 		var cheers := Texts.all("TREAT_CHEER")
@@ -291,7 +291,7 @@ func _serve(guest: Guest) -> void:
 	CakeClips.play(guest.person.look, CakeClips.EAT)
 
 
-## De jarige krijgt een hap voorsprong; daarna eten ze samen.
+## The birthday person gets a one-bite head start; then they eat together.
 func _eat() -> void:
 	if _guests.is_empty() or _stage_time >= CakeClips.EAT_TIME * (BITES + int(_honoured_leads)):
 		_finish()
@@ -305,18 +305,18 @@ func _eat() -> void:
 			continue
 		if not is_instance_valid(guest.plate):
 			guest.plate = CakePlate.give_to(person.look)
-		# Wie net lachte, pakt de draad weer op.
+		# Whoever just laughed picks up the thread again.
 		if not CakeClips.is_playing(person.look, CakeClips.EAT):
 			CakeClips.play(person.look, CakeClips.EAT, 0.2, 1.0, CakeClips.BITE - 0.2)
 		if not eaters.has(person):
 			eaters.append(person)
 	if eaters.is_empty():
-		return # de jarige liep net weg
+		return # the birthday person just walked away
 	bitten.emit(eaters)
 	get_tree().call_group("cake", "on_bite", eaters)
 
 
-## Het is klaar, of er is niemand meer. Iedereen gaat verder met zijn dag.
+## It is over, or there is nobody left. Everyone goes on with his day.
 func _finish() -> void:
 	_song.stop()
 	for guest in _guests:
@@ -334,9 +334,9 @@ func _plan_next() -> void:
 	_next = maxf(_next + _rng.randf_range(interval_min, interval_max), _clock + notice)
 
 
-# --- Gasten ---
+# --- Guests ---
 
-## Te laat, geschrokken, weggeroepen of dood: die doet niet meer mee.
+## Too late, startled, called away or dead: he no longer takes part.
 func _forget_leavers() -> void:
 	for guest: Guest in _guests.duplicate():
 		if not _is_present(guest.person):
@@ -356,7 +356,7 @@ func _is_present(person: Variant) -> bool:
 	return _is_alive(person) and Routine.of(person).is_attending()
 
 
-## Zonder type, want hij kan al opgeruimd zijn.
+## Untyped, because he may already have been freed.
 func _is_alive(person: Variant) -> bool:
 	return is_instance_valid(person) and not person.health.is_dead
 
@@ -368,7 +368,7 @@ func _target() -> Person:
 	return assignment.dossier.target.person
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _enter(new_stage: Stage) -> void:
 	stage = new_stage

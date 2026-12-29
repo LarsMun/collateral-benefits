@@ -1,7 +1,7 @@
 class_name Witness
 extends Watcher
-## Een medewerker die de speler kan betrappen. Hij schrikt, rent naar de
-## bewaking en slaat alarm, tenzij de speler hem onderweg geruststelt.
+## An employee who can catch the player. He is startled, runs to
+## security and raises the alarm, unless the player reassures him on the way.
 
 enum State { WATCHING, STARTLED, RUNNING, REPORTING, UNHEARD, CALMED }
 
@@ -11,20 +11,20 @@ const STARTLE_TIME := 0.9
 const REPORT_TIME := 2.0
 const UNHEARD_TIME := 3.0
 const CALM_TIME := 2.4
-## Komt hij er dan nog niet, dan is de weg versperd en laat hij het zitten.
+## If he still has not got there by then, the way is blocked and he lets it go.
 const MAX_RUN_TIME := 60.0
 const BLOOD_REPORT_CHANCE := 0.85
 
 
 var state := State.WATCHING
-## Hij is één keer gerustgesteld. Dat werkt geen tweede keer.
+## He has been reassured once. That does not work a second time.
 var was_fooled: bool = false
 
 var _timer: float = 0.0
 var _help_at: Vector3
-## Het lichaam waar hij melding van gaat doen, of null.
+## The body he is going to report, or null.
 var _murdered: Person
-## Hij gaat bloed melden, geen mens.
+## He is going to report blood, not a person.
 var _has_blood: bool = false
 
 
@@ -34,14 +34,14 @@ func _ready() -> void:
 	person.arrived.connect(_on_arrived)
 
 
-## Kan de speler hem nu aanhouden?
+## Can the player stop him now?
 func can_be_calmed_by(actor: Node3D) -> bool:
 	return (state == State.STARTLED or state == State.RUNNING) and not was_fooled \
 			and not person.health.is_dead and not person.is_slipping() \
 			and _distance_to(actor) <= CALM_REACH and _is_clear(actor)
 
 
-## Stelt hem gerust met een smoes. Geeft false als het niet lukt.
+## Reassures him with an excuse. Returns false if it fails.
 func calm(actor: Node3D) -> bool:
 	if not can_be_calmed_by(actor):
 		return false
@@ -78,7 +78,7 @@ func _on_noticed(player: Node3D) -> bool:
 	return true
 
 
-## Meteen naar de bewaking. Hij weet waar het lichaam ligt, niet wie het deed.
+## Straight to security. He knows where the body lies, not who did it.
 func _on_murder_found(body: Person) -> bool:
 	if not person.take_control(self, FRIGHT_PRIORITY):
 		return false
@@ -93,7 +93,7 @@ func _on_murder_found(body: Person) -> bool:
 	return true
 
 
-## Niet elke vlek is het melden waard, maar meestal wel.
+## Not every stain is worth reporting, but most are.
 func _on_blood_found() -> void:
 	if randf() > BLOOD_REPORT_CHANCE:
 		Speech.say(person, Texts.pick("WITNESS_BLOOD_LEAVE"))
@@ -105,7 +105,7 @@ func _on_blood_found() -> void:
 	_run_for_help()
 
 
-## Hij zag een aanval en gaat er meteen vandoor. Onwaar als dat nu niet kan.
+## He saw an attack and runs off at once. False if that is not possible now.
 func run_from(attacker: Node3D) -> bool:
 	if attacker == null or person.is_helpless() or not person.take_control(self, FRIGHT_PRIORITY):
 		return false
@@ -131,7 +131,7 @@ func _act(delta: float) -> void:
 			if _timer >= MAX_RUN_TIME:
 				_finish()
 			elif not person.is_walking and not person.is_changing_seat():
-				_run_to(_help_at, RUN_SPEED) # iets hield hem op
+				_run_to(_help_at, RUN_SPEED) # something held him up
 		State.REPORTING:
 			if _timer >= REPORT_TIME:
 				_finish()
@@ -159,7 +159,7 @@ func _run_for_help() -> void:
 		_help_at = nearest.global_position
 		_run_to(_help_at, RUN_SPEED)
 	else:
-		_report() # geen bewakingsruimte: dan maar ter plekke
+		_report() # no security room: then on the spot
 
 
 func _on_arrived() -> void:

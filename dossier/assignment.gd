@@ -1,24 +1,24 @@
 class_name Assignment
 extends Node
-## De opdracht van deze ronde. Maakt de dossiers zodra het personeel er is en
-## houdt bij wie er doodgaat. Te vinden via de groep "assignment".
+## The assignment of this round. Makes the dossiers as soon as the staff is there and
+## keeps track of who dies. Found through the group "assignment".
 
 signal target_eliminated(person: Person, cause: StringName)
-## Alle doelwitten zijn dood.
+## All targets are dead.
 signal completed
-## Iemand anders dan een doelwit ging dood.
+## Someone other than a target died.
 signal bystander_died(person: Person, cause: StringName)
 
-## 0 is elke keer een ander dossier.
+## 0 is a different dossier every time.
 @export var random_seed: int = 0
-## Zoveel doelwitten; -1 is wat Career voorschrijft, Career.EVERYONE iedereen.
+## This many targets; -1 is what Career prescribes, Career.EVERYONE everyone.
 @export var target_count: int = -1
 
-## Eén per doelwit. Leeg als iedereen weg moet: dan valt er niets te herkennen.
+## One per target. Empty if everyone has to go: then there is nothing to recognise.
 var dossiers: Array[Dossier] = []
 var targets: Array[StaffProfile] = []
-## Het eerste dossier waarvan het doelwit nog leeft, en anders het laatste. Null
-## tot het personeel er is, en als iedereen weg moet.
+## The first dossier whose target is still alive, otherwise the last. Null
+## until the staff is there, and when everyone has to go.
 var dossier: Dossier:
 	get:
 		for candidate in dossiers:
@@ -28,14 +28,14 @@ var dossier: Dossier:
 var is_target_dead: bool:
 	get:
 		return not targets.is_empty() and remaining() == 0
-## Namen van wie er onbedoeld stierven.
+## Names of those who died unintentionally.
 var bystanders: Array[String] = []
 
 var _counted: Dictionary[int, bool] = {}
 var _done: Dictionary[StaffProfile, bool] = {}
 
 
-# Al bij binnenkomst luisteren: het personeel kan zich in zijn _ready melden.
+# Listen from entering the tree: staff can report in their _ready.
 func _enter_tree() -> void:
 	add_to_group("assignment")
 	Events.staff_ready.connect(_on_staff_ready)
@@ -55,7 +55,7 @@ func is_done(target: StaffProfile) -> bool:
 	return _done.has(target)
 
 
-## Zoveel doelwitten leven er nog.
+## This many targets are still alive.
 func remaining() -> int:
 	return targets.size() - _done.size()
 

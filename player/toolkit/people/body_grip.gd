@@ -1,16 +1,16 @@
 class_name BodyGrip
 extends Node
-## Sleept iemand aan zijn voeten achter de speler aan. Het lichaam is zolang een
-## liggende capsule die de natuurkunde om hoeken en langs meubels laat glijden.
+## Drags someone by his feet behind the player. Meanwhile the body is a
+## lying capsule that physics lets slide around corners and along furniture.
 
 const PACE := 0.55
-## Zo ver van de speler liggen de voeten.
+## The feet lie this far from the player.
 const ARM := 0.32
 const RADIUS := 0.2
 const HEIGHT := 0.26
 const PULL := 130.0
 const DAMPING := 14.0
-## Zit hij klem, dan houdt dat de speler tegen.
+## If he is stuck, that holds the player back.
 const SLACK := 0.25
 const MAX_STRETCH := 0.75
 const RELEASE_TEXT := "ACTION_RELEASE"
@@ -19,10 +19,10 @@ var person: Person
 
 var _body: RigidBody3D
 var _half: float = 0.8
-## Waar de persoon staat ten opzichte van de capsule.
+## Where the person stands relative to the capsule.
 var _offset: Transform3D
 var _floor: float = 0.0
-## De getuigen weten dat er gesleept wordt.
+## The witnesses know someone is being dragged.
 var _announced: bool = false
 
 @onready var _player: Consultant = get_parent()
@@ -59,7 +59,7 @@ func take(someone: Person) -> void:
 	_announced = false
 
 
-## Laat hem liggen waar hij ligt. Mag altijd, ook als er niemand is.
+## Leaves him lying where he lies. Always allowed, even if there is nobody.
 func let_go() -> void:
 	if person == null:
 		return
@@ -81,7 +81,7 @@ func feet_position() -> Vector3:
 	return (person.look.bone_position("Foot.L") + person.look.bone_position("Foot.R")) / 2.0
 
 
-## Deel van de wandelsnelheid dat overblijft in deze richting.
+## Part of the walking speed that remains in this direction.
 func pace_toward(direction: Vector3) -> float:
 	var away := _player.global_position - feet_position()
 	away.y = 0.0
@@ -93,7 +93,7 @@ func pace_toward(direction: Vector3) -> float:
 func _physics_process(_delta: float) -> void:
 	if person == null:
 		return
-	# Pas nu, want het oppakken zelf is dan ook klaar en gemeld.
+	# Only now, because the picking up itself is then also done and reported.
 	if not _announced and not _player.pencil.is_working():
 		_announced = true
 		Events.sabotage_started.emit(_drag_of(person), _player)
@@ -142,7 +142,7 @@ func _drag_of(someone: Person) -> Sabotage:
 	return actions.drag if actions != null else null
 
 
-## Ander werk (een kast openen) is afgebroken, maar hij sleept nog steeds.
+## Other work (opening a cupboard) was broken off, but he is still dragging.
 func _on_sabotage_stopped(sabotage: Sabotage, actor: Node3D) -> void:
 	if person != null and actor == _player and sabotage != _drag_of(person):
 		_announced = false

@@ -1,6 +1,6 @@
 class_name StashBody
 extends Sabotage
-## Een lichaam in de bezemkast zetten, of het er weer uit halen.
+## Putting a body in the broom cupboard, or taking it out again.
 
 const PUT_IN := "ACTION_STASH"
 const TAKE_OUT := "ACTION_UNSTASH"
@@ -21,7 +21,7 @@ func can_perform() -> bool:
 	return not closet.is_moving()
 
 
-## Eén persoon per kast: slepen kan alleen naar een lege, halen alleen uit een volle.
+## One person per cupboard: dragging only into an empty one, taking only out of a full one.
 func can_be_done_by(actor: Node3D) -> bool:
 	return can_perform() and actor is Consultant \
 			and (actor as Consultant).grip.is_dragging() == (closet.occupant == null)

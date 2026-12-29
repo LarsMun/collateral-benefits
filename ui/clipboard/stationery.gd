@@ -1,6 +1,6 @@
 class_name Stationery
 extends RefCounted
-## Kleuren en potloodstreken voor alles van papier.
+## Colours and pencil strokes for everything made of paper.
 
 const PAPER := Color("e9e4d4")
 const PAPER_SHADE := Color("cfc6af")
@@ -10,7 +10,7 @@ const FAINT := Color("4b4a4870")
 const BLUE := Color("2f5674")
 
 
-## Rechte lijn uit de losse hand. Dezelfde plek geeft altijd dezelfde streek.
+## Freehand straight line. The same place always gives the same stroke.
 static func line(canvas: CanvasItem, from: Vector2, to: Vector2,
 		color: Color = PENCIL, width: float = 1.4) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -23,7 +23,7 @@ static func line(canvas: CanvasItem, from: Vector2, to: Vector2,
 	canvas.draw_polyline(points, color, width, true)
 
 
-## Rechthoek waarvan de lijnen bij de hoeken net doorschieten.
+## Rectangle whose lines overshoot slightly at the corners.
 static func box(canvas: CanvasItem, rect: Rect2, color: Color = PENCIL, width: float = 1.4) -> void:
 	var a := rect.position
 	var c := rect.end
@@ -33,7 +33,7 @@ static func box(canvas: CanvasItem, rect: Rect2, color: Color = PENCIL, width: f
 	line(canvas, Vector2(a.x, c.y + 1), Vector2(a.x, a.y - 2), color, width)
 
 
-## Schuine arcering binnen een rechthoek.
+## Diagonal hatching inside a rectangle.
 static func hatch(canvas: CanvasItem, rect: Rect2, color: Color, gap: float = 6.0) -> void:
 	var offset := gap
 	while offset < rect.size.x + rect.size.y:
