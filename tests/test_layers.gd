@@ -1,0 +1,233 @@
+extends TestCase
+## Guards the six layers of docs/architectuur.md: a file only knows its own layer
+## and the layers below it. Upwards only goes through signals. Files below the
+## level layer also never use a fixed path to a place in a level.
+## What is wrong today is in tests/layer_exceptions.gd. That list may only get
+## shorter: an exception that is no longer needed fails as well.
+
+const Exceptions := preload("res://tests/layer_exceptions.gd")
+
+const BASE := 1
+const WORLD := 2
+const ACCIDENTS := 4
+const PEOPLE := 3
+const RULES := 5
+const LEVELS := 6
+const NAMES := {1: "base", 2: "world", 3: "people and player", 4: "accidents", 5: "rules and screens", 6: "levels"}
+
+## Layer per folder or file. The longest matching prefix wins. Task 011 moves the
+## files so that the folders follow the layers; until then this table does it.
+const LAYER_OF := {
+	"res://core/": BASE,
+	"res://components/": BASE,
+	"res://effects/": BASE,
+	"res://audio/": BASE,
+	"res://materials/": BASE,
+	"res://text/": BASE,
+	"res://icon.svg": BASE,
+	"res://office/spot.gd": WORLD,
+	"res://office/office_room.gd": WORLD,
+	"res://office/navigation.gd": WORLD,
+	"res://office/lift_exit.gd": WORLD,
+	"res://office/view/": WORLD,
+	"res://office/furniture/": WORLD,
+	"res://office/alarm/": WORLD,
+	"res://office/look/": WORLD,
+	"res://player/camera_rig.gd": WORLD,
+	"res://people/": PEOPLE,
+	"res://player/": PEOPLE,
+	"res://security/": PEOPLE,
+	"res://office/accidents/": ACCIDENTS,
+	"res://office/heating/": ACCIDENTS,
+	"res://office/network/": ACCIDENTS,
+	"res://office/office_round.gd": RULES,
+	"res://dossier/": RULES,
+	"res://ui/": RULES,
+	"res://office/": LEVELS,
+}
+## Demo scenes put a small level together; they belong to the level layer.
+const LEVEL_FILES := ["_demo.gd", "_demo.tscn", "look_test.tscn"]
+## The top nodes of a level under which its places hang.
+const LEVEL_ROOTS := ["Floor", "Rooms", "Corridor"]
+const SKIPPED := ["res://tests"]
+
+
+func test_every_file_has_a_layer() -> void:
+	var files := _source_files()
+	check(files.size() > 100, "the scan finds the game's files (%d)" % files.size())
+	for file in files:
+		check(layer_of(file) > 0, "%s has no layer; add its folder to LAYER_OF" % file)
+
+
+func test_no_reference_to_a_higher_layer() -> void:
+	check(_class_files().size() > 50, "the scan knows the class names")
+	var found := _upward_references()
+	for key: String in found:
+		check(Exceptions.UPWARD.has(key), found[key])
+
+
+func test_no_fixed_path_into_a_level() -> void:
+	var found := _level_paths()
+	check(layer_of("res://office/office_floor.tscn") == LEVELS, "the office floor is a level")
+	for key: String in found:
+		check(Exceptions.LEVEL_PATHS.has(key), found[key])
+
+
+func test_every_exception_is_still_needed() -> void:
+	for list: Dictionary in [Exceptions.UPWARD, Exceptions.LEVEL_PATHS]:
+		for key: String in list:
+			check(str(list[key]) != "", "exception without a reason: %s" % key)
+	var upward := _upward_references()
+	for key: String in Exceptions.UPWARD:
+		check(upward.has(key), "exception no longer needed, remove it from tests/layer_exceptions.gd: %s" % key)
+	var paths := _level_paths()
+	for key: String in Exceptions.LEVEL_PATHS:
+		check(paths.has(key), "exception no longer needed, remove it from tests/layer_exceptions.gd: %s" % key)
+
+
+func test_detects_a_reference_upwards() -> void:
+	var classes := {"OfficeRound": "res://office/office_round.gd"}
+	var source := "var round: OfficeRound # OfficeRound\nconst A := preload(\"res://ui/office_hud.tscn\")\nvar b := \"OfficeRound\"\n"
+	var found := _upward_in("res://core/example.gd", source, classes)
+	check_equal(found.size(), 2, "a class and a path upwards, not the comment or the text")
+	check(found.has("res://core/example.gd -> res://office/office_round.gd"), "names the class's file")
+	var message: String = found.get("res://core/example.gd -> res://ui/office_hud.tscn", "")
+	check(message.contains("res://core/example.gd") and message.contains("res://ui/office_hud.tscn"), "message names file and target: " + message)
+	check(_upward_in("res://office/office_round.gd", "var s: Spot\n", {"Spot": "res://office/spot.gd"}).is_empty(), "downwards is fine")
+	check(_upward_in("res://core/a.tscn", "[ext_resource type=\"Script\" path=\"res://people/person.gd\" id=\"1\"]\n", {}).size() == 1, "scenes count too")
+
+
+func test_detects_a_fixed_level_path() -> void:
+	var source := "const A := ^\"Floor/Rooms/Canteen/Cake\"\nvar b = get_node(\"Rooms/Toilets\")\nvar c = $Corridor/Lift\nvar d = $Body/Mesh # Floor/Rooms\n"
+	var found := _level_paths_in("res://office/accidents/x.gd", source)
+	check_equal(found.size(), 3, "three paths into the level, not one inside its own scene")
+	check(found.has("res://office/accidents/x.gd: Floor/Rooms/Canteen/Cake"), "names file and path")
+	check(_level_paths_in("res://office/play_demo.gd", source).is_empty(), "a level may use its own paths")
+
+
+## Layer of a res:// path, or 0 when it has none.
+static func layer_of(path: String) -> int:
+	for ending: String in LEVEL_FILES:
+		if path.begins_with("res://office/") and path.ends_with(ending):
+			return LEVELS
+	var best := ""
+	for prefix: String in LAYER_OF:
+		if path.begins_with(prefix) and prefix.length() > best.length():
+			best = prefix
+	return LAYER_OF.get(best, 0)
+
+
+func _upward_references() -> Dictionary:
+	var classes := _class_files()
+	var found := {}
+	for file in _source_files():
+		found.merge(_upward_in(file, FileAccess.get_file_as_string(file), classes))
+	return found
+
+
+func _level_paths() -> Dictionary:
+	var found := {}
+	for file in _source_files():
+		if file.ends_with(".gd"):
+			found.merge(_level_paths_in(file, FileAccess.get_file_as_string(file)))
+	return found
+
+
+## References from one file to a higher layer: "file -> target" with a message.
+func _upward_in(file: String, source: String, classes: Dictionary) -> Dictionary:
+	var own := layer_of(file)
+	var targets: PackedStringArray = []
+	if file.ends_with(".tscn"):
+		var paths := RegEx.create_from_string("path=\"(res://[^\"]+)\"")
+		for result in paths.search_all(source):
+			targets.append(result.get_string(1))
+	else:
+		var parts := _split(source)
+		for literal: String in parts.literals:
+			if literal.begins_with("res://"):
+				targets.append(literal)
+		var names := RegEx.create_from_string("(?<![.\\w])[A-Z]\\w*")
+		for result in names.search_all(parts.code):
+			var target: String = classes.get(result.get_string(), "")
+			if target != "":
+				targets.append(target)
+	var found := {}
+	for target in targets:
+		var layer := layer_of(target)
+		if target != file and layer > own:
+			found["%s -> %s" % [file, target]] = "%s (layer %d, %s) refers to %s (layer %d, %s)" % [
+					file, own, NAMES.get(own, "?"), target, layer, NAMES.get(layer, "?")]
+	return found
+
+
+## Fixed paths to a place in a level, in files below the level layer.
+func _level_paths_in(file: String, source: String) -> Dictionary:
+	var found := {}
+	if layer_of(file) >= LEVELS:
+		return found
+	var parts := _split(source)
+	var paths: PackedStringArray = []
+	for literal: String in parts.literals:
+		paths.append(literal)
+	for result in RegEx.create_from_string("\\$([\\w/]+)").search_all(parts.code):
+		paths.append(result.get_string(1))
+	for path in paths:
+		if path.get_slice("/", 0) in LEVEL_ROOTS:
+			found["%s: %s" % [file, path]] = "%s has a fixed path into a level: %s" % [file, path]
+	return found
+
+
+## Splits GDScript into code without comments and strings, and the strings.
+static func _split(source: String) -> Dictionary:
+	var code := ""
+	var literals: PackedStringArray = []
+	var i := 0
+	var size := source.length()
+	while i < size:
+		var c := source[i]
+		if c == "#":
+			while i < size and source[i] != "\n":
+				i += 1
+			continue
+		if c == "\"" or c == "'":
+			var quote := c.repeat(3) if source.substr(i, 3) == c.repeat(3) else c
+			i += quote.length()
+			var text := ""
+			while i < size and source.substr(i, quote.length()) != quote:
+				if source[i] == "\\":
+					i += 1
+				if i < size:
+					text += source[i]
+				i += 1
+			i += quote.length()
+			literals.append(text)
+			code += " "
+			continue
+		code += c
+		i += 1
+	return {"code": code, "literals": literals}
+
+
+## Which file declares each class_name.
+func _class_files() -> Dictionary:
+	var classes := {}
+	var declaration := RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
+	for file in _source_files():
+		if file.ends_with(".gd"):
+			var result := declaration.search(FileAccess.get_file_as_string(file))
+			if result != null:
+				classes[result.get_string(1)] = file
+	return classes
+
+
+## Every .gd and .tscn outside tests/.
+func _source_files(folder: String = "res://") -> PackedStringArray:
+	var files: PackedStringArray = []
+	for name in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(name)
+		if not name.begins_with(".") and not path in SKIPPED:
+			files.append_array(_source_files(path))
+	for name in DirAccess.get_files_at(folder):
+		if name.ends_with(".gd") or name.ends_with(".tscn"):
+			files.append(folder.path_join(name))
+	return files

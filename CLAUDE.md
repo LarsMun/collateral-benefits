@@ -98,6 +98,8 @@ New behaviour gets a test. How much you run is listed under Way of working.
 
 ## Agreements
 
+- **Layers** (`docs/architectuur.md`): base, world, people and player, accidents, rules and screens, levels. A file only knows its own layer and the layers below it; upwards only through signals. Below the level layer, no fixed paths into a level (`Floor/Rooms/...`). `tests/test_layers.gd` guards this; its table `LAYER_OF` says which folder is which layer. Existing violations are in `tests/layer_exceptions.gd`, with a reason; that list may only get shorter.
+
 - Everything in the code is English: names, comments, names of nodes and files, tests and their messages, and commit messages. Always types. Only `docs/` and your answers to Lars are Dutch.
 - Systems talk through signals and these interfaces, not directly to each other.
 - One task per branch. A `.tscn` has one owner at a time.
