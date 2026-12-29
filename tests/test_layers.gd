@@ -33,6 +33,7 @@ const LAYER_OF := {
 	"res://dossier/": RULES,
 	"res://ui/": RULES,
 	"res://office/": LEVELS,
+	"res://levels/": LEVELS,
 }
 ## Inside the people layer, staff and player only know each other through the
 ## shared person code (no side). Longest matching prefix wins.
@@ -63,7 +64,7 @@ const LEVEL_SCENES := ["res://world/look/look_test.tscn"]
 ## The top nodes of a level under which its places hang.
 const LEVEL_ROOTS := ["Floor", "Rooms", "Corridor"]
 ## The level scenes whose node names code below the level layer may not use.
-const LEVEL_FOLDER := "res://office/"
+const LEVEL_FOLDERS := ["res://office/", "res://levels/"]
 const SKIPPED := ["res://tests"]
 
 
@@ -169,6 +170,15 @@ func test_demos_only_count_as_level_where_allowed() -> void:
 	check_equal(layer_of("res://office/open_office_demo.tscn"), LEVELS, "a demo in the office is a level")
 	check_equal(layer_of("res://core/sneaky_demo.gd"), BASE, "a demo in core stays in core")
 	check_equal(layer_of("res://world/look/look_test.tscn"), LEVELS, "the look test scene is a level")
+
+
+func test_the_test_level_is_a_level() -> void:
+	const PATH := "res://levels/test_level/test_level.tscn"
+	check_equal(layer_of(PATH), LEVELS, "the test level is in the level layer")
+	check(is_level_scene(PATH), "its node names count as a level's")
+	var scenes := _scenes()
+	check(_foreign_names_in("res://round/y.gd", "var a = $Pantry\n", scenes).has("res://round/y.gd: Pantry"),
+			"code below the level layer may not look up its rooms")
 
 
 ## Layer of a res:// path, or 0 when it has none.
@@ -310,7 +320,8 @@ static func _scene_of(text: String) -> Dictionary:
 ## A scene that puts a playable level together; its node names are rooms and
 ## places. Demos and the look test are levels too, but small ones of their own.
 static func is_level_scene(path: String) -> bool:
-	return path.begins_with(LEVEL_FOLDER) and path.ends_with(".tscn") and not path.ends_with("_demo.tscn")
+	return LEVEL_FOLDERS.any(func(folder: String) -> bool: return path.begins_with(folder)) \
+			and path.ends_with(".tscn") and not path.ends_with("_demo.tscn")
 
 
 ## Node names that only a level scene has (rooms and places), used by a file

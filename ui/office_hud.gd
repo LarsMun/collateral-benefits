@@ -69,11 +69,21 @@ func show_end(title: String, stamp: String, lines: Array[String], hint: String =
 	create_tween().tween_property(_end_screen, "modulate:a", 1.0, 0.4).set_delay(END_DELAY)
 
 
+## After the end form, R always starts again, before anything else takes the key.
 func _input(event: InputEvent) -> void:
 	if _has_ended and event.is_action_pressed("restart"):
-		# The level listens to R as well; reloading once is enough.
-		get_viewport().set_input_as_handled()
-		get_tree().reload_current_scene.call_deferred()
+		_restart()
+
+
+## During the round, R starts again unless something else took the key.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart"):
+		_restart()
+
+
+func _restart() -> void:
+	get_viewport().set_input_as_handled()
+	get_tree().reload_current_scene.call_deferred()
 
 
 func _process(delta: float) -> void:

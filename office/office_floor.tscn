@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://office/office_level.gd" id="1"]
+[ext_resource type="Script" path="res://world/level_floor.gd" id="1"]
 [ext_resource type="Environment" path="res://world/look/office_environment.tres" id="2"]
 [ext_resource type="PackedScene" path="res://office/floor/structure.tscn" id="3"]
 [ext_resource type="Script" path="res://world/room.gd" id="4"]

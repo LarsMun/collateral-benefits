@@ -59,7 +59,8 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - World: `world/` rooms, spots, navigation, views, furniture, fire alarm, exit and camera.
 - `people/`: shared person code (Person, look, blood, weapons, `Speech`) and the staff (`staff/`, `handyman/`, `fight/`); `security/witness/`: getting caught; `player/`: the consultant and his toolkit. Staff and player never refer to each other, only to the shared person code (`tests/test_layers.gd`).
 - Accidents: `accidents/`, one folder per accident, plus `heating/`, `network/` and `spill`.
-- Rules and screens: `round/`, `dossier/`, `ui/`. Levels: `office/` is the office level only.
+- Rules and screens: `round/`, `dossier/`, `ui/`. Levels: `office/` is the office level only; `levels/test_level/` is a small test level of scenes and data only (two rooms, three people, coffee machine, lift), not in the exports. Open `levels/test_level/test_level.tscn` and press F6 to play it; `tests/test_test_level.gd` plays it through.
+- A level's floor scene has `world/level_floor.gd` (`LevelFloor`, group `floor`) as its script. `OfficeHud` handles `restart` (R) for every level.
 - The first prototype (rooms with press, crane and conveyor belt) was removed on 29 December 2026; it is still in the git history up to and including commit `9deb00f`.
 
 ## Interfaces

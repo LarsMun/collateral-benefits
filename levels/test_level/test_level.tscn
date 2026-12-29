@@ -1,0 +1,322 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/level_floor.gd" id="floor"]
+[ext_resource type="Environment" path="res://world/look/office_environment.tres" id="env"]
+[ext_resource type="Material" path="res://materials/carpet.tres" id="carpet"]
+[ext_resource type="Material" path="res://materials/canteen_floor.tres" id="tiles"]
+[ext_resource type="Material" path="res://materials/office_wall.tres" id="wall"]
+[ext_resource type="Script" path="res://world/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://world/furniture/workstation.tscn" id="workstation"]
+[ext_resource type="PackedScene" path="res://world/furniture/coffee_machine.tscn" id="coffee"]
+[ext_resource type="PackedScene" path="res://world/furniture/cleaning_cart.tscn" id="cart"]
+[ext_resource type="PackedScene" path="res://world/furniture/lift.tscn" id="lift"]
+[ext_resource type="PackedScene" path="res://world/furniture/plant_large.tscn" id="plant"]
+[ext_resource type="Script" path="res://world/navigation.gd" id="nav"]
+[ext_resource type="PackedScene" path="res://player/consultant.tscn" id="player"]
+[ext_resource type="Script" path="res://world/camera_rig.gd" id="camera"]
+[ext_resource type="Script" path="res://world/view/room_view.gd" id="room_view"]
+[ext_resource type="Script" path="res://world/view/accident_view.gd" id="accident_view"]
+[ext_resource type="Script" path="res://dossier/assignment.gd" id="assignment"]
+[ext_resource type="Script" path="res://round/office_round.gd" id="round"]
+[ext_resource type="Script" path="res://people/staff/staff_spawner.gd" id="spawner"]
+[ext_resource type="Resource" path="res://levels/test_level/test_staff.tres" id="staff"]
+[ext_resource type="PackedScene" path="res://ui/office_hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://ui/clipboard/clipboard.tscn" id="clipboard"]
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="menu"]
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 5
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_static"
+agent_height = 1.75
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = ExtResource("carpet")
+size = Vector3(6.1, 0.5, 6.2)
+
+[sub_resource type="BoxShape3D" id="shape1"]
+size = Vector3(6.1, 0.5, 6.2)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = ExtResource("tiles")
+size = Vector3(6.1, 0.5, 6.2)
+
+[sub_resource type="BoxShape3D" id="shape2"]
+size = Vector3(6.1, 0.5, 6.2)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = ExtResource("wall")
+size = Vector3(12.4, 3.0, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape3"]
+size = Vector3(12.4, 3.0, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = ExtResource("wall")
+size = Vector3(12.4, 3.0, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape4"]
+size = Vector3(12.4, 3.0, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = ExtResource("wall")
+size = Vector3(0.2, 3.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="shape5"]
+size = Vector3(0.2, 3.0, 6.0)
+
+[sub_resource type="BoxMesh" id="mesh6"]
+material = ExtResource("wall")
+size = Vector3(0.2, 3.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="shape6"]
+size = Vector3(0.2, 3.0, 6.0)
+
+[sub_resource type="BoxMesh" id="mesh7"]
+material = ExtResource("wall")
+size = Vector3(0.2, 3.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="shape7"]
+size = Vector3(0.2, 3.0, 2.0)
+
+[sub_resource type="BoxMesh" id="mesh8"]
+material = ExtResource("wall")
+size = Vector3(0.2, 3.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="shape8"]
+size = Vector3(0.2, 3.0, 2.0)
+
+[node name="TestLevel" type="Node3D"]
+script = ExtResource("floor")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Structure" type="Node3D" parent="." groups=["nav_static"]]
+
+[node name="ReceptionFloor" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/ReceptionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.05, -0.25, 0)
+mesh = SubResource("mesh1")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/ReceptionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.05, -0.25, 0)
+shape = SubResource("shape1")
+
+[node name="PantryFloor" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/PantryFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, -0.247, 0)
+mesh = SubResource("mesh2")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/PantryFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, -0.247, 0)
+shape = SubResource("shape2")
+
+[node name="North" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/North"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.1)
+mesh = SubResource("mesh3")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/North"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.1)
+shape = SubResource("shape3")
+
+[node name="South" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/South"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3.1)
+mesh = SubResource("mesh4")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/South"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3.1)
+shape = SubResource("shape4")
+
+[node name="West" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/West"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 1.5, 0)
+mesh = SubResource("mesh5")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/West"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 1.5, 0)
+shape = SubResource("shape5")
+
+[node name="East" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.5, 0)
+mesh = SubResource("mesh6")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.5, 0)
+shape = SubResource("shape6")
+
+[node name="MiddleNorth" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/MiddleNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.0)
+mesh = SubResource("mesh7")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/MiddleNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.0)
+shape = SubResource("shape7")
+
+[node name="MiddleSouth" type="StaticBody3D" parent="Structure"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Structure/MiddleSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.0)
+mesh = SubResource("mesh8")
+
+[node name="Shape" type="CollisionShape3D" parent="Structure/MiddleSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.0)
+shape = SubResource("shape8")
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="Reception" type="Node3D" parent="Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.05, 0, 0)
+script = ExtResource("room")
+display_name = "ROOM_RECEPTION"
+size = Vector2(6.1, 6.2)
+floor_sound = &"carpet"
+loose_things = Array[StringName]([&"PLANT"])
+
+[node name="Desk" type="Marker3D" parent="Rooms/Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 1.4)
+script = ExtResource("spot")
+kind = 0
+
+[node name="Post" type="Marker3D" parent="Rooms/Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 2.2)
+script = ExtResource("spot")
+kind = 5
+
+[node name="LiftWait" type="Marker3D" parent="Rooms/Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -1.9)
+script = ExtResource("spot")
+kind = 12
+
+[node name="Sweep" type="Marker3D" parent="Rooms/Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -1.2)
+script = ExtResource("spot")
+kind = 11
+
+[node name="Pantry" type="Node3D" parent="Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, 0)
+script = ExtResource("room")
+display_name = "ROOM_PANTRY"
+size = Vector2(6.1, 6.2)
+floor_sound = &"tile"
+loose_things = Array[StringName]([&"MUG", &"BIN"])
+
+[node name="Coffee" type="Marker3D" parent="Rooms/Pantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, -1.2)
+script = ExtResource("spot")
+kind = 8
+
+[node name="View" type="Marker3D" parent="Rooms/Pantry"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3, 0, 2.3)
+script = ExtResource("spot")
+kind = 1
+
+[node name="Break" type="Marker3D" parent="Rooms/Pantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 2.2)
+script = ExtResource("spot")
+kind = 9
+
+[node name="Mop" type="Marker3D" parent="Rooms/Pantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0.8)
+script = ExtResource("spot")
+kind = 11
+
+[node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
+
+[node name="Workstation" parent="Furniture" instance=ExtResource("workstation")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 0.3)
+
+[node name="CoffeeMachine" parent="Furniture" instance=ExtResource("coffee")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, -2.6)
+
+[node name="CleaningCart" parent="Furniture" instance=ExtResource("cart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0, 0.6)
+
+[node name="Lift" parent="Furniture" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -2.88)
+
+[node name="Plant" parent="Furniture" instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -2.5)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="ReceptionLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 2.6, 0)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 2.5
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="PantryLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 2.6, 0)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 2.5
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Navigation" type="NavigationRegion3D" parent="." node_paths=PackedStringArray("props")]
+navigation_mesh = SubResource("navmesh")
+script = ExtResource("nav")
+props = NodePath("../Furniture")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 2.0)
+
+[node name="Overview" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target", "overview")]
+physics_interpolation_mode = 2
+script = ExtResource("camera")
+target = NodePath("../Player")
+look_ahead = 2.0
+overview = NodePath("../Overview")
+overview_size = 14.0
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 40, 40, 40)
+projection = 1
+current = true
+size = 6.2
+far = 200.0
+
+[node name="RoomView" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("room_view")
+target = NodePath("../Player")
+
+[node name="AccidentView" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("accident_view")
+target = NodePath("../Player")
+
+[node name="Assignment" type="Node" parent="."]
+script = ExtResource("assignment")
+
+[node name="Round" type="Node" parent="." node_paths=PackedStringArray("assignment")]
+script = ExtResource("round")
+assignment = NodePath("../Assignment")
+
+[node name="Staff" type="Node3D" parent="."]
+script = ExtResource("spawner")
+staff = ExtResource("staff")
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Clipboard" parent="." instance=ExtResource("clipboard")]
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("menu")
