@@ -11,7 +11,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 008 | Los te starten versie | te spelen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
-| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | klaar om te bouwen |
+| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | bezig |
 | 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
 | 019 | Laaguitzonderingen wegwerken | klaar om te bouwen |
 
