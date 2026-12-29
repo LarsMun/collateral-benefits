@@ -9,9 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 010 | Lagen bewaken met een test | te spelen |
-| 011 | Algemene bouwstenen uit het kantoor halen | te spelen |
-| 012 | Eén toestand per persoon, speler en personeel los | klaar om te bouwen |
+| 012 | Eén toestand per persoon, speler en personeel los | bezig |
 | 013 | Rollen als invulblad | klaar om te bouwen |
 | 014 | Ongevallen zoeken zelf hun meubels | klaar om te bouwen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
@@ -116,53 +114,11 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 010 Lagen bewaken met een test
-
-- Agent: bouwer
-- Controle: snel
-- Raakt: tests/, CLAUDE.md
-
-**Waarom**
-
-Zonder bewaking groeit de kluwen vanzelf terug. Nu verwijzen 152 bestanden direct of via een omweg naar elkaar. Lees `docs/architectuur.md`.
-
-**Klaar als**
-
-- Een test leest alle `.gd` en `.tscn` buiten `tests/`, bepaalt van elk bestand de laag en keurt een verwijzing naar een hogere laag af, met bestand en doel in de melding.
-- De test keurt ook vaste paden naar een plek in een level af, zoals `Floor/Rooms/...`.
-- Wat nu fout is, staat in een uitzonderingslijst. De test faalt ook als een uitzondering niet meer nodig is, zodat de lijst vanzelf korter wordt.
-- In CLAUDE.md staan de regel en een verwijzing naar `docs/architectuur.md`.
-
-**Hoort er niet bij**
-
-Iets oplossen of verplaatsen.
-
-## 011 Algemene bouwstenen uit het kantoor halen
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: bijna elke map; er mag niets naast lopen
-
-**Waarom**
-
-`office/` is nu het level én de gereedschapskist. Daarom verwijzen zelfs `core` en `components` naar het kantoor.
-
-**Klaar als**
-
-- Wat elk level nodig heeft, staat buiten het kantoor, in de laag Wereld: ruimte (`OfficeRoom` wordt `Room`), plek (`Spot`), looproutes, ruimte- en ongevalsbeeld, uitgang, meubels en de bouwers daarvan, brandalarm.
-- De mappen volgen de lagen, zodat je aan het pad ziet in welke laag iets zit.
-- `core/`, `components/` en `effects/` verwijzen nergens meer naar boven.
-- Dit is verplaatsen en hernoemen. De speler merkt niets.
-
-**Hoort er niet bij**
-
-Gedrag veranderen, ongevallen of de ronde ombouwen.
-
 ## 012 Eén toestand per persoon, speler en personeel los
 
 - Agent: bouwer, daarna nakijker
 - Controle: alles
-- Raakt: people/, player/, security/
+- Raakt: people/, player/, security/, core/events.gd, tests/test_layers.gd
 
 **Klaar als**
 
@@ -171,6 +127,8 @@ Gedrag veranderen, ongevallen of de ronde ombouwen.
 - `Consultant` staat bij de speler. Personeel verwijst niet naar gereedschap van de speler, en andersom.
 - Het potlood kent geen ongevallen bij naam. Welke handeling voorgaat, geeft de handeling zelf aan.
 - Er is een test voor elke overgang, ook voor iemand die tijdens een gevecht bewusteloos raakt, iemand die bijkomt en een alarm dat stopt.
+- Signalen over personen, de speler en het personeel gaan uit `core/events.gd` naar een eigen autoload in de laag van de mensen, met de echte types `Person` en `StaffProfile`.
+- De lagentest keurt af dat personeel en speler rechtstreeks naar elkaar verwijzen.
 
 **Hoort er niet bij**
 
