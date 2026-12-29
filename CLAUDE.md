@@ -2,7 +2,7 @@
 
 Isometrische puzzelgame in Godot 4.8 (GDScript). Je bent een consultant die
 medewerkers een bedrijfsongeval bezorgt. Het ontwerp staat in `docs/ontwerp.md`,
-de taken in `docs/backlog/`. Antwoord Lars in het Nederlands, kort en direct.
+de taken in `docs/backlog.md`. Antwoord Lars in het Nederlands, kort en direct.
 
 ## Werkwijze: snelheid eerst
 
@@ -25,11 +25,11 @@ Kies de lichtste vorm die past. Lars speelt zelf en ziet meer dan een test.
 Taken bedenken Lars en Claude in het gesprek op claude.ai. Hier worden ze uitgevoerd.
 
 1. Vraagt Lars om iets kleins, doe het dan zelf en direct. Geen taak, geen agent.
-2. Voor een taak uit de backlog: status op `bezig` in het taakbestand en in `docs/backlog/README.md`, en commit dat. Een agent begint namelijk bij de laatste commit.
-3. Start de agent die in de taak staat (`.claude/agents/`), met het pad van het taakbestand. Hooguit drie bouwers tegelijk, en nooit twee taken die dezelfde bestanden raken.
+2. Voor een taak uit de backlog: zet de status op `bezig` in de tabel van `docs/backlog.md` en commit dat. Een agent begint namelijk bij de laatste commit. Alleen jij werkt de status bij, agents niet.
+3. Start de agent die in de taak staat (`.claude/agents/`), met het nummer van de taak. Hooguit drie bouwers tegelijk, en nooit twee taken die dezelfde bestanden raken.
 4. Voeg de branch van de agent samen met `kantoor`. Botsen `text/*.csv`, houd dan beide blokken; `.translation` maak je opnieuw door te importeren.
 5. Laat bij een grote taak of gedeelde code de `nakijker` kijken en draai de controle uit de taak.
-6. Zet de status op `te spelen` en vertel Lars in een paar regels hoe hij het uitprobeert. Alleen Lars zet iets op `af`.
+6. Zet de status op `te spelen` en vertel Lars in een paar regels hoe hij het uitprobeert. Alleen Lars bepaalt dat iets af is; haal de taak dan uit de backlog.
 
 - Een taak met status `wacht op besluit` wordt niet gebouwd.
 - Een nieuw idee of een ontwerpkeuze is van Lars. Stel de vraag, besluit niet zelf.
