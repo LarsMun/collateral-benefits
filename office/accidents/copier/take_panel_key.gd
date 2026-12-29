@@ -1,11 +1,11 @@
 class_name TakePanelKey
 extends Sabotage
-## De paneelsleutel uit de sleutelkast van de bewaking. Er is een reserve: heeft
-## niemand hem meer, dan hangt er weer een zodra de speler niet kijkt.
+## The panel key from the security key cabinet. There is a spare: if
+## nobody has it any more, another one hangs there as soon as the player is not looking.
 
 const ITEM := &"panel_key"
 const CABINET := ^"Floor/Rooms/Security/Decor/KeyCabinet"
-## Het haakje linksonder. De kast hangt aan de muur, dus de plek steekt iets uit.
+## The hook at the bottom left. The cabinet hangs on the wall, so the spot sticks out a bit.
 const PLACE := Vector3(-0.05, -0.05, 0.12)
 const CHECK_TIME := 0.5
 
@@ -13,7 +13,7 @@ var _check_left: float = CHECK_TIME
 var _model: MeshInstance3D
 
 
-## Hangt de sleutel op. Doet niets in een level zonder sleutelkast.
+## Hangs up the key. Does nothing in a level without a key cabinet.
 static func place(level: Node) -> TakePanelKey:
 	var cabinet := level.get_node_or_null(CABINET)
 	if cabinet == null:
@@ -71,7 +71,7 @@ func _is_player_near() -> bool:
 	return player != null and room != null and room.contains(player.global_position)
 
 
-## Groter dan de rest, met een label: die van het kopieerapparaat raakt men steeds kwijt.
+## Bigger than the rest, with a label: people keep losing the one for the copier.
 func _build() -> void:
 	var builder := FurnitureBuilder.new()
 	builder.box("accent_mustard", Vector3(0.1, 0.13, 0.012), Vector3(0, 0.05, 0), 0.004)

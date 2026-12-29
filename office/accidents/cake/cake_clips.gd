@@ -1,14 +1,14 @@
 class_name CakeClips
 extends RefCounted
-## Bewegingen voor de traktatie, in dezelfde notatie als OfficeClips: klappen,
-## eten, boeren, lachen en vijf manieren om te vallen.
+## Movements for the treat, in the same notation as OfficeClips: clapping,
+## eating, burping, laughing and five ways to fall.
 
 const LIBRARY := &"cake"
 const CLAP := &"clap"
 const EAT := &"eat"
 const BURP := &"burp"
 const LAUGH := &"laugh"
-## Handen op de buik, wachten op zijn beurt.
+## Hands on the belly, waiting for his turn.
 const QUEASY := &"queasy"
 const PLANK := &"plank"
 const BALLOON := &"balloon"
@@ -16,7 +16,7 @@ const PIROUETTE := &"pirouette"
 const BOW := &"bow"
 const FACEPLANT := &"faceplant"
 
-## Tijdstippen waarop beeld en geluid moeten aansluiten.
+## Moments where picture and sound have to line up.
 const EAT_TIME := 5.8
 const BITE := 1.2
 const BURP_AT := 0.9
@@ -32,7 +32,7 @@ const SPLAT := 1.75
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
 
-## Rekent de bewegingen alvast uit, zodat het beeld niet hapert.
+## Computes the movements ahead, so the picture does not stutter.
 static func library(model: StringName) -> AnimationLibrary:
 	if not _libraries.has(model):
 		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
@@ -51,7 +51,7 @@ static func library(model: StringName) -> AnimationLibrary:
 	return _libraries[model]
 
 
-## Speelt een beweging over de gewone animatie heen.
+## Plays a movement on top of the normal animation.
 static func play(look: CharacterLook, clip: StringName, blend: float = 0.2, speed: float = 1.0,
 		from: float = 0.0) -> void:
 	if look.appearance == null:
@@ -70,7 +70,7 @@ static func is_playing(look: CharacterLook, clip: StringName) -> bool:
 	return look.appearance != null and _player_of(look).current_animation == _path(clip)
 
 
-## Terug naar wat hij aan het doen was, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook, clips: Array[StringName]) -> void:
 	for clip in clips:
 		if is_playing(look, clip):
@@ -87,7 +87,7 @@ static func _player_of(look: CharacterLook) -> AnimationPlayer:
 	return look.get_node("Rig/AnimationPlayer")
 
 
-# --- Vrolijk ---
+# --- Cheerful ---
 
 static func _clap() -> Array:
 	var open := {
@@ -127,7 +127,7 @@ static func _eat() -> Array:
 			"head": Vector3(8, 0, 0), "spine": Vector3(-4, 0, 0)}],
 		[BITE + 0.25, {}],
 		[1.9, start],
-		# Kauwen en goedkeurend knikken.
+		# Chewing and nodding approvingly.
 		[2.2, {"head": Vector3(2, -8, 0)}], [2.45, {"head": Vector3(-10, -8, 0)}], [2.7, {"head": Vector3(2, -8, 0)}],
 		[2.95, {"head": Vector3(-10, -8, 0)}], [3.2, {"head": Vector3(2, -4, 0)}],
 		[4.2, {"head": Vector3(0, 12, 0)}],
@@ -135,7 +135,7 @@ static func _eat() -> Array:
 	]
 
 
-## Borst vooruit, boer, hand voor de mond, om zich heen kijken.
+## Chest out, burp, hand in front of the mouth, looking around.
 static func _burp() -> Array:
 	return [
 		[0.0, _holding_plate()],
@@ -164,7 +164,7 @@ static func _laugh() -> Array:
 	return keys
 
 
-# --- Vallen. Kijkrichting -Z; de speler ziet welke kant ze op gaan. ---
+# --- Falling. Facing -Z; the player sees which way they go. ---
 
 static func _queasy() -> Array:
 	var start := OfficeClips.STANDING.merged({
@@ -183,7 +183,7 @@ static func _queasy() -> Array:
 	]
 
 
-## Stijf achterover om de hielen, als een plank.
+## Stiffly backwards around the heels, like a plank.
 static func _plank() -> Array:
 	var stiff := {
 		"hand_l": Vector3(-0.23, 0.98, -0.02), "hand_r": Vector3(0.23, 0.98, -0.02),
@@ -210,7 +210,7 @@ static func _tilted(degrees: float) -> Dictionary:
 	}
 
 
-## Opgeblazen met armen en benen wijd, daarna leeg en plat op zijn buik.
+## Inflated with arms and legs spread, then empty and flat on his belly.
 static func _balloon() -> Array:
 	var star := {
 		"hips": Vector3(0, 0.95, 0.03), "spine": Vector3(8, 0, 0), "head": Vector3(8, 0, 0),
@@ -239,7 +239,7 @@ static func _balloon() -> Array:
 	]
 
 
-## Op één been, armen boven het hoofd. Het draaien zelf doet CakeDomino.
+## On one leg, arms above the head. CakeDomino does the spinning itself.
 static func _pirouette() -> Array:
 	var ballet := {
 		"hips": Vector3(0, 0.90, 0.0), "head": Vector3(8, 0, 0),
@@ -266,7 +266,7 @@ static func _pirouette() -> Array:
 	]
 
 
-## Salueert, buigt en blijft met zijn hoofd op de vloer en zijn achterste omhoog staan.
+## Salutes, bows and stays with his head on the floor and his backside up.
 static func _bow() -> Array:
 	var salute := {
 		"hand_r": Vector3(0.13, 1.62, -0.12), "elbow_r": Vector3(1, 0.1, -0.1),
@@ -286,7 +286,7 @@ static func _bow() -> Array:
 	]
 
 
-## Kijkt links, kijkt rechts, haalt zijn schouders op. Dan de taart.
+## Looks left, looks right, shrugs. Then the cake.
 static func _faceplant() -> Array:
 	var splat := {
 		"hips": Vector3(0, 0.86, -0.10), "lean": Vector3(-80, 0, 0), "spine": Vector3(-6, 0, 0), "head": Vector3(6, 0, 0),

@@ -1,6 +1,6 @@
 class_name SmokePuffs
 extends RefCounted
-## Grijze rookwolkjes die opstijgen.
+## Grey puffs of smoke that rise.
 
 
 static func make(amount: int, size: float, lifetime: float) -> CPUParticles3D:
@@ -25,7 +25,7 @@ static func make(amount: int, size: float, lifetime: float) -> CPUParticles3D:
 	smoke.mesh = quad
 	smoke.amount = amount
 	smoke.lifetime = lifetime
-	# Zonder aanloop staan de deeltjes die nog moeten komen als zwarte schijf stil.
+	# Without a warm-up the particles still to come stand still as a black disc.
 	smoke.preprocess = lifetime
 	smoke.local_coords = false
 	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE

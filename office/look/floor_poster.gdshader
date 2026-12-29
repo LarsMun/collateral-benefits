@@ -1,9 +1,9 @@
 shader_type spatial;
-// Posters voor de overige ruimtes, in dezelfde stijl als poster.gdshader. De
-// tekst eronder is een Label3D.
+// Posters for the other rooms, in the same style as poster.gdshader. The
+// text below is a Label3D.
 
-/// 0: koffiekop. 1: oog. 2: druppel en handen. 3: sigaret met klok.
-/// 4: lift omlaag. 5: taart waar één punt uit is. 6: stapel papier.
+/// 0: coffee cup. 1: eye. 2: drop and hands. 3: cigarette with clock.
+/// 4: lift down. 5: cake with one slice missing. 6: stack of paper.
 uniform int motif = 0;
 uniform vec3 paper : source_color = vec3(0.76, 0.72, 0.58);
 uniform vec3 ink : source_color = vec3(0.10, 0.16, 0.17);
@@ -25,7 +25,7 @@ float mask(float d) {
 }
 
 void fragment() {
-	// x van -1 tot 1; y van -1.33 (onder) tot 1.33 (boven).
+	// x from -1 to 1; y from -1.33 (bottom) to 1.33 (top).
 	vec2 p = vec2(UV.x * 2.0 - 1.0, (0.5 - UV.y) * 2.667);
 	float picture = mask(box(p, vec2(0.0, 0.48), vec2(0.88, 0.73)));
 	vec3 color = mix(paper, ink, picture);

@@ -1,21 +1,21 @@
 class_name CopierMachine
 extends Node3D
-## Het gedrag van het apparaat zelf: happende klep, motor, lampen en trek in
-## papier. Alle maten zijn gezien vanaf het Copier-meubel (voorkant +Z).
+## The behaviour of the machine itself: snapping lid, motor, lights and appetite for
+## paper. All dimensions are seen from the Copier furniture (front +Z).
 
 const MOUTH := Vector3(-0.24, 1.06, 0.05)
 const LAMP := Vector3(-0.94, 1.56, 0.25)
 const AMBER := Color(1.0, 0.6, 0.15)
 const SCAN := Color(0.8, 1.0, 0.93)
-## Stand van de klep in graden: 0 is dicht, 90 rechtop.
+## Position of the lid in degrees: 0 is closed, 90 upright.
 const LID_REST := 34.0
 const SHAKEN: Array[NodePath] = [^"Housing", ^"GlassPlate", ^"Sorter", ^"PaperDrawer", ^"Warning", ^"Note"]
 const SHEET := preload("res://office/accidents/copier/sheet.wav")
 const SCAN_SOUND := preload("res://office/accidents/copier/scan.wav")
 
-## 0 is gewoon, 1 is uitgehongerd.
+## 0 is normal, 1 is starved.
 var hunger: float = 0.0
-## Trillen, in meters. Zakt vanzelf weg.
+## Shaking, in metres. Fades by itself.
 var shudder: float = 0.0
 var lid: float = LID_REST
 
@@ -59,13 +59,13 @@ func set_armed(on: bool) -> void:
 	_show_state()
 
 
-## Terug naar gewoon staan zoemen.
+## Back to just standing there humming.
 func calm() -> void:
 	hunger = 0.0
 	move_lid(LID_REST, 0.3)
 
 
-## Voorgoed kapot, met een knipperend lampje.
+## Broken for good, with a blinking light.
 func jam() -> void:
 	_is_jammed = true
 	hunger = 0.0
@@ -84,14 +84,14 @@ func chomp(open: float, shut: float, after: float, volume_db: float = -8.0) -> v
 	tween.tween_property(self, "lid", after, 0.14)
 
 
-## Eén keer het licht onder de klep door.
+## The light under the lid once.
 func scan(time: float = 0.45) -> void:
 	_scan_left = time
 	_scan_time = time
 	play(SCAN_SOUND, MOUTH, -2.0, 0.6 / time)
 
 
-## Een vel dat van de vloer het apparaat in vliegt.
+## A sheet that flies from the floor into the machine.
 func eat_sheet() -> void:
 	var sheet := MeshInstance3D.new()
 	sheet.mesh = PlaneMesh.new()
@@ -111,7 +111,7 @@ func eat_sheet() -> void:
 	tween.tween_callback(func() -> void:
 		play(SHEET, MOUTH, -4.0, randf_range(0.9, 1.2))
 		sheet.queue_free())
-	# De klep hapt op het moment dat het vel aankomt.
+	# The lid snaps at the moment the sheet arrives.
 	var bite := _start_lid()
 	bite.tween_property(self, "lid", 58.0, 0.36)
 	bite.tween_property(self, "lid", 10.0, 0.08)
@@ -155,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		_next_sheet = 0.0
 
 
-## Hoe meer trek, hoe dieper en harder hij bromt.
+## The more appetite, the deeper and louder it hums.
 func _run_motor(delta: float) -> void:
 	var goal := 0.0
 	if hunger > 0.0:
@@ -208,7 +208,7 @@ func _start_lid() -> Tween:
 	return _lid_tween
 
 
-## Waaier van licht die door de kier onder de klep naar buiten valt.
+## Fan of light that falls out through the gap under the lid.
 static func _beam_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -1,15 +1,15 @@
 class_name WindowDraft
 extends Node3D
-## De tocht door een kapot raam: papieren waaien van de bureaus, de jaloezie
-## klappert en je hoort de wind. Verandert alleen `strength` (0 tot 1).
+## The draught through a broken window: papers blow off the desks, the blind
+## rattles and you hear the wind. Only changes `strength` (0 to 1).
 
 const SHEETS := 16
 const DESK_REACH := 4.2
-## Hier zit het laatste koordje van de jaloezie als hij losgescheurd is.
+## Here the last cord of the blind is attached once it is torn loose.
 const LAST_CORD := Vector3(0.83, 0.0, 0.0)
 const DESK_TOP := 0.77
 const FLOOR := 0.012
-## Zo ver van het raam blijven de papieren, gezien vanaf het raam.
+## The papers stay this far from the window, seen from the window.
 const AREA := Rect2(-3.4, 0.35, 6.8, 4.4)
 const WIND := preload("res://office/accidents/window/wind.wav")
 
@@ -28,7 +28,7 @@ var _blinds: Node3D
 var _blinds_rest: Transform3D
 var _sheets: Array[Sheet] = []
 var _time: float = 0.0
-## 0: hangt gewoon. 1: hangt aan één koordje langs het kozijn.
+## 0: hangs normally. 1: hangs by one cord along the window frame.
 var _torn: float = 0.0
 var _rattle_left: float = 0.0
 var _wind := AudioStreamPlayer3D.new()
@@ -49,13 +49,13 @@ func prepare(frame: Transform3D, blinds: Node3D) -> void:
 	_wind.global_position = frame * Vector3(0, 1.6, 0)
 
 
-## Eén koordje breekt: hij zwaait opzij en laat de opening vrij.
+## One cord breaks: it swings aside and clears the opening.
 func tear_blinds() -> void:
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "_torn", 1.0, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 
-## Hoeveel papieren er nu in de lucht zijn.
+## How many papers are in the air now.
 func flying() -> int:
 	return _sheets.filter(func(sheet: Sheet) -> bool: return sheet.flies).size()
 
@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	_drift(delta)
 
 
-## De onderkant waait naar binnen, met vlagen.
+## The bottom blows inwards, in gusts.
 func _flap(delta: float) -> void:
 	if _blinds == null:
 		return
@@ -96,7 +96,7 @@ func _flap(delta: float) -> void:
 		Sfx.play(self, &"rattle", _blinds.global_position, linear_to_db(_shown) - 20.0, 1.5)
 
 
-## Papieren op de bureaus in de buurt. Zijn die er niet, dan op de vloer.
+## Papers on the desks nearby. If there are none, then on the floor.
 func _lay_out() -> void:
 	var desks := get_tree().get_nodes_in_group("workstations").filter(func(desk: Node3D) -> bool:
 		return desk.global_position.distance_to(_frame.origin) < DESK_REACH)
@@ -114,7 +114,7 @@ func _lay_out() -> void:
 			at = desks[i % desks.size()].to_global(Vector3(randf_range(-0.6, 0.6), DESK_TOP, randf_range(-0.25, 0.25)))
 		sheet.node.global_transform = Transform3D(Basis(Vector3.UP, randf() * TAU), at)
 		sheet.node.reset_physics_interpolation()
-		# Bij weinig wind gaan alleen de eerste.
+		# With little wind only the first ones go.
 		sheet.wait = i * 0.12
 		_sheets.append(sheet)
 
@@ -140,7 +140,7 @@ func _lift(sheet: Sheet) -> void:
 
 func _fly(sheet: Sheet, delta: float) -> void:
 	var node := sheet.node
-	# Papier remt snel af en zakt dan zwalkend.
+	# Paper slows down quickly and then sinks, swaying.
 	sheet.velocity = sheet.velocity.lerp(Vector3(0.7 * sin(_time * 2.6 + node.get_index()), -0.75, 0.5 * cos(_time * 2.1 + node.get_index())), 1.0 - exp(-1.7 * delta))
 	var place := _frame.affine_inverse() * (node.global_position + sheet.velocity * delta)
 	place.x = clampf(place.x, AREA.position.x, AREA.end.x)

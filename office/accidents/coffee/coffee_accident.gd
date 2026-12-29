@@ -1,10 +1,10 @@
 class_name CoffeeAccident
 extends Accident
-## De koffieautomaat, op twee manieren te saboteren. Een klaargezet kopje is voor
-## de eerstvolgende; ontkalkte koffie is voor iedereen, tot de automaat leeg is.
-## Dit ongeval is de automaat zelf en slaat nooit toe: per slachtoffer loopt er
-## een CoffeeDose mee. Zet hem als kind in een CoffeeMachine, bij een COFFEE-Spot.
-## Een klaargezet kopje is ook mee te nemen naar iemands bureau, zie DeskCup.
+## The coffee machine, which can be sabotaged in two ways. A cup set out is for
+## the next one; descaled coffee is for everyone, until the machine is empty.
+## This accident is the machine itself and never strikes: a CoffeeDose goes along
+## with each victim. Put it as a child of a CoffeeMachine, near a COFFEE Spot.
+## A cup set out can also be taken to someone's desk, see DeskCup.
 
 const DOSE := preload("res://office/accidents/coffee/coffee_dose.tscn")
 const GURGLE := preload("res://office/accidents/coffee/gurgle.wav")
@@ -12,17 +12,17 @@ const CUP_COLOR := Color(0.62, 0.22, 0.95)
 const TAP_COLOR := Color(0.35, 0.95, 0.25)
 const SPOT_REACH := 2.5
 
-## Zoveel slachtoffers maakt een ontkalkte automaat.
+## This many victims does a descaled machine make.
 @export var portions: int = 3
-## Tijd tussen de slok en de eerste echte klachten.
+## Time between the sip and the first real complaints.
 @export var delay_range := Vector2(4.0, 8.0)
 
 var spot: Spot
-## Staat het klepje van het reservoir open? Zie CoffeeFault.
+## Is the lid of the reservoir open? See CoffeeFault.
 var is_flap_open: bool = false
 
 var _dose: CoffeeDose
-## Iedereen die al iets binnen heeft; die krijgt niet nog een kopje.
+## Everyone who already has something inside; they do not get another cup.
 var _served: Array[Person] = []
 var _refused: Person
 var _shake: float = 0.0
@@ -67,7 +67,7 @@ func disarm() -> void:
 		_pour_can(false)
 
 
-## Blijft daarna openstaan. Dichtdoen staat niet in de opdracht.
+## Stays open afterwards. Closing it is not part of the assignment.
 func open_flap() -> void:
 	if is_flap_open:
 		return
@@ -77,13 +77,13 @@ func open_flap() -> void:
 	tween.tween_property(_flap, "rotation:x", -1.65, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Pakt het klaargezette kopje weg bij de automaat. Er kan daarna een nieuw komen.
+## Takes away the cup set out at the machine. A new one can come after that.
 func take_cup() -> void:
 	_renew_cup()
 	_use_portion()
 
 
-## Iemand drinkt een kopje dat niet bij de automaat staat. Geeft het verloop terug.
+## Someone drinks a cup that is not at the machine. Returns the course.
 func serve_elsewhere(drinker: Person) -> CoffeeDose:
 	var dose := _make_dose(CUP_COLOR)
 	dose.swallowed.connect(func(person: Person) -> void: _served.append(person))
@@ -96,7 +96,7 @@ func has_served(person: Person) -> bool:
 	return _served.has(person)
 
 
-## Wie nu ergens rondloopt met de koffie in zijn maag.
+## Who is walking around somewhere now with the coffee in his stomach.
 func victims_underway() -> int:
 	var count := 0
 	for child in get_children():
@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		spot = _find_spot()
 		return
 	if _dose != null:
-		# Hersteld terwijl hij nog stond te ruiken: dan is er niets aan de hand.
+		# Repaired while he was still smelling it: then nothing is wrong.
 		if _dose.is_tasting() and _source_of(_dose).phase != Phase.ARMED:
 			_dose.cancel()
 		if not _dose.is_tasting():
@@ -182,7 +182,7 @@ func _on_swallowed(person: Person, source: Accident) -> void:
 	_use_portion()
 
 
-## Elk kopje uit een ontkalkte automaat gaat van de voorraad af.
+## Every cup from a descaled machine comes off the supply.
 func _use_portion() -> void:
 	if phase != Phase.ARMED:
 		return
@@ -195,18 +195,18 @@ func _use_portion() -> void:
 	_set_phase(Phase.DONE)
 
 
-## Het vorige kopje is weg; er mag weer een nieuw staan.
+## The previous cup is gone; a new one may stand there again.
 func _renew_cup() -> void:
 	cup._set_phase(Phase.IDLE)
 	_cup_sabotage.is_done = false
 
 
-# --- Wat de speler ziet ---
+# --- What the player sees ---
 
 func _show_state(delta: float) -> void:
 	var tasting := _dose != null and _dose.is_tasting()
 	var from_cup := tasting and _source_of(_dose) == cup
-	# Het kopje staat klaar, tot iemand het pakt.
+	# The cup is ready, until someone takes it.
 	_gift.visible = cup.phase == Phase.ARMED and not from_cup
 	_tap_vapor.emitting = phase == Phase.ARMED
 	_light.visible = phase == Phase.ARMED
@@ -225,7 +225,7 @@ func _show_state(delta: float) -> void:
 		CoffeeDose.play_at(self, GURGLE, global_position + Vector3.UP * 1.4, -3.0 if tasting else -12.0)
 
 
-## Het klepje op het bonenreservoir, met een donker gat eronder.
+## The lid on the bean reservoir, with a dark hole under it.
 func _build_flap() -> void:
 	_flap.position = Vector3(-0.12, 2.137, -0.18)
 	add_child(_flap)
@@ -241,7 +241,7 @@ func _build_flap() -> void:
 		part[1].add_child(visual)
 
 
-## De jerrycan gaat ondersteboven op het bonenreservoir, of is weer weg.
+## The jerrycan goes upside down onto the bean reservoir, or is gone again.
 func _pour_can(on: bool) -> void:
 	_can.visible = on
 	var goal := Transform3D(Basis.from_euler(Vector3(0, 0.25, PI - 0.12)), Vector3(-0.1, 2.5, -0.04)) \

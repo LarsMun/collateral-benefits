@@ -1,14 +1,14 @@
 class_name RadiatorKnob
 extends Sabotage
-## Draaiknop van een radiator. Open wordt de radiator heet, en wie in die kolom
-## het dichtst bij het raam zit krijgt het warm. Zakt vanzelf terug. Aan een
-## radiator draaien mag iedereen zien.
+## Rotary knob of a radiator. Open, the radiator gets hot, and whoever in that column
+## sits closest to the window gets hot. Falls back by itself. Anyone may see
+## someone turning a radiator.
 
-## Van het midden van de radiator tot de knop.
+## From the middle of the radiator to the knob.
 const PLACE := Vector3(0.79, 0.13, 0.03)
-## Zo lang blijft hij hoogstens open.
+## This long it stays open at most.
 const OPEN_TIME := 50.0
-## Pas na zo lang is de warmte bij het bureau.
+## Only after this long does the heat reach the desk.
 const HEAT_UP := Vector2(2.0, 4.5)
 const CHECK_INTERVAL := 0.3
 const SEAT_DISTANCE := 0.6
@@ -17,15 +17,15 @@ const HOT := Color(0.95, 0.5, 0.16)
 
 var heating: Heating
 var radiator: Node3D
-## 1 is rechts van de radiator, -1 links.
+## 1 is to the right of the radiator, -1 to the left.
 var side: float = 1.0
 var desks: Array[Workstation] = []
-## Wie het nu door deze radiator warm heeft, of null.
+## Who is hot because of this radiator now, or null.
 var guest: FreshAir
 
 var _open_left: float = 0.0
 var _delay: float = 0.0
-## 0 is koud, 1 is heet.
+## 0 is cold, 1 is hot.
 var _heat: float = 0.0
 var _dial: Node3D
 var _air: CPUParticles3D
@@ -60,13 +60,13 @@ func perform(_actor: Node3D) -> bool:
 	_open_left = OPEN_TIME
 	_delay = randf_range(HEAT_UP.x, HEAT_UP.y)
 	Sfx.play(self, &"rattle", global_position, -14.0, 0.8)
-	# Niet via Events: wie dat ziet, wordt getuige, en dit is geen overtreding.
+	# Not via Events: whoever sees that becomes a witness, and this is not an offence.
 	performed.emit()
 	get_tree().call_group("office_hud", "announce", Texts.pick("RADIATOR_ON"))
 	return true
 
 
-## De knop zakt terug. Wie er nog zat te puffen, knapt op.
+## The knob falls back. Whoever was still sitting there puffing recovers.
 func cool() -> void:
 	_open_left = 0.0
 	if is_instance_valid(guest) and guest.is_at_desk():
@@ -84,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_instance_valid(guest) and not guest.is_finished():
 		if not guest.is_at_desk():
-			cool() # hij is onderweg, meer is niet nodig
+			cool() # he is on the way, nothing more is needed
 		return
 	_delay -= delta
 	if _delay > 0.0:
@@ -95,7 +95,7 @@ func _physics_process(delta: float) -> void:
 		guest = FreshAir.start(heating, person)
 
 
-## Wie er zit, het dichtst bij de radiator eerst.
+## Who sits there, the one closest to the radiator first.
 func _sitter() -> Person:
 	for desk in desks:
 		if not is_instance_valid(desk):
@@ -108,10 +108,10 @@ func _sitter() -> Person:
 	return null
 
 
-# --- Uiterlijk ---
+# --- Look ---
 
 func _build() -> void:
-	# De radiator deelt zijn materiaal met de andere, dus eerst een eigen kopie.
+	# The radiator shares its material with the others, so first an own copy.
 	for part: MeshInstance3D in radiator.find_children("*", "MeshInstance3D", true, false):
 		var copy: StandardMaterial3D = part.get_active_material(0).duplicate()
 		copy.emission_enabled = true
@@ -127,7 +127,7 @@ func _build() -> void:
 	_add(pipe, self)
 
 	_dial = Node3D.new()
-	# Schuin omhoog, zodat je de stand kunt zien.
+	# Angled upwards, so you can see the setting.
 	_dial.basis = Basis(Vector3.RIGHT, deg_to_rad(50.0))
 	add_child(_dial)
 	var dial := FurnitureBuilder.new()
@@ -159,7 +159,7 @@ func _show(delta: float) -> void:
 	if _heat == goal:
 		return
 	_heat = move_toward(_heat, goal, delta * (0.5 if is_open() else 0.12))
-	# De knop zelf is sneller dan het ijzer.
+	# The knob itself is faster than the iron.
 	var turned := minf(_heat * 3.0, 1.0) if is_open() else _heat
 	_dial.basis = Basis(Vector3.RIGHT, deg_to_rad(50.0)) * Basis(Vector3.UP, -TURN * turned)
 	for i in _metal.size():

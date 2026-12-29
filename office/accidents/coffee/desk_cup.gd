@@ -1,15 +1,15 @@
 class_name DeskCup
 extends Sabotage
-## Een kopje koffie op iemands bureau zetten. De eigenaar drinkt het op zodra hij
-## daar zit te werken. Tot die tijd kan de speler het weer meenemen. Een collega
-## koffie brengen mag iedereen zien.
+## Putting a cup of coffee on someone's desk. The owner drinks it as soon as he
+## sits working there. Until then the player can take it away again. Anyone may see
+## someone bringing a colleague coffee.
 
 enum Stage { EMPTY, WAITING, RISING, DRINKING }
 
 const PLACE := Vector3(-0.33, 0.75, 0.3)
-## Hij ruikt het pas na een tijdje.
+## He only smells it after a while.
 const NOTICE_TIME := Vector2(1.5, 4.0)
-## Boven het dagritme, onder samenloop en brandalarm.
+## Above the routine, below the crowd and the fire alarm.
 const PRIORITY := 5
 
 var coffee: CoffeeAccident
@@ -58,15 +58,15 @@ func is_innocent() -> bool:
 	return true
 
 
-## Alleen met een kopje bij zich, of als er hier een staat. Anders zou elk bureau
-## er een prompt bij krijgen.
+## Only with a cup on him, or if there is one here. Otherwise every desk
+## would get a prompt.
 func can_perform() -> bool:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var is_carrying := player != null and Items.of(player).has(TakeCup.CUP)
 	return is_carrying if stage == Stage.EMPTY else stage == Stage.WAITING and not is_carrying
 
 
-## Komt de speler hier koffie brengen?
+## Is the player coming to bring coffee here?
 func is_delivery() -> bool:
 	return stage == Stage.EMPTY and can_perform()
 
@@ -77,7 +77,7 @@ func blocked_reason(_actor: Node3D) -> String:
 	return Texts.one("BLOCKED_NOBODY", {"number": panel.number_of(_desk)})
 
 
-## Neerzetten, of weer meenemen. Zonder super(): dat zou getuigen opleveren.
+## Putting it down, or taking it away again. Without super(): that would produce witnesses.
 func perform(actor: Node3D) -> bool:
 	if not can_be_done_by(actor):
 		return false
@@ -117,10 +117,10 @@ func _drink() -> void:
 	if _dose.is_tasting():
 		if _is_held():
 			return
-		_dose.cancel() # iets riep hem weg voor de slok
+		_dose.cancel() # something called him away before the sip
 	var has_drunk := is_instance_valid(_drinker) and coffee.has_served(_drinker)
 	if _is_held() and has_drunk and CoffeeClips.is_playing(_drinker.look, CoffeeClips.TASTE):
-		return # nog even de laatste druppel
+		return # just the last drop
 	if _is_held():
 		_drinker.release_control(self)
 	if has_drunk:
@@ -150,7 +150,7 @@ func _can_drink(person: Person) -> bool:
 	return person != null and not person.is_helpless() and not coffee.has_served(person)
 
 
-## Zit hij hier gewoon te werken?
+## Is he simply sitting here working?
 func _is_working(person: Person) -> bool:
 	return person.controller is Routine and person.is_seated and not person.is_changing_seat() \
 			and Reach.flat_distance(person.global_position, _desk.global_position) < 1.3

@@ -1,10 +1,10 @@
 class_name LooseWeapons
 extends Node
-## Legt aan het begin van een ronde bruikbare spullen neer. Welke plekken gevuld
-## zijn, wisselt per ronde; taartmes en schroevendraaier liggen er altijd.
+## Puts down usable items at the start of a round. Which spots are filled
+## changes per round; the cake knife and the screwdriver are always there.
 
 const KNIFE := ^"Floor/Rooms/Canteen/Furniture/Cake/Knife"
-## [voorwerp, ruimte, plek op de vloer]. De hoogte zoekt hij zelf.
+## [item, room, spot on the floor]. It finds the height itself.
 const PLACES: Array[Array] = [
 	[ThrownItem.Kind.SCREWDRIVER, &"ServerRoom", Vector3(17.5, 0, -0.3)],
 	[ThrownItem.Kind.SCISSORS, &"CopyRoom", Vector3(-16.1, 0, 1.9)],
@@ -16,14 +16,14 @@ const PLACES: Array[Array] = [
 ]
 const ALWAYS := [ThrownItem.Kind.SCREWDRIVER, &"Workshop", Vector3(3.35, 0, 0.08)]
 const CHANCE := 0.75
-## Op elk bureau ligt iets, op deze plek van het blad.
+## Something lies on every desk, at this spot on the top.
 const DESK_PLACE := Vector3(0.7, 0, 0.32)
 const DESK_KINDS: Array[ThrownItem.Kind] = [ThrownItem.Kind.MUG, ThrownItem.Kind.STAPLER, ThrownItem.Kind.MUG, ThrownItem.Kind.SCISSORS,
 		ThrownItem.Kind.STAPLER, ThrownItem.Kind.MUG]
 
 
 func _ready() -> void:
-	# De meubels moeten eerst in de physics staan.
+	# The furniture has to be in the physics first.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_put(ALWAYS[0], ALWAYS[2])
@@ -44,7 +44,7 @@ func owner_level() -> Node:
 	return get_parent().get_parent()
 
 
-## Op wat er op die plek staat: een blad, een kast of een tafel.
+## On whatever stands at that spot: a desktop, a cabinet or a table.
 func _put(kind: ThrownItem.Kind, at: Vector3) -> void:
 	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.3, at + Vector3.UP * 0.02, 1 | 4)
 	var hit := (get_parent() as Node3D if get_parent() is Node3D else owner_level() as Node3D) \

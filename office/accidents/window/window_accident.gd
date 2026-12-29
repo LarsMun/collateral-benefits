@@ -1,13 +1,13 @@
 class_name WindowAccident
 extends Accident
-## Losgemaakte sponning. Wie bij het raam staat, gaat er na een tijdje tegenaan
-## hangen. De eerste keer zet hij het nog netjes terug, daarna gaat hij mee.
-## Zet deze scène als kind in LooseWindow.
+## Loosened window frame. Whoever stands by the window leans against it after a while.
+## The first time he still puts it back neatly, after that it goes along with him.
+## Put this scene as a child of LooseWindow.
 
 
-## Vloer tot onderkant van het raam.
+## Floor to the bottom of the window.
 const SILL := 0.45
-## Zo ver van het raam staat hij als hij begint te leunen; hoort bij WindowClips.
+## This far from the window he stands when he starts to lean; belongs with WindowClips.
 const STAND := 1.04
 const INSIDE := 0.4
 const TURN_TIME := 0.4
@@ -19,12 +19,12 @@ const SHUFFLE_SPEED := 1.1
 const CREAK := preload("res://office/accidents/window/creak.wav")
 const KNOCK := preload("res://office/accidents/window/knock.wav")
 
-## Zo lang staat iemand rustig te kijken voordat hij gaat leunen.
+## This long someone stands looking calmly before he starts to lean.
 @export var settle_time: float = 1.5
-## Leeg: de jaloezie die in het omhulsel voor het losse raam hangt.
+## Empty: the blind hanging in the casing in front of the loose window.
 @export var blinds: Node3D
 
-## Op de vloer onder het raam, met +Z naar binnen.
+## On the floor under the window, with +Z pointing inside.
 var _frame: Transform3D
 var _leaner: Person
 var _spot: Spot
@@ -47,7 +47,7 @@ func _ready() -> void:
 	var inward := window.global_basis.z
 	_frame = Transform3D(Basis(Vector3.UP, atan2(inward.x, inward.z)),
 			window.global_position + Vector3.DOWN * SILL)
-	# Iets naar binnen, anders denkt de camera dat het op de gang gebeurt.
+	# A little inwards, otherwise the camera thinks it happens in the corridor.
 	global_transform = _frame.translated_local(Vector3(0.0, 0.0, INSIDE))
 	_pane.prepare(window, _frame)
 	_draft.prepare(_frame, blinds)
@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 			trigger(_leaner)
 
 
-# --- Opbouw ---
+# --- Setup ---
 
 func _wait_for_visitor(delta: float) -> void:
 	_spot = WindowGap.nearest_spot(get_tree(), _frame.origin)
@@ -101,7 +101,7 @@ func _wait_for_visitor(delta: float) -> void:
 	_calm -= delta
 	if _calm > 0.0 or not visitor.take_control(self, 10):
 		return
-	# Het dagritme liet de plek los; houd hem bezet zolang hij hier hangt.
+	# The routine let go of the spot; keep it occupied while he is hanging here.
 	_spot.claim(visitor)
 	visitor.act(CharacterLook.Action.IDLE)
 	_leaner = visitor
@@ -178,7 +178,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	var victim := victims[0] as Person if not victims.is_empty() else null
 	var leans := victim != null and victim == _leaner and _is_leaning
 	if victim != _leaner:
-		_let_go() # hij stond er alleen maar naast
+		_let_go() # he was only standing next to it
 	_leaner = null
 	_pane.fall_out()
 	_draft.strength = 1.0
@@ -198,14 +198,14 @@ func _in_reach(victim: Node3D) -> bool:
 	return victim == _leaner and _holds(_leaner)
 
 
-# --- Wie er leunt ---
+# --- Who is leaning ---
 
 func _holds(person: Person) -> bool:
 	return is_instance_valid(person) and not person.health.is_dead \
 			and person.controller == self and not person.is_slipping()
 
 
-## Schuifelt naar de goede plek en draait. Dat doet niets anders zolang wij hem besturen.
+## Shuffles to the right spot and turns. Nothing else does that while we control him.
 func _steer(delta: float) -> void:
 	var goal := _frame * Vector3(0.0, 0.0, STAND)
 	goal.y = _leaner.global_position.y
@@ -213,7 +213,7 @@ func _steer(delta: float) -> void:
 	_leaner.global_rotation.y = rotate_toward(_leaner.global_rotation.y, _yaw, PI / TURN_TIME * delta)
 
 
-## Met zijn rug naar het raam, of juist ernaartoe.
+## With his back to the window, or facing it.
 func _turn(away: bool) -> void:
 	_yaw = _frame.basis.get_euler().y + (PI if away else 0.0)
 
@@ -222,7 +222,7 @@ func _play_clip(clip: StringName, blend: float) -> void:
 	WindowClips.play(_leaner.look, clip, blend)
 
 
-## Hij wordt weggeroepen, of het raam is hersteld.
+## He is called away, or the window has been repaired.
 func _let_go() -> void:
 	_stop_script()
 	_is_leaning = false
@@ -242,7 +242,7 @@ func _let_go() -> void:
 	person.release_control(self)
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _middle() -> Vector3:
 	return _frame * Vector3(0.0, 1.4, 0.1)

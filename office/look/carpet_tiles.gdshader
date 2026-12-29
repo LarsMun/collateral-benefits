@@ -1,16 +1,16 @@
 shader_type spatial;
-// Grauwe tapijttegels met slijtage. Alle posities zijn ten opzichte van het
-// midden van de vloer, in meters (x, z).
+// Dreary carpet tiles with wear. All positions are relative to the
+// middle of the floor, in metres (x, z).
 
 uniform vec3 tile_color : source_color = vec3(0.255, 0.27, 0.265);
 uniform vec3 alt_color : source_color = vec3(0.235, 0.25, 0.247);
 uniform vec3 worn_color : source_color = vec3(0.56, 0.53, 0.45);
 uniform vec3 stain_color : source_color = vec3(0.085, 0.07, 0.055);
 uniform float tile_size = 0.5;
-/// Looppaden als lijnstukken: van (x, z) naar (x, z).
+/// Walkways as line segments: from (x, z) to (x, z).
 uniform vec4 paths[6];
 uniform float path_width = 0.62;
-/// Vlekken: x, z, straal.
+/// Stains: x, z, radius.
 uniform vec3 stains[4];
 
 varying vec3 local;
@@ -45,7 +45,7 @@ void fragment() {
 	vec2 cell = floor(p / tile_size);
 	vec2 inside = abs(fract(p / tile_size) - 0.5);
 	float random = hash(cell + 40.0);
-	// Tegels liggen om en om gedraaid; een enkele is ooit vervangen.
+	// Tiles are laid alternately rotated; a single one was replaced at some point.
 	float turned = mod(cell.x + cell.y, 2.0);
 	vec3 color = mix(tile_color, alt_color, turned) * (0.95 + 0.1 * random);
 	color = mix(color, tile_color * vec3(1.18, 1.12, 0.95), step(0.965, random));

@@ -1,14 +1,14 @@
 class_name WindowPlan
 extends RefCounted
-## De drie stappen voor het raam: gereedschap, sponning, frisse lucht. In vrije
-## volgorde. Alle teksten zijn codes, zie ChairPlan.
+## The three steps for the window: tool, window frame, fresh air. In any
+## order. All texts are codes, see ChairPlan.
 
 const TOOL := &"tool"
 const FRAME := &"frame"
 const AIR := &"air"
 
 
-## Hangt ook de radiatorknoppen op, want zonder warmte gaat niemand naar het raam.
+## Also attaches the radiator knobs, because without heat nobody goes to the window.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
 	var heating := Heating.place(level)
 	var sabotage: Sabotage = null

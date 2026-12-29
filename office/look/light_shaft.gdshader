@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
-// Zichtbare bundel vuil licht: helder bij het raam, weg voor hij de vloer raakt.
+// Visible beam of dirty light: bright at the window, gone before it reaches the floor.
 
 uniform vec3 light_color : source_color = vec3(1.0, 0.72, 0.42);
 uniform float strength = 0.07;

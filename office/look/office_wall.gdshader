@@ -1,6 +1,6 @@
 shader_type spatial;
-// Kantoorwand: vale verf boven, lambrisering onder, vuil langs de randen.
-// Hoogte telt vanaf de vloer (y = 0).
+// Office wall: faded paint above, panelling below, dirt along the edges.
+// Height counts from the floor (y = 0).
 
 uniform vec3 paint_color : source_color = vec3(0.68, 0.66, 0.57);
 uniform vec3 panel_color : source_color = vec3(0.225, 0.295, 0.285);

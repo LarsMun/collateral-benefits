@@ -1,7 +1,7 @@
 class_name CoffeeSabotage
 extends Sabotage
-## Het ontkalkmiddel in de automaat gieten. Vraagt een jerrycan, die daarna leeg
-## is, en een klepje dat openstaat (zie CoffeeFault).
+## Pouring the descaler into the machine. Needs a jerrycan, which is empty afterwards,
+## and a lid that is open (see CoffeeFault).
 
 const DESCALER := &"descaler"
 

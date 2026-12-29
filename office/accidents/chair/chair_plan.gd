@@ -1,7 +1,7 @@
 class_name ChairPlan
 extends RefCounted
-## De drie stappen voor de bureaustoel: gereedschap, onderdeel, gelegenheid.
-## Alle teksten zijn codes; wie ze toont, vertaalt met Texts.one.
+## The three steps for the office chair: tool, part, opportunity.
+## All texts are codes; whoever shows them translates them with Texts.one.
 
 const TOOL := &"tool"
 const PART := &"part"
@@ -26,7 +26,7 @@ static func create(player: Node3D, workstation: Node3D) -> AccidentPlan:
 	return AccidentPlan.new(&"office_chair", steps, "PLAN_CHAIR_TITLE")
 
 
-## De codes van alle varianten; PlanStep kiest er één.
+## The codes of all variants; PlanStep picks one.
 static func hints(key: String) -> Array[String]:
 	var codes: Array[String] = []
 	for i in Texts.count(key):

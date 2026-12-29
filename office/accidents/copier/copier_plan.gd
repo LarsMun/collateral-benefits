@@ -1,7 +1,7 @@
 class_name CopierPlan
 extends RefCounted
-## De stappen voor het kopieerapparaat: paneelsleutel, beveiliging, en een
-## printopdracht op naam van wie de speler uitkoos. Alle teksten zijn codes, zie
+## The steps for the copier: panel key, safety, and a
+## print job in the name of whoever the player chose. All texts are codes, see
 ## ChairPlan.
 
 const KEY := &"key"
@@ -10,7 +10,7 @@ const PRINT := &"print"
 const ACCIDENT := ^"Floor/Rooms/CopyRoom/Furniture/Copier/CopierAccident"
 
 
-## Hangt ook de sleutel op en geeft het apparaat de nummers van de werkplekken.
+## Also hangs up the key and gives the machine the numbers of the workstations.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
 	TakePanelKey.place(level)
 	var accident := level.get_node_or_null(ACCIDENT) as CopierAccident

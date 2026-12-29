@@ -1,8 +1,8 @@
 class_name CoffeePlan
 extends RefCounted
-## De stappen voor de koffieautomaat: middel, klepje, bijvullen. In vrije
-## volgorde. Daarna treft de automaat wie er toevallig komt, of iemand naar keuze
-## met een kopje op zijn bureau. Alle teksten zijn codes, zie ChairPlan.
+## The steps for the coffee machine: agent, lid, refilling. In any
+## order. After that the machine strikes whoever happens to come, or someone of choice
+## with a cup on his desk. All texts are codes, see ChairPlan.
 
 const DESCALER := &"descaler"
 const FLAP := &"flap"
@@ -12,7 +12,7 @@ const CART := ^"Floor/Rooms/Toilets/Furniture/CleaningCart"
 const CART_PLACE := Vector3(0.36, 0.945, -0.05)
 
 
-## Zet ook het middel klaar, en alles om te melden en te serveren.
+## Also sets out the agent, and everything for reporting and serving.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
 	var coffee := level.get_node_or_null(COFFEE) as CoffeeAccident
 	var sabotage: Sabotage = null
@@ -42,7 +42,7 @@ static func create(player: Node3D, level: Node) -> AccidentPlan:
 	return AccidentPlan.new(&"coffee", steps, "PLAN_COFFEE_TITLE")
 
 
-## Dezelfde jerrycan als die straks op de automaat staat, iets kleiner.
+## The same jerrycan as the one that will stand on the machine later, a bit smaller.
 static func _can(coffee: CoffeeAccident) -> Node3D:
 	var can: Node3D = coffee.get_node("Can").duplicate()
 	can.visible = true

@@ -1,9 +1,9 @@
 extends Node3D
-## Proefopstelling voor het computerongeval. R begint opnieuw.
+## Test setup for the computer accident. R starts over.
 
 const PERSON := preload("res://people/person.tscn")
 
-## Leg een plas koffie naast het bureau, met een collega erin.
+## Puts a puddle of coffee next to the desk, with a colleague in it.
 @export var with_puddle: bool = false
 
 @onready var _desk: Workstation = $Workstation

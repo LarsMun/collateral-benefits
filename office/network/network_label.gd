@@ -1,7 +1,7 @@
 class_name NetworkLabel
 extends Sabotage
-## Het netwerknummer op een bureau. Wie het overneemt, kan die werkplek in de
-## serverruimte loskoppelen, zie PatchPanel. Overschrijven mag iedereen zien.
+## The network number on a desk. Whoever copies it can disconnect that workstation in the
+## server room, see PatchPanel. Anyone may see it being overwritten.
 
 const PLACE := Vector3(-0.7, 0.747, 0.3)
 

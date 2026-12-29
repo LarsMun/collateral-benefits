@@ -1,34 +1,34 @@
 class_name Cutaway
 extends Node3D
-## Haalt weg wat tussen de camera en de zichtbare ruimte staat. Muren zakken tot
-## een lage rand, de rest vervaagt. Wat in de ruimte zelf voor de speler staat,
-## wordt alleen doorschijnend. Schaduwen en botsingen veranderen niet.
-## RoomView maakt en bestuurt dit.
+## Removes what stands between the camera and the visible room. Walls sink to
+## a low edge, the rest fades. What stands in front of the player in the room itself
+## only becomes see-through. Shadows and collisions do not change.
+## RoomView creates and controls this.
 
 const RIM := 0.3
-## Lager dan dit staat nooit in de weg.
+## Lower than this is never in the way.
 const LOW := 0.4
-## Strook langs de rand van een ruimte die bij de muur hoort.
+## Strip along the edge of a room that belongs to the wall.
 const MARGIN := 0.35
-## Hoger dan dit is een kast; een bureau met schotje blijft eronder.
+## Higher than this is a cabinet; a desk with a partition stays below it.
 const TALL := 1.25
-## Zoveel ruimte houden we vrij aan de camerakant van een ruimte.
+## This much space we keep free on the camera side of a room.
 const FRONT := 1.0
-## Smallere spleten tussen twee ruimtes zijn geen gang.
+## Narrower gaps between two rooms are not a corridor.
 const CORRIDOR_MARGIN := 0.6
 const FADE_TIME := 0.3
-## Hoe doorschijnend een kast voor de speler wordt.
+## How see-through a cabinet becomes for the player.
 const GHOST := 0.8
-## Wat zo hoog begint, hangt aan het plafond: dat mag helemaal weg.
+## Whatever starts this high hangs from the ceiling: that may go away completely.
 const HANGING := 2.2
-## Zelfde laag als de bovenkanten in het omhulsel: licht van buiten slaat die over.
+## Same layer as the tops in the shell: light from outside skips those.
 const CAP_LAYERS := 2
 const CHECK_TIME := 0.1
-## Wat de speler zelf draagt, staat nooit in de weg.
+## What the player carries himself is never in the way.
 const CARRIED_GROUP := &"in_hand"
-## Zo lang blijft iets nog weg als het niet meer in de weg staat.
+## This long something stays away once it is no longer in the way.
 const HOLD_TIME := 0.4
-## Losse onderdelen van één voorwerp vervagen samen, tot deze maat.
+## Separate parts of one object fade together, up to this size.
 const MAX_OBJECT := 4.0
 
 class Blocker:
@@ -36,10 +36,10 @@ class Blocker:
 	var start: Transform3D
 	var box: AABB
 	var is_wall: bool = false
-	## Ruimte waar het in staat (de laatste is de gang), of -1 op een rand.
+	## Room it stands in (the last one is the corridor), or -1 on an edge.
 	var home: int = -1
-	var is_clear: bool = false # van zichzelf al doorzichtig
-	## Per ruimte: staat dit ervoor?
+	var is_clear: bool = false # already see-through by itself
+	## Per room: does this stand in front of it?
 	var hides: Array[bool] = []
 	var stub: MeshInstance3D
 	var cut: float = 0.0
@@ -65,8 +65,8 @@ func _exit_tree() -> void:
 	_restore()
 
 
-## Zoekt alles wat in de weg kan staan. rects: midden en halve maat per ruimte,
-## building: hetzelfde voor alles samen.
+## Finds everything that can be in the way. rects: middle and half size per room,
+## building: the same for everything together.
 func collect(level: Node, rects: Array[Vector4], building: Vector4) -> void:
 	_restore()
 	_rects = rects
@@ -90,7 +90,7 @@ func collect(level: Node, rects: Array[Vector4], building: Vector4) -> void:
 	_last_goals = []
 
 
-## Elk frame, met de zichtbare ruimtes (de laatste is de gang).
+## Every frame, with the visible rooms (the last one is the corridor).
 func update(shown: Array[bool], player: Vector3, delta: float) -> void:
 	_check_left -= delta
 	if _check_left <= 0.0 or shown != _last_goals:
@@ -105,7 +105,7 @@ func update(shown: Array[bool], player: Vector3, delta: float) -> void:
 			_show_cut(blocker)
 
 
-## Hoeveel er van dit voorwerp weg is: 0 is niets, 1 is helemaal.
+## How much of this object is gone: 0 is nothing, 1 is completely.
 func cut_of(part: GeometryInstance3D) -> float:
 	for blocker in _blockers:
 		if part in blocker.parts:
@@ -119,7 +119,7 @@ func _check(shown: Array[bool], player: Vector3) -> void:
 		return
 	var to_camera := camera.global_basis.z * 12.0
 	var side := camera.global_basis.x * 0.25
-	# Borst en hoofd, over de hele breedte.
+	# Chest and head, across the full width.
 	var rays: Array[Vector3] = []
 	var low_rays: Array[Vector3] = [player + Vector3.UP * 0.6 - side, player + Vector3.UP * 0.6 + side]
 	for height: float in [1.2, 1.65]:
@@ -138,14 +138,14 @@ func _check(shown: Array[bool], player: Vector3) -> void:
 		if blocker.parts[0].owner != null and blocker.parts[0].owner.is_in_group(CARRIED_GROUP):
 			blocker.goal = 0.0
 			continue
-		# Meubels in een zichtbare ruimte blijven staan, ook voor een andere ruimte.
+		# Furniture in a visible room stays, even in front of another room.
 		var stays := blocker.home >= 0 and shown[blocker.home]
 		for i in shown.size():
 			if not stays and shown[i] and i < blocker.hides.size() and blocker.hides[i]:
 				goal = 1.0
 				break
 		if goal == 0.0 and blocker.box.end.y > 1.0 and not blocker.is_clear:
-			# Achter een bureau zie je zijn benen niet; een kast moet helemaal wijken.
+			# Behind a desk you do not see his legs; a cabinet has to make way completely.
 			for from in rays if blocker.box.end.y < TALL else rays + low_rays:
 				if blocker.box.intersects_segment(from, from + to_camera) != null:
 					goal = 1.0 if blocker.is_wall or blocker.box.position.y > HANGING else GHOST
@@ -170,7 +170,7 @@ func _search(node: Node, is_static: bool, objects: Dictionary[Node, Blocker]) ->
 				objects[part.owner] = object
 		else:
 			object.parts.append(part)
-	if not node is CSGShape3D: # de buitenste vorm tekent alles
+	if not node is CSGShape3D: # the outermost shape draws everything
 		for child in node.get_children():
 			_search(child, is_static, objects)
 
@@ -193,14 +193,14 @@ func _measure(blocker: Blocker) -> void:
 	for i in blocker.parts.size():
 		var part := blocker.parts[i]
 		var local := part.get_aabb()
-		if part is CSGBox3D: # het blok zelf is pas later klaar
+		if part is CSGBox3D: # the block itself is only ready later
 			local = AABB(-part.size / 2.0, part.size)
 		var box := part.global_transform * local
 		blocker.box = box if i == 0 else blocker.box.merge(box)
 		blocker.is_clear = blocker.is_clear and _is_clear(part)
 
 
-## Glas, licht en stof verbergen niemand.
+## Glass, light and dust hide nobody.
 func _is_clear(part: GeometryInstance3D) -> bool:
 	if part is Label3D:
 		return true
@@ -220,8 +220,8 @@ func _material_of(part: GeometryInstance3D) -> Material:
 	return null
 
 
-## Rekent uit voor welke ruimtes dit voorwerp op de vloer in beeld staat. Een
-## punt op hoogte y bedekt de vloer op afstand y langs de kijkrichting.
+## Works out for which rooms this object is in view on the floor. A
+## point at height y covers the floor at distance y along the viewing direction.
 func _find_hidden_rooms(blocker: Blocker) -> void:
 	blocker.hides.resize(_rects.size() + 1)
 	blocker.hides.fill(false)
@@ -235,7 +235,7 @@ func _find_hidden_rooms(blocker: Blocker) -> void:
 	var slope := Vector3(forward.x, 0.0, forward.z) / -forward.y
 	var box := blocker.box
 	var center := box.get_center()
-	# Een latei hoort bij de muur eronder, dus die telt vanaf de vloer mee.
+	# A lintel belongs to the wall below it, so it counts from the floor up.
 	var bottom := RIM if blocker.is_wall else maxf(box.position.y, RIM)
 	var nearest := INF
 	for i in _rects.size():
@@ -248,7 +248,7 @@ func _find_hidden_rooms(blocker: Blocker) -> void:
 		var half := Vector3(rect.z - MARGIN + box.size.x / 2.0, 1.0, rect.w - MARGIN + box.size.z / 2.0)
 		var area := AABB(Vector3(rect.x, 0.0, rect.y) - half, half * 2.0)
 		var foot := Vector3(center.x, 0.0, center.z)
-		# Neem de strook vóór de ruimte mee, dan valt er niets half overheen.
+		# Include the strip in front of the room, so nothing falls half over it.
 		area = area.merge(AABB(area.position - Vector3(slope.x, 0.0, slope.z).normalized() * FRONT, area.size))
 		blocker.hides[i] = area.intersects_segment(foot + slope * bottom, foot + slope * box.end.y) != null
 	if not blocker.is_wall and nearest >= MARGIN:
@@ -257,7 +257,7 @@ func _find_hidden_rooms(blocker: Blocker) -> void:
 		blocker.hides[-1] = _hides_corridor(box, slope, bottom)
 
 
-## De gang is geen rechthoek; kijk daarom op een raster van punten.
+## The corridor is not a rectangle; so look at a grid of points.
 func _hides_corridor(box: AABB, slope: Vector3, bottom: float) -> bool:
 	var across := ceili(box.size.x / 0.5)
 	var deep := ceili(box.size.z / 0.5)
@@ -302,7 +302,7 @@ func _show_cut(blocker: Blocker) -> void:
 		blocker.old_layers.clear()
 
 
-## Uit beeld, maar de schaduw blijft.
+## Out of view, but the shadow stays.
 func _set_hidden(blocker: Blocker, index: int, hide_it: bool) -> void:
 	var part := blocker.parts[index]
 	var shadow := blocker.old_shadows[index]
@@ -312,14 +312,14 @@ func _set_hidden(blocker: Blocker, index: int, hide_it: bool) -> void:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide_it else shadow
 
 
-## Rechtopstaande blokken op de vloer kunnen zakken.
+## Upright blocks on the floor can sink.
 func _is_low_box(blocker: Blocker) -> bool:
 	var part := blocker.parts[0]
 	return blocker.box.position.y < 0.1 and part.global_basis.y.normalized().y > 0.99 \
 			and (part is CSGBox3D or (part is MeshInstance3D and part.mesh is BoxMesh))
 
 
-## Zet een zelfde blok op de plek van de muur, dat wel kan zakken.
+## Puts an identical block at the spot of the wall, which can sink.
 func _add_stub(blocker: Blocker) -> void:
 	var part := blocker.parts[0]
 	var size: Vector3 = part.size if part is CSGBox3D else part.mesh.size

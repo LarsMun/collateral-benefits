@@ -1,36 +1,36 @@
 class_name AccidentView
 extends Node
-## Kijkt mee als er vlakbij een ongeval gebeurt: het beeld schuift erheen, en bij
-## de klap even slow motion, een schok en iets dichterbij. Zet er één in het
-## level; hij zoekt CameraRig en RoomView via hun groepen.
+## Watches along when an accident happens nearby: the view slides there, and at
+## the blow a moment of slow motion, a jolt and a bit closer. Put one in the
+## level; it finds CameraRig and RoomView via their groups.
 
-## Leeg: de eerste in de groep "player".
+## Empty: the first in the group "player".
 @export var target: Node3D
-## Verder weg kijkt het beeld alleen mee als het in dezelfde ruimte gebeurt.
+## Further away the view only watches along if it happens in the same room.
 @export var reach: float = 12.0
-## Snelheid van het spel tijdens de klap.
+## Speed of the game during the blow.
 @export_range(0.05, 1.0, 0.05) var slow_scale: float = 0.25
-## Hoe lang dat duurt, in echte seconden.
+## How long that lasts, in real seconds.
 @export var slow_time: float = 0.25
 @export var shake_amount: float = 0.22
 @export var zoom_amount: float = 0.15
-## Zo lang blijft het beeld na een klap of een bijna-ongeval hangen.
+## This long the view stays after a blow or a near-accident.
 @export var linger_time: float = 4.5
 @export var near_miss_time: float = 0.8
 
-## Hoe lang elke aanroep aan camera en RoomView geldt; hij wordt steeds herhaald.
+## How long each call to camera and RoomView holds; it is repeated all the time.
 const PULSE := 0.15
 
 var _accident: Accident
 var _point: Vector3
-## INF zolang het ongeval nog bezig is.
+## INF while the accident is still going on.
 var _watch_left: float = 0.0
 var _slow_left: float = 0.0
 var _is_slow: bool = false
 
 
 func _ready() -> void:
-	# Ook als het spel op pauze gaat, moet de slow motion aflopen.
+	# Even when the game is paused, the slow motion has to run out.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.accident_phase_changed.connect(_on_phase_changed)
 	Events.accident_struck.connect(_on_struck)
@@ -61,7 +61,7 @@ func is_watching() -> bool:
 	return _watch_left > 0.0
 
 
-## Ziet de speler dit gebeuren? Zelfde ruimte (de gang telt mee), of dichtbij.
+## Does the player see this happen? Same room (the corridor counts), or close by.
 func in_reach(point: Vector3) -> bool:
 	if target == null:
 		target = get_tree().get_first_node_in_group("player")

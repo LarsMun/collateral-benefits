@@ -1,13 +1,13 @@
 class_name WindowPane
 extends Node3D
-## Laat het losse raam bewegen. De onderdelen blijven kinderen van LooseWindow;
-## alleen hun plek verandert. De botsing blijft staan, ook als het raam weg is:
-## zo komt er nooit een looproute of een speler door het gat.
+## Moves the loose window. The parts stay children of LooseWindow;
+## only their position changes. The collision stays, even when the window is gone:
+## that way no walking route or player ever gets through the hole.
 
 const NOTE_FALL_TIME := 1.7
 const FALL_TIME := 1.3
 
-## Kieren: 0 is recht, 1 is het bijna-moment.
+## Gaps: 0 is straight, 1 is the almost-moment.
 var sag: float = 0.0
 var tremble: float = 0.0
 var is_gone: bool = false
@@ -29,7 +29,7 @@ func prepare(window: Node3D, frame: Transform3D) -> void:
 			_note[part] = part.transform
 
 
-## Vanaf hier ook buiten te zien.
+## Visible from outside from here on.
 func loosen() -> void:
 	for part in _parts:
 		OutsideLook.apply(part, _frame)
@@ -44,7 +44,7 @@ func _physics_process(_delta: float) -> void:
 			Vector3(0.0, -0.05 * sag, 0.006 * jitter)))
 
 
-## Beweegt naar een scheefstand.
+## Moves to a tilt.
 func sag_to(amount: float, time: float, bounce: bool = false) -> void:
 	_start_motion()
 	_motion.set_trans(Tween.TRANS_BACK if bounce else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -52,7 +52,7 @@ func sag_to(amount: float, time: float, bounce: bool = false) -> void:
 	_motion.tween_callback(_settle)
 
 
-## Een korte rilling, bijvoorbeeld van een klop op het kozijn.
+## A short shiver, for example from a knock on the window frame.
 func rattle(amount: float, time: float) -> void:
 	tremble = amount
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -60,7 +60,7 @@ func rattle(amount: float, time: float) -> void:
 	tween.tween_callback(_settle)
 
 
-## Alles terug op zijn plek, ook het briefje.
+## Everything back in place, the note too.
 func restore() -> void:
 	tremble = 0.0
 	sag_to(0.0, 0.4)
@@ -70,15 +70,15 @@ func restore() -> void:
 		part.transform = _note[part]
 
 
-## Het briefje dwarrelt naar de vloer.
+## The note flutters to the floor.
 func drop_note() -> void:
 	if _note.is_empty() or _note.keys()[0].transform != _note.values()[0]:
-		return # ligt al
+		return # already lying there
 	_note_motion = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_note_motion.tween_method(_flutter, 0.0, 1.0, NOTE_FALL_TIME)
 
 
-## Het raam kantelt naar buiten en is weg.
+## The window tilts outwards and is gone.
 func fall_out() -> void:
 	_start_motion()
 	is_gone = true
@@ -96,7 +96,7 @@ func _tumble(time: float) -> void:
 
 
 func _flutter(progress: float) -> void:
-	# Met grote zwaaien heen en weer, steeds platter.
+	# With big swings back and forth, flatter and flatter.
 	var swing := sin(progress * 15.0) * (1.0 - progress)
 	var at := Vector3(0.32 + 0.28 * swing + 0.25 * progress, 1.0, 0.0).lerp(Vector3(0.62, -0.425, 0.88), smoothstep(0.0, 1.0, progress))
 	at.y = lerpf(1.0, -0.425, progress) + 0.08 * absf(swing)

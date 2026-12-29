@@ -1,12 +1,12 @@
 extends Node3D
-## Proefversie van de kantoortuin, om de look te beoordelen. Een deel van het
-## personeel werkt, de rest loopt rond. Nog zonder spelregels.
+## Trial version of the open office, to judge the look. Part of the
+## staff works, the rest walks around. No game rules yet.
 
 const PERSON := preload("res://people/person.tscn")
 const SEATED := [0, 1, 3, 4, 6, 8, 9]
 const WALKERS := 4
 
-## Plek (x, z), kijkrichting in graden, en wat hij daar doet.
+## Spot (x, z), facing in degrees, and what he does there.
 const STOPS := [
 	[Vector2(10.0, 3.2), -90.0, CharacterLook.Action.DRINK],
 	[Vector2(9.7, 1.2), -90.0, CharacterLook.Action.INTERACT],
@@ -22,7 +22,7 @@ var _taken: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
-	# Alvast klaarzetten, anders hapert het beeld bij de eerste beweging.
+	# Prepare ahead, otherwise the picture stutters at the first movement.
 	OfficeClips.library(&"men")
 	OfficeClips.library(&"women")
 	var rng := RandomNumberGenerator.new()

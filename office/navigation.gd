@@ -1,7 +1,7 @@
 extends NavigationRegion3D
-## Berekent waar vijanden kunnen lopen. Muren en vloeren staan in de groep
-## "nav_static" en worden één keer ingelezen; alles wat kapot kan staat in
-## "nav_dynamic" en wordt opnieuw ingelezen zodra er een object verdwijnt.
+## Works out where enemies can walk. Walls and floors are in the group
+## "nav_static" and are read once; everything that can break is in
+## "nav_dynamic" and is read again as soon as an object disappears.
 
 @export var props: Node
 
@@ -12,8 +12,8 @@ var _baking: bool = false
 
 
 func _ready() -> void:
-	# Verwerk updates direct in plaats van op de achtergrond. Anders kan een update
-	# verloren gaan als er twee vlak na elkaar komen, en staan bewakers stil.
+	# Process updates immediately instead of in the background. Otherwise an update
+	# can get lost when two come right after each other, and guards stand still.
 	NavigationServer3D.region_set_use_async_iterations(get_rid(), false)
 	NavigationServer3D.map_set_use_async_iterations(get_navigation_map(), false)
 	_settings = navigation_mesh.duplicate()
@@ -24,8 +24,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not _dirty or _baking:
 		return
-	# De CSG-blokken bouwen hun vorm pas na het laden op. Probeer het elke frame
-	# opnieuw tot ze er zijn, anders ontbreekt de vloer in de looproutes.
+	# The CSG blocks only build their shape after loading. Try again every frame
+	# until they are there, otherwise the floor is missing from the walking routes.
 	if _static_geometry == null or not _static_geometry.has_data():
 		_static_geometry = _parse(&"nav_static")
 		if not _static_geometry.has_data():

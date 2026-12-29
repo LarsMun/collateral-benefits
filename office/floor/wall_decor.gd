@@ -1,11 +1,11 @@
 extends Node3D
-## Spullen die aan een muur hangen. Zakt die muur (zie Cutaway), dan gaan ze mee
-## uit beeld, anders blijven posters in de lucht zweven.
+## Things hanging on a wall. If that wall sinks (see Cutaway), they go out of
+## view with it, otherwise posters keep floating in the air.
 
 const MIN_HEIGHT := 0.3
 const REACH := 0.35
 
-## Wat er hangt -> de muur waar het aan hangt.
+## What hangs -> the wall it hangs on.
 var _walls: Dictionary[Node3D, MeshInstance3D] = {}
 var _view: RoomView
 
@@ -27,7 +27,7 @@ func _find_walls() -> void:
 		for mesh: MeshInstance3D in structure.find_children("Mesh", "MeshInstance3D"):
 			var box := (mesh.global_transform * mesh.get_aabb()).grow(REACH)
 			if box.end.y < 1.0:
-				continue # vloer
+				continue # floor
 			for thing: Node3D in get_children():
 				if thing.global_position.y > MIN_HEIGHT and box.has_point(thing.global_position):
 					_walls[thing] = mesh

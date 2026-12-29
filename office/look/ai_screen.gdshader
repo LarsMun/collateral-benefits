@@ -1,14 +1,14 @@
 shader_type spatial;
 render_mode unshaded;
-// Het bedrijf kijkt vriendelijk mee. Abstract teken: een open ring met een
-// stip en een glimlach. De tekst ernaast is een Label3D.
+// The company is watching along in a friendly way. Abstract sign: an open ring with a
+// dot and a smile. The text next to it is a Label3D.
 
 uniform vec3 back_color : source_color = vec3(0.02, 0.10, 0.11);
 uniform vec3 sign_color : source_color = vec3(0.55, 0.95, 0.86);
 uniform float energy = 1.5;
-/// Breedte gedeeld door hoogte.
+/// Width divided by height.
 uniform float aspect = 2.1;
-/// Midden van het teken, 0 is het midden van het scherm.
+/// Middle of the sign, 0 is the middle of the screen.
 uniform float sign_x = -0.62;
 
 float arc(vec2 p, float radius, float middle, float opening) {

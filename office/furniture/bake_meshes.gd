@@ -1,5 +1,5 @@
 extends SceneTree
-## Bouwt alle meubelmeshes opnieuw uit furniture_meshes.gd. Alleen nodig na een wijziging daarin:
+## Rebuilds all furniture meshes from furniture_meshes.gd. Only needed after a change there:
 ## godot --headless --path . --script res://office/furniture/bake_meshes.gd
 
 
@@ -12,6 +12,6 @@ func _init() -> void:
 		var triangles := 0
 		for i in mesh.get_surface_count():
 			triangles += mesh.surface_get_array_index_len(i) / 3
-		print("%-22s %6d driehoeken  %2d materialen  %s" % [file, triangles, mesh.get_surface_count(),
+		print("%-22s %6d triangles  %2d materials  %s" % [file, triangles, mesh.get_surface_count(),
 				"ok" if error == OK else error_string(error)])
 	quit()

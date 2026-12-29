@@ -1,19 +1,19 @@
 class_name DeskReturn
 extends Node
-## Brengt iemand na het zoeken rechtstreeks terug naar zijn bureau en laat hem
-## zichzelf weer inpluggen. Raakt hij onderweg uit de besturing (alarm, schrik,
-## knock-out), dan wacht dit en gaat hij daarna verder waar hij was.
+## Brings someone straight back to his desk after searching and makes him
+## plug himself back in. If he loses control on the way (alarm, fright,
+## knock-out), this waits and he then carries on where he was.
 
-## Hij heeft zichzelf ingeplugd.
+## He has plugged himself in.
 signal plugged_in
-## Het is voorbij, gelukt of niet. Volgt ook als hij onderweg is overleden.
+## It is over, successful or not. Also follows if he died on the way.
 signal finished
 
-## Gelijk aan Gathering: boven het dagritme, onder brandalarm en ongeval.
+## Same as Gathering: above the routine, below fire alarm and accident.
 const PRIORITY := 6
-## Even op adem komen voordat hij de kabel pakt.
+## Catching his breath for a moment before he grabs the cable.
 const SETTLE_TIME := 0.4
-## Lukt het hem zo lang niet, dan is het voorbij. Telt alleen als hij vrij is.
+## If he does not manage it for this long, it is over. Only counts while he is free.
 const GIVE_UP_TIME := 50.0
 const TRIES := 3
 
@@ -24,7 +24,7 @@ var _desk: Workstation
 var _normal_speed: float
 var _is_held: bool = false
 var _left: float = 0.0
-## Hoelang hij al zit, of negatief als hij nog niet zit.
+## How long he has been sitting, or negative if he is not sitting yet.
 var _seated: float = -1.0
 var _is_plugged: bool = false
 var _still: float = 0.0
@@ -48,7 +48,7 @@ func is_active() -> bool:
 	return _desk != null
 
 
-## Kan hij daar nog zitten? Niet met een kapotte stoel, of met een ander erin.
+## Can he still sit there? Not with a broken chair, or with someone else in it.
 static func is_usable(desk: Workstation) -> bool:
 	for part: String in ["Chair", "Computer"]:
 		if desk.get_node(part).is_in_group("broken"):
@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 func _take() -> void:
 	if _person.is_helpless() or not _person.take_control(self, PRIORITY):
 		return
-	# Wie hem kwijtraakt, heeft zijn gewone tempo nu al teruggezet.
+	# Whoever loses him has already reset his normal pace by now.
 	_normal_speed = _person.walk_speed
 	_is_held = true
 	_still = 0.0
@@ -103,7 +103,7 @@ func _walk(delta: float) -> void:
 		_person.shift_to(_person.nearest_walkable(_person.global_position))
 
 
-## Zitten, naar de kabel reiken, klik, en weer aan het werk.
+## Sitting, reaching for the cable, click, and back to work.
 func _sit(delta: float) -> void:
 	var before := _seated
 	_seated = maxf(_seated, 0.0) + delta
@@ -128,7 +128,7 @@ func _finish() -> void:
 			person.walk_speed = _normal_speed
 			ShockClips.finish(person.look, ShockClips.PLUG_IN)
 			person.release_control(self)
-			# Meteen aan het werk, anders haalt hij eerst koffie.
+			# Straight to work, otherwise he gets coffee first.
 			var routine := Routine.of(person)
 			if routine != null and is_working:
 				routine.start_at_base()

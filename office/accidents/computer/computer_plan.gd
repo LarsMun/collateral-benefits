@@ -1,7 +1,7 @@
 class_name ComputerPlan
 extends RefCounted
-## De stappen voor de computer: nummer, stroom eraf, kabel. Wie het nummer
-## overneemt, kiest daarmee het slachtoffer. Alle teksten zijn codes, zie ChairPlan.
+## The steps for the computer: number, power off, cable. Whoever copies the number
+## chooses the victim with it. All texts are codes, see ChairPlan.
 
 const NUMBER := &"number"
 const OFFLINE := &"offline"

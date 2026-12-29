@@ -1,19 +1,19 @@
 class_name TakeSupply
 extends Sabotage
-## Een voorwerp van een ander meenemen. Er staat er altijd één: heeft niemand
-## hem meer, dan is er weer een nieuw zodra de speler niet in de ruimte is.
+## Taking someone else's item. There is always one: if nobody
+## has it any more, there is a new one as soon as the player is not in the room.
 
 const CHECK_TIME := 0.5
 
-## Naam uit Items.
+## Name from Items.
 @export var item: StringName
-## Wat er verdwijnt als je hem pakt.
+## What disappears when you take it.
 @export var model: Node3D
 
 var _check_left: float = CHECK_TIME
 
 
-## Zet een fles of doos neer op `at`, met het pakken eraan vast.
+## Puts a bottle or box down at `at`, with the taking attached to it.
 static func place(parent: Node3D, new_item: StringName, new_label: String, at: Vector3, new_model: Node3D) -> TakeSupply:
 	var supply := TakeSupply.new()
 	supply.name = "Take" + String(new_item).to_pascal_case()

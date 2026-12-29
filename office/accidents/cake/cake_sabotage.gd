@@ -1,7 +1,7 @@
 class_name CakeSabotage
 extends Sabotage
-## De taart opwaarderen. Vraagt het middel uit de werkplaats, dat daarna op is,
-## en een lege kantine.
+## Upgrading the cake. Needs the agent from the workshop, which is used up afterwards,
+## and an empty canteen.
 
 const POISON := &"rat_poison"
 

@@ -1,22 +1,22 @@
 class_name CopierAccident
 extends Accident
-## Overbrugde invoer: het apparaat neemt alles aan wat ervoor staat. Zet deze
-## scène als kind in een Copier. Wie op de Spot ervoor staat te kopiëren wordt
-## eerst bijna en dan helemaal ingevoerd, en komt er dubbelzijdig weer uit.
+## Bridged feed: the machine takes in everything in front of it. Put this
+## scene as a child of a Copier. Whoever stands copying on the Spot in front of it is
+## first almost and then completely fed in, and comes out again double-sided.
 
 
-## Buitenmaten van het apparaat op de vloer, x en z.
+## Outer dimensions of the machine on the floor, x and z.
 const FOOTPRINT := Rect2(-1.3, -0.5, 2.62, 1.1)
 const SLIP_REACH := 1.0
 const SPOT_DISTANCE := 2.5
-## Wie op zijn afdruk wacht mag iets verder staan, als iemand in de weg staat.
+## Whoever is waiting for his print may stand a bit further away, if someone is in the way.
 const WAITING_DISTANCE := 1.4
 const STANDING_HIPS := Vector3(0, 0.9, 0.03)
-## Ondersteboven in de klep, benen iets naar voren.
+## Upside down in the lid, legs a bit forward.
 const DIVE_TILT := -166.0
 const DIVE_HIPS := Vector3(-0.12, 1.36, 0.02)
 const FLIGHT := 0.42
-## Elke hap zakt hij een stuk verder weg.
+## With every bite he sinks a bit further in.
 const GULPS: Array[float] = [1.05, 1.6, 2.1]
 const GULP_DEPTH := 0.17
 const SWALLOWED := 2.55
@@ -28,16 +28,16 @@ const FINISHED := 7.6
 
 const BURP := preload("res://office/accidents/copier/burp.wav")
 
-## De kopieerplek. Leeg: de dichtstbijzijnde van soort COPIER.
+## The copy spot. Empty: the nearest one of kind COPIER.
 @export var spot: Spot
-## Zo lang moet iemand rustig staan te kopiëren voordat het begint.
+## This long someone has to stand copying calmly before it begins.
 @export var settle_time: float = 0.6
 
 var _copier: Node3D
 var _calm_left: float = 0.0
 var _warning: int = 0
 var _hunger_time: float = 0.0
-## Wie er nu met zijn das of mouw vastzit.
+## Who is stuck by his tie or sleeve right now.
 var _caught: Person
 var _gag: Tween
 var _strap_color: Color
@@ -51,8 +51,8 @@ var _depth: float = 0.0
 var _print: CopyPrint
 var _is_live: bool = false
 var _next_spark: float = 0.0
-## Voor wie de plek nu bezet is (zie PrintOrder), of null. Een ander valt dan
-## niets te verwijten, en overkomt dus ook niets.
+## Who the spot is taken for right now (see PrintOrder), or null. Nobody else is
+## to blame then, so nothing happens to them either.
 var _reserved_for: Person
 var _spared: int = -1
 
@@ -67,7 +67,7 @@ var _spared: int = -1
 func _ready() -> void:
 	_copier = get_parent() as Node3D
 	if _copier == null or not _copier.has_node("Lid"):
-		push_error("CopierAccident hoort in een Copier.")
+		push_error("CopierAccident belongs in a Copier.")
 		set_physics_process(false)
 		return
 	CopierClips.library(&"men")
@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		_swallow(delta)
 	if is_instance_valid(_caught):
 		if _caught.controller != self or _caught.health.is_dead:
-			_let_go() # iets dringenders nam hem over
+			_let_go() # something more urgent took him over
 		else:
 			_draw_strap()
 	if phase == Phase.BUILDUP:
@@ -112,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		_wait_for_user(delta)
 
 
-## Houdt de kopieerplek vast voor wie zijn afdruk komt halen.
+## Holds the copy spot for whoever comes to collect his print.
 func reserve(person: Person) -> void:
 	_reserved_for = person
 	if spot == null:
@@ -130,15 +130,15 @@ func unreserve() -> void:
 		_spared = -1
 
 
-## Is er iemand anders mee bezig, of ernaar onderweg?
+## Is someone else busy with it, or on the way to it?
 func is_in_use() -> bool:
 	if spot == null:
 		spot = _find_spot()
 	return phase != Phase.ARMED or _caught != null or spot == null or not spot.is_free()
 
 
-## Zijn papier loopt vast en hij reikt erin. Dit is meteen de waarschuwing, dus
-## hierna gaat het niet nog eens nét goed.
+## His paper jams and he reaches into it. This is the warning right away, so
+## after this it does not go just right again.
 func jam_for(person: Person) -> void:
 	if _spared < 0:
 		_spared = _near_misses_left
@@ -150,7 +150,7 @@ func _wait_for_user(delta: float) -> void:
 	if _caught != null or _reserved_for != null:
 		return
 	if machine.hunger > 0.0:
-		machine.calm() # hij liep op tijd weg
+		machine.calm() # he walked away in time
 	var user := _user()
 	if user == null:
 		_calm_left = settle_time
@@ -161,7 +161,7 @@ func _wait_for_user(delta: float) -> void:
 		trigger(user)
 
 
-# --- Verloop van het ongeval ---
+# --- Course of the accident ---
 
 func _on_buildup(victim: Node3D) -> void:
 	_hunger_time = 0.0
@@ -174,7 +174,7 @@ func _on_buildup(victim: Node3D) -> void:
 	_warning += 1
 
 
-## Zijn das of mouw zit vast. Hij rukt zich los en geeft het apparaat twee tikken.
+## His tie or sleeve is stuck. He yanks himself loose and gives the machine two taps.
 func _on_near_miss(victim: Node3D) -> void:
 	machine.hunger = 0.0
 	var person := victim as Person
@@ -184,7 +184,7 @@ func _on_near_miss(victim: Node3D) -> void:
 	person.stop()
 	person.face(_facing())
 	if spot:
-		spot.claim(person) # het dagritme liet hem los
+		spot.claim(person) # the routine let go of him
 	var look := person.look
 	var has_tie := look.appearance.wears_tie()
 	_strap_bone = "Chest" if has_tie else "Wrist.R"
@@ -229,14 +229,14 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	_print = CopyPrint.of(person.look.appearance)
 	add_child(_print)
 	output.setup(machine, _print)
-	# Vanaf hier staat elke plas bij het apparaat onder stroom.
+	# From here on every puddle at the machine is under current.
 	_is_live = true
 	_cable.add_trait(Traits.Type.POWERED)
 	_popup.say(Texts.one("COPIER_STRIKE"), SWALLOWED)
 	machine.hunger = 1.0
 	machine.move_lid(95.0, 0.1)
 	_watch()
-	# Pas na de klap, want doodgaan zet zelf een houding.
+	# Only after the blow, because dying sets a pose itself.
 	_start_dive.call_deferred(person)
 
 	var show := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -258,7 +258,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	_at_time(show, FINISHED, _finish)
 
 
-## Iemand staat te kopiëren, dus niet onderweg en niet ernaast.
+## Someone is copying, so not on the way and not next to it.
 func _in_reach(victim: Node3D) -> bool:
 	if victim != null and victim == _reserved_for:
 		var person := _reserved_for
@@ -267,7 +267,7 @@ func _in_reach(victim: Node3D) -> bool:
 	return victim != null and victim == _user()
 
 
-# --- Wie en waar ---
+# --- Who and where ---
 
 func _user() -> Person:
 	if spot == null:
@@ -295,7 +295,7 @@ func _find_slider() -> Person:
 	return null
 
 
-## Afstand over de vloer tot het apparaat zelf. Achterlangs telt niet.
+## Distance over the floor to the machine itself. Along the back does not count.
 func distance_to(point: Vector3) -> float:
 	var local := to_local(point)
 	if absf(local.y) > 1.0 or local.z < FOOTPRINT.position.y:
@@ -304,8 +304,8 @@ func distance_to(point: Vector3) -> float:
 	return flat.distance_to(flat.clamp(FOOTPRINT.position, FOOTPRINT.end))
 
 
-## Buiten gebruik. De plek verdwijnt uit het dagritme; wie erheen liep of er
-## stond, laat los en kiest zelf iets anders.
+## Out of order. The spot disappears from the routine; whoever was walking there or
+## standing there lets go and picks something else himself.
 func _close_spot(victims: Array[Node3D]) -> void:
 	_copier.add_to_group("broken")
 	if spot == null:
@@ -326,7 +326,7 @@ func _close_spot(victims: Array[Node3D]) -> void:
 	spot.occupant = null
 
 
-# --- Bijna-moment ---
+# --- Almost-moment ---
 
 func _let_go() -> void:
 	if _gag:
@@ -349,7 +349,7 @@ func _let_go() -> void:
 	person.release_control(self)
 
 
-## De plek is ruim gekozen; om te trekken moet hij er vlak voor staan.
+## The spot is chosen generously; to pull he has to stand right in front of it.
 func _step_closer(person: Person) -> Vector3:
 	var goal := to_global(Vector3(-0.1, 0, 1.12))
 	var offset := person.to_local(goal)
@@ -372,7 +372,7 @@ func _draw_strap() -> void:
 			.scaled_local(Vector3(0.09, 0.02, along.length()))
 
 
-# --- Klap ---
+# --- Blow ---
 
 func _start_dive(person: Person) -> void:
 	if not is_instance_valid(person):
@@ -388,7 +388,7 @@ func _start_dive(person: Person) -> void:
 	machine.play(CopierMachine.SHEET, CopierMachine.MOUTH, 6.0, 0.4)
 
 
-## Eerst met een boog de klep in, daarna hap voor hap omlaag.
+## First into the lid in an arc, then down bite by bite.
 func _swallow(delta: float) -> void:
 	_dive_time += delta
 	var weight := minf(_dive_time / FLIGHT, 1.0)
@@ -422,7 +422,7 @@ func _gulp() -> void:
 	_shake(0.08)
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "_depth", _depth + GULP_DEPTH, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if _depth > GULP_DEPTH * 1.5: # laatste hap: in één keer naar binnen
+	if _depth > GULP_DEPTH * 1.5: # last bite: inside in one go
 		tween.tween_interval(0.1)
 		tween.tween_property(self, "_depth", 1.35, 0.2).set_ease(Tween.EASE_IN)
 
@@ -440,9 +440,9 @@ func _close_mouth() -> void:
 	_move_body_to_stack()
 
 
-## Er is geen lichaam meer. De persoon blijft bestaan op de plek van de stapel,
-## zodat wie langskomt daarvan schrikt. Alleen "Rig" gaat uit: "Look" zelf wordt
-## door RoomView aan- en uitgezet.
+## There is no body any more. The person keeps existing at the spot of the stack,
+## so whoever comes by gets a fright from it. Only "Rig" is turned off: "Look" itself is
+## turned on and off by RoomView.
 func _move_body_to_stack() -> void:
 	var person := _swallowing
 	_swallowing = null
@@ -470,8 +470,8 @@ func _finish() -> void:
 	Gore.pool(self, Vector3(CopierOutput.SLOT.x - 0.32, 0.0, 0.05), 0.32, 9)
 
 
-## Houd het apparaat in beeld zolang er iets uit komt, ook als het slachtoffer
-## zelf er al niet meer is. Alleen als de speler het ziet.
+## Keep the machine in view as long as something comes out of it, even when the victim
+## himself is no longer there. Only if the player sees it.
 func _watch() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
@@ -483,7 +483,7 @@ func _watch() -> void:
 		get_tree().call_group("room_view", "reveal", point, FINISHED + 0.8)
 
 
-# --- Stroom ---
+# --- Current ---
 
 func _run_cable(delta: float) -> void:
 	_next_spark -= delta
@@ -499,7 +499,7 @@ func _run_cable(delta: float) -> void:
 			return
 
 
-## Iemand stond in de plas die net onder stroom kwam.
+## Someone was standing in the puddle that just came under current.
 func _on_person_died(person: Person, death_cause: StringName) -> void:
 	if not _is_live or death_cause != Spill.CAUSE or distance_to(person.global_position) > 4.0:
 		return
@@ -520,7 +520,7 @@ func _electrocute(person: Person) -> void:
 		tween.tween_callback(func() -> void: ShockClips.finish(person.look, ShockClips.STANDING))
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _facing() -> float:
 	return global_rotation.y

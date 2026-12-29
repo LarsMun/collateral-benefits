@@ -1,22 +1,22 @@
 class_name ChairAccident
 extends Accident
-## Losgedraaide gasveer. Wie gaat zitten, zakt eerst een stukje weg en wordt de
-## volgende keer gelanceerd. Zet hem als kind in een Workstation.
+## Loosened gas spring. Whoever sits down first sinks a little and is
+## launched the next time. Put it as a child of a Workstation.
 
 const SIT_DISTANCE := 0.5
 const NEAR_MISS_SAG := 0.16
-## Iemand die blijft zitten, is na zoveel seconden alsnog aan de beurt.
+## Someone who stays seated gets their turn after this many seconds anyway.
 const PATIENCE := Vector2(6.0, 10.0)
 
-## Leeg: de Chair van de ouder.
+## Empty: the parent's Chair.
 @export var chair: Node3D
 @export var ceiling_height: float = 3.0
-## Raakt het lichaam ook een collega die op de landingsplek staat?
+## Does the body also hit a colleague standing on the landing spot?
 @export var can_hit_bystander: bool = true
 
 var _sitter: Person
 var _patience_left: float = 0.0
-## Hoever de zitting is gezakt, in meters.
+## How far the seat has sunk, in metres.
 var _sag: float = 0.0
 var _tremble: float = 0.0
 var _motion: Tween
@@ -44,7 +44,7 @@ func _ready() -> void:
 func arm() -> void:
 	super()
 	if phase == Phase.ARMED:
-		# Wie er al zat, merkt het pas na een tijdje.
+		# Whoever was already sitting only notices after a while.
 		_sitter = _find_sitter()
 		_reset_patience()
 
@@ -55,8 +55,8 @@ func disarm() -> void:
 		_recover()
 
 
-## Waar het midden van het lichaam terechtkomt, vlak op de vloer. De eerste vrije
-## plek, het liefst recht achter de stoel.
+## Where the middle of the body ends up, flat on the floor. The first free
+## spot, preferably right behind the chair.
 func landing_point() -> Vector3:
 	var forward := chair.global_basis.orthonormalized()
 	for distance: float in [1.25, 0.95]:
@@ -64,14 +64,14 @@ func landing_point() -> Vector3:
 			var direction := forward * Vector3.BACK.rotated(Vector3.UP, deg_to_rad(degrees))
 			if _has_room(direction, distance):
 				return chair.global_position + direction * distance
-	# Nergens plek: met de benen onder het bureau, dan blijft het hoofd uit de muur.
+	# No room anywhere: legs under the desk, so the head stays out of the wall.
 	return chair.global_position + forward * Vector3.FORWARD * 0.25
 
 
 func _physics_process(delta: float) -> void:
 	if phase == Phase.STRIKE or phase == Phase.DONE:
 		return
-	# De stoel wordt verschoven als iemand gaat zitten.
+	# The chair gets moved when someone sits down.
 	global_position = chair.global_position
 	_pose_chair()
 	if phase != Phase.ARMED:
@@ -92,7 +92,7 @@ func _physics_process(delta: float) -> void:
 			trigger(sitter)
 
 
-# --- Opbouw ---
+# --- Setup ---
 
 func _on_buildup(victim: Node3D) -> void:
 	_sitter = victim as Person
@@ -149,7 +149,7 @@ func _in_reach(victim: Node3D) -> bool:
 	return _is_sitting(victim)
 
 
-# --- Intern ---
+# --- Internal ---
 
 func _find_sitter() -> Person:
 	for node in get_tree().get_nodes_in_group("staff"):
@@ -173,8 +173,8 @@ func _reset_patience() -> void:
 	_patience_left = randf_range(PATIENCE.x, PATIENCE.y)
 
 
-## Zitting en veer zakken samen; wie erop zit, zakt en leunt mee. Alleen het
-## uiterlijk beweegt, zodat de persoon zelf gewoon weg kan lopen.
+## Seat and spring sink together; whoever sits on it sinks and leans along. Only the
+## look moves, so the person himself can simply walk away.
 func _pose_chair() -> void:
 	var jitter := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.012 * _tremble
 	var tilt := Basis(Vector3.RIGHT, _sag * 1.1)
@@ -182,7 +182,7 @@ func _pose_chair() -> void:
 	_seat.position = _seat_rest.origin + jitter + Vector3.DOWN * _sag
 	_spring.transform = _spring_rest.scaled_local(Vector3(1.0, 1.0 - _sag / 0.262, 1.0))
 	if is_instance_valid(_sitter) and _is_sitting(_sitter):
-		# Draai om de zitting, zodat de voeten niet door de vloer zakken.
+		# Rotate around the seat, so the feet do not sink through the floor.
 		var hips := Vector3.UP * 0.48
 		_sitter.look.transform = Transform3D(tilt, hips + jitter + Vector3.DOWN * _sag - tilt * hips)
 
@@ -226,7 +226,7 @@ func _stop_motion() -> void:
 	_motion = null
 
 
-## Past er een liggend lichaam, en zit er geen muur of meubel tussen?
+## Does a lying body fit, with no wall or furniture in between?
 func _has_room(direction: Vector3, distance: float) -> bool:
 	var space := get_world_3d().direct_space_state
 	var from := chair.global_position + Vector3.UP * 0.5
@@ -237,7 +237,7 @@ func _has_room(direction: Vector3, distance: float) -> bool:
 	box.size = Vector3(0.9, 0.5, 1.9)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.collision_mask = 5 # muren en meubels
+	query.collision_mask = 5 # walls and furniture
 	query.transform = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)),
 			from + direction * distance)
 	return space.intersect_shape(query, 1).is_empty()

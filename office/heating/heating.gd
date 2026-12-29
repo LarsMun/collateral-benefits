@@ -1,15 +1,15 @@
 class_name Heating
 extends Node3D
-## De verwarming onder de ramen van de kantoortuin. Elke kolom bureaus heeft een
-## knop. Wie daar zit, krijgt het warm en zoekt frisse lucht bij het losse raam.
-## De ketel kan er maar één tegelijk aan: een tweede knop zet de eerste dicht.
+## The heating under the windows of the open office. Every column of desks has a
+## knob. Whoever sits there gets hot and looks for fresh air at the loose window.
+## The boiler can only handle one at a time: a second knob closes the first.
 
-## Iemand die het te warm kreeg, staat bij het raam.
+## Someone who got too hot is standing at the window.
 signal aired(person: Person)
 
 const SHELL := ^"Floor/Rooms/OpenOffice/OpenOffice/Shell"
-## Per kolom bureaus: het raam met de radiator, aan welke kant de knop zit, en
-## waar de bureaus staan (x in de ruimte).
+## Per column of desks: the window with the radiator, which side the knob is on, and
+## where the desks stand (x in the room).
 const COLUMNS: Array[Array] = [
 	["Window1", 1.0, -8.5],
 	["Window3", 1.0, -4.5],
@@ -20,13 +20,13 @@ const COLUMNS: Array[Array] = [
 const DESK_REACH := 1.5
 
 var knobs: Array[RadiatorKnob] = []
-## Heeft de warmte al iemand naar het raam gekregen?
+## Has the heat already got someone to the window?
 var has_lured: bool = false
 
 var _window: Node3D
 
 
-## Hangt de knoppen op. Null als dit level geen kantoortuin heeft.
+## Hangs up the knobs. Null if this level has no open office.
 static func place(level: Node) -> Heating:
 	var shell := level.get_node_or_null(SHELL)
 	if shell == null:
@@ -51,7 +51,7 @@ func _ready() -> void:
 		add_child(knob)
 
 
-## Zolang het raam erin zit, is daar frisse lucht te halen. Daarna tocht het overal.
+## As long as the window is in, fresh air can be had there. After that there is a draught everywhere.
 func has_window() -> bool:
 	return fresh_air_spot() != null
 
@@ -60,7 +60,7 @@ func fresh_air_spot() -> Spot:
 	return WindowGap.nearest_spot(get_tree(), _window.global_position)
 
 
-## Deze knop gaat open, dus de andere dicht.
+## This knob opens, so the other one closes.
 func favour(chosen: RadiatorKnob) -> void:
 	for knob in knobs:
 		if knob != chosen:
@@ -72,7 +72,7 @@ func report_aired(person: Person) -> void:
 	aired.emit(person)
 
 
-## De bureaus in deze kolom, die bij het raam eerst.
+## The desks in this column, the one by the window first.
 func _desks_at(shell: Node3D, x: float) -> Array[Workstation]:
 	var result: Array[Workstation] = []
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):

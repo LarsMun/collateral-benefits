@@ -1,10 +1,10 @@
 extends Node3D
-## Proefopstelling voor het kopieerongeval, in de echte kopieerruimte. Het
-## apparaat is al gesaboteerd en de medewerker kopieert. R begint opnieuw.
+## Test setup for the copier accident, in the real copy room. The
+## machine is already sabotaged and the employee is copying. R starts over.
 
 const PERSON := preload("res://people/person.tscn")
 
-## Laat een collega in een plas bij het apparaat staan.
+## Makes a colleague stand in a puddle by the machine.
 @export var with_puddle: bool = false
 
 @onready var _accident: CopierAccident = $Room/Furniture/Copier/CopierAccident

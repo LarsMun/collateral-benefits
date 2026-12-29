@@ -1,19 +1,19 @@
 class_name CakePlan
 extends RefCounted
-## De stappen voor de taart: het middel, een verjaardag, de taart zelf. In vrije
-## volgorde. De verjaardag bepaalt wie de eerste hap krijgt. Alle teksten zijn
-## codes, zie ChairPlan.
+## The steps for the cake: the agent, a birthday, the cake itself. In any
+## order. The birthday decides who gets the first bite. All texts are
+## codes, see ChairPlan.
 
 const POISON := &"poison"
 const BIRTHDAY := &"birthday"
 const CAKE := &"cake"
-## Op de lunchkist van de klusjesman. Dat leek hem een goede plek.
+## On the handyman's lunch box. He thought that was a good spot.
 const CRATE := ^"Floor/Rooms/Workshop/Furniture/Crate"
 const POISON_PLACE := Vector3(-0.14, 0.783, 0.2)
 const SABOTAGE := ^"Floor/Rooms/Canteen/Furniture/Cake/CakeAccident/Sabotage"
 
 
-## Zet ook het middel klaar en de verjaardagslijst aan.
+## Also sets out the agent and turns on the birthday list.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
 	var sabotage := level.get_node_or_null(SABOTAGE) as Sabotage
 	var crate := level.get_node_or_null(CRATE) as Node3D
@@ -37,7 +37,7 @@ static func create(player: Node3D, level: Node) -> AccidentPlan:
 	return AccidentPlan.new(&"cake", steps, "PLAN_CAKE_TITLE")
 
 
-## Een blik met een vrolijk etiket.
+## A tin with a cheerful label.
 static func _tin() -> Node3D:
 	var builder := FurnitureBuilder.new()
 	builder.cylinder("accent_mustard", 0.045, 0.16, Vector3.ZERO, 0.004, 16)

@@ -1,19 +1,19 @@
 class_name FloorSign
 extends Sabotage
-## Het waarschuwingsbord "glad". Er is er één. Het staat bij de toiletten; ligt er
-## sop, dan zet de schoonmaker het erbij (zie SudsBucket). Bij een plas met bord
-## loopt iedereen voorzichtig, dus is het weghalen wel degelijk sabotage.
-## Hangt onder het bord zelf. Groep: "floor_signs".
+## The "slippery" warning sign. There is one. It stands by the toilets; if there is
+## soap on the floor, the cleaner puts it next to it (see SudsBucket). At a puddle with a sign
+## everyone walks carefully, so taking it away really is sabotage.
+## Hangs under the sign itself. Group: "floor_signs".
 
 const BOARD := ^"Floor/Rooms/Toilets/Furniture/WetFloorSign"
-## Tot zo ver van het midden van een plas hoort het bord erbij.
+## Up to this far from the middle of a puddle the sign belongs to it.
 const REACH := 3.0
-## Waar het hangt als de schoonmaker het draagt, gezien vanaf hem.
+## Where it hangs when the cleaner carries it, seen from him.
 const CARRY := Vector3(-0.36, 0.38, 0.05)
 
-## De schoonmaker die ermee loopt, of null.
+## The cleaner walking with it, or null.
 var carrier: Person
-## Heeft de speler het deze ronde al eens weggehaald?
+## Has the player already taken it away once this round?
 var was_taken: bool = false
 
 var _home: Transform3D
@@ -21,7 +21,7 @@ var _home: Transform3D
 @onready var _board: Node3D = get_parent()
 
 
-## Maakt het bord in dit level bruikbaar. Null als er geen staat.
+## Makes the sign in this level usable. Null if there is none.
 static func place(level: Node) -> FloorSign:
 	var board := level.get_node_or_null(BOARD)
 	if board == null:
@@ -66,7 +66,7 @@ func pick_up(person: Person) -> void:
 		carrier = person
 
 
-## Zet het neer op de vloer, met de voorkant naar `toward`.
+## Puts it down on the floor, with the front facing `toward`.
 func put_down(point: Vector3, toward: Vector3) -> void:
 	carrier = null
 	var offset := toward - point
@@ -77,7 +77,7 @@ func put_down(point: Vector3, toward: Vector3) -> void:
 	Sfx.play(self, &"clang", point, -18.0, 1.6)
 
 
-## Terug op zijn vaste plek. Was het zoek, dan is dit een nieuw.
+## Back at its fixed spot. If it was lost, this is a new one.
 func return_home() -> void:
 	carrier = null
 	restore()

@@ -1,41 +1,41 @@
 class_name RoomView
 extends Node3D
-## Laat alleen de ruimte zien waar het doel is; de rest wordt een vaag silhouet
-## zonder mensen. De gang (nergens in een OfficeRoom) telt als eigen ruimte.
-## Zet er één in het level en geef hem de speler als doel. Muren en kasten die
-## in de weg staan regelt Cutaway, die hij zelf aanmaakt.
+## Only shows the room the target is in; the rest becomes a vague silhouette
+## without people. The corridor (in no OfficeRoom) counts as a room of its own.
+## Put one in the level and give it the player as target. Walls and cabinets that
+## are in the way are handled by Cutaway, which it creates itself.
 
-## Null is de gang.
+## Null is the corridor.
 signal room_changed(room: OfficeRoom)
 
-## Leeg: de eerste in de groep "player".
+## Empty: the first in the group "player".
 @export var target: Node3D
 @export var fade_time: float = 0.3
-## Hoe donker de andere ruimtes worden. Bij 1 is er niets meer van te zien.
+## How dark the other rooms become. At 1 nothing of them can be seen any more.
 @export_range(0.0, 1.0, 0.01) var darkness: float = 0.9
-## Kleur waar de andere ruimtes in verdwijnen: die van de achtergrond.
+## Colour the other rooms disappear into: that of the background.
 @export var dark_color: Color = Color(0.012, 0.015, 0.016)
-## Laat muren en kasten zakken of vervagen die in de weg staan.
+## Makes walls and cabinets that are in the way sink or fade.
 @export var cut_walls: bool = true
 
 const MASK := preload("res://office/view/room_mask.gdshader")
-const MAX_ROOMS := 24 # zelfde getal als in de shader
-## Zo ver moet je over de drempel zijn voor het beeld omslaat.
+const MAX_ROOMS := 24 # same number as in the shader
+## This far you have to be over the threshold before the view switches.
 const THRESHOLD := 0.2
-## Zelfde rand als in de shader.
+## Same edge as in the shader.
 const EDGE_START := 0.17
 const EDGE_END := 0.5
 
-## Waar het doel nu is; null is de gang.
+## Where the target is now; null is the corridor.
 var current: OfficeRoom
 var cutaway: Cutaway
 
 var _rooms: Array[OfficeRoom] = []
-## Midden en halve maat van elke ruimte, in de wereld.
+## Middle and half size of each room, in the world.
 var _rects: Array[Vector4] = []
-## Hoe zichtbaar elke ruimte is, van 0 tot 1. De laatste is de gang.
+## How visible each room is, from 0 to 1. The last one is the corridor.
 var _shown: PackedFloat32Array = []
-## Rechthoek om alle ruimtes. Daarbuiten zie je alleen iets als je er zelf staat.
+## Rectangle around all rooms. Outside it you only see something if you stand there yourself.
 var _building: Vector4
 var _outside_shown: float = 0.0
 var _started: bool = false
@@ -82,8 +82,8 @@ func _process(delta: float) -> void:
 		cutaway.update(goals, target.global_position, delta)
 
 
-## Leest de ruimtes en het meubilair opnieuw in. Nodig als er tijdens het spel
-## een muur of kast bij komt.
+## Reads the rooms and the furniture again. Needed when during the game
+## a wall or cabinet is added.
 func refresh() -> void:
 	_rooms.clear()
 	_rects.clear()
@@ -93,20 +93,20 @@ func refresh() -> void:
 		_rects.append(Vector4(room.global_position.x, room.global_position.z, half.x, half.z))
 	_building = _around(_rects)
 	if _rooms.size() > MAX_ROOMS:
-		push_error("RoomView kan maximaal %d ruimtes aan" % MAX_ROOMS)
+		push_error("RoomView can handle at most %d rooms" % MAX_ROOMS)
 	_shown.resize(_rooms.size() + 1)
 	_started = false
 	if cutaway:
 		cutaway.collect(owner if owner else get_parent(), _rects, _building)
 
 
-## Toont ook de ruimte van dit punt. Blijf dit aanroepen zolang het nodig is.
+## Also shows the room of this point. Keep calling this as long as it is needed.
 func reveal(point: Vector3, time: float) -> void:
 	_reveal_index = _index_of(OfficeRoom.at(get_tree(), point))
 	_reveal_left = time
 
 
-## Hoe goed je een plek ziet: 1 is helemaal, 0 is in het donker.
+## How well you see a spot: 1 is completely, 0 is in the dark.
 func visibility_at(point: Vector3) -> float:
 	if _rooms.is_empty() or _shown.is_empty():
 		return 1.0
@@ -121,7 +121,7 @@ func visibility_at(point: Vector3) -> float:
 	return maxf(result, corridor * (1.0 - smoothstep(EDGE_START, EDGE_END, -nearest)))
 
 
-## Afstand tot de rand van een ruimte; binnen is negatief.
+## Distance to the edge of a room; inside is negative.
 static func distance_outside(rect: Vector4, point: Vector3) -> float:
 	return maxf(absf(point.x - rect.x) - rect.z, absf(point.z - rect.y) - rect.w)
 
@@ -136,7 +136,7 @@ static func _around(rects: Array[Vector4]) -> Vector4:
 	return Vector4(middle.x, middle.y, area.size.x / 2.0, area.size.y / 2.0)
 
 
-## Welke ruimtes zichtbaar horen te zijn; de laatste is de gang.
+## Which rooms should be visible; the last one is the corridor.
 func _goals() -> Array[bool]:
 	var rig := get_tree().get_first_node_in_group("camera_rig") as CameraRig
 	var all := _rooms.is_empty() or (rig != null and rig.in_overview())
@@ -158,7 +158,7 @@ func _update_current() -> void:
 	var room := OfficeRoom.at(get_tree(), point)
 	if room == current:
 		return
-	# Op de drempel niet heen en weer schieten.
+	# Do not flip back and forth on the threshold.
 	if _started:
 		var index := _index_of(current if current else room)
 		var deep := distance_outside(_rects[index], point) if index < _rects.size() else INF
@@ -177,7 +177,7 @@ func _add_mask() -> void:
 	mask.name = "Mask"
 	mask.mesh = quad
 	mask.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Altijd in beeld, waar de camera ook kijkt.
+	# Always in view, wherever the camera looks.
 	mask.custom_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
 	add_child(mask)
 
@@ -197,8 +197,8 @@ func _update_mask() -> void:
 	_material.set_shader_parameter("outside_shown", _outside_shown)
 
 
-## Mensen in het donker zijn helemaal weg. Alleen hun uiterlijk gaat uit, zodat
-## anderen "visible" van de persoon zelf kunnen gebruiken.
+## People in the dark are completely gone. Only their look is turned off, so
+## others can use "visible" of the person himself.
 func _update_people() -> void:
 	for person: Node3D in get_tree().get_nodes_in_group("people"):
 		if person == target:

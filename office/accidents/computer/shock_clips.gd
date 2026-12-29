@@ -1,20 +1,20 @@
 class_name ShockClips
 extends RefCounted
-## Bewegingen voor het computerongeval, in dezelfde notatie als OfficeClips.
-## Oorsprong en maten zoals bij CharacterLook.Action.TYPE.
+## Movements for the computer accident, in the same notation as OfficeClips.
+## Origin and dimensions as with CharacterLook.Action.TYPE.
 
 const LIBRARY := &"shock"
-## Schrikken, hand uitschudden, monitor een tik geven, doortypen.
+## Startling, shaking out the hand, giving the monitor a tap, typing on.
 const FLINCH := &"flinch"
-## Verstijfd schokken, wegklappen, even niets, met het hoofd op de toetsen.
+## Twitching rigidly, collapsing, nothing for a moment, with the head on the keys.
 const SEATED := &"seated"
-## Voor wie in de plas staat. Daarna valt hij om met de gewone animatie.
+## For whoever stands in the puddle. After that he falls over with the normal animation.
 const STANDING := &"standing"
 
-## Zittend naar de stekker achter het scherm reiken en hem erin duwen.
+## Reaching seated for the plug behind the screen and pushing it in.
 const PLUG_IN := &"plug_in"
 
-## Tijdstippen waarop beeld en geluid moeten aansluiten.
+## Moments where picture and sound have to line up.
 const FLINCH_TAPS: Array[float] = [1.45, 1.75]
 const FLINCH_TIME := 2.5
 const POP := 1.3
@@ -27,7 +27,7 @@ const PLUG_TIME := 1.8
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
 
-## Rekent de bewegingen alvast uit, zodat het beeld niet hapert.
+## Computes the movements ahead, so the picture does not stutter.
 static func library(model: StringName) -> AnimationLibrary:
 	if not _libraries.has(model):
 		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
@@ -40,7 +40,7 @@ static func library(model: StringName) -> AnimationLibrary:
 	return _libraries[model]
 
 
-## Speelt een beweging over de gewone animatie heen.
+## Plays a movement on top of the normal animation.
 static func play(look: CharacterLook, clip: StringName, blend: float) -> void:
 	var player := _player_of(look)
 	if not player.has_animation_library(LIBRARY):
@@ -49,7 +49,7 @@ static func play(look: CharacterLook, clip: StringName, blend: float) -> void:
 	player.play(_path(clip), blend)
 
 
-## Terug naar wat hij aan het doen was, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook, clip: StringName) -> void:
 	var player := _player_of(look)
 	if player.current_animation == _path(clip):
@@ -106,7 +106,7 @@ static func _plug_in() -> Array:
 	return [
 		[0.0, start],
 		[0.5, reach],
-		# Eerst zit hij ernaast.
+		# First he sits next to it.
 		[0.68, {"hand_r": Vector3(0.44, 0.87, -0.68)}],
 		[0.84, {"hand_r": Vector3(0.37, 0.82, -0.69)}],
 		[1.02, {"hand_r": Vector3(0.40, 0.85, -0.62)}],
@@ -122,7 +122,7 @@ static func _seated() -> Array:
 	rng.seed = 7
 	var start := _typing_pose()
 	var keys: Array = [[0.0, start]]
-	# Handen zitten vast aan het toetsenbord, de rest wil weg.
+	# Hands are stuck to the keyboard, the rest wants to get away.
 	for i in range(1, 26):
 		var side := 1.0 if i % 2 == 0 else -1.0
 		keys.append([i * 0.05, {
@@ -141,7 +141,7 @@ static func _seated() -> Array:
 			"hand_l": Vector3(-0.46, 1.36, -0.12), "hand_r": Vector3(0.46, 1.36, -0.12),
 			"fingers_l": Vector3(-0.6, 0.8, -0.3), "fingers_r": Vector3(0.6, 0.8, -0.3),
 			"palm_l": Vector3(0, 0, -1), "palm_r": Vector3(0, 0, -1)}],
-		# Kaarsrecht, handen nog in typhouding. Even gebeurt er niets.
+		# Bolt upright, hands still in typing position. For a moment nothing happens.
 		[POP + 0.3, {
 			"hips": Vector3(0, 0.565, 0.03), "lean": Vector3(2, 0, 0), "spine": Vector3(0, 0, 0), "head": Vector3(0, 0, 0),
 			"foot_l": Vector3(-0.30, 0.022, -0.34), "foot_r": Vector3(0.30, 0.022, -0.34),
@@ -159,13 +159,13 @@ static func _seated() -> Array:
 			"fingers_r": Vector3(0.3, 0, -1), "curl_r": 0.35}],
 		[BONK + 0.12, {"lean": Vector3(-38, 0, 0), "head": Vector3(12, 8, 0)}],
 		[BONK + 0.26, {"lean": Vector3(-44, 0, 0), "head": Vector3(8, 14, 0)}],
-		# De rechterarm glijdt van het bureau.
+		# The right arm slides off the desk.
 		[BONK + 0.55, {"hand_r": Vector3(0.42, 0.45, -0.22), "elbow_r": Vector3(0.6, 0, 1),
 			"fingers_r": Vector3(0, -1, -0.1), "palm_r": Vector3(-1, 0, 0)}],
 		[BONK + 0.75, {"hand_r": Vector3(0.40, 0.46, -0.02)}],
 		[BONK + 0.95, {"hand_r": Vector3(0.42, 0.45, -0.18)}],
 		[BONK + 1.15, {"hand_r": Vector3(0.41, 0.45, -0.11)}],
-		# Laatste stuiptrekking van de linkerhand, op de entertoets.
+		# Last twitch of the left hand, on the enter key.
 		[TWITCH, {}],
 		[TWITCH + 0.05, {"hand_l": Vector3(-0.36, 0.90, -0.46), "curl_l": 0.0}],
 		[TWITCH + 0.15, {"hand_l": Vector3(-0.38, 0.80, -0.46), "curl_l": 0.35}],

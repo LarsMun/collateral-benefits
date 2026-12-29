@@ -1,7 +1,7 @@
 class_name PourSuds
 extends Sabotage
-## Een meegenomen emmer uitgieten, voor de voeten van wie hem draagt. De plek
-## loopt voor hem uit, net binnen bereik: al het andere gaat dus voor.
+## Pouring out a bucket that was taken along, at the feet of whoever carries it. The spot
+## runs ahead of him, just within reach: so everything else goes first.
 
 const AHEAD := 1.3
 

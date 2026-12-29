@@ -1,8 +1,8 @@
 class_name FireAlarm
 extends Node3D
-## Het brandalarm: melders aan de muur, sirene, amber lampen. Al het personeel
-## loopt naar de verzamelplaats bij de liften, wacht daar en gaat weer aan het
-## werk. Zet er één in het level. Groep: "fire_alarm".
+## The fire alarm: call points on the wall, siren, amber lights. All the staff
+## walks to the assembly point by the lifts, waits there and goes back to
+## work. Put one in the level. Group: "fire_alarm".
 
 signal started
 signal stopped
@@ -12,13 +12,13 @@ enum State { READY, RINGING, OUT_OF_ORDER }
 const CALL_POINT := preload("res://office/alarm/call_point.tscn")
 const RING_SECONDS := 45.0
 const OUT_OF_ORDER_SECONDS := 90.0
-## Hoger dan een samenloop: van brand wijkt men af, van een collega niet.
+## Higher than a crowd: people move away from a fire, not from a colleague.
 const PRIORITY := 7
-## Rennen, voor iedereen: harder dan SudsPuddle.RUN_PACE, ook met de spreiding.
+## Running, for everyone: faster than SudsPuddle.RUN_PACE, even with the spread.
 const WALK_SPEED := 2.7
 const BLINK_SECONDS := 0.9
 const LOUD_SECONDS := 9.0
-## Plekken tegen een gangmuur, met de voorkant de gang in.
+## Spots against a corridor wall, with the front facing into the corridor.
 const PLACES: Array[Transform3D] = [
 	Transform3D(Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT), Vector3(-12.0, 0.98, -1.55)),
 	Transform3D(Basis.IDENTITY, Vector3(7.7, 0.98, -5.75)),
@@ -54,7 +54,7 @@ func _ready() -> void:
 		lamp.visible = false
 
 
-## Waar iedereen verzamelt: in de gang, voor de liften.
+## Where everyone gathers: in the corridor, in front of the lifts.
 func assembly_point() -> Vector3:
 	var lifts := Spot.of_kind(get_tree(), Spot.Kind.LIFT)
 	return lifts[0].global_position if not lifts.is_empty() else global_position
@@ -99,8 +99,8 @@ func _stop() -> void:
 	stopped.emit()
 
 
-## De dichtstbijzijnde krijgt de plek het dichtst bij de lift. Wie buiten westen
-## is, sluit aan als hij bijkomt.
+## The nearest gets the spot closest to the lift. Whoever is unconscious
+## joins when he comes round.
 func _call_everyone() -> void:
 	var center := assembly_point()
 	var people: Array[Person] = []
@@ -111,7 +111,7 @@ func _call_everyone() -> void:
 		return a.global_position.distance_to(center) < b.global_position.distance_to(center))
 	var places := Gathering.places_around(get_tree(), center, people.size(), 0.5)
 	for i in mini(people.size(), places.size()):
-		# De helft kijkt naar de lift, de rest naar elkaar.
+		# Half look at the lift, the rest at each other.
 		var focus := center + (Vector3.FORWARD * 3.0 if i % 2 == 0 else Vector3.ZERO)
 		_gathering.call_person(people[i], places[i], focus)
 

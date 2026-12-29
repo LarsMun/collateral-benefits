@@ -1,19 +1,19 @@
 class_name CopierOutput
 extends Node3D
-## Wat er uit de sorteerder komt: twintig kopieën, een nietje, en als laatste het
-## origineel, dat blijft hangen. Maten gezien vanaf het Copier-meubel.
+## What comes out of the sorter: twenty copies, a staple, and last the
+## original, which gets stuck. Dimensions seen from the Copier furniture.
 
 const COPIES := 20
-## De eerste paar waaien alle kanten op, de rest vormt een stapel.
+## The first few blow in every direction, the rest forms a stack.
 const STRAYS := 7
 const SHEET_SIZE := Vector2(0.44, 0.62)
 const SHEET_THICKNESS := 0.012
-## Hier ligt wat er van hem over is.
+## Here lies what is left of him.
 const STACK := Vector3(-1.05, 0.0, 1.12)
 const SLOT := Vector3(-1.285, 1.25, 0.0)
-## Zover hangt het origineel eruit: tot aan de heupen.
+## This far the original hangs out: up to the hips.
 const HANG := 1.5
-## Bovenkant van de afdruk wijst van de camera af.
+## The top of the print points away from the camera.
 const UPRIGHT := -PI / 4.0
 const STRAY_SPOTS: Array[Vector2] = [Vector2(-0.35, 1.65), Vector2(-1.85, 1.0), Vector2(-1.75, 1.85),
 	Vector2(-0.95, 2.15), Vector2(0.35, 1.25), Vector2(-2.4, 1.45), Vector2(-0.1, 2.25)]
@@ -31,7 +31,7 @@ var _stack := Node3D.new()
 var _sheet_mesh := PlaneMesh.new()
 
 
-# Niet pas in setup: dat gebeurt alleen als er echt iemand gekopieerd wordt.
+# Not only in setup: that only happens when someone is really being copied.
 func _ready() -> void:
 	_stack.position = STACK
 	add_child(_stack)
@@ -73,7 +73,7 @@ func eject_copy() -> void:
 	_machine.shudder = 0.012
 
 
-## Kedoenk: de stapel schrikt recht.
+## Ka-thunk: the stack jolts straight.
 func staple() -> void:
 	_machine.play(STAPLE_SOUND, STACK, 3.0)
 	_machine.shudder = 0.02
@@ -92,7 +92,7 @@ func staple() -> void:
 	tween.tween_property(_stack, "scale", Vector3.ONE, 0.1)
 
 
-## Het origineel komt als laatste, handen eerst, en loopt vast.
+## The original comes last, hands first, and gets stuck.
 func jam_original() -> void:
 	var flat := MeshInstance3D.new()
 	var mesh := PlaneMesh.new()
@@ -127,7 +127,7 @@ func _set_wobble(value: float) -> void:
 
 
 func _landing(index: int) -> Transform3D:
-	# Dubbelzijdig: soms ligt de achterkant boven.
+	# Double-sided: sometimes the back is on top.
 	var side := PI if index % 4 == 1 and index < COPIES - 1 else 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = index * 77 + 5

@@ -1,14 +1,14 @@
 class_name BroomCloset
 extends Node3D
-## Bezemkast waar precies één persoon in past. Wie erin zit, is voor iedereen
-## weg en komt niet meer bij tot de ronde voorbij is of de speler hem eruit haalt.
+## Broom closet that fits exactly one person. Whoever is inside is gone for
+## everyone and does not come round until the round is over or the player takes him out.
 
 const INSIDE := Vector3(0, 0.07, -0.02)
 const OPEN_ANGLE := -1.9
 const OPEN_TIME := 0.22
-## Zo lang staat hij in de open kast voordat de deur dichtgaat.
+## This long he stands in the open closet before the door closes.
 const SHOW_TIME := 0.5
-## Zo lang blijft iemand nog liggen nadat hij eruit is gehaald.
+## This long someone stays lying after he has been taken out.
 const OUT_SECONDS := 40.0
 const THUMP_TIME := Vector2(14.0, 28.0)
 
@@ -17,7 +17,7 @@ var occupant: Person
 var _motion: Tween
 var _thump_left: float = 0.0
 var _last_line: int = -1
-## De deur trilt alleen; hij kan gewoon open.
+## The door only shakes; it can simply be opened.
 var _is_thumping: bool = false
 
 @onready var _door: Node3D = $Door
@@ -36,7 +36,7 @@ func put_in(person: Person) -> bool:
 		return false
 	occupant = person
 	person.is_hidden = true
-	person.knock_out(INF) # geen wekker; bij een dode doet dit niets
+	person.knock_out(INF) # no alarm clock; for a dead person this does nothing
 	person.collision_layer = 0
 	person.global_transform = global_transform.orthonormalized() \
 			* Transform3D(Basis(Vector3.UP, PI), INSIDE)
@@ -52,7 +52,7 @@ func put_in(person: Person) -> bool:
 	return true
 
 
-## Legt hem languit voor de kast. Leeft hij nog, dan komt hij na een tijdje bij.
+## Lays him out at full length in front of the closet. If he is still alive, he comes round after a while.
 func take_out() -> Person:
 	if occupant == null or is_moving():
 		return null

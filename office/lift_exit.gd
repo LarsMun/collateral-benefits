@@ -1,7 +1,7 @@
 class_name LiftExit
 extends Sabotage
-## De lift als uitgang. Werkt pas als alle doelwitten weg zijn; de ronde bepaalt
-## wat er daarna gebeurt.
+## The lift as the exit. Only works once all targets are gone; the round decides
+## what happens next.
 
 const PLACE := Vector3(0, 1.1, 0.95)
 const DOORS := ^"Floor/Corridor/Furniture/Lift"
@@ -33,7 +33,7 @@ func perform(actor: Node3D) -> bool:
 	return true
 
 
-## Schuift de deuren open en na `hold` seconden weer dicht.
+## Slides the doors open and closes them again after `hold` seconds.
 static func open_doors(level: Node, hold: float = 1.8) -> void:
 	var lift := level.get_node_or_null(DOORS) as Node3D
 	if lift == null:

@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode depth_draw_never, shadows_disabled;
-// Zeepbel: alleen de rand en een glimplek zijn te zien.
+// Soap bubble: only the rim and a highlight are visible.
 
 void fragment() {
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);

@@ -1,9 +1,9 @@
 class_name WindowGap
 extends Node3D
-## Het gat na de klap. Wie uitglijdt en in de buurt komt, gaat er ook door, zo
-## vaak als het gebeurt. Verder komt er niemand meer: de plek bij het raam vervalt.
+## The hole after the blow. Whoever slips and comes near goes through it too, as
+## often as it happens. Nobody else comes any more: the spot at the window is dropped.
 
-## Zo dichtbij is raak, gezien vanaf het midden van het raam op de vloer.
+## This close is a hit, seen from the middle of the window on the floor.
 const DANGER := Vector2(1.15, 1.2)
 const SPOT_DISTANCE := 1.6
 
@@ -24,13 +24,13 @@ func open() -> void:
 	if spot == null:
 		return
 	spot.remove_from_group("spots")
-	# Wie hierheen onderweg is, kiest iets anders zodra hij even wordt losgelaten.
+	# Whoever is on the way here picks something else as soon as he is let go for a moment.
 	var visitor := spot.occupant
 	if is_instance_valid(visitor) and visitor.take_control(self, 10):
 		visitor.release_control(self)
 
 
-## Wie nu uitglijdend bij het raam is, of null. De speler telt niet mee.
+## Who is slipping by the window right now, or null. The player does not count.
 func find_slipper() -> Person:
 	for node in get_tree().get_nodes_in_group("people"):
 		var person := node as Person
@@ -42,7 +42,7 @@ func find_slipper() -> Person:
 	return null
 
 
-## De raamplek die bij dit raam hoort, of null.
+## The window spot belonging to this window, or null.
 static func nearest_spot(tree: SceneTree, window: Vector3) -> Spot:
 	var best: Spot = null
 	var nearest := SPOT_DISTANCE
@@ -67,6 +67,6 @@ func _swallow(person: Person) -> void:
 	WindowFall.start(self, person, _frame, false, false)
 	Sfx.play(self, &"slam", person.global_position, -8.0, 1.3)
 	person.health.take_damage(INF, _accident.cause)
-	# Ook voor de camera en de schrikkers.
+	# Also for the camera and the people who get a fright.
 	var victims: Array[Node3D] = [person]
 	Events.accident_struck.emit(_accident, victims)

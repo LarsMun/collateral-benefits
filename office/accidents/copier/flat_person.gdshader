@@ -1,19 +1,19 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Het origineel, zo plat als papier. Komt uit een gleuf, buigt omlaag en ligt
-// met het laatste stuk op de vloer. Handen eerst, dus de bovenkant gaat voorop.
+// The original, as flat as paper. Comes out of a slot, bends down and lies
+// with the last part on the floor. Hands first, so the top goes in front.
 
 uniform sampler2D print_texture : source_color, filter_linear;
 uniform float len = 2.2;
-// Hoogte van de gleuf boven de vloer.
+// Height of the slot above the floor.
 uniform float drop = 1.25;
-// Zoveel meter steekt eruit.
+// This many metres stick out.
 uniform float advance = 0.0;
 uniform float wobble = 0.0;
 
 const float BEND = 0.17;
 
-// Plek op de baan, s meter na de gleuf: x is naar buiten, y omhoog.
+// Position on the path, s metres past the slot: x is outwards, y up.
 vec2 path(float s) {
 	float quarter = BEND * PI * 0.5;
 	s = max(s, -0.08) - 0.03;

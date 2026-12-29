@@ -1,6 +1,6 @@
 class_name SparkArc
 extends RefCounted
-## Korte, gestileerde bliksemschicht tussen twee punten in de wereld.
+## Short, stylised lightning bolt between two points in the world.
 
 const COLOR := Color(0.62, 0.85, 1.0)
 
@@ -24,7 +24,7 @@ static func burst(parent: Node, from: Vector3, to: Vector3, thickness: float = 0
 
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
-	visual.top_level = true # punten staan al in de wereld
+	visual.top_level = true # points are already in the world
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	parent.add_child(visual)
@@ -34,7 +34,7 @@ static func burst(parent: Node, from: Vector3, to: Vector3, thickness: float = 0
 	tween.tween_callback(visual.queue_free)
 
 
-## Driehoekig staafje, binnen surface_begin en surface_end.
+## Triangular little rod, within surface_begin and surface_end.
 static func add_rod(mesh: ImmediateMesh, from: Vector3, to: Vector3, thickness: float) -> void:
 	var along := (to - from).normalized()
 	var side := along.cross(Vector3.UP if absf(along.y) < 0.9 else Vector3.RIGHT).normalized()

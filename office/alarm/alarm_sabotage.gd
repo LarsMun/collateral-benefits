@@ -1,11 +1,11 @@
 class_name AlarmSabotage
 extends Sabotage
-## Het glaasje van een handbrandmelder intikken. Hoort onder een FireAlarm.
+## Tapping in the glass of a manual call point. Belongs under a FireAlarm.
 
 var alarm: FireAlarm
 
 
-## Hij kan vaker: na een tijdje zit er een nieuw glaasje in.
+## He can do it more often: after a while there is a new little glass in it.
 func can_perform() -> bool:
 	return true
 

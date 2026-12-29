@@ -1,6 +1,6 @@
 extends Node3D
-## Losse proef van het stoelongeval. De stoel is al gesaboteerd; de medewerker
-## staat telkens op en gaat weer zitten. R begint opnieuw.
+## Standalone trial of the chair accident. The chair is already sabotaged; the employee
+## keeps standing up and sitting down again. R starts over.
 
 @onready var _person: Person = $Person
 @onready var _workstation: Workstation = $Workstation

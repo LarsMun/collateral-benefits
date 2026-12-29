@@ -1,12 +1,12 @@
 extends Node3D
-## Losse proef van de traktatie. De taart is al opgewaardeerd en de gasten staan
-## klaar voor het vreugdemoment. R begint opnieuw.
+## Standalone trial of the treat. The cake is already upgraded and the guests are
+## ready for the moment of joy. R starts over.
 
 @onready var _treat: TreatBreak = $TreatBreak
 
 
 func _ready() -> void:
-	$Canteen/Lights/Fixture2.hide() # hangt precies voor de gasten
+	$Canteen/Lights/Fixture2.hide() # hangs right in front of the guests
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var looks := Appearance.random_group(rng, Appearance.Role.OFFICE, $Guests.get_child_count())
@@ -24,6 +24,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene.call_deferred()
 
 
-## De laatste ligt in de taart en de vreugde is afgerond.
+## The last one lies in the cake and the joy is over.
 func is_over() -> bool:
 	return _treat.stage == TreatBreak.Stage.CLOSED

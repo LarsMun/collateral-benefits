@@ -1,19 +1,19 @@
 class_name BirthdayEntry
 extends Sabotage
-## De verjaardagslijst op het bedieningspaneel van de bewaking. Wie de speler
-## noteerde (zie PatchPanel), is vandaag jarig: het taartmoment komt eerder en hij
-## krijgt de eerste hap. Een verkeerde naam is te overschrijven.
+## The birthday list on the security control panel. Whoever the player
+## noted down (see PatchPanel) has a birthday today: the cake moment comes earlier and he
+## gets the first bite. A wrong name can be overwritten.
 
 const CONSOLE := ^"Floor/Rooms/Security/Furniture/Console"
 const PLACE := Vector3(-0.3, 0.83, 0.22)
 
 var panel: PatchPanel
 var treat: TreatBreak
-## Is er deze ronde al iemand jarig verklaard?
+## Has someone already been declared birthday person this round?
 var has_entered: bool = false
 
 
-## Null als dit level geen bewaking heeft.
+## Null if this level has no security.
 static func put_in(level: Node, new_panel: PatchPanel, new_treat: TreatBreak) -> BirthdayEntry:
 	var console := level.get_node_or_null(CONSOLE)
 	if console == null or new_panel == null or new_treat == null:
@@ -34,7 +34,7 @@ func _ready() -> void:
 	_build()
 
 
-## Zolang er taart is, kan er iemand jarig worden.
+## As long as there is cake, someone can have a birthday.
 func can_perform() -> bool:
 	return is_instance_valid(treat) and treat.stage != TreatBreak.Stage.CLOSED
 
@@ -62,7 +62,7 @@ func perform(actor: Node3D) -> bool:
 	return true
 
 
-## Een plat schermpje dat schuin op het paneel staat.
+## A flat little screen standing at an angle on the panel.
 func _build() -> void:
 	var tilt := Node3D.new()
 	tilt.rotation.x = deg_to_rad(-50.0)
