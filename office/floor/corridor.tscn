@@ -11,7 +11,7 @@
 [ext_resource type="Shader" path="res://world/look/floor_poster.gdshader" id="9"]
 [ext_resource type="Shader" path="res://world/look/poster.gdshader" id="10"]
 [ext_resource type="PackedScene" path="res://world/look/tube_fixture.tscn" id="11"]
-[ext_resource type="PackedScene" path="res://world/furniture/broom_closet.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://player/toolkit/people/broom_closet.tscn" id="12"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/warning_board.res" id="13"]
 
 [sub_resource type="BoxShape3D" id="warning_shape"]

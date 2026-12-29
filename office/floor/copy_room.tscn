@@ -13,7 +13,7 @@
 [ext_resource type="Material" path="res://world/furniture/materials/accent_mustard.tres" id="11"]
 [ext_resource type="Shader" path="res://world/look/floor_poster.gdshader" id="12"]
 [ext_resource type="PackedScene" path="res://world/look/tube_fixture.tscn" id="13"]
-[ext_resource type="PackedScene" path="res://world/furniture/broom_closet.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://player/toolkit/people/broom_closet.tscn" id="14"]
 
 [sub_resource type="BoxMesh" id="box_mesh_1"]
 material = ExtResource("11")

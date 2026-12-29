@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/furniture/broom_closet.gd" id="1"]
+[ext_resource type="Script" path="res://player/toolkit/people/broom_closet.gd" id="1"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/broom_closet.res" id="2"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/broom_closet_door.res" id="3"]
 [ext_resource type="Script" path="res://player/toolkit/people/stash_body.gd" id="4"]
