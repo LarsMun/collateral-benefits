@@ -45,6 +45,36 @@ func test_same_seed_gives_the_same_staff() -> void:
 	check_equal(heard, [13, 13, 13], "staff_ready after every distribution")
 
 
+## For one fixed seed the office staff is exactly this: a change in the
+## spawner's randomness shows up here. Name, role, desk, personality.
+const SEED_42: Array = [
+	["Emre Oatway", "employee", "Desk10", "NONE"],
+	["Noor Murgatroyd", "employee", "Desk4", "TALKER"],
+	["Adaeze Staplehurst", "employee", "Desk6", "TALKER"],
+	["Ferdinand Hazelhurst", "employee", "Desk3", "SMOKER"],
+	["Beryl Bouzid", "employee", "Desk2", "COFFEE"],
+	["Mei Quillfeather", "employee", "Desk9", "NONE"],
+	["Maureen Dithers", "employee", "Desk7", "SMOKER"],
+	["Roisin Cheung", "employee", "Desk1", "PANICKER"],
+	["Stan Ledgerwood", "employee", "Desk5", "NONE"],
+	["Gwendolyn Blenkinsop", "employee", "Desk8", "NONE"],
+	["Priya Butterwick", "cleaner", "", "PANICKER"],
+	["Poppy Fothergill", "guard", "", "TALKER"],
+	["Siobhan Clipstone", "handyman", "", "SMOKER"],
+]
+
+
+func test_seed_42_gives_this_staff() -> void:
+	TranslationServer.set_locale("en")
+	var spawner := _load_floor(42)
+	var staff: Array = spawner.spawn().map(func(profile: StaffProfile) -> Array:
+		return [profile.display_name, profile.role.resource_path.get_file().get_basename(), String(profile.desk),
+				StaffProfile.Personality.keys()[profile.personality]])
+	check_equal(staff.size(), SEED_42.size(), "as many people")
+	for i in mini(staff.size(), SEED_42.size()):
+		check_equal(staff[i], SEED_42[i], "person %d" % i)
+
+
 ## Another language changes the names, not the people.
 func test_same_people_in_every_language() -> void:
 	var spawner := _load_floor(42)

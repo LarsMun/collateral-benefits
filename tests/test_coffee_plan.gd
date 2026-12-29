@@ -253,9 +253,11 @@ func test_ordinary_coffee_stays_ordinary() -> void:
 
 
 ## With two machines, a cup is served by the one it was taken from, not by the
-## one nearest to the desk.
+## one nearest to the desk. Only the canteen machine is sabotaged; the other
+## stands next to the desk.
 func test_a_cup_stays_with_its_machine() -> void:
 	await _start()
+	_blind_everyone()
 	var other_machine: Node3D = preload("res://world/furniture/coffee_machine.tscn").instantiate()
 	other_machine.remove_from_group("coffee_machines")
 	_level.add_child(other_machine)
@@ -264,10 +266,12 @@ func test_a_cup_stays_with_its_machine() -> void:
 	other_machine.add_child(other)
 	await steps(5)
 	var desk := _desk(3)
+	var victim := _panel.owner_of(desk)
 	var cup: DeskCup = desk.get_node("DeskCup")
 	cup.coffee = other # as if the other one were nearest to this desk
 	_prepare()
 	_close_canteen()
+	check_equal(other.phase, Accident.Phase.IDLE, "the other machine is untouched")
 	_pour.perform(_player)
 	check(_take_cup.perform(_player), "taken from the canteen machine")
 	check(cup.perform(_player), "put down")
@@ -276,3 +280,9 @@ func test_a_cup_stays_with_its_machine() -> void:
 	cup.coffee = other
 	check(cup.perform(_player), "put down again")
 	check_equal(cup.coffee, _coffee, "and still does after being taken back")
+	check(await until(func() -> bool: return _coffee.has_served(victim), 150.0), "the owner drinks it")
+	check(await until(func() -> bool: return victim.health.is_dead, 25.0), "and dies of it")
+	check_equal(victim.health.last_cause, &"coffee", "by the coffee")
+	check(not other.has_served(victim), "the dose was not from the machine next to the desk")
+	check(other._served.is_empty(), "that one served nobody")
+	check_equal(cup.stage, DeskCup.Stage.EMPTY, "cup is gone")
