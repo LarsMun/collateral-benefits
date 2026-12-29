@@ -9,9 +9,10 @@ signal power_changed(desk: Workstation, is_on: bool)
 ## Its owner plugged himself back in.
 signal plugged_in(desk: Workstation)
 
-const PLACE := Vector3(14.87, 1.05, -4.86)
-## Where the victim goes to stand, with his back to the door.
-const STAND := Vector3(14.87, 0.0, -4.0)
+## A marker in this group says where the level hangs the patch panel.
+const PLACES := &"patch_panel_places"
+## Where the victim goes to stand, from the panel: with his back to the door.
+const STAND := Vector3(0.0, -1.05, 0.86)
 ## This long he stands searching, plus whatever spread Gathering adds to it.
 ## At this pace a workstation is free for 30 to 45 seconds, and over 20 if he
 ## happened to be walking near the server room already. Speed-walking and stripping takes the
@@ -39,7 +40,6 @@ func _ready() -> void:
 	super()
 	label = "ACTION_UNPLUG"
 	work_time = 1.4
-	position = PLACE
 	_visit.name = "Visit"
 	_visit.speed = PACE
 	_visit.lines = Texts.all("NETWORK_LINE")
@@ -53,17 +53,27 @@ func _ready() -> void:
 	_build()
 
 
-## Hangs up the patch panel and puts a number on every desk.
+## Hangs up the patch panel at the level's marker and puts a number on every
+## desk. Null if the level marks no place for it.
 static func place(level: Node) -> PatchPanel:
+	var marker := level.get_tree().get_first_node_in_group(PLACES) as Node3D
+	if marker == null:
+		return null
 	var panel := PatchPanel.new()
 	panel.name = "PatchPanel"
 	level.add_child(panel)
+	panel.global_transform = marker.global_transform
 	for desk: Workstation in level.get_tree().get_nodes_in_group("workstations"):
 		var card := NetworkLabel.new()
 		card.name = "NetworkLabel"
 		card.panel = panel
 		desk.add_child(card)
 	return panel
+
+
+## Where the victim stands searching.
+func stand_point() -> Vector3:
+	return to_global(STAND)
 
 
 func number_of(desk: Workstation) -> String:
@@ -103,7 +113,7 @@ func perform(actor: Node3D) -> bool:
 	offline = noted
 	_set_power(offline, false)
 	Sfx.play(self, &"hack", global_position, -8.0, 0.8)
-	_visit.call_person(victim, victim.nearest_walkable(STAND), global_position)
+	_visit.call_person(victim, victim.nearest_walkable(stand_point()), global_position)
 	performed.emit()
 	Events.sabotage_performed.emit(self, actor)
 	get_tree().call_group("office_hud", "announce", Texts.one("NETWORK_DOWN", {"number": number_of(noted)}))

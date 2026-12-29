@@ -1,6 +1,7 @@
 extends TestCase
 ## Coffee machine: a prepared cup or a descaled machine.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const PERSON := preload("res://people/person.tscn")
 const MACHINE := preload("res://world/furniture/coffee_machine.tscn")
 const ACCIDENT := preload("res://accidents/coffee/coffee_accident.tscn")
@@ -285,6 +286,7 @@ func _load_floor(staff_seed: int) -> Array[StaffProfile]:
 	stage.add_child(level)
 	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	var spawner := StaffSpawner.new()
+	spawner.staff = OFFICE_STAFF
 	spawner.autostart = false
 	spawner.staff_seed = staff_seed
 	stage.add_child(spawner)

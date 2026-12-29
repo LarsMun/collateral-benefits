@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="StaffList" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://people/staff/staff_list.gd" id="1"]
+[ext_resource type="Script" path="res://people/staff/staff_group.gd" id="2"]
+[ext_resource type="Resource" path="res://people/roles/employee.tres" id="3"]
+[ext_resource type="Resource" path="res://people/roles/cleaner.tres" id="4"]
+[ext_resource type="Resource" path="res://people/roles/guard.tres" id="5"]
+[ext_resource type="Resource" path="res://people/roles/handyman.tres" id="6"]
+
+[sub_resource type="Resource" id="employees"]
+script = ExtResource("2")
+role = ExtResource("3")
+count = 10
+at_desks = true
+
+[sub_resource type="Resource" id="cleaners"]
+script = ExtResource("2")
+role = ExtResource("4")
+count = 1
+
+[sub_resource type="Resource" id="guards"]
+script = ExtResource("2")
+role = ExtResource("5")
+count = 1
+
+[sub_resource type="Resource" id="handymen"]
+script = ExtResource("2")
+role = ExtResource("6")
+count = 1
+keeps_others = true
+
+[resource]
+script = ExtResource("1")
+groups = Array[ExtResource("2")]([SubResource("employees"), SubResource("cleaners"), SubResource("guards"), SubResource("handymen")])

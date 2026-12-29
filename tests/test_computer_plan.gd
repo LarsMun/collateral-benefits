@@ -78,7 +78,7 @@ func test_whole_chain() -> void:
 	check(plan.is_complete(), "plan complete")
 	var activities: Array[StringName] = []
 	Routine.of(_victim).activity_changed.connect(func(id: StringName) -> void: activities.append(id))
-	var room := Room.at(get_tree(), PatchPanel.STAND)
+	var room := Room.at(get_tree(), _panel.stand_point())
 	check(await until(func() -> bool: return room.contains(_victim.global_position), 40.0), "walks to the server room")
 	check(await until(func() -> bool: return _victim.is_seated, 60.0), "sits down again")
 	check(not _accident.is_powered and _accident.phase == Accident.Phase.ARMED, "still without power nothing happens")
@@ -126,7 +126,7 @@ func test_too_late_then_again() -> void:
 ## Away from the patch panel to the desk, the way the player walks it.
 func _route_length() -> float:
 	var map := stage.get_viewport().find_world_3d().navigation_map
-	var from := NavigationServer3D.map_get_closest_point(map, PatchPanel.STAND)
+	var from := NavigationServer3D.map_get_closest_point(map, _panel.stand_point())
 	var path := NavigationServer3D.map_get_path(map, from, _desk.to_global(Vector3(0.9, 0, 0.9)), true)
 	var length := 0.0
 	for i in range(1, path.size()):
@@ -144,7 +144,7 @@ func test_time_is_tight_but_feasible() -> void:
 				_victim.take_control(self, 5)
 				_victim.stand_up()
 				await steps(60)
-				_victim.global_position = _victim.nearest_walkable(PatchPanel.STAND)
+				_victim.global_position = _victim.nearest_walkable(_panel.stand_point())
 				await steps(3)
 			_unplug()
 			await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0)

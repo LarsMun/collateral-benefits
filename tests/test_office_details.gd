@@ -124,7 +124,7 @@ func test_lure_someone_to_the_server_room() -> void:
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	check(panel.perform(_player), "disconnected")
 	check_equal(panel.victim, person, "the right person")
-	var room := Room.at(get_tree(), PatchPanel.STAND)
+	var room := Room.at(get_tree(), panel.stand_point())
 	check(await until(func() -> bool: return room.contains(person.global_position), 60.0), "comes to the server room")
 	check(await until(func() -> bool: return panel.victim == null, 60.0), "and leaves again")
 	check(panel.can_be_done_by(_player), "it can be done again")
@@ -144,3 +144,25 @@ func test_map_knows_walls_and_furniture() -> void:
 	map._measure()
 	check(map._walls.size() > 30, "walls: %d" % map._walls.size())
 	check(map._furniture.size() > 40, "furniture: %d" % map._furniture.size())
+
+
+# --- Places the level marks ---
+
+## The patch panel hangs where the level marks it, and loose weapons lie at the
+## level's markers and at the cake's knife, not at coordinates in the code.
+func test_patch_panel_and_loose_weapons_at_the_level_markers() -> void:
+	await _start()
+	var marker := get_tree().get_first_node_in_group(PatchPanel.PLACES) as Node3D
+	var panel: PatchPanel = _level.get_node("PatchPanel")
+	check(panel.global_position.distance_to(marker.global_position) < 0.01, "panel at its marker")
+	await steps(10)
+	var items := get_tree().get_nodes_in_group(ThrownItem.GROUP)
+	var knife := get_tree().get_first_node_in_group(LooseWeapons.KNIVES) as Node3D
+	check(not knife.visible, "the cake's knife for show is replaced")
+	check(items.any(func(item: ThrownItem) -> bool: return item.kind == ThrownItem.Kind.CAKE_KNIFE \
+			and Reach.flat_distance(item.global_position, knife.global_position) < 0.3), "by a real one in its place")
+	var places := get_tree().get_nodes_in_group(LoosePlace.GROUP)
+	check_equal(places.size(), 7, "the office marks seven loose places")
+	for place: LoosePlace in places:
+		var near := items.filter(func(item: ThrownItem) -> bool: return Reach.flat_distance(item.global_position, place.global_position) < 0.3)
+		check(near.all(func(item: ThrownItem) -> bool: return item.kind == place.kind), "only a %s at %s" % [ThrownItem.Kind.find_key(place.kind), place.name])

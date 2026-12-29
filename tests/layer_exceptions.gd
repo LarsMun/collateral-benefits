@@ -6,7 +6,6 @@ extends RefCounted
 const WORLD_KNOWS_PEOPLE := "world building block talks to staff or player directly"
 const PEOPLE_KNOW_ACCIDENTS := "people or player tools know a specific accident or puzzle part"
 const KNOWS_RULES := "talks to the assignment or a screen directly instead of through a signal"
-const ROUND_KNOWS_LEVEL := "the round sets up the office level itself"
 
 const UPWARD := {
 	"res://world/restricted_area.gd -> res://ui/restricted_notice.gd": KNOWS_RULES,
@@ -18,7 +17,6 @@ const UPWARD := {
 	"res://world/furniture/broom_closet.gd -> res://people/speech.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.tscn -> res://player/toolkit/people/stash_body.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/lift_exit.gd -> res://dossier/assignment.gd": KNOWS_RULES,
-	"res://round/office_round.gd -> res://office/loose_weapons.gd": ROUND_KNOWS_LEVEL,
 	"res://world/spot.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
 	"res://people/staff/treat_break.gd -> res://accidents/cake/song.wav": PEOPLE_KNOW_ACCIDENTS,
 	"res://people/staff/treat_break.gd -> res://accidents/cake/cake_clips.gd": PEOPLE_KNOW_ACCIDENTS,

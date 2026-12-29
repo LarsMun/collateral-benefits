@@ -1,6 +1,7 @@
 extends TestCase
 ## The player together with real witnesses, routine, dossier and camera.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const PLAYER := preload("res://player/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
@@ -55,6 +56,7 @@ func test_routine_continues_after_call_out() -> void:
 	var level := FLOOR.instantiate()
 	stage.add_child(level)
 	var spawner := StaffSpawner.new()
+	spawner.staff = OFFICE_STAFF
 	spawner.staff_seed = 7
 	spawner.autostart = false
 	level.add_child(spawner)

@@ -1,6 +1,7 @@
 extends TestCase
 ## The handyman: round, box, faults, and the wrench that is always within reach.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const FLOOR := preload("res://office/office_floor.tscn")
 const PERSON := preload("res://people/person.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
@@ -20,10 +21,7 @@ func _load_floor(staff_seed: int, alone := false) -> void:
 	_staff = StaffSpawner.new()
 	_staff.staff_seed = staff_seed
 	_staff.autostart = false
-	if alone:
-		_staff.employee_count = 0
-		_staff.cleaner_count = 0
-		_staff.guard_count = 0
+	_staff.staff = OFFICE_STAFF.only([Roles.HANDYMAN]) if alone else OFFICE_STAFF
 	_level.add_child(_staff)
 	_staff.spawn()
 	_find()

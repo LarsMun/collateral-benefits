@@ -1,6 +1,7 @@
 extends TestCase
 ## A role is only a data file: a new one needs no new code.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const FLOOR := preload("res://office/office_floor.tscn")
 const VISITOR: StaffRole = preload("res://tests/roles/visitor.tres")
 
@@ -15,7 +16,7 @@ func _visitor() -> Person:
 	spawner.staff_seed = 42
 	spawner.autostart = false
 	spawner.time_scale = 20.0
-	spawner.extra_roles = [VISITOR]
+	spawner.staff = OFFICE_STAFF.plus(StaffGroup.of(VISITOR, 1, true))
 	level.add_child(spawner)
 	for profile in spawner.spawn():
 		if profile.role == VISITOR:

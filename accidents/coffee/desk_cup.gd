@@ -26,7 +26,8 @@ var _model: MeshInstance3D
 @onready var _desk: Workstation = get_parent()
 
 
-## One per desk, served by the nearest machine.
+## One per desk. Until a cup is put down it belongs to the nearest machine; then
+## to the machine that cup came from.
 static func place_all(tree: SceneTree, machines: Array[CoffeeAccident], new_panel: PatchPanel) -> void:
 	for desk: Workstation in tree.get_nodes_in_group("workstations"):
 		var cup := DeskCup.new()
@@ -50,11 +51,18 @@ func _ready() -> void:
 	surface.top_radius = 0.034
 	surface.bottom_radius = 0.034
 	surface.height = 0.006
-	surface.material = (coffee.get_node("Gift/Surface") as MeshInstance3D).mesh.surface_get_material(0)
 	var liquid := MeshInstance3D.new()
+	liquid.name = "Liquid"
 	liquid.mesh = surface
 	liquid.position.y = 0.088
 	_model.add_child(liquid)
+	_fill()
+
+
+## The coffee in the cup looks like that of its machine.
+func _fill() -> void:
+	var surface := (_model.get_node("Liquid") as MeshInstance3D).mesh as CylinderMesh
+	surface.material = (coffee.get_node("Gift/Surface") as MeshInstance3D).mesh.surface_get_material(0)
 
 
 ## With coffee in hand that is what he comes for: before anything within reach.
@@ -90,10 +98,13 @@ func perform(actor: Node3D) -> bool:
 	if not can_be_done_by(actor):
 		return false
 	if stage == Stage.EMPTY:
+		coffee = TakeCup.source_of(actor, coffee)
+		_fill()
 		Items.of(actor).remove(TakeCup.CUP)
 		_wait()
 	else:
 		Items.of(actor).add(TakeCup.CUP)
+		actor.set_meta(TakeCup.SOURCE, coffee)
 		_clear()
 	performed.emit()
 	return true

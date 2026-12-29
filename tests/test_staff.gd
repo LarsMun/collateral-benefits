@@ -1,6 +1,7 @@
 extends TestCase
 ## Staff: creation, routine, personalities and sitting down.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const FLOOR := preload("res://office/office_floor.tscn")
 const PERSON := preload("res://people/person.tscn")
 const WORKSTATION := preload("res://world/furniture/workstation.tscn")
@@ -15,6 +16,7 @@ func _load_floor(staff_seed: int) -> StaffSpawner:
 	stage.add_child(_level)
 	pocket_pencil(_level.get_node("Player"))
 	var spawner := StaffSpawner.new()
+	spawner.staff = OFFICE_STAFF
 	spawner.staff_seed = staff_seed
 	spawner.autostart = false
 	_level.add_child(spawner)
@@ -351,3 +353,22 @@ func test_guard_continues_after_alarm() -> void:
 		return seen.has(Routine.GUARD_POST) and seen.has(Routine.PATROL), 120.0)
 	check(back, "back at post and on patrol, did %s" % [seen.keys()])
 	check(guard.walk_speed < 2.0, "walks normally again")
+
+
+## How many of each role there are is in the level, not in the spawner.
+func test_the_level_says_how_many_of_each_role() -> void:
+	var empty := StaffSpawner.new()
+	empty.autostart = false
+	stage.add_child(empty)
+	check(empty.spawn().is_empty(), "without a staff list from the level nobody comes")
+	empty.free()
+	var spawner := _load_floor(11)
+	var list := OFFICE_STAFF.only([Roles.CLEANER], false).plus(StaffGroup.of(Roles.GUARD, 2))
+	spawner.staff = list
+	var counts: Dictionary[StaffRole, int] = {}
+	for profile in spawner.spawn():
+		counts[profile.role] = counts.get(profile.role, 0) + 1
+	check_equal(counts.get(Roles.CLEANER, 0), 0, "no cleaner when the level has none")
+	check_equal(counts.get(Roles.GUARD, 0), 3, "a guard more for every one the level adds")
+	check_equal(counts.get(Roles.EMPLOYEE, 0), 10, "employees as the level says")
+	check_equal(counts.get(Roles.HANDYMAN, 0), 1, "one handyman")

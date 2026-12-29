@@ -3,17 +3,8 @@ extends Node
 ## Puts down usable items at the start of a round. Which spots are filled
 ## changes per round; the cake knife and the screwdriver are always there.
 
-const KNIFE := ^"Floor/Rooms/Canteen/Furniture/Cake/Knife"
-## [item, room, spot on the floor]. It finds the height itself.
-const PLACES: Array[Array] = [
-	[ThrownItem.Kind.SCREWDRIVER, &"ServerRoom", Vector3(17.5, 0, -0.3)],
-	[ThrownItem.Kind.SCISSORS, &"CopyRoom", Vector3(-16.1, 0, 1.9)],
-	[ThrownItem.Kind.SCISSORS, &"MeetingRoom", Vector3(2.53, 0, -8.2)],
-	[ThrownItem.Kind.STAPLER, &"Security", Vector3(16.2, 0, 4.6)],
-	[ThrownItem.Kind.MUG, &"MeetingRoom", Vector3(6.35, 0, -9.3)],
-	[ThrownItem.Kind.MUG, &"Canteen", Vector3(2.35, 0, 11.1)],
-	[ThrownItem.Kind.MUG, &"Canteen", Vector3(6.3, 0, 11.0)],
-]
+## A knife for show in this group (the one by the cake) becomes a real one.
+const KNIVES := &"loose_knives"
 ## A marker in this group always gets a screwdriver; the workshop has one.
 const SCREWDRIVER_PLACES := &"screwdriver_places"
 const CHANCE := 0.75
@@ -30,15 +21,14 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	for place: Node3D in get_tree().get_nodes_in_group(SCREWDRIVER_PLACES):
 		_put(ThrownItem.Kind.SCREWDRIVER, place.global_position)
-	for place in PLACES:
+	for place: LoosePlace in get_tree().get_nodes_in_group(LoosePlace.GROUP):
 		if randf() < CHANCE:
-			_put(place[0], place[2])
+			_put(place.kind, place.global_position)
 	var desks := get_tree().get_nodes_in_group("workstations")
 	desks.shuffle()
 	for i in desks.size():
 		_put(DESK_KINDS[i % DESK_KINDS.size()], (desks[i] as Node3D).to_global(DESK_PLACE))
-	var knife := owner_level().get_node_or_null(KNIFE) as Node3D
-	if knife != null:
+	for knife: Node3D in get_tree().get_nodes_in_group(KNIVES):
 		knife.visible = false
 		_lay(ThrownItem.Kind.CAKE_KNIFE, knife.global_position)
 

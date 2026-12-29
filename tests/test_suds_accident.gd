@@ -2,6 +2,7 @@ extends TestCase
 ## Suds: knocking over the bucket, slipping, bowling, power, mopping up and
 ## refilling, and the cleaner who takes his bucket along.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const PERSON := preload("res://people/person.tscn")
 const PLAYER := preload("res://player/consultant.tscn")
 const BUCKET := preload("res://world/furniture/cleaning_bucket.tscn")
@@ -319,6 +320,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		_bucket = level.get_node("Rooms/Toilets/Furniture/Bucket")
 		_bucket.add_child(_suds)
 		var spawner := StaffSpawner.new()
+		spawner.staff = OFFICE_STAFF
 		spawner.staff_seed = staff_seed
 		spawner.autostart = false
 		level.add_child(spawner)

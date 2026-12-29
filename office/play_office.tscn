@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/office_hud.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/clipboard/clipboard.tscn" id="6"]
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="menu"]
+[ext_resource type="Resource" path="res://office/office_staff.tres" id="staff"]
 
 [node name="PlayOffice" type="Node3D"]
 
@@ -21,6 +22,7 @@ assignment = NodePath("../Assignment")
 
 [node name="Staff" type="Node3D" parent="."]
 script = ExtResource("4")
+staff = ExtResource("staff")
 
 [node name="Hud" parent="." instance=ExtResource("5")]
 

@@ -21,12 +21,8 @@ const ERRAND_POOL: Array[StringName] = [
 
 ## 0: different staff every round.
 @export var staff_seed: int = 0
-@export var employee_count: int = 10
-@export var cleaner_count: int = 1
-@export var guard_count: int = 1
-@export var handyman_count: int = 1
-## One person per role, after the usual staff. A new role needs only its data file.
-@export var extra_roles: Array[StaffRole] = []
+## Who works here, per role. The level gives it.
+@export var staff: StaffList
 ## Off: the level calls spawn() itself.
 @export var autostart: bool = true
 ## Speeds up waiting in the daily routine, for tests.
@@ -62,46 +58,56 @@ func spawn() -> Array[StaffProfile]:
 
 
 func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
+	var groups: Array[StaffGroup] = []
+	if staff != null:
+		groups = staff.groups
 	var desks: Array[StringName] = []
 	for spot in Spot.of_kind(get_tree(), Spot.Kind.DESK):
 		desks.append(spot.name)
-	var count := mini(employee_count, desks.size())
-	if count < employee_count:
-		push_warning("Only %d desks for %d employees" % [desks.size(), employee_count])
+	var wanted := 0
+	for group in groups:
+		if group.at_desks:
+			wanted += group.count
+	var count := mini(wanted, desks.size())
+	if count < wanted:
+		push_warning("Only %d desks for %d people at a desk" % [desks.size(), wanted])
 	_shuffle(desks, rng)
 	var titles := Texts.all(StaffNames.TITLES)
 	_shuffle(titles, rng)
 	var personalities := _personalities(count, rng)
 
 	var result: Array[StaffProfile] = []
-	var looks := Appearance.random_group(rng, Roles.EMPLOYEE.look, count)
-	for i in count:
-		var profile := StaffProfile.new()
-		profile.role = Roles.EMPLOYEE
-		profile.title = titles[i % titles.size()]
-		profile.personality = personalities[i]
-		profile.appearance = looks[i]
-		profile.desk = desks[i]
-		result.append(profile)
-	var cleaners := Appearance.random_group(rng, Roles.CLEANER.look, cleaner_count, looks)
-	result.append_array(_service(Roles.CLEANER, cleaners))
-	var guards := Appearance.random_group(rng, Roles.GUARD.look, guard_count, looks + cleaners)
-	result.append_array(_service(Roles.GUARD, guards))
-	# Its own randomness, so that the rest of the staff does not change when he is added.
+	var taken: Array[Appearance] = []
+	# Its own randomness, so that the rest of the staff does not change when such
+	# a group is added. The seed is kept from before, so seeds give the same staff.
 	var own_rng := RandomNumberGenerator.new()
 	own_rng.seed = hash([used_seed, "klusjesman"])
-	var handymen := Appearance.random_group(own_rng, Roles.HANDYMAN.look, handyman_count, looks + cleaners + guards)
-	result.append_array(_service(Roles.HANDYMAN, handymen))
-	var taken := looks + cleaners + guards + handymen
-	for role in extra_roles:
-		var look := Appearance.random_group(own_rng, role.look, 1, taken)
-		taken.append_array(look)
-		result.append_array(_service(role, look))
-	# Its own randomness too, so that the employees stay the same.
+	var seated := 0
+	for group in groups:
+		var group_rng := own_rng if group.keeps_others else rng
+		if not group.at_desks:
+			var looks := Appearance.random_group(group_rng, group.role.look, group.count, taken)
+			taken.append_array(looks)
+			result.append_array(_service(group.role, looks))
+			continue
+		var at_desks := mini(group.count, count - seated)
+		var looks := Appearance.random_group(group_rng, group.role.look, at_desks, taken)
+		taken.append_array(looks)
+		for look in looks:
+			var profile := StaffProfile.new()
+			profile.role = group.role
+			profile.title = titles[seated % titles.size()]
+			profile.personality = personalities[seated]
+			profile.appearance = look
+			profile.desk = desks[seated]
+			result.append(profile)
+			seated += 1
+	# Its own randomness too, so that the people at a desk stay the same.
 	var character_rng := RandomNumberGenerator.new()
 	character_rng.seed = hash([used_seed, "personality"])
-	for profile in result.slice(count):
-		profile.personality = personality_for(profile.role, character_rng)
+	for profile in result:
+		if profile.desk == &"":
+			profile.personality = personality_for(profile.role, character_rng)
 	_give_names(result, rng)
 	return result
 

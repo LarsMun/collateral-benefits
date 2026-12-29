@@ -250,3 +250,29 @@ func test_ordinary_coffee_stays_ordinary() -> void:
 	await steps(90 * 60)
 	check(_coffee._served.is_empty(), "nobody swallowed anything")
 	check(not _coffee.is_flap_open, "flap closed")
+
+
+## With two machines, a cup is served by the one it was taken from, not by the
+## one nearest to the desk.
+func test_a_cup_stays_with_its_machine() -> void:
+	await _start()
+	var other_machine: Node3D = preload("res://world/furniture/coffee_machine.tscn").instantiate()
+	other_machine.remove_from_group("coffee_machines")
+	_level.add_child(other_machine)
+	other_machine.global_position = _desk(3).global_position + Vector3(0, 0, -2.0)
+	var other: CoffeeAccident = preload("res://accidents/coffee/coffee_accident.tscn").instantiate()
+	other_machine.add_child(other)
+	await steps(5)
+	var desk := _desk(3)
+	var cup: DeskCup = desk.get_node("DeskCup")
+	cup.coffee = other # as if the other one were nearest to this desk
+	_prepare()
+	_close_canteen()
+	_pour.perform(_player)
+	check(_take_cup.perform(_player), "taken from the canteen machine")
+	check(cup.perform(_player), "put down")
+	check_equal(cup.coffee, _coffee, "the cup belongs to the machine it came from")
+	check(cup.perform(_player), "taken back")
+	cup.coffee = other
+	check(cup.perform(_player), "put down again")
+	check_equal(cup.coffee, _coffee, "and still does after being taken back")

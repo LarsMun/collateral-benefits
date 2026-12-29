@@ -1,6 +1,7 @@
 extends TestCase
 ## Sitting at meetings and lunch, and for minutes on end without anyone getting stuck.
 
+const OFFICE_STAFF: StaffList = preload("res://office/office_staff.tres")
 const FLOOR := preload("res://office/office_floor.tscn")
 const MINUTES := 5
 const SEATED_ACTIVITIES: Array[StringName] = [&"lunch", &"meeting"]
@@ -13,6 +14,7 @@ func _load_floor(staff_seed: int) -> StaffSpawner:
 	stage.add_child(level)
 	pocket_pencil(level.get_node("Player"))
 	var spawner := StaffSpawner.new()
+	spawner.staff = OFFICE_STAFF
 	spawner.staff_seed = staff_seed
 	spawner.autostart = false
 	level.add_child(spawner)

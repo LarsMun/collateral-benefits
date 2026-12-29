@@ -1,0 +1,123 @@
+class_name RoundSetup
+extends Node
+## Builds the round on what is in the level, once the staff is there: equips
+## everyone, hangs the accidents on their furniture, makes their plans and takes
+## down every accident whose plan cannot be made. Puts up the lift exit.
+
+## Someone took the lift.
+signal exit_taken
+
+## Accidents on every workstation, by the cause of their plan.
+const ON_DESKS: Dictionary[StringName, PackedScene] = {
+	&"office_chair": preload("res://accidents/chair/chair_accident.tscn"),
+	&"computer": preload("res://accidents/computer/computer_accident.tscn"),
+}
+## Accidents on a kind of furniture: the furniture's group, the cause of the
+## plan and the scene. Every piece of furniture in that group gets one; none in
+## the level, no accident.
+const ON_FURNITURE: Dictionary[StringName, Array] = {
+	&"loose_windows": [&"window", preload("res://accidents/window/window_accident.tscn")],
+	&"copiers": [&"copier", preload("res://accidents/copier/copier_accident.tscn")],
+	&"coffee_machines": [&"coffee", preload("res://accidents/coffee/coffee_accident.tscn")],
+	&"cakes": [&"cake", preload("res://accidents/cake/cake_accident.tscn")],
+	&"cleaning_buckets": [&"suds", preload("res://accidents/suds/suds_bucket.tscn")],
+}
+
+var assignment: Assignment
+## The level the round is played in.
+var level: Node
+## Off for tests that set up one accident themselves.
+var with_furniture_accidents: bool = true
+## The plans of this round, from the moment the staff is there.
+var plans: Array[AccidentPlan] = []
+
+
+func _enter_tree() -> void:
+	PeopleEvents.staff_ready.connect(_on_staff_ready)
+
+
+func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
+	var nerves := Nerves.new()
+	nerves.name = "Nerves"
+	get_parent().add_child(nerves)
+	for profile in profiles:
+		equip(profile.person)
+		if profile.role.mops_blood:
+			BloodDuty.attach_to(profile.person)
+	var backup := Reinforcements.new()
+	backup.name = "Reinforcements"
+	backup.arrived.connect(_on_backup_arrived)
+	get_parent().add_child(backup)
+	# What was hung per cause, to take it away again if its plan cannot be made.
+	var hung: Dictionary[StringName, Array] = {}
+	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
+		for cause in ON_DESKS:
+			hung.get_or_add(cause, []).append(_hang(ON_DESKS[cause], desk))
+	if with_furniture_accidents:
+		for group in ON_FURNITURE:
+			for furniture in get_tree().get_nodes_in_group(group):
+				hung.get_or_add(ON_FURNITURE[group][0], []).append(_hang(ON_FURNITURE[group][1], furniture))
+		get_parent().add_child(TreatBreak.new())
+	# Below the floor, so the reporters fade along with their wall.
+	var floor := get_tree().get_first_node_in_group("floor")
+	(floor if floor != null else level).add_child(FireAlarm.new())
+	get_parent().add_child(Crowd.new())
+	if with_furniture_accidents:
+		get_parent().add_child(LooseWeapons.new())
+	# Only with a server room: that is where the owner goes to look.
+	if not Spot.of_kind(get_tree(), Spot.Kind.SERVER).is_empty():
+		PatchPanel.place(level)
+	_start_plans()
+	_take_down(hung)
+	var exit := LiftExit.new()
+	exit.name = "LiftExit"
+	exit.assignment = assignment
+	exit.performed.connect(exit_taken.emit)
+	level.add_child(exit)
+	RoundState.announce(self, "ROUND_WELCOME_ALL" if assignment.is_everyone() else "ROUND_WELCOME" \
+			if assignment.targets.size() == 1 else "ROUND_WELCOME_MORE")
+
+
+## What everyone needs to catch the player, attack him and to be dealt with.
+static func equip(person: Person) -> void:
+	Watcher.attach_to(person)
+	PersonActions.attach_to(person)
+	Fighter.attach_to(person)
+
+
+func _hang(scene: PackedScene, furniture: Node) -> Node:
+	var accident := scene.instantiate()
+	furniture.add_child(accident)
+	return accident
+
+
+## An accident without a plan does not take part: no prompt, nothing armed.
+func _take_down(hung: Dictionary[StringName, Array]) -> void:
+	for cause in hung:
+		if not plans.any(func(each: AccidentPlan) -> bool: return each.cause == cause):
+			for accident: Node in hung[cause]:
+				accident.free()
+
+
+func _on_backup_arrived(guard: Person) -> void:
+	equip(guard)
+	RoundState.announce(self, "ROUND_BACKUP")
+
+
+func _start_plans() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Consultant
+	var made: Array[AccidentPlan] = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
+			ComputerPlan.create(player, level), WindowPlan.create(player, level),
+			CopierPlan.create(player, level), SudsPlan.create(player, level),
+			CakePlan.create(player, level), CoffeePlan.create(player, level)]
+	# A plan is null when its accident cannot happen in this level.
+	plans.assign(made.filter(func(each: AccidentPlan) -> bool: return each != null))
+	for each in plans:
+		each.step_completed.connect(_on_step_completed)
+		each.completed.connect(RoundState.announce.bind(self, "ROUND_PLAN_DONE"))
+		get_parent().add_child(each)
+
+
+func _on_step_completed(step: PlanStep) -> void:
+	Sfx.play_ui(self, &"stamp", -12.0)
+	RoundState.announce(self, step.comment)

@@ -118,8 +118,13 @@ func test_office_has_every_puzzle() -> void:
 			"the office level keeps all seven puzzles")
 
 
+func _without_handyman(level: Node) -> void:
+	var spawner := level.get_node("Staff") as StaffSpawner
+	spawner.staff = spawner.staff.only([Roles.HANDYMAN], false)
+
+
 func test_without_handyman_no_chair() -> void:
-	await _start(func(level: Node) -> void: (level.get_node("Staff") as StaffSpawner).handyman_count = 0)
+	await _start(func(level: Node) -> void: _without_handyman(level))
 	_check_gone(&"office_chair")
 	check_equal(_count("ChairAccident"), 0, "no chair can be sabotaged")
 	_check_all_take_part([&"computer", &"window", &"copier", &"suds", &"cake", &"coffee"])

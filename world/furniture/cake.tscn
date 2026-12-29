@@ -18,6 +18,6 @@ mesh = ExtResource("2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 mesh = ExtResource("3")
 
-[node name="Knife" type="MeshInstance3D" parent="."]
+[node name="Knife" type="MeshInstance3D" parent="." groups=["loose_knives"]]
 transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 0.42, 0, -0.1)
 mesh = ExtResource("4")

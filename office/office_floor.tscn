@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://world/view/room_view.gd" id="18"]
 [ext_resource type="Script" path="res://world/view/accident_view.gd" id="19"]
 [ext_resource type="PackedScene" path="res://office/floor/workshop.tscn" id="20"]
+[ext_resource type="Script" path="res://round/loose_place.gd" id="loose_place"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -177,3 +178,43 @@ target = NodePath("../Player")
 [node name="AccidentView" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("19")
 target = NodePath("../Player")
+
+[node name="LoosePlaces" type="Node3D" parent="."]
+
+[node name="ServerScrewdriver" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -0.3)
+script = ExtResource("loose_place")
+kind = 6
+
+[node name="CopyScissors" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1, 0, 1.9)
+script = ExtResource("loose_place")
+kind = 8
+
+[node name="MeetingScissors" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53, 0, -8.2)
+script = ExtResource("loose_place")
+kind = 8
+
+[node name="SecurityStapler" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 0, 4.6)
+script = ExtResource("loose_place")
+kind = 0
+
+[node name="MeetingMug" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.35, 0, -9.3)
+script = ExtResource("loose_place")
+kind = 1
+
+[node name="CanteenMug" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 0, 11.1)
+script = ExtResource("loose_place")
+kind = 1
+
+[node name="CanteenMug2" type="Marker3D" parent="LoosePlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 11.0)
+script = ExtResource("loose_place")
+kind = 1
+
+[node name="PatchPanelPlace" type="Marker3D" parent="." groups=["patch_panel_places"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.87, 1.05, -4.86)

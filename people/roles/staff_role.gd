@@ -35,7 +35,7 @@ enum Base {
 ## What watches for him; a script that extends Watcher. Empty: Witness.
 @export var watcher: Script
 ## Personalities he can be given, drawn at random. Empty: any. Employees instead
-## get the spread from StaffSpawner (one of everything, a few doubles).
+## get the spread (one of everything, a few doubles) when their StaffGroup sits at desks.
 @export var personalities: Array[StaffProfile.Personality] = []
 ## Chances of FLEE, THROW, HIT, FREEZE, HIDE when he fights back (see Fighter).
 ## Empty: his personality decides.
