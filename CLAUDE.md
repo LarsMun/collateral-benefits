@@ -45,6 +45,10 @@ godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn -- test_acci
 ```
 
 On the Mac, `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
+Standalone builds: `tools/export.sh` writes `build/macos/Collateral Benefits.app` and
+`build/windows/Collateral Benefits.exe` (ignored by git). Needs the 4.8 export templates.
+Presets in `export_presets.cfg` leave out tests, docs, demo scenes and bake scripts.
+
 New test: `tests/test_<name>.gd`, `extends TestCase`, functions starting with `test_`.
 New behaviour gets a test. How much you run is listed under Way of working.
 
