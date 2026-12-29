@@ -8,7 +8,6 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 003 | Bestelformulier | wacht op besluit |
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
-| 006 | Trage tests versnellen | bezig |
 | 007 | Kantoorronde opsplitsen | klaar om te bouwen |
 | 008 | Los te starten versie | klaar om te bouwen |
 | 009 | Alles in de code naar het Engels | klaar om te bouwen |
@@ -17,7 +16,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Tegelijk te bouwen:** 006 met één van de andere. 003, 004, 005 en 007 raken allemaal de ronde of de opdracht: die na elkaar. 007 pas als er een tweede level komt.
+**Tegelijk te bouwen:** 003, 004, 005 en 007 raken allemaal de ronde of de opdracht: die na elkaar. 007 pas als er een tweede level komt.
 
 009 raakt bijna elk bestand: alleen uitvoeren als er verder niets loopt.
 
@@ -93,25 +92,6 @@ Na een mislukte ronde kun je kiezen: precies dezelfde opdracht nog een keer, of 
 **Hoort er niet bij**
 
 Dezelfde opdracht herhalen nadat je hem hebt gehaald.
-
-## 006 Trage tests versnellen
-
-- Agent: testbeheerder
-- Controle: alles
-- Raakt: alleen tests/
-
-**Waarom**
-
-De volledige reeks duurde op twee processorkernen bijna 11 minuten. Dertien van de 45 bestanden kosten ruim 80% daarvan: fight_back, handyman, staff_sitting, cake_plan, alarm_crowd, suds_accident, cake_accident, computer_plan, staff, window_accident, copier_accident, coffee_plan en suds_plan.
-
-**Klaar als**
-
-- De volledige reeks duurt hooguit half zo lang op dezelfde computer.
-- Er is geen gedrag meer dat eerst wel en nu niet wordt gecontroleerd.
-
-**Hoort er niet bij**
-
-Wijzigingen in het spel.
 
 ## 007 Kantoorronde opsplitsen
 

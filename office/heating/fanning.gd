@@ -49,6 +49,9 @@ func _exit_tree() -> void:
 
 ## Legt het papier neer en verdwijnt.
 func stop() -> void:
+	if not is_inside_tree():
+		queue_free()
+		return
 	_goal = 0.0
 	_drops.emitting = false
 	get_tree().create_timer(BLEND_TIME + 0.7, false, true).timeout.connect(queue_free)
