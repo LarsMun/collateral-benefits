@@ -3,7 +3,7 @@ extends TestCase
 
 const FLOOR := preload("res://office/office_floor.tscn")
 const PERSON := preload("res://people/person.tscn")
-const WORKSTATION := preload("res://office/furniture/workstation.tscn")
+const WORKSTATION := preload("res://world/furniture/workstation.tscn")
 
 var _level: Node3D
 

@@ -178,7 +178,7 @@ func _grumble(delta: float) -> void:
 	_guests[speaker].talk_left = TALK_SECONDS
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and _flat(player.global_position - speaker.global_position) < EARSHOT \
-			and OfficeRoom.at(get_tree(), player.global_position) == OfficeRoom.at(get_tree(), speaker.global_position):
+			and Room.at(get_tree(), player.global_position) == Room.at(get_tree(), speaker.global_position):
 		_last_line = (_last_line + randi_range(1, lines.size() - 1)) % lines.size()
 		Speech.say(speaker, lines[_last_line], TALK_SECONDS)
 
@@ -215,7 +215,7 @@ static func places_around(tree: SceneTree, center: Vector3, count: int,
 	var has_paths := not NavigationServer3D.map_get_regions(map).is_empty()
 	# A window is in the wall; the floor in front of it belongs to the room.
 	var anchor := NavigationServer3D.map_get_closest_point(map, center) if has_paths else center
-	var room := OfficeRoom.at(tree, anchor)
+	var room := Room.at(tree, anchor)
 	var radius := from_radius
 	while radius <= to_radius and result.size() < count:
 		var steps := maxi(1, int(TAU * radius / 0.4))
@@ -223,7 +223,7 @@ static func places_around(tree: SceneTree, center: Vector3, count: int,
 			var point := center + Vector3.BACK.rotated(Vector3.UP, i * TAU / steps) * radius
 			if result.size() >= count:
 				break
-			if OfficeRoom.at(tree, point) != room \
+			if Room.at(tree, point) != room \
 					or result.any(func(other: Vector3) -> bool: return _flat(other - point) < SPACING) \
 					or _has_body(tree, point):
 				continue
@@ -245,10 +245,10 @@ static func _is_near_by_foot(map: RID, from: Vector3, point: Vector3, radius: fl
 
 
 ## Can you walk straight into another room from here? Then you are in the way.
-static func _is_in_doorway(tree: SceneTree, map: RID, point: Vector3, room: OfficeRoom) -> bool:
+static func _is_in_doorway(tree: SceneTree, map: RID, point: Vector3, room: Room) -> bool:
 	for i in 16:
 		var beyond := point + Vector3.BACK.rotated(Vector3.UP, i * TAU / 16.0) * DOOR_CLEARANCE
-		if OfficeRoom.at(tree, beyond) != room and _is_near_by_foot(map, point, beyond, 0.0):
+		if Room.at(tree, beyond) != room and _is_near_by_foot(map, point, beyond, 0.0):
 			return true
 	return false
 

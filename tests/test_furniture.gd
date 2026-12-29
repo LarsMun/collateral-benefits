@@ -1,6 +1,6 @@
 extends TestCase
 
-const FOLDER := "res://office/furniture/"
+const FOLDER := "res://world/furniture/"
 const SCENES := ["desk", "office_chair", "computer", "desk_clutter_a", "desk_clutter_b",
 		"desk_clutter_c", "plant_large", "filing_cabinet", "printer_small", "water_cooler",
 		"trash_bin", "whiteboard", "workstation"]

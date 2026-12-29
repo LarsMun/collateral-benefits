@@ -419,12 +419,12 @@ func _plan_route() -> void:
 	var cleaning := job() == StaffProfile.Job.CLEANER
 	var center := Vector3.ZERO
 	var rooms := get_tree().get_nodes_in_group("rooms")
-	var done: Array[OfficeRoom] = []
+	var done: Array[Room] = []
 	if cleaning:
 		for spot in Spot.of_kind(get_tree(), Spot.Kind.CLEANING):
 			_route.append(_spot_stop(CLEAN, spot, 0.0, CharacterLook.Action.IDLE))
-			done.append(OfficeRoom.at(get_tree(), spot.global_position))
-	for room: OfficeRoom in rooms:
+			done.append(Room.at(get_tree(), spot.global_position))
+	for room: Room in rooms:
 		center += room.global_position / rooms.size()
 		if not done.has(room):
 			var stop := Stop.new()
@@ -440,7 +440,7 @@ func _plan_route() -> void:
 
 
 ## A point in the room where nobody else has a fixed place.
-func _open_point(room: OfficeRoom, side: float) -> Vector3:
+func _open_point(room: Room, side: float) -> Vector3:
 	var best := room.global_position
 	var best_space := -1.0
 	for offset: Vector2 in [Vector2(0.12, 0.1), Vector2(-0.12, 0.1), Vector2(0.25, 0.25),

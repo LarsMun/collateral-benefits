@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/reception_desk.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/reception_items.res" id="2"]
+
+[sub_resource type="BoxShape3D" id="box0"]
+size = Vector3(2.5, 1.12, 0.82)
+
+[node name="ReceptionDesk" type="Node3D"]
+
+[node name="Desk" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="Items" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0.02)
+shape = SubResource("box0")
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.378)
+pixel_size = 0.0026
+shaded = true
+modulate = Color(0.78, 0.74, 0.6, 1)
+text = "SIGN_RECEPTION"
+font_size = 30
+outline_size = 0
+outline_modulate = Color(0.78, 0.74, 0.6, 1)

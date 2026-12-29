@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/cable_tray.res" id="1"]
+
+[node name="CableTray" type="Node3D"]
+
+[node name="Tray" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")

@@ -5,7 +5,7 @@ const LEVEL := preload("res://office/play_office.tscn")
 
 var _level: Node3D
 var _alarm: FireAlarm
-var _office: OfficeRoom
+var _office: Room
 
 
 func _start(staff_seed: int) -> void:
@@ -68,7 +68,7 @@ func _run_alarm(staff_seed: int) -> void:
 	check(_is_empty(), "open office still empty")
 	for person in _staff():
 		check(person.global_position.distance_to(_alarm.assembly_point()) < 5.0 \
-				and OfficeRoom.at(get_tree(), person.global_position) == null, "%s stands at the lifts" % person.name)
+				and Room.at(get_tree(), person.global_position) == null, "%s stands at the lifts" % person.name)
 	await until(func() -> bool: return _alarm.state == FireAlarm.State.OUT_OF_ORDER, 10.0)
 	check(not point.can_be_done_by(player), Texts.one("BLOCKED_ALARM"))
 	await _check_back_to_work(60.0)
@@ -98,7 +98,7 @@ func test_call_points_hang_on_a_reachable_wall() -> void:
 		var stand := point.global_position + front * 0.7
 		stand.y = 0.0
 		check(Reach.flat_distance(NavigationServer3D.map_get_closest_point(map, stand), stand) < 0.15, "you can stand in front of it")
-		check(OfficeRoom.at(get_tree(), stand) == null, "in the corridor")
+		check(Room.at(get_tree(), stand) == null, "in the corridor")
 
 
 func test_nobody_stands_in_a_doorway() -> void:
@@ -109,16 +109,16 @@ func test_nobody_stands_in_a_doorway() -> void:
 	var map := _level.get_world_3d().navigation_map
 	for place in places:
 		for spot: Spot in get_tree().get_nodes_in_group("spots"):
-			if OfficeRoom.at(get_tree(), spot.global_position) == null:
+			if Room.at(get_tree(), spot.global_position) == null:
 				continue
 			# Where the route inside crosses the threshold, it must be clear.
 			var path := NavigationServer3D.map_get_path(map, place, spot.global_position, true)
 			for i in range(1, path.size()):
-				if OfficeRoom.at(get_tree(), path[i - 1]) == null and OfficeRoom.at(get_tree(), path[i]) != null:
+				if Room.at(get_tree(), path[i - 1]) == null and Room.at(get_tree(), path[i]) != null:
 					var door := path[i - 1]
 					for part in 20:
 						door = path[i - 1].lerp(path[i], part / 20.0)
-						if OfficeRoom.at(get_tree(), door) != null:
+						if Room.at(get_tree(), door) != null:
 							break
 					check(Reach.flat_distance(place, door) > 1.0, "%s stands in the door at %s" % [place, door])
 

@@ -156,7 +156,7 @@ func test_low_furniture_does_not_block() -> void:
 
 func test_other_room_does_not_count() -> void:
 	_setup(Vector3(0, 0, -4))
-	var room := OfficeRoom.new()
+	var room := Room.new()
 	room.position = Vector3(0, 0, -5)
 	room.size = Vector2(6, 6)
 	stage.add_child(room)
@@ -340,7 +340,7 @@ func test_office_from_witness_to_guard() -> void:
 	await _sabotage_for(1.0)
 	check_equal(_log.count(&"alarmed"), 1, "only whoever stands in the open office")
 	check(await until(_logged(&"raised"), 30.0), "witness fetches security")
-	var room := OfficeRoom.at(get_tree(), person.global_position)
+	var room := Room.at(get_tree(), person.global_position)
 	check(room != null and room.name == &"Security", "he stands at security")
 	check(await until(_logged(&"hit"), 40.0), "guard hits the standing player")
 

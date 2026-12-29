@@ -124,7 +124,7 @@ func test_lure_someone_to_the_server_room() -> void:
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	check(panel.perform(_player), "disconnected")
 	check_equal(panel.victim, person, "the right person")
-	var room := OfficeRoom.at(get_tree(), PatchPanel.STAND)
+	var room := Room.at(get_tree(), PatchPanel.STAND)
 	check(await until(func() -> bool: return room.contains(person.global_position), 60.0), "comes to the server room")
 	check(await until(func() -> bool: return panel.victim == null, 60.0), "and leaves again")
 	check(panel.can_be_done_by(_player), "it can be done again")

@@ -154,7 +154,7 @@ func test_poison_never_runs_out() -> void:
 	await steps(90)
 	check(_take.is_done, "as long as he has it, no new one appears")
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if OfficeRoom.at(get_tree(), person.global_position) == OfficeRoom.at(get_tree(), _sabotage.global_position):
+		if Room.at(get_tree(), person.global_position) == Room.at(get_tree(), _sabotage.global_position):
 			person.global_position = Vector3(0, 0, 3)
 	var guest := _panel.owner_of(_desk(1))
 	guest.take_control(self, 30)

@@ -15,8 +15,7 @@ const RULES := 5
 const LEVELS := 6
 const NAMES := {1: "base", 2: "world", 3: "people and player", 4: "accidents", 5: "rules and screens", 6: "levels"}
 
-## Layer per folder or file. The longest matching prefix wins. Task 011 moves the
-## files so that the folders follow the layers; until then this table does it.
+## Layer per folder. The longest matching prefix wins.
 const LAYER_OF := {
 	"res://core/": BASE,
 	"res://components/": BASE,
@@ -25,22 +24,12 @@ const LAYER_OF := {
 	"res://materials/": BASE,
 	"res://text/": BASE,
 	"res://icon.svg": BASE,
-	"res://office/spot.gd": WORLD,
-	"res://office/office_room.gd": WORLD,
-	"res://office/navigation.gd": WORLD,
-	"res://office/lift_exit.gd": WORLD,
-	"res://office/view/": WORLD,
-	"res://office/furniture/": WORLD,
-	"res://office/alarm/": WORLD,
-	"res://office/look/": WORLD,
-	"res://player/camera_rig.gd": WORLD,
+	"res://world/": WORLD,
 	"res://people/": PEOPLE,
 	"res://player/": PEOPLE,
 	"res://security/": PEOPLE,
-	"res://office/accidents/": ACCIDENTS,
-	"res://office/heating/": ACCIDENTS,
-	"res://office/network/": ACCIDENTS,
-	"res://office/office_round.gd": RULES,
+	"res://accidents/": ACCIDENTS,
+	"res://round/": RULES,
 	"res://dossier/": RULES,
 	"res://ui/": RULES,
 	"res://office/": LEVELS,
@@ -86,29 +75,29 @@ func test_every_exception_is_still_needed() -> void:
 
 
 func test_detects_a_reference_upwards() -> void:
-	var classes := {"OfficeRound": "res://office/office_round.gd"}
+	var classes := {"OfficeRound": "res://round/office_round.gd"}
 	var source := "var round: OfficeRound # OfficeRound\nconst A := preload(\"res://ui/office_hud.tscn\")\nvar b := \"OfficeRound\"\n"
 	var found := _upward_in("res://core/example.gd", source, classes)
 	check_equal(found.size(), 2, "a class and a path upwards, not the comment or the text")
-	check(found.has("res://core/example.gd -> res://office/office_round.gd"), "names the class's file")
+	check(found.has("res://core/example.gd -> res://round/office_round.gd"), "names the class's file")
 	var message: String = found.get("res://core/example.gd -> res://ui/office_hud.tscn", "")
 	check(message.contains("res://core/example.gd") and message.contains("res://ui/office_hud.tscn"), "message names file and target: " + message)
-	check(_upward_in("res://office/office_round.gd", "var s: Spot\n", {"Spot": "res://office/spot.gd"}).is_empty(), "downwards is fine")
+	check(_upward_in("res://round/office_round.gd", "var s: Spot\n", {"Spot": "res://world/spot.gd"}).is_empty(), "downwards is fine")
 	check(_upward_in("res://core/a.tscn", "[ext_resource type=\"Script\" path=\"res://people/person.gd\" id=\"1\"]\n", {}).size() == 1, "scenes count too")
 
 
 func test_detects_a_fixed_level_path() -> void:
 	var source := "const A := ^\"Floor/Rooms/Canteen/Cake\"\nvar b = get_node(\"Rooms/Toilets\")\nvar c = $Corridor/Lift\nvar d = $Body/Mesh # Floor/Rooms\n"
-	var found := _level_paths_in("res://office/accidents/x.gd", source)
+	var found := _level_paths_in("res://accidents/x.gd", source)
 	check_equal(found.size(), 3, "three paths into the level, not one inside its own scene")
-	check(found.has("res://office/accidents/x.gd: Floor/Rooms/Canteen/Cake"), "names file and path")
+	check(found.has("res://accidents/x.gd: Floor/Rooms/Canteen/Cake"), "names file and path")
 	check(_level_paths_in("res://office/play_demo.gd", source).is_empty(), "a level may use its own paths")
 
 
 ## Layer of a res:// path, or 0 when it has none.
 static func layer_of(path: String) -> int:
 	for ending: String in LEVEL_FILES:
-		if path.begins_with("res://office/") and path.ends_with(ending):
+		if path.ends_with(ending):
 			return LEVELS
 	var best := ""
 	for prefix: String in LAYER_OF:

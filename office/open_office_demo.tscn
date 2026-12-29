@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://office/open_office_demo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://office/open_office.tscn" id="2"]
-[ext_resource type="Environment" path="res://office/look/office_environment.tres" id="3"]
-[ext_resource type="Script" path="res://office/navigation.gd" id="4"]
+[ext_resource type="Environment" path="res://world/look/office_environment.tres" id="3"]
+[ext_resource type="Script" path="res://world/navigation.gd" id="4"]
 [ext_resource type="PackedScene" path="res://people/consultant.tscn" id="5"]
-[ext_resource type="Script" path="res://player/camera_rig.gd" id="6"]
+[ext_resource type="Script" path="res://world/camera_rig.gd" id="6"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1

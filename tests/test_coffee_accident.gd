@@ -2,8 +2,8 @@ extends TestCase
 ## Coffee machine: a prepared cup or a descaled machine.
 
 const PERSON := preload("res://people/person.tscn")
-const MACHINE := preload("res://office/furniture/coffee_machine.tscn")
-const ACCIDENT := preload("res://office/accidents/coffee/coffee_accident.tscn")
+const MACHINE := preload("res://world/furniture/coffee_machine.tscn")
+const ACCIDENT := preload("res://accidents/coffee/coffee_accident.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
 ## Long enough for smelling and drinking up.
 const DRINK_TIME := 7.0
@@ -270,7 +270,7 @@ func test_does_not_fly_through_a_wall() -> void:
 
 
 func test_demo_runs() -> void:
-	var demo: Node3D = load("res://office/accidents/coffee/coffee_demo.tscn").instantiate()
+	var demo: Node3D = load("res://accidents/coffee/coffee_demo.tscn").instantiate()
 	stage.add_child(demo)
 	var accident: CoffeeAccident = demo.get_node("CoffeeMachine/CoffeeAccident")
 	check(await until(func() -> bool: return not accident._served.is_empty() \

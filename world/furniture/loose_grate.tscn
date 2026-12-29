@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/loose_grate_pit.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/loose_grate.res" id="2"]
+
+[node name="LooseGrate" type="Node3D"]
+
+[node name="Pit" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="Grate" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99865, -0.03836, 0.0349, 0.03839, 0.99926, 0, -0.03487, 0.00134, 0.99939, 0.03, 0.05, 0.02)
+mesh = ExtResource("2")

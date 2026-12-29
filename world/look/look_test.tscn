@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://world/look/office_environment.tres" id="1"]
+[ext_resource type="PackedScene" path="res://world/look/open_office_shell.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="desk"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="person"]
+albedo_color = Color(0.45, 0.47, 0.5, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="box_1"]
+material = SubResource("desk")
+size = Vector3(1.6, 0.75, 0.8)
+
+[sub_resource type="CapsuleMesh" id="person_mesh"]
+material = SubResource("person")
+radius = 0.25
+height = 1.75
+
+[node name="LookTest" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+
+[node name="OpenOfficeShell" parent="." instance=ExtResource("2")]
+
+[node name="StandIns" type="Node3D" parent="."]
+
+[node name="Desk1" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.375, -2.5)
+mesh = SubResource("box_1")
+
+[node name="Desk2" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.375, 1.3)
+mesh = SubResource("box_1")
+
+[node name="Desk3" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.375, -2.5)
+mesh = SubResource("box_1")
+
+[node name="Desk4" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.375, 1.3)
+mesh = SubResource("box_1")
+
+[node name="Desk5" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.375, -2.5)
+mesh = SubResource("box_1")
+
+[node name="Desk6" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.375, 1.3)
+mesh = SubResource("box_1")
+
+[node name="Desk7" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.375, -2.5)
+mesh = SubResource("box_1")
+
+[node name="Desk8" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.375, 1.3)
+mesh = SubResource("box_1")
+
+[node name="Desk9" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.375, -2.5)
+mesh = SubResource("box_1")
+
+[node name="Desk10" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.375, 1.3)
+mesh = SubResource("box_1")
+
+[node name="Person1" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.875, -1.4)
+mesh = SubResource("person_mesh")
+
+[node name="Person2" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.875, -3.3)
+mesh = SubResource("person_mesh")
+
+[node name="Person3" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.875, 0.2)
+mesh = SubResource("person_mesh")
+
+[node name="Person4" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.875, -1.4)
+mesh = SubResource("person_mesh")
+
+[node name="Person5" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.875, 3)
+mesh = SubResource("person_mesh")
+
+[node name="Person6" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.875, -3.1)
+mesh = SubResource("person_mesh")
+
+[node name="Person7" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.875, 0.2)
+mesh = SubResource("person_mesh")
+
+[node name="Person8" type="MeshInstance3D" parent="StandIns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 0.875, 2.8)
+mesh = SubResource("person_mesh")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.7071, -0.4082, 0.5774, 0, 0.8165, 0.5774, -0.7071, -0.4082, 0.5774, 37, 40, 40)
+projection = 1
+current = true
+size = 11.0
+far = 200.0

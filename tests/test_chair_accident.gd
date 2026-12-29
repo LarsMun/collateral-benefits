@@ -2,8 +2,8 @@ extends TestCase
 ## Office chair with a loosened gas spring.
 
 const PERSON := preload("res://people/person.tscn")
-const WORKSTATION := preload("res://office/furniture/workstation.tscn")
-const ACCIDENT := preload("res://office/accidents/chair/chair_accident.tscn")
+const WORKSTATION := preload("res://world/furniture/workstation.tscn")
+const ACCIDENT := preload("res://accidents/chair/chair_accident.tscn")
 
 var _workstation: Workstation
 var _accident: ChairAccident
@@ -172,7 +172,7 @@ func test_landing_in_a_live_puddle() -> void:
 	_setup(0)
 	_workstation.occupy()
 	await steps(2)
-	var spill: Spill = load("res://core/spill.tscn").instantiate()
+	var spill: Spill = load("res://accidents/spill.tscn").instantiate()
 	spill.position = _accident.landing_point()
 	spill.radius = 0.5 # not reaching under the chair
 	stage.add_child(spill)
@@ -188,6 +188,6 @@ func test_landing_in_a_live_puddle() -> void:
 
 
 func test_demo_runs() -> void:
-	var demo: Node3D = load("res://office/accidents/chair/chair_demo.tscn").instantiate()
+	var demo: Node3D = load("res://accidents/chair/chair_demo.tscn").instantiate()
 	stage.add_child(demo)
 	check(await until(func() -> bool: return demo.get_node("Person").health.is_dead, 14.0), "demo ends with a hit")

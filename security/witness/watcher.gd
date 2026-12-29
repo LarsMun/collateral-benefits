@@ -184,8 +184,8 @@ func _is_clear(body: Node3D) -> bool:
 
 
 func _in_same_room(body: Node3D) -> bool:
-	return OfficeRoom.at(get_tree(), person.global_position) \
-			== OfficeRoom.at(get_tree(), body.global_position)
+	return Room.at(get_tree(), person.global_position) \
+			== Room.at(get_tree(), body.global_position)
 
 
 func _distance_to(body: Node3D) -> float:

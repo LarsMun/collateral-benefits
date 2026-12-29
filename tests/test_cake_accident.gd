@@ -2,8 +2,8 @@ extends TestCase
 ## Treat moment and the upgraded cake.
 
 const LEVEL := preload("res://office/play_office.tscn")
-const ACCIDENT := preload("res://office/accidents/cake/cake_accident.tscn")
-const DEMO := preload("res://office/accidents/cake/cake_demo.tscn")
+const ACCIDENT := preload("res://accidents/cake/cake_accident.tscn")
+const DEMO := preload("res://accidents/cake/cake_demo.tscn")
 const PERSON := preload("res://people/person.tscn")
 
 var _level: Node3D
@@ -120,7 +120,7 @@ func test_after_sabotage_exactly_who_ate_falls() -> void:
 		check(person.health.is_dead and person.health.last_cause == &"cake", "%s ate and fell" % person.name)
 		check(absf(person.global_position.y) < 0.1, "%s does not lie in the air" % person.name)
 		for bone: String in ["Head", "Hips"]:
-			check(OfficeRoom.at(get_tree(), person.look.bone_position(bone)) == OfficeRoom.at(get_tree(), _accident.global_position),
+			check(Room.at(get_tree(), person.look.bone_position(bone)) == Room.at(get_tree(), _accident.global_position),
 					"%s stays in the canteen" % person.name)
 	check(domino.starts.size() >= 4, "one after another")
 	for i in range(2, domino.starts.size()):

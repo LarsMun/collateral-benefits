@@ -54,7 +54,7 @@ func _walk_all(steer: Callable, body: Node3D) -> PackedStringArray:
 func test_all_rooms_and_spots_are_there() -> void:
 	await _load()
 	var names := []
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		names.append(room.display_name)
 		for spot in room.spots():
 			check(room.contains(spot.global_position), "%s lies in %s" % [spot.name, room.name])
@@ -70,7 +70,7 @@ func test_all_rooms_and_spots_are_there() -> void:
 func test_rooms_fit_the_walls() -> void:
 	await _load()
 	var space := _level.get_world_3d().direct_space_state
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 			var half := room.size.x / 2.0 if side.x != 0.0 else room.size.y / 2.0
 			var along := Vector3(side.z, 0.0, side.x)

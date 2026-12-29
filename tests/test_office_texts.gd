@@ -46,14 +46,14 @@ func test_signs_are_translated_and_fit() -> void:
 func test_rooms_and_sabotages_are_codes() -> void:
 	var level: Node3D = _level()
 	await steps(1)
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		check(Texts.has(room.display_name), "room %s" % room.display_name)
 	for sabotage: Sabotage in level.find_children("*", "Sabotage", true, false):
 		if not sabotage is StashBody:
 			check(Texts.has(sabotage.label), "sabotage %s" % sabotage.label)
 	for name: String in ACCIDENTS:
 		var before := Node.get_orphan_node_ids()
-		var scene := (load("res://office/accidents/%s.tscn" % name) as PackedScene).instantiate()
+		var scene := (load("res://accidents/%s.tscn" % name) as PackedScene).instantiate()
 		var found := scene.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is Sabotage)
 		check(not found.is_empty(), "%s has a sabotage" % name)
 		for sabotage: Sabotage in found:
@@ -67,8 +67,8 @@ func test_pictures_follow_the_language() -> void:
 		var level: Node3D = FLOOR.instantiate()
 		stage.add_child(level)
 		for mesh_name in MESHES:
-			var mesh: Mesh = load("res://office/furniture/meshes/%s.res" % mesh_name)
-			var wanted := "res://office/furniture/textures/%s%s.png" % [MESHES[mesh_name], "_nl" if language == "nl" else ""]
+			var mesh: Mesh = load("res://world/furniture/meshes/%s.res" % mesh_name)
+			var wanted := "res://world/furniture/textures/%s%s.png" % [MESHES[mesh_name], "_nl" if language == "nl" else ""]
 			var paths: Array[String] = []
 			for i in mesh.get_surface_count():
 				var material := mesh.surface_get_material(i) as StandardMaterial3D

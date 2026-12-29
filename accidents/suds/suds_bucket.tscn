@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://accidents/suds/suds_bucket.gd" id="1"]
+[ext_resource type="Script" path="res://core/sabotage.gd" id="2"]
+[ext_resource type="Script" path="res://accidents/suds/take_bucket.gd" id="4"]
+[ext_resource type="Script" path="res://accidents/suds/pour_suds.gd" id="5"]
+[ext_resource type="Shader" path="res://accidents/suds/bubble.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="bubble"]
+shader = ExtResource("3")
+
+[sub_resource type="SphereMesh" id="drop"]
+material = SubResource("bubble")
+radius = 0.045
+height = 0.09
+radial_segments = 10
+rings = 6
+
+[node name="SudsBucket" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Sabotage" type="Node3D" parent="."]
+script = ExtResource("2")
+label = "ACTION_BUCKET"
+work_time = 0.5
+
+[node name="Take" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0, 0)
+script = ExtResource("4")
+label = "ACTION_TAKE_BUCKET"
+work_time = 0.5
+
+[node name="Pour" type="Node3D" parent="."]
+script = ExtResource("5")
+label = "ACTION_POUR_SUDS"
+work_time = 0.7
+
+[node name="Drops" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+emitting = false
+amount = 28
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.85
+local_coords = false
+mesh = SubResource("drop")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 0.7, -1)
+spread = 32.0
+gravity = Vector3(0, -8, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.2
+scale_amount_min = 0.4
+scale_amount_max = 1.4
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 9.0
+max_distance = 45.0

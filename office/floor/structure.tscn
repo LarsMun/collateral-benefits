@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://office/look/floor_wall.gdshader" id="1"]
-[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/door_frame.res" id="2"]
-[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/door_frame_low.res" id="3"]
-[ext_resource type="Shader" path="res://office/look/carpet_tiles.gdshader" id="4"]
-[ext_resource type="Shader" path="res://office/look/floor_tiles.gdshader" id="5"]
+[ext_resource type="Shader" path="res://world/look/floor_wall.gdshader" id="1"]
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/door_frame.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/door_frame_low.res" id="3"]
+[ext_resource type="Shader" path="res://world/look/carpet_tiles.gdshader" id="4"]
+[ext_resource type="Shader" path="res://world/look/floor_tiles.gdshader" id="5"]
 
-[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/workshop_door_frame.res" id="6"]
-[ext_resource type="Script" path="res://office/furniture/strip_curtain.gd" id="7"]
+[ext_resource type="ArrayMesh" path="res://world/furniture/meshes/workshop_door_frame.res" id="6"]
+[ext_resource type="Script" path="res://world/furniture/strip_curtain.gd" id="7"]
 
 [sub_resource type="ShaderMaterial" id="wall_corridor"]
 shader = ExtResource("1")

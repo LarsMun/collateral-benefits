@@ -163,7 +163,7 @@ func _job_stop(job: Dictionary) -> Stop:
 		return null if spot == null or _has_body(spot.global_position, 0.8) \
 				else _spot_stop(job["id"], spot, job["seconds"],
 						CharacterLook.Action.IDLE if spot.name == REST_SPOT else job["action"])
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		var node := room.get_node_or_null(job["node"]) as Node3D if room.name == job["room"] else null
 		if node == null:
 			continue
@@ -210,7 +210,7 @@ func _work_stop(id: StringName, point: Vector3, target: Vector3, seconds: float,
 func _place_near(node: Node3D) -> Vector3:
 	var center := node.global_position
 	center.y = _person.global_position.y
-	var room := OfficeRoom.at(get_tree(), center)
+	var room := Room.at(get_tree(), center)
 	var front := node.global_basis.z
 	var best := Vector3.INF
 	var best_score := -INF
@@ -219,7 +219,7 @@ func _place_near(node: Node3D) -> Vector3:
 			var offset := Vector3.BACK.rotated(Vector3.UP, i * TAU / 12.0)
 			var point := center + offset * distance
 			var score := offset.dot(front) - distance * 1.5
-			if score > best_score and OfficeRoom.at(get_tree(), point) == room \
+			if score > best_score and Room.at(get_tree(), point) == room \
 					and _flat(_person.nearest_walkable(point) - point) < 0.1 \
 					and not _has_body(point, 0.8) and _can_reach(point):
 				best = point
@@ -361,5 +361,5 @@ func _on_woke_up() -> void:
 func _mutter(line: String, seconds: float = 2.8) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and _distance(player.global_position) < EARSHOT \
-			and OfficeRoom.at(get_tree(), player.global_position) == OfficeRoom.at(get_tree(), _person.global_position):
+			and Room.at(get_tree(), player.global_position) == Room.at(get_tree(), _person.global_position):
 		Speech.say(_person, Texts.pick(line), seconds)

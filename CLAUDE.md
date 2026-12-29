@@ -12,7 +12,7 @@ Choose the lightest form that fits. Lars plays himself and sees more than a test
 |---|---|
 | Number, text, sound, colour | Import only. Deliver at once. |
 | Behaviour in one component | The tests of that component: `tests/run.sh suds_plan suds_accident` |
-| Shared code (`core/`, `people/`, `player/`, `office_round.gd`) | The quick suite: `tests/run.sh` |
+| Shared code (`core/`, `world/`, `people/`, `player/`, `round/`) | The quick suite: `tests/run.sh` |
 | Milestone: large component done, or before a release | Everything: `tests/run.sh alles` |
 
 - Deliver first, and only then test more extensively if that is still needed.
@@ -54,22 +54,25 @@ New behaviour gets a test. How much you run is listed under Way of working.
 
 ## Folders
 
-- `core/`, `components/`: shared building blocks. `effects/`, `audio/`, `materials/`: visuals and sound.
+- The folders follow the six layers of `docs/architectuur.md`; `tests/test_layers.gd` guards them.
+- Base: `core/`, `components/` shared building blocks; `effects/`, `audio/`, `materials/` visuals and sound; `text/` texts.
+- World: `world/` rooms, spots, navigation, views, furniture, fire alarm, exit and camera.
 - `people/`, `player/`: staff and the consultant. `security/witness/`: getting caught.
-- `office/`: the office level, furniture and accidents. `dossier/`, `ui/`, `text/`: assignment, screens and texts.
+- Accidents: `accidents/`, one folder per accident, plus `heating/`, `network/` and `spill`.
+- Rules and screens: `round/`, `dossier/`, `ui/`. Levels: `office/` is the office level only.
 - The first prototype (rooms with press, crane and conveyor belt) was removed on 29 December 2026; it is still in the git history up to and including commit `9deb00f`.
 
 ## Interfaces
 
 - **Reactive** (`core/reactive.gd`): gives an object properties (`Traits.Type`). Use `add_trait`, `remove_trait`, `has_trait` and the signal `traits_changed`. Power flows by itself through everything that is wet or conducts.
-- **Spill** (`core/spill.tscn`): puddle on the floor. Always wet, optionally slippery, lethal when live.
+- **Spill** (`accidents/spill.tscn`): puddle on the floor. Always wet, optionally slippery, lethal when live.
 - **Sabotage** (`core/sabotage.gd`): what the player can do. `perform(actor)` and `restore()`.
 - **Accident** (`core/accident.gd`): base for every accident. `arm()`, `trigger(victim)`, `disarm()`. In a subclass, fill in the `_on_` functions, `_in_reach` and `_find_victims`.
 - **Person** (`people/person.tscn`): staff. `walk_to(point)`, `stop()`, `slip()`, signals `arrived` and `slipped`.
 - **CharacterLook** and **Appearance** (`people/look/`): appearance and movements. For a department use `Appearance.random_group`, then nobody looks like anyone else. People do something with `person.act(action)`, `person.face(angle)` and `person.sit_at(place, action)`.
 - **Consultant** (`people/consultant.tscn`): the player.
-- **Furniture** (`office/furniture/`): `workstation.tscn` is a complete workplace; `occupy()` returns the seat. Meshes are baked in advance; edit `furniture_meshes.gd` and run `bake_meshes.gd`.
-- **Spot** and **OfficeRoom** (`office/`): places and rooms. `Spot.of_kind(tree, kind)`, `claim`, `release`, `OfficeRoom.at(tree, point)`.
+- **Furniture** (`world/furniture/`): `workstation.tscn` is a complete workplace; `occupy()` returns the seat. Meshes are baked in advance; edit `furniture_meshes.gd` and run `bake_meshes.gd`.
+- **Spot** and **Room** (`world/`): places and rooms. `Spot.of_kind(tree, kind)`, `claim`, `release`, `Room.at(tree, point)`.
 - **Controlling staff**: whoever makes a Person do something first asks `person.take_control(self, priority)` (daily routine 0, accident 10, fright 20) and gives him back with `release_control(self)`. Listen to `control_changed`: if it is no longer you, stop at once.
 - **StaffProfile** (`people/staff_profile.gd`): name, job, personality and appearance. `person.profile` and `profile.person` refer to each other.
 - **Keys**: WASD walk, `hurry` (Shift) walk briskly, `interact` (E) sabotage or stop someone, `clipboard` (Tab) clipboard, `call_out` (Q) call out to someone, `restart` (R).
@@ -77,16 +80,16 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Assignment**, **Dossier** and **DossierPage** (`dossier/`): the assignment of the round, group `assignment`. Texts are in `text/people.csv` (DOSSIER_).
 - **Watcher** (`security/witness/`): getting caught. `Watcher.attach_to(person)` picks `Witness` or `GuardDuty` itself.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) and **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
-- **RoomView** and **AccidentView** (`office/view/`): put one of each in a level. Walls in `nav_static` lower when they are in the way. OfficeRoom sizes run to the middle of the walls.
-- **OfficeRound** (`office/office_round.gd`): combines everything into a round. Playable level: `office/play_office.tscn`.
-- **Accidents** (`office/accidents/`): separate scene as a child of the furniture where it happens (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), with `cause` and `REPORT_<CAUSE>_n` and `METHOD_<CAUSE>` for the report. `OfficeRound` hangs them in place. `Spot.user()` returns who is really doing something somewhere. Whoever ends up in a sharp accident while slipping (`person.is_slipping()`) is hit at once via `strike_now`.
+- **RoomView** and **AccidentView** (`world/view/`): put one of each in a level. Walls in `nav_static` lower when they are in the way. Room sizes run to the middle of the walls.
+- **OfficeRound** (`round/office_round.gd`): combines everything into a round. Playable level: `office/play_office.tscn`.
+- **Accidents** (`accidents/`): separate scene as a child of the furniture where it happens (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), with `cause` and `REPORT_<CAUSE>_n` and `METHOD_<CAUSE>` for the report. `OfficeRound` hangs them in place. `Spot.user()` returns who is really doing something somewhere. Whoever ends up in a sharp accident while slipping (`person.is_slipping()`) is hit at once via `strike_now`.
 - **Items** (`core/items.gd`): `Items.of(someone)` with `has`, `add`, `remove`. A Sabotage can require an item with `needs`.
 - **Everything the player does covertly is a Sabotage** (subclass): knocking out, stealing, dragging away. Own requirements in `can_be_done_by(actor)`, the effect in `perform`. Witnesses react to that by themselves.
 - **Taken out**: `person.knock_out(seconds)`, `wake()`, `is_unconscious()`, `is_helpless()` (dead or unconscious), `is_hidden` (gone, nobody sees him). Signals `knocked_out`, `woke_up`.
 - **Free approach**: the game prescribes the goal (get to the tool), never the method.
 - **AccidentPlan** (`core/accident_plan.gd`, group `accident_plan`): the three steps for an accident, as data (`PlanStep`). Every accident makes its own plan, see `ChairPlan`.
 - **Sabotage.blocked_reason(actor)**: whatever is still in the way goes after the prompt. Missing items are handled automatically.
-- **Gathering** (`people/staff/`): making people gather somewhere and letting them go again. Used by `Crowd` (gathering after an accident, priority 6) and `FireAlarm` (`office/alarm/`, priority 7).
+- **Gathering** (`people/staff/`): making people gather somewhere and letting them go again. Used by `Crowd` (gathering after an accident, priority 6) and `FireAlarm` (`world/alarm/`, priority 7).
 - **Texts** are never in code or scenes but in `text/*.csv` (codes, English, Dutch). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` for a random variant (CODE_1, CODE_2). In a Label or Label3D you set the code itself as the text; Godot translates it. English is the default. A new text always gets both languages. Never compare with a visible text in code.
 - **Settings** (autoload): the player's language. `PauseMenu` (Escape) switches it.
 - **Blows** (`core/blow.gd`): whoever hits makes a `Blow`; Person and Consultant have `receive_blow(blow) -> Blow.Result`. Damage out of 100; an ordinary blow is 34. `is_heavy` can only be dodged, not parried.
@@ -122,7 +125,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Fight**, **Fitness**, **Assault** (`player/toolkit/fight/`): the player's fighting. Other code asks `player.fight.is_busy()`.
 - **Fighter**, **Nerves**, **Reinforcements** (`people/fight/`): staff who fight back, get nervous and fetch reinforcements.
 - Every blow is a **Blow** and goes through `receive_blow`. A body falls with `look.go_limp`; `settled` reports where it lies.
-- **Gore** for visible blood, **Stain** for the trace someone can find. `Gore.wipe` mops.
+- **Gore** (`people/blood/`) for visible blood, **Stain** for the trace someone can find. `Gore.wipe` mops.
 - **Weapon**, **PickUp** (`player/toolkit/fight/`) and **LooseWeapons** (`office/`): loose objects as weapons. A new weapon is a `ThrownItem.Kind` with a mesh, a line in `Weapon.STATS` and the texts `METHOD_`, `ACTION_TAKE_` and `REPORT_`.
 - `Watcher.knows_culprit`: only whoever saw the player do it may point him out. Finding a body or blood is not enough.
 
@@ -136,15 +139,15 @@ New behaviour gets a test. How much you run is listed under Way of working.
 
 ## Office: details
 
-- **Footsteps** (`components/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. New room with a different floor: a line in `FLOORS`.
-- **PatchPanel**, **NetworkLabel** (`office/network/`): disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (`ComputerAccident.is_powered`).
+- **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. New room with a different floor: a line in `FLOORS`.
+- **PatchPanel**, **NetworkLabel** (`accidents/network/`): disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (`ComputerAccident.is_powered`).
 - `Fight.drawn()` is what he has in his hand; `weapon` can also be in his jacket (`is_hidden`). A visible knife counts as a violation for Watcher.
 - **FloorMap** draws from collision shapes; a new wall or cupboard therefore appears on it by itself.
 - Never put surfaces of different materials exactly on top of each other, that flickers: 3 to 5 mm apart is enough.
 
 ## Puzzles: shared parts
 - All seven accidents have a plan of three steps. `PatchPanel.noted` (ServerRoom) picks the victim for the computer, copier and cake.
-- `TakeSupply` (`office/furniture/take_supply.gd`): taking an item that comes back by itself once the player is gone.
+- `TakeSupply` (`world/furniture/take_supply.gd`): taking an item that comes back by itself once the player is gone.
 - Whatever the player visibly carries belongs in the group `Cutaway.CARRIED_GROUP`, otherwise it becomes transparent.
 - `SudsPuddle`: running without a sign is lethal, with at most one death per puddle.
 

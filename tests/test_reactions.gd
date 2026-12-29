@@ -1,6 +1,6 @@
 extends TestCase
 
-const SPILL := preload("res://core/spill.tscn")
+const SPILL := preload("res://accidents/spill.tscn")
 const PERSON := preload("res://people/person.tscn")
 
 

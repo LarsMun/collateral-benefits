@@ -10,18 +10,18 @@ signal sabotage_performed(sabotage: Sabotage, actor: Node3D)
 signal sabotage_restored(sabotage: Sabotage)
 signal accident_phase_changed(accident: Accident, phase: Accident.Phase)
 signal accident_struck(accident: Accident, victims: Array[Node3D])
-signal person_died(person: Person, cause: StringName)
+signal person_died(person: Node3D, cause: StringName)
 ## Someone saw the player sabotage and is going to report it.
-signal person_alarmed(person: Person)
+signal person_alarmed(person: Node3D)
 ## Someone now knows who the player is: a witness, as long as he lives.
-signal player_recognised(person: Person)
+signal player_recognised(person: Node3D)
 ## The witness is calm or was stopped and reports nothing.
-signal person_calmed(person: Person)
+signal person_calmed(person: Node3D)
 ## Security knows and is on its way.
-signal alarm_raised(person: Person)
+signal alarm_raised(person: Node3D)
 signal alarm_cleared
 ## The guard has caught the player: level failed.
-signal player_caught(guard: Person)
+signal player_caught(guard: Node3D)
 ## At the start of a round: the staff is assigned and the target chosen.
-signal staff_ready(profiles: Array[StaffProfile])
-signal target_chosen(target: StaffProfile)
+signal staff_ready(profiles: Array[Resource])
+signal target_chosen(target: Resource)

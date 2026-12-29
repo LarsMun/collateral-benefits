@@ -64,7 +64,7 @@ func test_thirty_pushes_in_open_office_and_canteen() -> void:
 	await steps(5)
 	for room_name: String in ["OpenOffice", "Canteen"]:
 		var room: Node3D = level.get_node("Rooms/" + room_name)
-		var size: Vector2 = (room as OfficeRoom).size
+		var size: Vector2 = (room as Room).size
 		for round_ in 3:
 			var people: Array[Person] = []
 			var fastest := 0.0

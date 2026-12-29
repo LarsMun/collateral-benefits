@@ -3,7 +3,7 @@ extends TestCase
 
 const FLOOR := preload("res://office/office_floor.tscn")
 const PERSON := preload("res://people/person.tscn")
-const SHELL := preload("res://office/look/open_office_shell.tscn")
+const SHELL := preload("res://world/look/open_office_shell.tscn")
 const CORRIDOR := Vector3(0.0, 0.0, 2.4)
 const ROOM_TIME := 0.6
 
@@ -42,7 +42,7 @@ func _go(point: Vector3) -> void:
 	await _wait(ROOM_TIME)
 
 
-func _room(room_name: String) -> OfficeRoom:
+func _room(room_name: String) -> Room:
 	return _level.get_node("Rooms/" + room_name)
 
 
@@ -74,12 +74,12 @@ func _victim(point: Vector3) -> Node3D:
 func test_picks_the_right_one_in_every_room() -> void:
 	await _load()
 	var changes := []
-	_view.room_changed.connect(func(room: OfficeRoom) -> void: changes.append(room))
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	_view.room_changed.connect(func(room: Room) -> void: changes.append(room))
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		await _go(room.global_position)
 		check_equal(_view.current, room, "room of the player")
 		check(_view.visibility_at(room.global_position) > 0.99, "%s is not visible" % room.name)
-		for other: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+		for other: Room in get_tree().get_nodes_in_group("rooms"):
 			if other != room:
 				check(_view.visibility_at(other.global_position) < 0.01,
 						"%s visible from %s" % [other.name, room.name])
@@ -125,7 +125,7 @@ func test_staff_only_in_the_own_room() -> void:
 func test_overview_shows_everything() -> void:
 	await _load(0.5)
 	check(_rig.in_overview(), "starts with overview")
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		check(_view.visibility_at(room.global_position) > 0.99, "%s belongs in the overview" % room.name)
 	await _wait(0.2)
 	check_equal(_view.cutaway.cut_of(_level.get_node("Rooms/ServerRoom/Furniture/Rack1/Rack")), 0.0, "furniture stays in the overview")
@@ -171,7 +171,7 @@ func test_nothing_hides_the_player() -> void:
 func test_also_works_with_the_open_office_shell() -> void:
 	var shell: Node3D = SHELL.instantiate()
 	stage.add_child(shell)
-	var room := OfficeRoom.new()
+	var room := Room.new()
 	room.size = Vector2(22.25, 8.25)
 	stage.add_child(room)
 	var player := Node3D.new()

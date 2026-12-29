@@ -29,7 +29,7 @@ func is_innocent() -> bool:
 
 ## Hangs a report on every place in this level, if there is none yet.
 static func place_all(tree: SceneTree) -> void:
-	for room: OfficeRoom in tree.get_nodes_in_group("rooms"):
+	for room: Room in tree.get_nodes_in_group("rooms"):
 		for place in PLACES:
 			var node := room.get_node_or_null(place["node"]) if room.name == place["room"] else null
 			if node == null or node.has_node("FaultReport"):

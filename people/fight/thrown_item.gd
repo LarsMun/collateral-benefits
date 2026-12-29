@@ -14,8 +14,8 @@ const HIT_RADIUS := 0.42
 const MAX_LYING := 24
 ## These take two hands.
 const BIG: Array[Kind] = [Kind.KEYBOARD, Kind.PLANT, Kind.BIN]
-const KEYBOARD_MESH := preload("res://office/furniture/meshes/computer_keyboard.res")
-const BIN_MESH := preload("res://office/furniture/meshes/trash_bin.res")
+const KEYBOARD_MESH := preload("res://world/furniture/meshes/computer_keyboard.res")
+const BIN_MESH := preload("res://world/furniture/meshes/trash_bin.res")
 const DESK_THINGS: Array[Kind] = [Kind.STAPLER, Kind.MUG, Kind.BINDER, Kind.KEYBOARD, Kind.PLANT]
 const ROOM_THINGS: Dictionary[StringName, Array] = {
 	&"Canteen": [Kind.MUG, Kind.MUG, Kind.PLANT, Kind.BIN],
@@ -60,7 +60,7 @@ static func kind_near(tree: SceneTree, at: Vector3) -> Kind:
 	for desk: Node3D in tree.get_nodes_in_group("workstations"):
 		if desk.global_position.distance_to(at) < 3.0:
 			return DESK_THINGS.pick_random()
-	var room := OfficeRoom.at(tree, at)
+	var room := Room.at(tree, at)
 	return ROOM_THINGS.get(room.name if room != null else &"", [Kind.PLANT, Kind.BIN, Kind.BINDER]).pick_random()
 
 

@@ -1,8 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="ArrayMesh" path="res://office/furniture/meshes/kitchen_wall_units.res" id="1"]
-
-[node name="KitchenWallUnits" type="Node3D"]
-
-[node name="Units" type="MeshInstance3D" parent="."]
-mesh = ExtResource("1")

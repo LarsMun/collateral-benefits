@@ -55,17 +55,17 @@ func _on_accident_struck(accident: Accident, victims: Array[Node3D]) -> void:
 ## they all go. The nearest first, he stands in front.
 func _who_comes(center: Vector3) -> Array[Person]:
 	var able: Array[Person] = []
-	var rooms: Array[OfficeRoom] = []
+	var rooms: Array[Room] = []
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		if person.is_helpless() or person.is_hidden or not _may_take(person):
 			continue
 		able.append(person)
-		var room := OfficeRoom.at(get_tree(), person.global_position)
+		var room := Room.at(get_tree(), person.global_position)
 		if room != null and _flat(person.global_position - center) <= HEARING:
 			rooms.append(room)
 	able = able.filter(func(person: Person) -> bool:
 		return _flat(person.global_position - center) <= HEARING \
-				or rooms.has(OfficeRoom.at(get_tree(), person.global_position)))
+				or rooms.has(Room.at(get_tree(), person.global_position)))
 	able.sort_custom(func(a: Person, b: Person) -> bool:
 		return _flat(a.global_position - center) < _flat(b.global_position - center))
 	return able

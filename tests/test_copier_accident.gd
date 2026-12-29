@@ -2,9 +2,9 @@ extends TestCase
 ## Copier with bypassed feed.
 
 const PERSON := preload("res://people/person.tscn")
-const COPIER := preload("res://office/furniture/copier.tscn")
-const ACCIDENT := preload("res://office/accidents/copier/copier_accident.tscn")
-const SPILL := preload("res://core/spill.tscn")
+const COPIER := preload("res://world/furniture/copier.tscn")
+const ACCIDENT := preload("res://accidents/copier/copier_accident.tscn")
+const SPILL := preload("res://accidents/spill.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
 
 var _copier: Node3D
@@ -228,7 +228,7 @@ func test_on_the_floor_it_happens_by_itself_and_the_day_goes_on() -> void:
 
 
 func test_demo_ends_with_a_hit() -> void:
-	var demo: Node = load("res://office/accidents/copier/copier_demo.tscn").instantiate()
+	var demo: Node = load("res://accidents/copier/copier_demo.tscn").instantiate()
 	stage.add_child(demo)
 	var accident: CopierAccident = demo.get_node("Room/Furniture/Copier/CopierAccident")
 	check(await until(func() -> bool: return accident.phase == Accident.Phase.DONE, 30.0), "demo ends with a hit")

@@ -26,10 +26,10 @@ func _process(_delta: float) -> void:
 
 
 ## Every room with its area on the paper.
-func room_rects() -> Dictionary[OfficeRoom, Rect2]:
+func room_rects() -> Dictionary[Room, Rect2]:
 	_fit()
-	var result: Dictionary[OfficeRoom, Rect2] = {}
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	var result: Dictionary[Room, Rect2] = {}
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		var half := Vector3(room.size.x, 0.0, room.size.y) / 2.0
 		var corner := to_paper(room.to_global(-half))
 		result[room] = Rect2(corner, to_paper(room.to_global(half)) - corner).abs()
@@ -59,7 +59,7 @@ func _bounds(turned: bool) -> Rect2:
 	_is_turned = turned
 	var low := Vector2.INF
 	var high := -Vector2.INF
-	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
+	for room: Room in get_tree().get_nodes_in_group("rooms"):
 		var half := Vector3(room.size.x, 0.0, room.size.y) / 2.0
 		for corner: Vector3 in [room.to_global(-half), room.to_global(half)]:
 			low = low.min(_flat(corner))

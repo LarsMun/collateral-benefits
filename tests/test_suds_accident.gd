@@ -4,9 +4,9 @@ extends TestCase
 
 const PERSON := preload("res://people/person.tscn")
 const PLAYER := preload("res://people/consultant.tscn")
-const BUCKET := preload("res://office/furniture/cleaning_bucket.tscn")
-const SUDS := preload("res://office/accidents/suds/suds_bucket.tscn")
-const PUDDLE := preload("res://office/accidents/suds/suds_puddle.tscn")
+const BUCKET := preload("res://world/furniture/cleaning_bucket.tscn")
+const SUDS := preload("res://accidents/suds/suds_bucket.tscn")
+const PUDDLE := preload("res://accidents/suds/suds_puddle.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
 
@@ -167,7 +167,7 @@ func test_bowling() -> void:
 	var bowler := _person(Vector3(2.6, 0, 0))
 	var pin := _person(Vector3(-1.9, 0, 0.2))
 	var far := _person(Vector3(-1.0, 0, 4.0))
-	var desk: Workstation = load("res://office/furniture/workstation.tscn").instantiate()
+	var desk: Workstation = load("res://world/furniture/workstation.tscn").instantiate()
 	stage.add_child(desk)
 	desk.position = Vector3(0, 0, 6)
 	bowler.walk_to(Vector3(-5, 0, 0))
@@ -344,7 +344,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 				and routine.state == Routine.State.BUSY:
 			var gap := _flat(cleaner.global_position - _bucket.global_position).length()
 			check(gap < 1.6, "bucket is near him (%.1f m)" % gap)
-			rooms[OfficeRoom.at(get_tree(), _bucket.global_position).name] = true
+			rooms[Room.at(get_tree(), _bucket.global_position).name] = true
 			var by_window := _flat(_bucket.global_position - window).length() < 3.6
 			if (tips == 0 and by_window) or (tips == 1 and second > 150):
 				tips += 1

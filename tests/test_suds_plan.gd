@@ -4,7 +4,7 @@ extends TestCase
 
 const LEVEL := preload("res://office/play_office.tscn")
 const PERSON := preload("res://people/person.tscn")
-const PUDDLE := preload("res://office/accidents/suds/suds_puddle.tscn")
+const PUDDLE := preload("res://accidents/suds/suds_puddle.tscn")
 
 var _level: Node3D
 var _round: OfficeRound
@@ -56,7 +56,7 @@ func _on_route() -> Transform3D:
 		var count := int(ahead.length() / 0.5)
 		for j in range(count, 0, -1):
 			var point := path[i - 1] + ahead * j / count
-			if OfficeRoom.at(get_tree(), point) == null and Reach.flat_distance(point, _alarm.assembly_point()) > 5.5:
+			if Room.at(get_tree(), point) == null and Reach.flat_distance(point, _alarm.assembly_point()) > 5.5:
 				return Transform3D(Basis.looking_at(Vector3(ahead.x, 0, ahead.z)), Vector3(point.x, 0.05, point.z))
 	check(false, "no corridor on the route")
 	return Transform3D.IDENTITY
@@ -202,7 +202,7 @@ func _run_into(speed: float, with_sign: bool) -> Person:
 	puddle.flow_time = 0.0
 	stage.add_child(puddle)
 	if with_sign:
-		var model: Node3D = load("res://office/furniture/wet_floor_sign.tscn").instantiate()
+		var model: Node3D = load("res://world/furniture/wet_floor_sign.tscn").instantiate()
 		model.position = Vector3(0, 0, 1.4)
 		stage.add_child(model)
 		model.add_child(FloorSign.new())

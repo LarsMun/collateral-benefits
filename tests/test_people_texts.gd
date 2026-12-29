@@ -2,7 +2,7 @@ extends TestCase
 ## Every code in the code exists, and every cause
 ## has a report.
 
-const FOLDERS: Array[String] = ["core", "people", "dossier", "security/witness", "player/toolkit", "ui", "office"]
+const FOLDERS: Array[String] = ["core", "people", "dossier", "security/witness", "player/toolkit", "ui", "office", "world", "accidents", "round"]
 const CAUSES: Array[StringName] = [&"office_chair", &"computer", &"electrocution", &"coffee", &"cake",
 		&"pencil", &"window", &"copier", &"suds"]
 

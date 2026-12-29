@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://accidents/copier/copier_accident.gd" id="1"]
+[ext_resource type="Script" path="res://core/sabotage.gd" id="2"]
+[ext_resource type="Script" path="res://core/reactive.gd" id="3"]
+[ext_resource type="Script" path="res://accidents/computer/ai_popup.gd" id="4"]
+[ext_resource type="Script" path="res://accidents/copier/copier_machine.gd" id="5"]
+[ext_resource type="Script" path="res://accidents/copier/copier_output.gd" id="6"]
+[ext_resource type="AudioStream" path="res://accidents/copier/motor.wav" id="7"]
+[ext_resource type="Material" path="res://world/furniture/materials/plastic_dark.tres" id="8"]
+[ext_resource type="Material" path="res://world/furniture/materials/chrome.tres" id="9"]
+[ext_resource type="Material" path="res://world/furniture/materials/accent_mustard.tres" id="10"]
+[ext_resource type="Material" path="res://world/furniture/materials/server_dark.tres" id="11"]
+
+[ext_resource type="Script" path="res://accidents/copier/print_order.gd" id="12"]
+
+[sub_resource type="BoxShape3D" id="cable_shape"]
+size = Vector3(3.4, 0.5, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="strap_material"]
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="strap"]
+
+[sub_resource type="StandardMaterial3D" id="blood_material"]
+albedo_color = Color(0.45, 0.012, 0.012, 1)
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="drop"]
+material = SubResource("blood_material")
+radius = 0.035
+height = 0.07
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(1.9, 1.05, 0.2, 1)
+
+[sub_resource type="SphereMesh" id="lamp"]
+material = SubResource("amber")
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="bar_material"]
+shading_mode = 0
+albedo_color = Color(2.2, 2.7, 2.5, 1)
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("bar_material")
+size = Vector3(0.07, 0.012, 0.53)
+
+[sub_resource type="StandardMaterial3D" id="beam_material"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="slot"]
+material = ExtResource("11")
+size = Vector3(0.012, 0.05, 0.72)
+
+[sub_resource type="BoxMesh" id="clip"]
+material = ExtResource("9")
+size = Vector3(0.03, 0.09, 0.03)
+
+[sub_resource type="TorusMesh" id="wire"]
+material = ExtResource("10")
+inner_radius = 0.13
+outer_radius = 0.16
+rings = 20
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="hatch"]
+material = ExtResource("8")
+size = Vector3(0.012, 0.2, 0.36)
+
+[node name="CopierAccident" type="Node3D"]
+script = ExtResource("1")
+cause = &"copier"
+buildup_time = 2.0
+
+[node name="Sabotage" type="Node3D" parent="." node_paths=PackedStringArray("accident")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.95, 0.1)
+script = ExtResource("2")
+label = "ACTION_COPIER"
+work_time = 2.0
+accident = NodePath("..")
+needs = Array[StringName]([&"panel_key"])
+
+[node name="PrintOrder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0.5)
+script = ExtResource("12")
+label = "ACTION_PRINT"
+work_time = 0.8
+
+[node name="Cable" type="Area3D" parent="."]
+script = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="Cable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.25, 0.1)
+shape = SubResource("cable_shape")
+
+[node name="Popup" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+script = ExtResource("4")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+top_level = true
+visible = false
+material_override = SubResource("strap_material")
+mesh = SubResource("strap")
+
+[node name="Slot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.283, 1.25, 0)
+mesh = SubResource("slot")
+
+[node name="Hatch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.283, 0.95, 0.1)
+mesh = SubResource("hatch")
+
+[node name="Machine" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Motor" type="AudioStreamPlayer3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+stream = ExtResource("7")
+volume_db = -60.0
+unit_size = 9.0
+max_distance = 45.0
+
+[node name="Bypass" type="Node3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.95, 0.1)
+visible = false
+
+[node name="Wire" type="MeshInstance3D" parent="Machine/Bypass"]
+transform = Transform3D(0, 1, 0, -0.75, 0, 0, 0, 0, 0.95, -0.02, -0.04, 0)
+mesh = SubResource("wire")
+
+[node name="ClipA" type="MeshInstance3D" parent="Machine/Bypass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 0.02, -0.13)
+mesh = SubResource("clip")
+
+[node name="ClipB" type="MeshInstance3D" parent="Machine/Bypass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 0.02, 0.13)
+mesh = SubResource("clip")
+
+[node name="Lamp" type="MeshInstance3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 1.56, 0.25)
+visible = false
+cast_shadow = 0
+mesh = SubResource("lamp")
+
+[node name="Light" type="OmniLight3D" parent="Machine/Lamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.2)
+light_color = Color(1, 0.6, 0.15, 1)
+light_energy = 0.0
+omni_range = 2.2
+
+[node name="ScanLight" type="OmniLight3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.2, 0.25)
+visible = false
+light_color = Color(0.8, 1, 0.93, 1)
+omni_range = 4.5
+
+[node name="Bar" type="MeshInstance3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.042, -0.02)
+visible = false
+cast_shadow = 0
+mesh = SubResource("bar")
+
+[node name="Beam" type="MeshInstance3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.045, -0.02)
+visible = false
+cast_shadow = 0
+material_override = SubResource("beam_material")
+
+[node name="Output" type="Node3D" parent="."]
+script = ExtResource("6")
+
+[node name="Blood" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 40
+lifetime = 0.65
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("drop")
+direction = Vector3(0, 0.7, 1)
+spread = 45.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 3.6
+scale_amount_min = 0.5
+scale_amount_max = 1.5

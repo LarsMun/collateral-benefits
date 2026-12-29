@@ -4,7 +4,7 @@ extends TestCase
 
 const PLAYER := preload("res://people/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
-const CLOSET := preload("res://office/furniture/broom_closet.tscn")
+const CLOSET := preload("res://world/furniture/broom_closet.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
 const HUD := preload("res://ui/office_hud.tscn")
 const KEYS: Array[StringName] = [&"interact", &"move_left", &"move_right", &"move_up", &"move_down", &"hurry"]

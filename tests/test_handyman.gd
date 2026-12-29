@@ -117,9 +117,9 @@ func test_alone_often_enough() -> void:
 			if longest >= 10:
 				break
 			await steps(60)
-			var room := OfficeRoom.at(get_tree(), _person.global_position)
+			var room := Room.at(get_tree(), _person.global_position)
 			var others := get_tree().get_nodes_in_group("staff").filter(func(other: Person) -> bool:
-				return other != _person and OfficeRoom.at(get_tree(), other.global_position) == room)
+				return other != _person and Room.at(get_tree(), other.global_position) == room)
 			alone = alone + 1 if room != null and others.is_empty() else 0
 			if alone > longest:
 				longest = alone
@@ -209,7 +209,7 @@ func test_broken_machine_comes_first() -> void:
 	copier.add_to_group("broken")
 	check(await until(func() -> bool:
 		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "goes there")
-	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"CopyRoom", "right room")
+	check_equal(Room.at(get_tree(), _person.global_position).name, &"CopyRoom", "right room")
 	check(await until(func() -> bool: return _routine.activity == &"grate", 90.0), "one attempt, then on")
 	check(copier.is_in_group("broken"), "still broken")
 

@@ -78,7 +78,7 @@ func test_whole_chain() -> void:
 	check(plan.is_complete(), "plan complete")
 	var activities: Array[StringName] = []
 	Routine.of(_victim).activity_changed.connect(func(id: StringName) -> void: activities.append(id))
-	var room := OfficeRoom.at(get_tree(), PatchPanel.STAND)
+	var room := Room.at(get_tree(), PatchPanel.STAND)
 	check(await until(func() -> bool: return room.contains(_victim.global_position), 40.0), "walks to the server room")
 	check(await until(func() -> bool: return _victim.is_seated, 60.0), "sits down again")
 	check(not _accident.is_powered and _accident.phase == Accident.Phase.ARMED, "still without power nothing happens")

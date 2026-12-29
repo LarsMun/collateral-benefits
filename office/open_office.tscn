@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://office/look/open_office_shell.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://office/furniture/workstation.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://office/furniture/filing_cabinet.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://office/furniture/plant_large.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://office/furniture/printer_small.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://office/furniture/water_cooler.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://office/furniture/trash_bin.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://office/furniture/whiteboard.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://world/look/open_office_shell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://world/furniture/workstation.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/furniture/filing_cabinet.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/furniture/plant_large.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://world/furniture/printer_small.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://world/furniture/water_cooler.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://world/furniture/trash_bin.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://world/furniture/whiteboard.tscn" id="8"]
 
 [node name="OpenOffice" type="Node3D"]
 

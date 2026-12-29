@@ -1,7 +1,7 @@
 extends TestCase
 ## The empty open office: is everything there, and can you get in and out?
 
-const SHELL := preload("res://office/look/open_office_shell.tscn")
+const SHELL := preload("res://world/look/open_office_shell.tscn")
 const DOORS := [1.0, 8.0]
 const LOOSE_X := -6.5
 

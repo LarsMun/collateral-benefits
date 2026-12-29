@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://office/office_floor.tscn" id="1"]
 [ext_resource type="Script" path="res://dossier/assignment.gd" id="2"]
-[ext_resource type="Script" path="res://office/office_round.gd" id="3"]
+[ext_resource type="Script" path="res://round/office_round.gd" id="3"]
 [ext_resource type="Script" path="res://people/staff/staff_spawner.gd" id="4"]
 [ext_resource type="PackedScene" path="res://ui/office_hud.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/clipboard/clipboard.tscn" id="6"]

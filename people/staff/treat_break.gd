@@ -73,7 +73,7 @@ func _ready() -> void:
 	if random_seed != 0:
 		_rng.seed = random_seed
 	_next = first_after
-	_song.stream = preload("res://office/accidents/cake/song.wav")
+	_song.stream = preload("res://accidents/cake/song.wav")
 	_song.unit_size = 9.0
 	_song.max_distance = 45.0
 	add_child(_song)

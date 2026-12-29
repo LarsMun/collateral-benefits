@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 func note(person: Person, was_spoken: bool = false) -> void:
 	if person.profile == null:
 		return
-	var room := OfficeRoom.at(get_tree(), person.global_position)
+	var room := Room.at(get_tree(), person.global_position)
 	var place := room.display_name if room != null else ""
 	var entry := entry_of(person.profile)
 	if entry == null:
