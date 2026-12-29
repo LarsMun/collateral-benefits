@@ -9,7 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 010 | Lagen bewaken met een test | klaar om te bouwen |
+| 010 | Lagen bewaken met een test | bezig |
 | 011 | Algemene bouwstenen uit het kantoor halen | klaar om te bouwen |
 | 012 | Eén toestand per persoon, speler en personeel los | klaar om te bouwen |
 | 013 | Rollen als invulblad | klaar om te bouwen |
