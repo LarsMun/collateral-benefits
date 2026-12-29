@@ -1,5 +1,5 @@
 extends TestCase
-## Vechten door de speler: steken, gooien, afweren, wegduiken en klappen krijgen.
+## Fighting by the player: stabbing, throwing, blocking, dodging and taking blows.
 
 const PLAYER := preload("res://people/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
@@ -9,7 +9,7 @@ const KEYS: Array[StringName] = [&"attack", &"block", &"dodge", &"interact", &"m
 
 var _player: Consultant
 var _log: Array[StringName] = []
-## Iets wat de speler kan raken, op een vaste plek.
+## Something the player can hit, at a fixed spot.
 var _dummy: Node3D
 
 
@@ -19,7 +19,7 @@ func _ready() -> void:
 	Events.sabotage_stopped.connect(func(_s: Sabotage, _a: Node3D) -> void: _log.append(&"stopped"))
 
 
-## De speler staat in het midden en kijkt naar -Z.
+## The player stands in the middle and faces -Z.
 func _setup() -> void:
 	for key in KEYS:
 		Input.action_release(key)
@@ -33,7 +33,7 @@ func _setup() -> void:
 	await steps(3)
 
 
-## Kijkt naar -Z (met de rug naar de speler), of met PI naar hem toe.
+## Faces -Z (back to the player), or with PI toward him.
 func _person(at: Vector3, angle: float = 0.0) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
@@ -56,7 +56,7 @@ func _wall(center: Vector3, size: Vector3) -> void:
 	stage.add_child(body)
 
 
-## Een echte invoergebeurtenis, zodat hij ook langs de menu's komt.
+## A real input event, so it also passes the menus.
 func _send(action: StringName, pressed: bool) -> void:
 	var event := InputEventAction.new()
 	event.action = action
@@ -84,14 +84,14 @@ func _throw() -> void:
 	await steps(50)
 
 
-## Een klap die naar +Z duwt komt van voren, naar -Z van achteren.
+## A blow pushing toward +Z comes from the front, toward -Z from behind.
 func _blow(toward := Vector3.BACK, kind: StringName = &"fist", heavy: bool = false) -> Blow:
 	var blow := Blow.make(_dummy, kind, _player.global_position + Vector3.UP, toward)
 	blow.is_heavy = heavy
 	return blow
 
 
-## Van het beeld naar het venster.
+## From the viewport to the window.
 func _to_window(at: Vector2) -> Vector2:
 	return get_tree().root.get_final_transform() * at
 
@@ -127,72 +127,72 @@ func _point_at(at: Vector2) -> void:
 	Input.flush_buffered_events()
 
 
-# --- Steken ---
+# --- Stabbing ---
 
-func test_twee_steken_van_voren() -> void:
+func test_two_stabs_from_the_front() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, -1.0), PI)
 	await _stab()
-	check(not person.health.is_dead, "één steek van voren is niet genoeg")
-	check(person.health.current < 60.0, "maar doet wel pijn")
+	check(not person.health.is_dead, "one stab from the front is not enough")
+	check(person.health.current < 60.0, "but it does hurt")
 	await _stab()
-	check(person.health.is_dead, "twee steken wel")
-	check_equal(person.health.last_cause, &"pencil", "met het potlood")
-	check_equal(_player.fight.pencils, 3, "het potlood blijft")
+	check(person.health.is_dead, "two stabs are")
+	check_equal(person.health.last_cause, &"pencil", "with the pencil")
+	check_equal(_player.fight.pencils, 3, "the pencil stays")
 
 
-func test_een_steek_van_achteren() -> void:
+func test_one_stab_from_behind() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, -1.0))
 	await _stab()
-	check(person.health.is_dead, "meteen dood")
+	check(person.health.is_dead, "dead at once")
 
 
-func test_bereik_hoek_en_muur() -> void:
+func test_reach_angle_and_wall() -> void:
 	await _setup()
 	var far := _person(Vector3(0, 0, -2.1))
 	await _stab()
-	check(not far.health.is_dead, "te ver weg")
+	check(not far.health.is_dead, "too far away")
 	far.queue_free()
 	_player.global_position = Vector3.ZERO
 	var beside := _person(Vector3(1.0, 0, 0))
 	await _stab()
-	check(not beside.health.is_dead, "niet opzij")
+	check(not beside.health.is_dead, "not to the side")
 	beside.queue_free()
 	_player.global_position = Vector3.ZERO
 	var angled := _person(Vector3(0.4, 0, -1.0))
 	await _stab()
-	check(angled.health.is_dead, "schuin voor hem: hij trekt er vanzelf naartoe")
+	check(angled.health.is_dead, "diagonally in front: he pulls toward it by himself")
 	angled.queue_free()
 	_player.global_position = Vector3.ZERO
 	_player.rotation.y = 0.0
 	_wall(Vector3(0, 0.65, -0.6), Vector3(3, 1.3, 0.1))
 	var behind := _person(Vector3(0, 0, -1.1))
 	await _stab()
-	check(not behind.health.is_dead, "niet door een muur")
+	check(not behind.health.is_dead, "not through a wall")
 
 
-func test_zonder_potlood_het_klembord() -> void:
+func test_without_pencil_the_clipboard() -> void:
 	await _setup()
 	_player.fight.pencils = 0
 	var person := _person(Vector3(0, 0, -1.0), PI)
 	await _tap(&"attack")
-	check_equal(_player.fight.tool, &"clipboard", "slaat met het klembord")
+	check_equal(_player.fight.tool, &"clipboard", "hits with the clipboard")
 	await steps(60)
-	check(not person.health.is_dead and person.health.current < 100.0, "minder schade")
+	check(not person.health.is_dead and person.health.current < 100.0, "less damage")
 	await _throw()
-	check_equal(stage.get_tree().get_nodes_in_group("thrown_pencils").size(), 0, "niets om te gooien")
+	check_equal(stage.get_tree().get_nodes_in_group("thrown_pencils").size(), 0, "nothing to throw")
 
 
-func test_uithalen_wisselen() -> void:
+func test_swings_vary() -> void:
 	await _setup()
 	var seen: Dictionary[StringName, bool] = {}
 	for i in 30:
 		seen[_player.fight._pick(FightClips.STABS)] = true
-	check(seen.size() >= 3, "minstens drie varianten")
+	check(seen.size() >= 3, "at least three variants")
 
 
-func test_getuigen_en_saboteren() -> void:
+func test_witnesses_and_sabotage() -> void:
 	await _setup()
 	var sabotage := Sabotage.new()
 	sabotage.label = "ACTION_SABOTAGE"
@@ -201,26 +201,26 @@ func test_getuigen_en_saboteren() -> void:
 	stage.add_child(sabotage)
 	Input.action_press("interact")
 	await steps(10)
-	check(_player.pencil.is_working(), "bezig")
+	check(_player.pencil.is_working(), "working")
 	_log.clear()
 	await _stab()
 	Input.action_release("interact")
-	check(not _player.pencil.is_working(), "aanvallen breekt het werk af")
+	check(not _player.pencil.is_working(), "attacking interrupts the work")
 	await steps(40)
-	check_equal(_log, [&"stopped", &"started", &"performed", &"stopped"] as Array[StringName], "getuigen horen het in de goede volgorde")
+	check_equal(_log, [&"stopped", &"started", &"performed", &"stopped"] as Array[StringName], "witnesses hear it in the right order")
 
 
-func test_kijker_ziet_het_meteen() -> void:
+func test_watcher_sees_it_at_once() -> void:
 	await _setup()
 	var watcher_person := _person(Vector3(0, 0, -4), PI)
 	var witness := Watcher.attach_to(watcher_person) as Witness
 	await steps(3)
 	await _tap(&"attack")
 	await steps(20)
-	check(witness.state != Witness.State.WATCHING, "ziet de uithaal meteen")
+	check(witness.state != Witness.State.WATCHING, "sees the swing at once")
 
 
-func test_niet_tijdens_slepen() -> void:
+func test_not_while_dragging() -> void:
 	await _setup()
 	var body := _person(Vector3(0, 0, -0.6))
 	PersonActions.attach_to(body)
@@ -229,87 +229,87 @@ func test_niet_tijdens_slepen() -> void:
 	_player.grip.take(body)
 	await steps(3)
 	await _tap(&"attack")
-	check(not _player.fight.is_busy(), "geen handen vrij")
-	check(_player.grip.is_dragging(), "sleept door")
+	check(not _player.fight.is_busy(), "no free hands")
+	check(_player.grip.is_dragging(), "keeps dragging")
 
 
-# --- Gooien ---
+# --- Throwing ---
 
-func test_worp_op_wie_niets_doorheeft() -> void:
+func test_throw_at_someone_unaware() -> void:
 	await _setup()
 	var person := _person(Vector3(0.3, 0, -6.0))
 	await _throw()
-	check(person.health.is_dead, "in één keer")
-	check_equal(person.health.last_cause, &"thrown", "door de worp")
-	check_equal(_player.fight.pencils, 2, "één potlood minder")
+	check(person.health.is_dead, "in one go")
+	check_equal(person.health.last_cause, &"thrown", "by the throw")
+	check_equal(_player.fight.pencils, 2, "one pencil fewer")
 
 
-func test_worp_op_wie_hem_ziet() -> void:
+func test_throw_at_someone_who_sees_him() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, -5.0), PI)
 	await _throw()
-	check(person.health.is_dead, "ook van voren in één keer")
+	check(person.health.is_dead, "also from the front in one go")
 
 
-func test_worp_blijft_in_lage_muur_steken() -> void:
+func test_throw_sticks_in_low_wall() -> void:
 	await _setup()
 	_wall(Vector3(0, 0.65, -4.0), Vector3(6, 1.3, 0.2))
 	var person := _person(Vector3(0, 0, -5.0))
 	for i in 4:
 		await _throw()
 	var pencils := get_tree().get_nodes_in_group("thrown_pencils")
-	check_equal(pencils.size(), 3, "drie potloden, meer heeft hij niet")
+	check_equal(pencils.size(), 3, "three pencils, he has no more")
 	for pencil: ThrownPencil in pencils:
-		check(not pencil.is_flying and absf(pencil.global_position.z + 3.85) < 0.2, "zit in de muur: %s" % pencil.global_position)
-	check(not person.health.is_dead, "niet over de muur heen")
+		check(not pencil.is_flying and absf(pencil.global_position.z + 3.85) < 0.2, "stuck in the wall: %s" % pencil.global_position)
+	check(not person.health.is_dead, "not over the wall")
 
 
-func test_worp_heeft_een_grens() -> void:
+func test_throw_has_a_limit() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, -16.0))
 	await _throw()
 	await steps(60)
-	check_equal(person.health.current, 100.0, "te ver")
+	check_equal(person.health.current, 100.0, "too far")
 
 
-# --- Afweren ---
+# --- Blocking ---
 
-func test_afweren_van_voren_niet_van_achteren() -> void:
+func test_block_from_front_not_from_behind() -> void:
 	await _setup()
 	_send(&"block", true)
 	await steps(20)
-	check_equal(_player.receive_blow(_blow()), Blow.Result.BLOCKED, "van voren")
-	check_equal(_player.receive_blow(_blow(Vector3(1, 0, 1))), Blow.Result.BLOCKED, "schuin van voren")
-	check_equal(_player.health.current, 100.0, "geen schade")
-	check_equal(_player.receive_blow(_blow(Vector3.FORWARD)), Blow.Result.HIT, "van achteren")
-	check_equal(_player.health.current, 66.0, "wel schade")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.BLOCKED, "from the front")
+	check_equal(_player.receive_blow(_blow(Vector3(1, 0, 1))), Blow.Result.BLOCKED, "diagonally from the front")
+	check_equal(_player.health.current, 100.0, "no damage")
+	check_equal(_player.receive_blow(_blow(Vector3.FORWARD)), Blow.Result.HIT, "from behind")
+	check_equal(_player.health.current, 66.0, "damage this time")
 	_send(&"block", false)
 
 
-func test_zwaar_breekt_erdoor() -> void:
+func test_heavy_breaks_through() -> void:
 	await _setup()
 	_send(&"block", true)
 	await steps(20)
-	check_equal(_player.receive_blow(_blow(Vector3.BACK, &"baton", true)), Blow.Result.HIT, "erdoor")
-	check_equal(_player.health.current, 83.0, "halve schade")
-	check_equal(_player.fight.state, Fight.State.STAGGER, "struikelt")
+	check_equal(_player.receive_blow(_blow(Vector3.BACK, &"baton", true)), Blow.Result.HIT, "through")
+	check_equal(_player.health.current, 83.0, "half damage")
+	check_equal(_player.fight.state, Fight.State.STAGGER, "staggers")
 	_send(&"block", false)
 
 
-func test_arm_wordt_moe() -> void:
+func test_arm_gets_tired() -> void:
 	await _setup()
 	_send(&"block", true)
 	await steps(20)
 	for i in 5:
-		check_equal(_player.receive_blow(_blow()), Blow.Result.BLOCKED, "klap %d" % i)
+		check_equal(_player.receive_blow(_blow()), Blow.Result.BLOCKED, "blow %d" % i)
 	await steps(3)
-	check_equal(_player.receive_blow(_blow()), Blow.Result.HIT, "dan zakt zijn arm")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.HIT, "then his arm drops")
 	await steps(110)
-	check_equal(_player.fight.state, Fight.State.BLOCK, "en komt hij weer omhoog")
+	check_equal(_player.fight.state, Fight.State.BLOCK, "and comes back up")
 	_send(&"block", false)
 
 
-func test_terugkaatsen() -> void:
+func test_bounce_back() -> void:
 	await _setup()
 	var thrower := _person(Vector3(0, 0, -4.0), PI)
 	await steps(3)
@@ -317,20 +317,20 @@ func test_terugkaatsen() -> void:
 	await steps(4)
 	var blow := _blow(Vector3.BACK, &"thrown")
 	blow.source = thrower
-	check_equal(_player.receive_blow(blow), Blow.Result.BLOCKED, "opgevangen")
-	check_equal(blow.source, _player, "de speler heeft hem nu")
+	check_equal(_player.receive_blow(blow), Blow.Result.BLOCKED, "caught")
+	check_equal(blow.source, _player, "the player has it now")
 	await steps(40)
-	check(thrower.health.current < 100.0, "terug bij de afzender")
+	check(thrower.health.current < 100.0, "back to the sender")
 	blow = _blow(Vector3.BACK, &"thrown")
 	blow.source = thrower
 	_player.receive_blow(blow)
-	check_equal(blow.source, thrower, "te laat: alleen opgevangen")
+	check_equal(blow.source, thrower, "too late: only caught")
 	_send(&"block", false)
 
 
-# --- Wegduiken ---
+# --- Dodging ---
 
-func test_wegduiken() -> void:
+func test_dodge() -> void:
 	await _setup()
 	_wall(Vector3(1.2, 0.65, 0), Vector3(0.2, 1.3, 4))
 	Input.action_press("move_left")
@@ -341,84 +341,84 @@ func test_wegduiken() -> void:
 	var from := _player.global_position
 	_send(&"dodge", true)
 	await steps(5)
-	check_equal(_player.receive_blow(_blow()), Blow.Result.DODGED, "onraakbaar")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.DODGED, "untouchable")
 	await steps(12)
-	check_equal(_player.receive_blow(_blow()), Blow.Result.HIT, "aan het eind niet meer")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.HIT, "no longer at the end")
 	_send(&"dodge", false)
 	Input.action_release("move_up")
 	await steps(60)
 	var before := _player.global_position
-	check(from.distance_to(before) > 1.5, "echt weg")
+	check(from.distance_to(before) > 1.5, "really away")
 	await steps(50)
 	Input.action_press("move_right")
-	check(_player.fight.dodge(), "opnieuw")
+	check(_player.fight.dodge(), "again")
 	Input.action_release("move_right")
 	await steps(24)
-	check(not _player.fight.dodge(), "eerst afkoelen")
-	check(_player.global_position.x < 0.85, "niet door de muur")
-	check(_player.look.transform.is_equal_approx(Transform3D.IDENTITY), "weer rechtop")
+	check(not _player.fight.dodge(), "cool down first")
+	check(_player.global_position.x < 0.85, "not through the wall")
+	check(_player.look.transform.is_equal_approx(Transform3D.IDENTITY), "upright again")
 
 
-func test_duik_afstand() -> void:
+func test_dodge_distance() -> void:
 	await _setup()
 	_player.fight.dodge()
 	await steps(21)
 	var distance := _player.global_position.length()
-	check(distance > 1.9 and distance < 2.5, "ongeveer 2,2 m: %.2f" % distance)
+	check(distance > 1.9 and distance < 2.5, "about 2.2 m: %.2f" % distance)
 
 
-# --- Klappen ---
+# --- Blows ---
 
-func test_drie_klappen() -> void:
+func test_three_blows() -> void:
 	await _setup()
 	_player.receive_blow(_blow())
-	check_equal(_player.receive_blow(_blow()), Blow.Result.IGNORED, "even onkwetsbaar")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.IGNORED, "briefly invulnerable")
 	await steps(40)
 	_player.receive_blow(_blow())
-	check(_player.fitness.is_on_last(), "nog één klap")
+	check(_player.fitness.is_on_last(), "one blow left")
 	await steps(40)
-	check(not _player.health.is_dead, "leeft nog")
+	check(not _player.health.is_dead, "still alive")
 	_player.receive_blow(_blow())
-	check(_player.health.is_dead, "drie is genoeg")
-	check_equal(_player.receive_blow(_blow()), Blow.Result.IGNORED, "en dan is het klaar")
+	check(_player.health.is_dead, "three is enough")
+	check_equal(_player.receive_blow(_blow()), Blow.Result.IGNORED, "and then it is over")
 
 
-func test_genezen_tot_de_volgende_klap() -> void:
+func test_heal_until_the_next_blow() -> void:
 	await _setup()
 	_player.receive_blow(_blow())
 	await steps(40)
 	_player.receive_blow(_blow())
 	await steps(11 * 60)
-	check_equal(_player.health.current, 32.0, "nog geen rust genoeg")
+	check_equal(_player.health.current, 32.0, "not rested enough yet")
 	await steps(9 * 60)
-	check_equal(_player.health.current, 66.0, "eentje terug, niet meer")
-	check(stage.get_tree().get_nodes_in_group("stains").size() > 0, "liet een spoor na")
+	check_equal(_player.health.current, 66.0, "one back, no more")
+	check(stage.get_tree().get_nodes_in_group("stains").size() > 0, "left a trace")
 
 
-# --- Muis ---
+# --- Mouse ---
 
-func test_richten_met_de_muis() -> void:
+func test_aim_with_the_mouse() -> void:
 	await _setup()
 	var camera := _camera()
 	await steps(2)
 	for target: Vector3 in [Vector3(3, 0, 0), Vector3(-2, 0, 2)]:
 		_point_at(camera.unproject_position(target))
 		await steps(2)
-		check(_player.fight.aim.point().distance_to(target) < 0.05, "wijst naar %s" % target)
-	camera.h_offset = 2.5 # zoals met een open klembord
+		check(_player.fight.aim.point().distance_to(target) < 0.05, "points at %s" % target)
+	camera.h_offset = 2.5 # as with an open clipboard
 	_point_at(camera.unproject_position(Vector3(3, 0, 0)))
 	await steps(2)
-	check(_player.fight.aim.point().distance_to(Vector3(3, 0, 0)) < 0.05, "ook als het beeld opzij is geschoven")
-	check(_player.global_basis.z.z > 0.99, "kijkt nog waar hij liep")
+	check(_player.fight.aim.point().distance_to(Vector3(3, 0, 0)) < 0.05, "also when the view is shifted sideways")
+	check(_player.global_basis.z.z > 0.99, "still faces where he walked")
 	var person := _person(Vector3(1.0, 0, 0))
 	await steps(2)
 	_point_at(camera.unproject_position(Vector3(1.0, 1.6, 0)))
 	await _stab()
-	check(person.health.current < 100.0, "wijzen naar een hoofd is genoeg")
-	check(-_player.global_basis.z.x > 0.9, "en dan draait hij die kant op")
+	check(person.health.current < 100.0, "pointing at a head is enough")
+	check(-_player.global_basis.z.x > 0.9, "and then he turns that way")
 
 
-func test_klik_op_klembord_valt_niet_aan() -> void:
+func test_click_on_clipboard_does_not_attack() -> void:
 	await _setup()
 	stage.add_child(HUD.instantiate())
 	var clipboard: Clipboard = CLIPBOARD.instantiate()
@@ -429,25 +429,25 @@ func test_klik_op_klembord_valt_niet_aan() -> void:
 	var board := (clipboard.get_node("Board") as Control).get_global_rect()
 	await _click(board.get_center())
 	await _click((clipboard.get_node("Board/Tabs/Map") as Control).get_global_rect().get_center())
-	check(_log.is_empty() and not _player.fight.is_busy(), "het klembord vangt de klik")
-	check_equal(clipboard.tab, Clipboard.Tab.MAP, "en gebruikt hem")
+	check(_log.is_empty() and not _player.fight.is_busy(), "the clipboard catches the click")
+	check_equal(clipboard.tab, Clipboard.Tab.MAP, "and uses it")
 	await _click(Vector2(30, 400))
-	check(_log.has(&"started"), "ernaast wel een aanval")
+	check(_log.has(&"started"), "next to it an attack")
 
 
-func test_kaartje_alleen_als_het_nodig_is() -> void:
+func test_card_only_when_needed() -> void:
 	await _setup()
 	var hud := HUD.instantiate()
 	stage.add_child(hud)
 	await steps(30)
 	var card := hud.get_node("Fitness")
-	check_equal(card.shown, 0.0, "rustig: niets")
+	check_equal(card.shown, 0.0, "calm: nothing")
 	_player.receive_blow(_blow())
 	await steps(30)
-	check_equal(card.shown, 1.0, "na een klap wel")
+	check_equal(card.shown, 1.0, "after a blow it is")
 
 
-# --- Bewakers en losse voorwerpen ---
+# --- Guards and loose items ---
 
 func _guard(at: Vector3, angle: float) -> Person:
 	var guard := _person(at, angle)
@@ -462,47 +462,47 @@ func _hold(kind: ThrownItem.Kind) -> ThrownItem:
 	return item
 
 
-func test_bewaker_van_achteren_in_een_steek() -> void:
+func test_guard_from_behind_in_one_stab() -> void:
 	await _setup()
 	var guard := _guard(Vector3(0, 0, -1.0), 0.0)
 	await steps(2)
-	check_equal(guard.health.current, GuardDuty.HEALTH, "taaier dan de rest")
+	check_equal(guard.health.current, GuardDuty.HEALTH, "tougher than the rest")
 	await _stab()
-	check(guard.health.is_dead, "toch in één keer")
+	check(guard.health.is_dead, "still in one go")
 
 
-func test_bewaker_van_voren_niet() -> void:
+func test_guard_from_the_front_not() -> void:
 	await _setup()
 	var guard := _guard(Vector3(0, 0, -1.0), PI)
 	await steps(2)
 	await _stab()
-	check(not guard.health.is_dead, "die ziet het aankomen")
+	check(not guard.health.is_dead, "he sees it coming")
 
 
-func test_worp_doodt_ook_een_bewaker() -> void:
+func test_throw_also_kills_a_guard() -> void:
 	await _setup()
 	var guard := _guard(Vector3(0, 0, -5.0), PI)
 	await steps(2)
 	await _throw()
-	check(guard.health.is_dead, "van voren")
+	check(guard.health.is_dead, "from the front")
 
 
-func test_oppakken_slaan_en_kapot() -> void:
+func test_pick_up_hit_and_break() -> void:
 	await _setup()
 	var item := ThrownItem.make(stage, ThrownItem.Kind.MUG, Vector3(0.3, 0.1, -0.4))
 	await steps(20)
 	_send(&"interact", true)
 	await steps(20)
 	_send(&"interact", false)
-	check_equal(_player.fight.weapon, item, "mok in de hand")
-	check(_log.count(&"performed") == 0, "geen sabotage")
+	check_equal(_player.fight.weapon, item, "mug in hand")
+	check(_log.count(&"performed") == 0, "no sabotage")
 	var person := _person(Vector3(0, 0, -1.0), PI)
 	await steps(2)
 	await _stab()
-	check(not person.health.is_dead and person.health.current < 60.0, "een flinke klap")
-	check(_player.fight.weapon == null, "de mok is stuk")
+	check(not person.health.is_dead and person.health.current < 60.0, "a hefty blow")
+	check(_player.fight.weapon == null, "the mug is broken")
 	await _stab()
-	check_equal(_player.fight.tool, &"pencil", "weer het potlood")
+	check_equal(_player.fight.tool, &"pencil", "the pencil again")
 
 
 func _clear() -> void:
@@ -510,7 +510,7 @@ func _clear() -> void:
 		child.free()
 
 
-func test_elk_voorwerp_van_achteren_en_gegooid() -> void:
+func test_every_item_from_behind_and_thrown() -> void:
 	for kind: ThrownItem.Kind in Weapon.STATS:
 		var id: StringName = Weapon.STATS[kind][0]
 		_clear()
@@ -519,8 +519,8 @@ func test_elk_voorwerp_van_achteren_en_gegooid() -> void:
 		var person := _person(Vector3(0, 0, -1.0))
 		await steps(2)
 		await _stab()
-		check(person.health.is_dead, "%s van achteren" % id)
-		check_equal(person.health.last_cause, id, "oorzaak")
+		check(person.health.is_dead, "%s from behind" % id)
+		check_equal(person.health.last_cause, id, "cause")
 		_clear()
 		await _setup()
 		var item := _hold(kind)
@@ -528,13 +528,13 @@ func test_elk_voorwerp_van_achteren_en_gegooid() -> void:
 		await steps(2)
 		await _throw()
 		await steps(60)
-		check_equal(person.health.is_dead, Weapon.is_blade(item) if is_instance_valid(item) else id in Weapon.BLADES, "%s gegooid" % id)
-		check(person.health.current < 60.0, "%s raakt" % id)
-		check(_player.fight.weapon == null and _player.fight.pencils == 3, "%s is weg, potloden niet" % id)
+		check_equal(person.health.is_dead, Weapon.is_blade(item) if is_instance_valid(item) else id in Weapon.BLADES, "%s thrown" % id)
+		check(person.health.current < 60.0, "%s hits" % id)
+		check(_player.fight.weapon == null and _player.fight.pencils == 3, "%s is gone, pencils are not" % id)
 
 
-func test_ander_voorwerp_pakken_laat_het_eerste_vallen() -> void:
+func test_taking_another_item_drops_the_first() -> void:
 	await _setup()
 	var first := _hold(ThrownItem.Kind.STAPLER)
 	var second := _hold(ThrownItem.Kind.SCISSORS)
-	check(first.holder == null and second.holder == _player and _player.fight.weapon == second, "gewisseld")
+	check(first.holder == null and second.holder == _player and _player.fight.weapon == second, "swapped")
