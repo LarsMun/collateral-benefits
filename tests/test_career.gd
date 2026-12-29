@@ -118,3 +118,19 @@ func test_opnieuw_beginnen_vraagt_bevestiging() -> void:
 	Career.load_saved()
 	check_equal(_state(), [1, 0], "ook bewaard")
 	_clean_up()
+
+
+func test_gekozen_opdracht_meteen_bewaard() -> void:
+	_use_test_file()
+	Career.level = 1
+	Career.money = 400
+	Career.save()
+	var menu := PauseMenu.new()
+	menu.reloads_scene = false
+	stage.add_child(menu)
+	menu.choose_level(3)
+	Career.level = 1
+	Career.money = 0
+	Career.load_saved()
+	check_equal(_state(), [3, 400], "opdracht bewaard, saldo gelijk")
+	_clean_up()

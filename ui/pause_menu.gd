@@ -57,6 +57,7 @@ func choose_language(code: String) -> void:
 
 func choose_level(number: int) -> void:
 	Career.level = number
+	Career.save()
 	restart()
 
 

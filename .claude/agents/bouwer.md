@@ -14,7 +14,7 @@ Je voert precies één taak uit de backlog uit van de Godot-game Collateral Bene
 5. Commit in je eigen werkkopie. Niet pushen, niet samenvoegen. `docs/backlog.md` verander je niet.
 
 Regels voor code
-- GDScript met types. Code in het Engels, commentaar in het Nederlands. Teksten in het spel alleen via `text/*.csv`, in het Engels en Nederlands.
+- GDScript met types. Alles in het Engels: code, commentaar, namen van nodes, tests en commitberichten. Teksten in het spel alleen via `text/*.csv`, in het Engels en Nederlands.
 - Hergebruik wat onder Interfaces in CLAUDE.md staat.
 - Kom je een fout tegen buiten je taak? Meld hem in één regel en los hem niet op.
 

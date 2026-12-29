@@ -93,7 +93,7 @@ Nieuw gedrag krijgt een test. Hoeveel je draait, staat onder Werkwijze.
 
 ## Afspraken
 
-- Code in het Engels, commentaar en speltekst in het Nederlands. Altijd types.
+- Alles in de code is Engels: namen, commentaar, namen van nodes en bestanden, tests en hun meldingen, en commitberichten. Bestaand Nederlands wordt vertaald met taak 009; vertaal het niet tussendoor. Altijd types. Alleen `docs/` en je antwoorden aan Lars zijn Nederlands.
 - Systemen praten via signals en deze interfaces, niet rechtstreeks met elkaar.
 - Eén taak per branch. Een `.tscn` heeft één eigenaar tegelijk.
 - `office/office_floor.tscn` hoort bij wie het level samenvoegt. Lever een ongeval aan als losse scène.
