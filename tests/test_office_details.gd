@@ -23,7 +23,7 @@ func _desk(index: int) -> Workstation:
 	return get_tree().get_nodes_in_group("workstations")[index]
 
 
-# --- Voetstappen ---
+# --- Footsteps ---
 
 func test_every_floor_sounds_different() -> void:
 	await _start()
@@ -34,7 +34,7 @@ func test_every_floor_sounds_different() -> void:
 	check_equal(Footsteps.floor_at(get_tree(), Vector3(0, 0, 4.5)), &"wet", "in a puddle")
 	for kind: StringName in Footsteps.VOLUME:
 		for i in Footsteps.VARIANTS:
-			check(ResourceLoader.exists(Footsteps.FOLDER % [kind, i + 1]), "%s %d bestaat" % [kind, i + 1])
+			check(ResourceLoader.exists(Footsteps.FOLDER % [kind, i + 1]), "%s %d exists" % [kind, i + 1])
 
 
 func test_one_step_per_foot() -> void:
@@ -60,7 +60,7 @@ func test_one_step_per_foot() -> void:
 
 # --- Hiding a knife ---
 
-func test_wegstoppen() -> void:
+func test_hiding() -> void:
 	await _start()
 	var knife := ThrownItem.make(_level, ThrownItem.Kind.CAKE_KNIFE, _player.global_position)
 	_player.fight.take_weapon(knife)
@@ -95,7 +95,7 @@ func test_a_knife_stands_out_and_hiding_it_helps() -> void:
 	check(not watcher._is_busy(), "no alarm yet")
 	_player.fight.toggle_hidden()
 	await steps(400)
-	check(not watcher._is_busy() and watcher.suspicion == 0.0, "weggestopt, dus klaar")
+	check(not watcher._is_busy() and watcher.suspicion == 0.0, "hidden away, so done")
 	check(not watcher.saw_player, "and no witness")
 
 
@@ -110,7 +110,7 @@ func test_a_mug_is_innocent() -> void:
 	check(not watcher.has_warned_blade and watcher.suspicion == 0.0, "nobody looks up")
 
 
-# --- Weglokken ---
+# --- Luring away ---
 
 func test_lure_someone_to_the_server_room() -> void:
 	await _start()
@@ -120,9 +120,9 @@ func test_lure_someone_to_the_server_room() -> void:
 	var person := panel.owner_of(desk)
 	check(person != null, "someone works there")
 	(desk.get_node("NetworkLabel") as NetworkLabel).perform(_player)
-	check_equal(panel.noted, desk, "nummer genoteerd")
+	check_equal(panel.noted, desk, "number noted")
 	_player.global_position = Vector3(0, 0.05, 2.4)
-	check(panel.perform(_player), "losgekoppeld")
+	check(panel.perform(_player), "disconnected")
 	check_equal(panel.victim, person, "the right person")
 	var room := OfficeRoom.at(get_tree(), PatchPanel.STAND)
 	check(await until(func() -> bool: return room.contains(person.global_position), 60.0), "comes to the server room")
@@ -132,7 +132,7 @@ func test_lure_someone_to_the_server_room() -> void:
 	check(not panel.can_be_done_by(_player), "nobody comes to an empty spot")
 
 
-# --- Plattegrond ---
+# --- Floor map ---
 
 func test_map_knows_walls_and_furniture() -> void:
 	await _start()
@@ -142,5 +142,5 @@ func test_map_knows_walls_and_furniture() -> void:
 	await steps(5)
 	var map: FloorMap = clipboard.get_node("Board/Pages/Map/Drawing")
 	map._measure()
-	check(map._walls.size() > 30, "muren: %d" % map._walls.size())
-	check(map._furniture.size() > 40, "meubels: %d" % map._furniture.size())
+	check(map._walls.size() > 30, "walls: %d" % map._walls.size())
+	check(map._furniture.size() > 40, "furniture: %d" % map._furniture.size())

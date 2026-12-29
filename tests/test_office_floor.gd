@@ -61,9 +61,9 @@ func test_all_rooms_and_spots_are_there() -> void:
 	names.sort()
 	var wanted := ROOMS.duplicate()
 	wanted.sort()
-	check_equal(names, wanted, "ruimtes")
+	check_equal(names, wanted, "rooms")
 	for kind: Spot.Kind in COUNTS:
-		check_equal(_spots(kind).size(), COUNTS[kind], "aantal plekken %s" % Spot.Kind.keys()[kind])
+		check_equal(_spots(kind).size(), COUNTS[kind], "number of spots %s" % Spot.Kind.keys()[kind])
 
 
 ## The edge of a room runs through the middle of the walls.
@@ -161,7 +161,7 @@ func test_lamps_stay_within_budget() -> void:
 	await _load()
 	var lamps := _level.find_children("*", "Light3D", true, false)
 	var shadows := lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled)
-	check(lamps.size() <= MAX_LIGHTS, "%d lampen" % lamps.size())
+	check(lamps.size() <= MAX_LIGHTS, "%d lamps" % lamps.size())
 	check(shadows.size() <= MAX_SHADOWS, "%d lamps with shadow" % shadows.size())
 
 
@@ -171,7 +171,7 @@ func test_parts_for_accidents_are_separate() -> void:
 			"Canteen/Furniture/Cake/Cake", "Canteen/Furniture/Cake/Knife", "CopyRoom/Furniture/Copier/Lid/Feeder",
 			"CopyRoom/Furniture/Copier/PowerCable", "Toilets/Furniture/Bucket/Suds",
 			"SmokingBalcony/Furniture/LooseGrate/Grate", "OpenOffice/OpenOffice/Shell/LooseWindow"]:
-		check(_level.get_node_or_null("Rooms/" + path) != null, "%s ontbreekt" % path)
+		check(_level.get_node_or_null("Rooms/" + path) != null, "%s is missing" % path)
 
 
 func test_employee_walks_all_spots() -> void:

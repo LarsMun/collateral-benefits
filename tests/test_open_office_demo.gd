@@ -6,7 +6,7 @@ func test_staff_work_and_walk_around() -> void:
 	stage.add_child(demo)
 	await steps(60)
 	var people := get_tree().get_nodes_in_group("people")
-	check_equal(people.size(), 11, "aantal medewerkers")
+	check_equal(people.size(), 11, "number of employees")
 	var seated := people.filter(func(person: Person) -> bool: return person.is_seated)
 	check_equal(seated.size(), 7, "number seated")
 	for person: Person in seated:

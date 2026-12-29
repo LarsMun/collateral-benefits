@@ -26,14 +26,14 @@ func test_signs_are_translated_and_fit() -> void:
 	var level: Node3D = _level()
 	await steps(2)
 	var labels := level.find_children("*", "Label3D", true, false)
-	check(labels.size() > 50, "%d borden" % labels.size())
+	check(labels.size() > 50, "%d signs" % labels.size())
 	for language in ["en", "nl"]:
 		TranslationServer.set_locale(language)
 		await steps(2)
 		for label: Label3D in labels:
 			if not label.text.is_valid_int():
 				check(Texts.has(label.text), "no code: %s at %s" % [label.text, level.get_path_to(label)])
-				check(label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED, "%s vertaalt" % label.text)
+				check(label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED, "%s translates" % label.text)
 			var board := label.get_parent().get_node_or_null("Board") as MeshInstance3D
 			if board != null:
 				var text_size := label.get_aabb().size

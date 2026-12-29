@@ -84,11 +84,11 @@ func test_chair_only_after_three_steps() -> void:
 	var desk: Workstation = get_tree().get_first_node_in_group("workstations")
 	var sabotage: ChairSabotage = desk.get_node("ChairAccident/Sabotage")
 	check_equal(game.plan.done_count(), 0, "nothing done yet")
-	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"wrench")}), "sleutel")
+	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"wrench")}), "wrench")
 	Items.of(player).add(&"wrench")
-	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"gas_spring")}), "gasveer")
+	check_equal(sabotage.blocked_reason(player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"gas_spring")}), "gas spring")
 	Items.of(player).add(&"gas_spring")
-	check_equal(sabotage.blocked_reason(player), Texts.one("BLOCKED_COLLEAGUES"), "collega's")
+	check_equal(sabotage.blocked_reason(player), Texts.one("BLOCKED_COLLEAGUES"), "colleagues")
 	await steps(20)
 	check_equal(game.plan.done_count(), 2, "two steps")
 
@@ -102,7 +102,7 @@ func test_chair_only_after_three_steps() -> void:
 	check(await until(func() -> bool: return sabotage.can_be_done_by(player), 20.0), "possible after the alarm")
 	await steps(20)
 	check(game.plan.is_complete(), "all steps")
-	check(sabotage.perform(player), "verwisseld")
+	check(sabotage.perform(player), "swapped")
 	check(not Items.of(player).has(&"gas_spring") and Items.of(player).has(&"wrench"), "spring used, wrench stays")
 	check_equal(game.plan.done_count(), 3, "stays on the clipboard")
 
@@ -116,7 +116,7 @@ func test_unconscious_and_hidden_do_not_count() -> void:
 	check(ChairSabotage.is_deserted(desk), "everyone is asleep")
 
 
-func test_toeslag_volgens_plan_ongeval_of_aanval() -> void:
+func test_bonus_for_plan_accident_or_attack() -> void:
 	for cause: StringName in [&"office_chair", &"computer", &"pencil"]:
 		for child in stage.get_children():
 			child.free()

@@ -22,7 +22,7 @@ func _blocked(from: Vector3, to: Vector3) -> bool:
 
 func test_parts_are_there() -> void:
 	await _load()
-	check(_shell.get_node_or_null("LooseWindow") != null, "LooseWindow ontbreekt")
+	check(_shell.get_node_or_null("LooseWindow") != null, "LooseWindow is missing")
 	var structure := _shell.get_node_or_null("Structure")
 	check(structure != null and structure.is_in_group("nav_static"), "Structure belongs in nav_static")
 	for wall: String in ["Floor", "WallNorth", "WallWest", "WallSouth", "WallEast"]:

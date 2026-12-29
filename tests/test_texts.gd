@@ -27,8 +27,8 @@ func test_both_languages_complete() -> void:
 			check_equal(sorted.call(row[1]), sorted.call(row[2]), "%s: same placeholders" % row[0])
 
 
-func test_taal_wisselen() -> void:
-	check_equal(Texts.one("MENU_CONTINUE"), "Back to work", "standaard Engels")
+func test_switch_language() -> void:
+	check_equal(Texts.one("MENU_CONTINUE"), "Back to work", "English by default")
 	TranslationServer.set_locale("nl")
 	check_equal(Texts.one("MENU_CONTINUE"), "Weer aan het werk", "Dutch")
 	TranslationServer.set_locale("en")

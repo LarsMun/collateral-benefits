@@ -69,7 +69,7 @@ func _hold_e(sabotage: Sabotage) -> void:
 	var is_done := [false]
 	sabotage.performed.connect(func() -> void: is_done[0] = true, CONNECT_ONE_SHOT)
 	Input.action_press("interact")
-	check(await until(func() -> bool: return is_done[0], 5.0), "%s gelukt" % sabotage.label)
+	check(await until(func() -> bool: return is_done[0], 5.0), "%s succeeded" % sabotage.label)
 	Input.action_release("interact")
 	await steps(3)
 	pocket_pencil(_player)
@@ -89,12 +89,12 @@ func _spill_on_route() -> void:
 	check(_take.perform(_player), "bucket taken")
 	_player.global_transform = route.translated(route.basis.z * 1.8)
 	await steps(3)
-	check(_pour.perform(_player), "uitgegoten")
+	check(_pour.perform(_player), "poured out")
 	check(Reach.flat_distance(_suds.puddle.global_position, route.origin) < 1.2, "lies on the route")
 	_step_aside()
 
 
-func test_hele_keten() -> void:
+func test_whole_chain() -> void:
 	for staff_seed: int in [11, 7]:
 		await _start(staff_seed)
 		check_equal(_plan.steps.size(), 3, "three steps")
@@ -113,7 +113,7 @@ func test_hele_keten() -> void:
 		check(_plan.done_count() == 2 or _plan.is_complete(), "stap 2")
 		_alarm.ring()
 		check(await until(func() -> bool: return not _dead().is_empty(), 25.0), "someone does not make the lift")
-		check(_plan.is_complete(), "plan compleet")
+		check(_plan.is_complete(), "plan complete")
 		await steps(600)
 		var dead := _dead()
 		for person: Person in dead:
@@ -138,11 +138,11 @@ func test_take_and_pour_with_the_key() -> void:
 	await steps(5)
 	check(Reach.flat_distance(_suds._bucket.global_position, _player.global_position) < 1.0, "hangs from his hand")
 	await _hold_e(_pour)
-	check(not Items.of(_player).has(SudsBucket.ITEM), "leeg")
+	check(not Items.of(_player).has(SudsBucket.ITEM), "empty")
 	check(is_instance_valid(_suds.puddle), "there are suds")
 
 
-func test_verkeerde_volgorde() -> void:
+func test_wrong_order() -> void:
 	await _start()
 	check(not _pour.can_perform(), "without a bucket there is nothing to pour")
 	# Alarm with the board there: everyone walks carefully and nobody falls.
@@ -180,7 +180,7 @@ func test_without_cleaner_the_bucket_comes_back() -> void:
 	_player.global_position = Vector3(14, 0.05, 3)
 	_suds.puddle.wipe(1.0)
 	check(await until(func() -> bool: return _suds.state == SudsBucket.State.FULL, 40.0), "new bucket")
-	check(_take.can_perform() and _tip.can_perform(), "bruikbaar")
+	check(_take.can_perform() and _tip.can_perform(), "usable")
 
 
 func test_cleaner_dies_with_the_board() -> void:
@@ -230,7 +230,7 @@ func test_alarm_is_always_running() -> void:
 	check(PatchPanel.PACE * 1.07 < SudsPuddle.RUN_PACE, "whoever looks for his network does not")
 
 
-func test_teksten() -> void:
+func test_texts() -> void:
 	for key: String in ["SPILL", "SIGN", "RUSH"]:
 		check_equal(Texts.count("PLAN_SUDS_%s_HINT" % key), 3, "three hints per step")
 		for part: String in ["NOTE", "COMMENT"]:

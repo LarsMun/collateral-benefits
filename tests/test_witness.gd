@@ -17,7 +17,7 @@ func _ready() -> void:
 	Events.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _setup(player_at: Vector3) -> void:
 	add_floor(80.0)
@@ -216,7 +216,7 @@ func test_calming_works_once() -> void:
 	_player.global_position = person.global_position + Vector3(0, 0, -1.2)
 	check(get_tree().get_nodes_in_group("witnesses").has(witness), "findable in the group")
 	check(witness.calm(_player), "he believes it")
-	check_equal(_log, [&"alarmed", &"calmed"] as Array[StringName], "meldingen")
+	check_equal(_log, [&"alarmed", &"calmed"] as Array[StringName], "signals")
 	check(await until(func() -> bool: return person.controller == null, 5.0), "free again afterwards")
 	person.rotation.y = 0.0
 	await steps(60)
@@ -225,7 +225,7 @@ func test_calming_works_once() -> void:
 	check_equal(_log.count(&"alarmed"), 2, "he catches the player again")
 	check(not witness.can_be_calmed_by(_player), "second time fails")
 	check(not witness.calm(_player), "not even when insisting")
-	check(await until(_logged(&"raised"), 20.0), "alarm volgt alsnog")
+	check(await until(_logged(&"raised"), 20.0), "alarm still follows")
 
 
 func test_death_on_the_way_gives_no_alarm() -> void:
@@ -248,7 +248,7 @@ func test_without_living_guard_the_alarm_lapses() -> void:
 	_add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(1.0)
-	check(await until(_logged(&"cleared"), 15.0), "alarm vervalt")
+	check(await until(_logged(&"cleared"), 15.0), "alarm lapses")
 	check(_log.has(&"raised"), "there was a report")
 	check(not _log.has(&"hit"), "nobody came")
 
@@ -272,8 +272,8 @@ func test_guard_hits_standing_player() -> void:
 	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
 	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "faster than walking, slower than the player")
-	check(await until(_logged(&"hit"), 15.0), "geslagen")
-	check(guard.global_position.distance_to(_player.global_position) <= 1.8, "vlakbij")
+	check(await until(_logged(&"hit"), 15.0), "hit")
+	check(guard.global_position.distance_to(_player.global_position) <= 1.8, "close by")
 	check_equal(_player.health.last_cause, &"baton", "with his baton")
 
 
@@ -283,7 +283,7 @@ func test_guard_who_sees_it_himself_goes_at_once() -> void:
 	await steps(5)
 	await _sabotage_for(1.0)
 	check_equal(_log, [&"raised"] as Array[StringName], "alarm without intermediary")
-	check(await until(_logged(&"hit"), 6.0), "geslagen")
+	check(await until(_logged(&"hit"), 6.0), "hit")
 
 
 func test_dead_guard_ends_alarm() -> void:
@@ -292,7 +292,7 @@ func test_dead_guard_ends_alarm() -> void:
 	Events.alarm_raised.emit(null)
 	await steps(30)
 	guard.health.take_damage(INF, &"test")
-	check(_log.has(&"cleared"), "alarm voorbij")
+	check(_log.has(&"cleared"), "alarm over")
 
 
 func test_loss_of_sight_ends_with_alarm_cleared() -> void:
@@ -325,7 +325,7 @@ func _load_office() -> void:
 	var region: NavigationRegion3D = level.get_node("Navigation")
 	check(await until(func() -> bool:
 		return NavigationServer3D.map_get_path(region.get_navigation_map(),
-				Vector3(-16, 0, -7), Vector3(17, 0, 4), true).size() > 2, 10.0), "looproutes")
+				Vector3(-16, 0, -7), Vector3(17, 0, 4), true).size() > 2, 10.0), "walk routes")
 
 
 func test_office_from_witness_to_guard() -> void:
@@ -363,9 +363,9 @@ func test_office_escaping_is_possible() -> void:
 	await _walk_player(route)
 	check(not _log.has(&"hit"), "not hit while running")
 	var gap := guard.global_position.distance_to(_player.global_position)
-	check(gap > 8.0, "voorsprong was %.1f" % gap)
+	check(gap > 8.0, "lead was %.1f" % gap)
 	check(await until(_logged(&"cleared"), 60.0), "guard gives up")
-	check(not _log.has(&"hit"), "ontkomen")
+	check(not _log.has(&"hit"), "escaped")
 
 
 func test_office_staying_out_of_sight_clears_the_alarm() -> void:

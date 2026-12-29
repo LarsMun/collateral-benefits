@@ -14,7 +14,7 @@ class FakeAssignment:
 
 func _open_clipboard() -> Clipboard:
 	var clipboard: Clipboard = CLIPBOARD.instantiate()
-	clipboard.dossier_page_path = "res://bestaat/niet.tscn"
+	clipboard.dossier_page_path = "res://does_not/exist.tscn"
 	stage.add_child(clipboard)
 	return clipboard
 
@@ -37,7 +37,7 @@ func test_open_tabs_and_close() -> void:
 	await _key(KEY_2)
 	check_equal(clipboard.tab, Clipboard.Tab.DOSSIER, "closed: digits do nothing")
 	await _key(KEY_TAB)
-	check(clipboard.is_open, "tab opent")
+	check(clipboard.is_open, "tab opens")
 	check(not get_tree().paused, "the game keeps running")
 	check(clipboard.get_node("Board/Pages/Dossier/Empty").is_visible_in_tree(), "no assignment yet")
 	await _key(KEY_2)
@@ -78,7 +78,7 @@ func test_dossier_comes_from_the_assignment() -> void:
 	clipboard.close()
 	assignment.dossier = StaffProfile.new()
 	clipboard.open()
-	check_equal(folder.get_child_count(), 2, "pagina geladen")
+	check_equal(folder.get_child_count(), 2, "page loaded")
 	check(folder.get_child(1).get("shown") == assignment.dossier, "dossier shown")
 	check(not clipboard.get_node("Board/Pages/Dossier/Empty").visible, "empty text gone")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -93,7 +93,7 @@ func test_floor_map_contains_all_rooms() -> void:
 	var map: FloorMap = clipboard.get_node("Board/Pages/Map/Drawing")
 	var rects := map.room_rects()
 	check_equal(rects.size(), get_tree().get_nodes_in_group("rooms").size(), "number of rooms")
-	check(rects.size() >= 8, "minstens acht")
+	check(rects.size() >= 8, "at least eight")
 	for room in rects:
 		check(Rect2(Vector2.ZERO, map.size).encloses(rects[room]), "%s fits on the sheet" % room.display_name)
 		check(rects[room].grow(0.5).has_point(map.to_paper(room.global_position)), "center is right")

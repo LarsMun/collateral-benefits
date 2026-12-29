@@ -91,9 +91,9 @@ func test_puddle_runs_away_from_the_player() -> void:
 		var offset := _flat(_suds.puddle.center() - _bucket.global_position)
 		check(offset.normalized().dot(-actor.basis.z) > 0.97, "lies ahead of the player (%s)" % offset)
 		check(offset.length() > 1.0 and offset.length() < 2.2, "starts at the bucket (%.2f)" % offset.length())
-		check_equal(_suds.puddle.current_radius(), 1.6, "straal")
+		check_equal(_suds.puddle.current_radius(), 1.6, "radius")
 		check(_bucket.global_basis.y.dot(-actor.basis.z) > 0.9, "the bucket lies the same way")
-		check(not _sabotage.can_perform(), "leeg is leeg")
+		check(not _sabotage.can_perform(), "empty is empty")
 		check(not _is_down(actor), "the player does not stand in it")
 		_suds.puddle.free()
 		_bucket.free()
@@ -137,7 +137,7 @@ func test_slipping_is_never_deadly_and_does_not_go_through_walls() -> void:
 	for person in people:
 		check(not person.health.is_dead, "still alive")
 		check(not _is_down(person) and not person.look.is_busy(), "stands again")
-		check(not person.has_node("SlipShow"), "vertoon is klaar")
+		check(not person.has_node("SlipShow"), "show is over")
 
 
 func test_slides_far_enough_and_then_looks_angry() -> void:
@@ -190,7 +190,7 @@ func test_power_is_deadly() -> void:
 	puddle.add_trait(Traits.Type.POWERED)
 	await steps(6)
 	check(person.health.is_dead, "hit")
-	check_equal(person.health.last_cause, Spill.CAUSE, "oorzaak")
+	check_equal(person.health.last_cause, Spill.CAUSE, "cause")
 	check(not dry.health.is_dead, "whoever stands dry is not")
 
 
@@ -270,7 +270,7 @@ func test_dead_cleaner_leaves_the_bucket() -> void:
 	cleaner.health.take_damage(INF, &"test")
 	await steps(60)
 	check(_bucket.global_position.distance_to(place) < 0.1, "stays put")
-	check(_sabotage.can_perform(), "bruikbaar")
+	check(_sabotage.can_perform(), "usable")
 	_sabotage.perform(_person(place + Vector3(0, 0, 0.9)))
 	await steps(180)
 	check(is_instance_valid(_suds.puddle), "and just gives a puddle")
@@ -326,7 +326,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 	_sabotage = _suds.get_node("Sabotage")
 	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	var cleaner := _suds.cleaner
-	check(cleaner != null, "schoonmaker gevonden")
+	check(cleaner != null, "cleaner found")
 	# No player, otherwise witnesses go after him.
 	var actor := Node3D.new()
 	level.add_child(actor)
@@ -372,6 +372,6 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 	print("    seed %d: slipped %d times, bucket in %s" % [staff_seed, falls[0], rooms.keys()])
 
 
-func test_teksten() -> void:
+func test_texts() -> void:
 	for key in SudsBucket.COMPLAINTS:
 		check(Texts.count(key) >= 2, "%s has variants" % key)

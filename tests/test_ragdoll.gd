@@ -148,9 +148,9 @@ func test_pose_stays_and_does_not_jump() -> void:
 	check(person.global_position.distance_to(log_[0][0]) < 0.001, "the person came along")
 	var now := _bones(person.look)
 	for i in now.size():
-		check(now[i].distance_to(log_[0][2][i]) < 0.02, "%s verspringt %.3f m" % [BONES[i], now[i].distance_to(log_[0][2][i])])
+		check(now[i].distance_to(log_[0][2][i]) < 0.02, "%s jumps %.3f m" % [BONES[i], now[i].distance_to(log_[0][2][i])])
 	check(person.look.find_children("*", "RigidBody3D", true, false).filter(
-			func(body: Node) -> bool: return not body.is_queued_for_deletion()).is_empty(), "lichamen opgeruimd")
+			func(body: Node) -> bool: return not body.is_queued_for_deletion()).is_empty(), "bodies cleaned up")
 	await steps(60)
 	var later := _bones(person.look)
 	for i in now.size():
@@ -210,10 +210,10 @@ func test_at_most_five_at_once() -> void:
 	await steps(3)
 	for person in people:
 		_kill(person, Vector3(0, 0, 2.0))
-		check(Ragdoll.active_count() <= Ragdoll.MAX_ACTIVE, "actief: %d" % Ragdoll.active_count())
+		check(Ragdoll.active_count() <= Ragdoll.MAX_ACTIVE, "active: %d" % Ragdoll.active_count())
 		await steps(1)
 	await steps(420)
-	check_equal(Ragdoll.active_count(), 0, "allemaal klaar")
+	check_equal(Ragdoll.active_count(), 0, "all done")
 	for person in people:
 		check(person.look.bone_position("Head").y < 0.6, "lies: %.2f" % person.look.bone_position("Head").y)
 
@@ -229,7 +229,7 @@ func test_off_the_chair() -> void:
 		check(person.look.bone_position(bone).y > -0.03, "%s above the floor" % bone)
 
 
-func test_bijkomen() -> void:
+func test_coming_to() -> void:
 	add_floor()
 	for wait: int in [400, 40]: # at rest, and still while falling
 		var person := _person(Vector3(wait * 0.01, 0, 0))
@@ -264,7 +264,7 @@ func test_loose_items_fall() -> void:
 		check(item.global_position.y > -0.01 and item.global_position.y < 0.5, "lies on the floor: %.2f" % item.global_position.y)
 
 
-# --- Raakreacties ---
+# --- Hit reactions ---
 
 func test_jerk_and_stagger() -> void:
 	add_floor()
@@ -274,11 +274,11 @@ func test_jerk_and_stagger() -> void:
 	check(person.look._language._jerk_speed[0].x > 0.0, "torso backwards")
 	check(not person.look.is_busy(), "the animation keeps running")
 	person.look.stagger(Vector3.RIGHT)
-	check(person.look.is_busy(), "wankelt")
-	check_equal(person.look._player.current_animation, "stagger_right", "goede kant")
+	check(person.look.is_busy(), "staggers")
+	check_equal(person.look._player.current_animation, "stagger_right", "right side")
 	await steps(90)
-	check(not person.look.is_busy(), "klaar")
-	check(person.look._language._jerk[0].length() < 1.0, "ruk uitgedempt")
+	check(not person.look.is_busy(), "done")
+	check(person.look._language._jerk[0].length() < 1.0, "jerk damped out")
 
 
 func test_gestures_do_not_disturb_the_animation() -> void:
@@ -295,7 +295,7 @@ func test_gestures_do_not_disturb_the_animation() -> void:
 	check(not person.look._language.is_gesturing(), "no gesture while walking")
 
 
-# --- Afwerkingen ---
+# --- Finishers ---
 
 func test_all_finishers() -> void:
 	# A finisher is never the same twice; forget the last one from an earlier file.
@@ -342,15 +342,15 @@ func test_splatters_and_stains_stay_limited() -> void:
 	Gore.spray(stage, Vector3(0, 1.3, 0), Vector3.BACK, 1.0)
 	await steps(90)
 	var layer := BloodLayer.of(stage)
-	check(layer.splat_count() > 10, "vlekken: %d" % layer.splat_count())
+	check(layer.splat_count() > 10, "splatters: %d" % layer.splat_count())
 	check(not layer._on_walls.is_empty(), "on the wall too")
-	check(get_tree().get_nodes_in_group("stains").all(func(stain: Stain) -> bool: return stain.is_suspicious), "verdacht")
+	check(get_tree().get_nodes_in_group("stains").all(func(stain: Stain) -> bool: return stain.is_suspicious), "suspicious")
 	for i in 60:
 		Gore.spray(stage, Vector3(randf_range(-20, 20), 1.3, randf_range(-20, 20)), Vector3.RIGHT.rotated(Vector3.UP, i), 1.0)
 		await steps(3)
 	await steps(90)
-	check(get_tree().get_node_count_in_group("stains") <= Stain.MAX_STAINS + 1, "sporen: %d" % get_tree().get_node_count_in_group("stains"))
-	check(layer.splat_count() <= BloodLayer.MAX_SPLATS + BloodLayer.MAX_WALL, "vlekken begrensd")
+	check(get_tree().get_node_count_in_group("stains") <= Stain.MAX_STAINS + 1, "stains: %d" % get_tree().get_node_count_in_group("stains"))
+	check(layer.splat_count() <= BloodLayer.MAX_SPLATS + BloodLayer.MAX_WALL, "splatters limited")
 	check_equal(layer.flying_count(), 0, "everything has landed")
 
 
@@ -361,24 +361,24 @@ func test_blood_from_an_accident_is_not_suspicious() -> void:
 	check(stains.size() == 1 and not stains[0].is_suspicious, "one stain, not suspicious")
 
 
-func test_druppelspoor() -> void:
+func test_drip_trail() -> void:
 	add_floor()
 	var person := _person(Vector3(-5, 0, 0))
 	Gore.trail(person, 1.0, 5.0)
 	person.walk_to(Vector3(4, 0, 0))
 	await steps(400)
-	check(BloodLayer.of(person).splat_count() >= 6, "druppels: %d" % BloodLayer.of(person).splat_count())
+	check(BloodLayer.of(person).splat_count() >= 6, "drops: %d" % BloodLayer.of(person).splat_count())
 	check(person.get_node_or_null("BloodTrail") == null, "stops by itself")
 
 
-func test_voetstappen_vervagen() -> void:
+func test_footprints_fade() -> void:
 	add_floor(60.0)
 	Gore.pool(stage, Vector3(2, 0, 0), 0.4, 0, Gore.BLOOD, true)
 	var person := _person(Vector3.ZERO)
 	person.walk_to(Vector3(14, 0, 0))
 	await steps(600)
 	var count := BloodLayer.of(person).print_count()
-	check(count >= BloodySoles.STEPS and count <= BloodySoles.STEPS + 3, "afdrukken: %d" % count)
+	check(count >= BloodySoles.STEPS and count <= BloodySoles.STEPS + 3, "prints: %d" % count)
 
 
 func test_mopping_really_removes_the_blood() -> void:

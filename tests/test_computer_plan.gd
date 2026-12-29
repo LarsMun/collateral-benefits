@@ -41,7 +41,7 @@ func _start(index: int = 3) -> void:
 
 func _unplug() -> void:
 	(_desk.get_node("NetworkLabel") as NetworkLabel).perform(_player)
-	check(_panel.perform(_player), "losgekoppeld")
+	check(_panel.perform(_player), "disconnected")
 
 
 func _plan() -> AccidentPlan:
@@ -59,7 +59,7 @@ func _is_normal() -> bool:
 	return _panel.offline == null and _panel.victim == null and _accident.is_powered and _screen_on()
 
 
-func test_hele_keten() -> void:
+func test_whole_chain() -> void:
 	await _start()
 	var plan := _plan()
 	check_equal(plan.steps.size(), 3, "three steps")
@@ -105,7 +105,7 @@ func test_stripping_with_the_key() -> void:
 	await steps(5)
 	check_equal(_player.pencil.prompt, Texts.one("ACTION_COMPUTER"), "the cable is next")
 	Input.action_press("interact")
-	check(await until(func() -> bool: return _sabotage.is_done, 4.0), "gestript")
+	check(await until(func() -> bool: return _sabotage.is_done, 4.0), "stripped")
 	Input.action_release("interact")
 
 
@@ -199,7 +199,7 @@ func test_fire_alarm_and_cake_break_nothing() -> void:
 	check(not _victim.health.is_dead, "he is still alive")
 
 
-func test_kapotte_werkplek_onderweg() -> void:
+func test_broken_workstation_on_the_way() -> void:
 	await _start()
 	_unplug()
 	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "on the way back")

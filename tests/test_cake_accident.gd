@@ -67,7 +67,7 @@ func test_innocent_moment_ends_well() -> void:
 	check(_treat.attending().is_empty(), "nobody on the way yet")
 	check(await _reach_stage(TreatBreak.Stage.CHEERING, 65.0), "they gather")
 	var guests := _treat.attending()
-	check(guests.size() >= 4 and guests.size() <= 5, "%d gasten" % guests.size())
+	check(guests.size() >= 4 and guests.size() <= 5, "%d guests" % guests.size())
 	for person in guests:
 		check(person.profile.job != StaffProfile.Job.GUARD, "the guard stays at his post")
 		check(CakeClips.is_playing(person.look, CakeClips.CLAP), "%s claps" % person.name)
@@ -151,7 +151,7 @@ func test_by_itself_within_five_minutes() -> void:
 	(_accident.get_node("Sabotage") as Sabotage).perform(null)
 	check(await until(func() -> bool: return _accident.phase == Accident.Phase.DONE, 300.0), "happens by itself")
 	check(await until(func() -> bool: return _accident.get_node("Domino").is_done, 12.0), "everyone is down")
-	check(_dead().size() >= 3, "%d slachtoffers" % _dead().size())
+	check(_dead().size() >= 3, "%d victims" % _dead().size())
 
 
 func test_who_walks_away_later_still_fell_because_he_ate() -> void:
@@ -260,10 +260,10 @@ func test_player_can_reach_it() -> void:
 		check(player.pencil._can_reach(sabotage), "player stands at %.2f m" % distance)
 
 
-func test_teksten() -> void:
+func test_texts() -> void:
 	for text in Texts.all("TREAT_INVITATION"):
 		check(text.contains("{from}") and text.contains("{until}"), "time is missing: " + text)
-	check_equal(TreatBreak._time_text(14 * 60 + 2), "14:02", "klok")
+	check_equal(TreatBreak._time_text(14 * 60 + 2), "14:02", "clock")
 
 
 func test_demo_runs() -> void:

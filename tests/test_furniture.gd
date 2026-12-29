@@ -51,17 +51,17 @@ func test_furniture_stands_on_the_floor() -> void:
 func test_desk_size_is_right() -> void:
 	var desk := _place("desk")
 	var bounds := _bounds(desk)
-	check(absf(bounds.size.x - 1.6) < 0.01, "breedte is %.3f" % bounds.size.x)
-	check(absf(bounds.size.z - 0.8) < 0.01, "diepte is %.3f" % bounds.size.z)
+	check(absf(bounds.size.x - 1.6) < 0.01, "width is %.3f" % bounds.size.x)
+	check(absf(bounds.size.z - 0.8) < 0.01, "depth is %.3f" % bounds.size.z)
 	check(bounds.end.y <= 1.201, "panel is %.3f high" % bounds.end.y)
 	var frame: MeshInstance3D = desk.get_node("Frame")
-	check(absf(frame.get_aabb().end.y - 0.74) < 0.01, "bladhoogte is %.3f" % frame.get_aabb().end.y)
+	check(absf(frame.get_aabb().end.y - 0.74) < 0.01, "top height is %.3f" % frame.get_aabb().end.y)
 
 
 func test_chair_has_separate_parts() -> void:
 	var chair := _place("office_chair")
 	for part: String in ["Base", "GasSpring", "Seat"]:
-		check(chair.get_node_or_null(part) is MeshInstance3D, "%s ontbreekt" % part)
+		check(chair.get_node_or_null(part) is MeshInstance3D, "%s is missing" % part)
 	var spring: MeshInstance3D = chair.get_node("GasSpring")
 	var spring_top := spring.position.y + spring.get_aabb().end.y
 	check(absf(spring_top - chair.get_node("Seat").position.y) < 0.01, "seat rests on the gas spring")
@@ -76,7 +76,7 @@ func test_collision_only_on_large_furniture() -> void:
 			check_equal(body.collision_mask, 0, "%s without mask" % scene)
 
 
-func test_werkplek_varianten() -> void:
+func test_workstation_variants() -> void:
 	var station: Workstation = _place("workstation")
 	for variant in 3:
 		station.clutter = variant

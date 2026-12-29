@@ -49,9 +49,9 @@ func test_same_people_in_every_language() -> void:
 	var english := _in_language(spawner, "en")
 	var dutch := _in_language(spawner, "nl")
 	TranslationServer.set_locale("en")
-	check_equal(english.size(), dutch.size(), "evenveel mensen")
+	check_equal(english.size(), dutch.size(), "same number of people")
 	for i in english.size():
-		check_equal(english[i], dutch[i], "persoon %d" % i)
+		check_equal(english[i], dutch[i], "person %d" % i)
 
 
 ## Per person the numbers of his name and job, his desk and his appearance.
@@ -91,13 +91,13 @@ func test_distribution_is_right_for_every_seed() -> void:
 			if profile.desk != &"":
 				desks[profile.desk] = true
 			check(profile.person.profile == profile, "profile and person refer to each other")
-			check(profile.person.is_in_group("staff"), "in groep staff")
+			check(profile.person.is_in_group("staff"), "in group staff")
 			check(profile.title != "", "everyone has a job")
-		check_equal(names.size(), 13, "unieke namen")
+		check_equal(names.size(), 13, "unique names")
 		check_equal(desks.size(), 10, "own desks")
 		check_equal(found.size(), StaffProfile.Personality.size(), "all personalities")
 		check_equal(jobs, {StaffProfile.Job.EMPLOYEE: 10, StaffProfile.Job.CLEANER: 1,
-				StaffProfile.Job.GUARD: 1, StaffProfile.Job.HANDYMAN: 1}, "banen")
+				StaffProfile.Job.GUARD: 1, StaffProfile.Job.HANDYMAN: 1}, "jobs")
 
 
 func test_few_minutes_in_office() -> void:
@@ -141,7 +141,7 @@ func _run_office(staff_seed: int) -> void:
 				for spot: Spot in get_tree().get_nodes_in_group("spots"):
 					if spot.global_position.distance_to(person.global_position) < 0.4:
 						if claimed.has(spot) or spot.occupant != person:
-							problems["%s dubbel bezet" % spot.name] = true
+							problems["%s taken twice" % spot.name] = true
 						claimed[spot] = true
 	for problem: String in problems:
 		check(false, problem)
@@ -172,7 +172,7 @@ func test_take_over_and_hand_back() -> void:
 	check(person.take_control(accident, 10), "accident takes over")
 	check(not person.is_walking, "routine stops at once")
 	for spot: Spot in get_tree().get_nodes_in_group("spots"):
-		check(spot.occupant != person, "%s is vrijgegeven" % spot.name)
+		check(spot.occupant != person, "%s is released" % spot.name)
 	await steps(5)
 	person.walk_to(person.global_position + Vector3(0, 0, 0.8))
 	await steps(180)
@@ -224,7 +224,7 @@ func test_chatter_and_colleague_face_each_other() -> void:
 		var offset: Vector3 = pair[1].global_position - pair[0].global_position
 		offset.y = 0.0
 		check((-pair[0].global_basis.z).dot(offset.normalized()) > 0.9, "%s faces the other" % pair[0].name)
-		check(offset.length() > 0.5 and offset.length() < 2.6, "afstand %.2f" % offset.length())
+		check(offset.length() > 0.5 and offset.length() < 2.6, "distance %.2f" % offset.length())
 		check(not pair[0].is_seated, "stands")
 	var partner := talker._partner
 	check(await until(func() -> bool: return partner.state == Routine.State.BUSY, 15.0), "colleague carries on")
@@ -259,7 +259,7 @@ func test_smooth_sitting_and_standing_up() -> void:
 	check(await until(func() -> bool: return heard.has("arrived"), 10.0), "then walks on")
 
 	person.sit_at(seat)
-	check(person.is_seated and person.global_position.is_equal_approx(seat.origin), "sit_at plaatst direct")
+	check(person.is_seated and person.global_position.is_equal_approx(seat.origin), "sit_at places directly")
 	person.act(CharacterLook.Action.TALK)
 	await steps(40)
 	check(not person.is_seated, "he talks standing up")

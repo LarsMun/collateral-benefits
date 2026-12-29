@@ -38,7 +38,7 @@ func test_first_near_miss_then_hit() -> void:
 	accident.trigger(person)
 	await steps(20)
 	check(person.health.is_dead, "second time is a hit")
-	check_equal(person.health.last_cause, &"test", "oorzaak")
+	check_equal(person.health.last_cause, &"test", "cause")
 	var expected: Array[Accident.Phase] = [Accident.Phase.ARMED, Accident.Phase.BUILDUP,
 			Accident.Phase.NEAR_MISS, Accident.Phase.ARMED, Accident.Phase.BUILDUP,
 			Accident.Phase.STRIKE, Accident.Phase.DONE]
@@ -75,4 +75,4 @@ func test_sabotage_arms_and_can_be_restored() -> void:
 	check_equal(made[0].phase, Accident.Phase.ARMED, "accident is armed")
 	sabotage.restore()
 	check(not thing.has_trait(Traits.Type.LOOSE), "object is fixed again")
-	check_equal(made[0].phase, Accident.Phase.IDLE, "ongeval is onschadelijk")
+	check_equal(made[0].phase, Accident.Phase.IDLE, "accident is harmless")

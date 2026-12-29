@@ -263,13 +263,13 @@ func test_slow_motion_is_always_restored() -> void:
 	Events.accident_struck.emit(accident, [] as Array[Node3D]) # second blow on top
 	await _wait(0.5)
 	check_equal(Engine.time_scale, 1.0, "after the blow")
-	# Pauze
+	# Pause
 	Events.accident_struck.emit(accident, [] as Array[Node3D])
 	get_tree().paused = true
 	await _wait(0.5)
 	get_tree().paused = false
 	check_equal(Engine.time_scale, 1.0, "during pause")
-	# Herladen
+	# Reload
 	Events.accident_struck.emit(accident, [] as Array[Node3D])
 	_level.free()
 	check_equal(Engine.time_scale, 1.0, "after removing the level")

@@ -62,7 +62,7 @@ func _hold_e(sabotage: Sabotage) -> void:
 	var is_done := [false]
 	sabotage.performed.connect(func() -> void: is_done[0] = true, CONNECT_ONE_SHOT)
 	Input.action_press("interact")
-	check(await until(func() -> bool: return is_done[0], 5.0), "%s gelukt" % sabotage.label)
+	check(await until(func() -> bool: return is_done[0], 5.0), "%s succeeded" % sabotage.label)
 	Input.action_release("interact")
 	await steps(5)
 	pocket_pencil(_player)
@@ -97,14 +97,14 @@ func test_whole_chain_with_the_key() -> void:
 		await until(func() -> bool: return _accident._user() == null, 20.0)
 		_stand_at(copier, Vector3(-1.9, 0, 0.4))
 		await _hold_e(_sabotage)
-		check_equal(_accident.phase, Accident.Phase.ARMED, "beveiliging eraf")
+		check_equal(_accident.phase, Accident.Phase.ARMED, "guard removed")
 		_note(index)
 		await until(func() -> bool: return _order.blocked_reason(_player).is_empty(), 30.0)
 		_stand_at(copier, Vector3(0.6, 0, 1.3))
 		await _hold_e(_order)
 		check_equal(_order.owner_on_way, _victim, "the owner of the number")
 		await steps(15)
-		check(_plan.is_complete(), "plan compleet")
+		check(_plan.is_complete(), "plan complete")
 		check(not _order.can_perform(), "one job at a time")
 		_player.global_position = Vector3(0, 0.05, 2.4)
 		check(await until(func() -> bool: return _victim.health.is_dead, 60.0), "hit at %d" % index)
@@ -113,8 +113,8 @@ func test_whole_chain_with_the_key() -> void:
 		var dead := get_tree().get_nodes_in_group("staff").filter(func(person: Person) -> bool: return person.health.is_dead)
 		check_equal(dead, [_victim], "and nobody else")
 		await steps(30)
-		check(_order.owner_on_way == null and _accident._reserved_for == null, "opgeruimd")
-		check(not _order.can_perform(), "kapot is kapot")
+		check(_order.owner_on_way == null and _accident._reserved_for == null, "cleaned up")
+		check(not _order.can_perform(), "broken is broken")
 
 
 func test_wrong_order_gives_a_reason() -> void:
@@ -141,13 +141,13 @@ func test_wrong_order_gives_a_reason() -> void:
 
 
 ## Called away by the fire alarm on the way: he still comes afterwards.
-func test_brandalarm_onderweg() -> void:
+func test_fire_alarm_on_the_way() -> void:
 	await _start()
 	_note()
 	_key.perform(_player)
 	_sabotage.perform(_player)
 	_clear_spot()
-	check(_order.perform(_player), "verstuurd")
+	check(_order.perform(_player), "sent")
 	await steps(60)
 	(get_tree().get_first_node_in_group("fire_alarm") as FireAlarm).ring()
 	await steps(300)
@@ -162,7 +162,7 @@ func test_fails_then_again() -> void:
 	_key.perform(_player)
 	_sabotage.perform(_player)
 	_clear_spot()
-	check(_order.perform(_player), "verstuurd")
+	check(_order.perform(_player), "sent")
 	var speed: float = Routine.of(_victim)._base_speed
 	# Knocked out on the way: the job lapses.
 	await steps(60)
@@ -201,7 +201,7 @@ func test_taking_the_key_can_be_seen() -> void:
 	check(_order.is_innocent(), "anyone may print")
 
 
-func test_teksten() -> void:
+func test_texts() -> void:
 	for key: String in ["KEY", "GUARD", "PRINT"]:
 		check_equal(Texts.count("PLAN_COPIER_%s_HINT" % key), 3, "three hints per step")
 		for part: String in ["NOTE", "COMMENT"]:

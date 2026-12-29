@@ -136,11 +136,11 @@ func test_effect_comes_later_and_elsewhere() -> void:
 	var person := _add_drinker()
 	await until(_swallowed(person), DRINK_TIME)
 	var dose := _dose_of(person)
-	check(dose.delay >= 4.0 and dose.delay <= 8.0, "wachttijd")
+	check(dose.delay >= 4.0 and dose.delay <= 8.0, "delay")
 	_leave(person)
 	await steps(int(3.9 * 60))
 	check(not person.health.is_dead, "first just walks away")
-	check(person.global_position.distance_to(_spot.global_position) > 2.0, "is ergens anders")
+	check(person.global_position.distance_to(_spot.global_position) > 2.0, "is somewhere else")
 	check(dose.global_position.distance_to(person.global_position) < 0.1, "accident walks along")
 	check(await until(_is_dead(person), 9.0), "then the blow")
 	var furthest := 0.0
