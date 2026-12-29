@@ -123,6 +123,23 @@ func test_without_handyman_no_chair() -> void:
 	_check_all_take_part([&"computer", &"window", &"copier", &"suds", &"cake", &"coffee"])
 
 
+## Taking part is decided once, when the level is set up.
+func test_handyman_dying_mid_round_keeps_the_chair_puzzle() -> void:
+	await _start(func(_level: Node) -> void: pass)
+	var chairs := _count("ChairAccident")
+	check(chairs > 0, "chairs can be sabotaged")
+	var handyman: Person
+	for person: Person in get_tree().get_nodes_in_group("staff"):
+		if person.profile.role.repairs_faults:
+			handyman = person
+	handyman.health.take_damage(INF, &"test")
+	await steps(120)
+	check(handyman.health.is_dead, "the handyman is dead")
+	check(_causes().has(&"office_chair"), "the chair puzzle stays on the clipboard")
+	check_equal(_count("ChairAccident"), chairs, "every chair can still be sabotaged")
+	check(_causes().size() == 7, "all seven puzzles remain: %s" % [_causes()])
+
+
 ## The workshop has the gas spring, the screwdriver and the lunch box.
 func test_without_workshop_no_chair_window_or_cake() -> void:
 	await _start(func(level: Node) -> void: _remove_node(level, ^"Floor/Rooms/Workshop"))

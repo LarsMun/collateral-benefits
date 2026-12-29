@@ -142,6 +142,8 @@ Nieuwe ongevallen, andere puzzelstappen.
 - Het kantoor is alleen nog inrichting: scène, personeel, welke ongevallen, welke opdracht.
 - Er is een proeflevel: twee ruimtes, drie mensen, een stoel, een koffieautomaat en een lift. Het is van begin tot eind speelbaar en bevat geen eigen code. Het zit niet in de losse versie.
 - Hoeveel mensen van welke rol er zijn, staat in het level en niet in de spawner.
+- Een beker blijft horen bij de automaat waar hij vandaan komt.
+- `office/loose_weapons.gd` en het patchpaneel gebruiken geen vaste paden of coördinaten meer.
 - De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd.
 
 **Hoort er niet bij**
