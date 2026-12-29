@@ -1,5 +1,5 @@
 extends TestCase
-## Het doel per opdracht: doelwitten, getuigen, betaling en de lift.
+## The goal per assignment: targets, witnesses, payment and the lift.
 
 const LEVEL := preload("res://office/play_office.tscn")
 
@@ -36,66 +36,66 @@ func _others() -> Array[Person]:
 	return result
 
 
-func test_drie_dossiers_wijzen_drie_mensen_aan() -> void:
+func test_three_dossiers_point_to_three_people() -> void:
 	await _start(2)
 	var assignment := _round.assignment
-	check_equal(assignment.dossiers.size(), 3, "drie dossiers")
+	check_equal(assignment.dossiers.size(), 3, "three dossiers")
 	var profiles: Array[StaffProfile] = []
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		profiles.append(person.profile)
 	for i in 3:
-		check(assignment.targets.find(assignment.targets[i]) == i, "elk een ander")
-		check(Dossier.matching(assignment.dossiers[i].clues, profiles) == [assignment.targets[i]], "precies één persoon")
+		check(assignment.targets.find(assignment.targets[i]) == i, "each a different one")
+		check(Dossier.matching(assignment.dossiers[i].clues, profiles) == [assignment.targets[i]], "exactly one person")
 	var first := assignment.dossier
 	_kill(first.target.person)
-	check(assignment.dossier != first, "het volgende dossier ligt voor")
-	check_equal(assignment.remaining(), 2, "nog twee")
-	check(not _round.is_won, "nog niet klaar")
+	check(assignment.dossier != first, "the next dossier is on top")
+	check_equal(assignment.remaining(), 2, "two left")
+	check(not _round.is_won, "not done yet")
 
 
-func test_lift_pas_als_iedereen_van_de_lijst_weg_is() -> void:
+func test_lift_only_when_everyone_on_the_list_is_gone() -> void:
 	await _start(2)
 	var exit: LiftExit = _level.get_node("LiftExit")
-	check(not exit.can_be_done_by(_player), "dicht")
-	check_equal(exit.blocked_reason(_player), Texts.one("BLOCKED_TARGETS", {"count": 3}), "met de reden erbij")
+	check(not exit.can_be_done_by(_player), "closed")
+	check_equal(exit.blocked_reason(_player), Texts.one("BLOCKED_TARGETS", {"count": 3}), "with the reason")
 	_player.global_position = LiftExit.PLACE * Vector3(1, 0, 1) + Vector3(0, 0.05, 0.7)
 	await steps(5)
-	check(_player.pencil.prompt.contains(Texts.one("ACTION_LEAVE")), "prompt bij de lift: " + _player.pencil.prompt)
+	check(_player.pencil.prompt.contains(Texts.one("ACTION_LEAVE")), "prompt at the lift: " + _player.pencil.prompt)
 	for target in _round.assignment.targets:
 		_kill(target.person)
-	check(_round.is_won and not _round.is_over, "klaar, maar nog binnen")
+	check(_round.is_won and not _round.is_over, "done, but still inside")
 	check(exit.perform(_player), "open")
 	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "formulier")
 	check_equal(Career.money, 3 * 1250, "uitbetaald")
 
 
-func test_opdracht_drie_is_iedereen() -> void:
+func test_assignment_three_is_everyone() -> void:
 	await _start(3)
-	check(_round.assignment.is_everyone(), "iedereen")
-	check_equal(_round.assignment.targets.size(), 13, "het hele personeel")
+	check(_round.assignment.is_everyone(), "everyone")
+	check_equal(_round.assignment.targets.size(), 13, "the whole staff")
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		_kill(person)
 	check(_round.is_won, "klaar")
-	check_equal(_round.vacancies(), 0, "niemand is extra")
+	check_equal(_round.vacancies(), 0, "nobody is extra")
 
 
-func test_getuige_laat_de_bonus_vervallen() -> void:
+func test_witness_voids_the_bonus() -> void:
 	await _start(1)
 	_kill(_round.assignment.dossier.target.person)
 	var extra := _others()
 	_kill(extra[0])
 	_kill(extra[1])
-	check_equal(_round.earnings(), 1250 + 500, "twee extra")
+	check_equal(_round.earnings(), 1250 + 500, "two extra")
 	Watcher.of(extra[2]).remember_player()
-	check_equal(_round.witnesses(), [extra[2]] as Array[Person], "één getuige")
-	check_equal(_round.earnings(), 1250, "alleen het doelwit telt nog")
+	check_equal(_round.witnesses(), [extra[2]] as Array[Person], "one witness")
+	check_equal(_round.earnings(), 1250, "only the target still counts")
 	extra[2].knock_out(30.0)
-	check_equal(_round.earnings(), 1250, "bewusteloos helpt niet")
+	check_equal(_round.earnings(), 1250, "unconscious does not help")
 	_kill(extra[2])
-	check_equal(_round.earnings(), 1250 + 750, "getuige weg, alles terug")
+	check_equal(_round.earnings(), 1250 + 750, "witness gone, everything back")
 
 
-func test_wie_iets_ziet_is_getuige_en_wie_gesust_is_niet() -> void:
+func test_who_sees_is_witness_and_who_is_calmed_is_not() -> void:
 	await _start(1)
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		person.process_mode = Node.PROCESS_MODE_DISABLED
@@ -105,22 +105,22 @@ func test_wie_iets_ziet_is_getuige_en_wie_gesust_is_niet() -> void:
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
 	attack.free()
-	check(watcher.saw_player, "zag het gebeuren")
+	check(watcher.saw_player, "saw it happen")
 	watcher.state = Witness.State.STARTLED
-	check(watcher.calm(_player), "te sussen")
-	check(not watcher.saw_player, "en dan geen getuige meer")
+	check(watcher.calm(_player), "can be calmed")
+	check(not watcher.saw_player, "and then no longer a witness")
 
 
-func test_dood_na_de_doelwitten_is_alsnog_mislukt() -> void:
+func test_dying_after_the_targets_still_fails() -> void:
 	await _start(1)
 	_kill(_round.assignment.dossier.target.person)
-	check(not _player.is_untouchable, "nog kwetsbaar")
+	check(not _player.is_untouchable, "still vulnerable")
 	_player.health.take_damage(INF, &"baton")
-	check(_round.is_over, "ronde voorbij")
-	check_equal(Career.money, 0, "geen geld")
+	check(_round.is_over, "round over")
+	check_equal(Career.money, 0, "no money")
 
 
-func test_open_dossier_loopt_mee() -> void:
+func test_open_dossier_keeps_up() -> void:
 	await _start(3)
 	var clipboard: Clipboard = _level.get_node("Clipboard")
 	clipboard.open()
@@ -130,7 +130,7 @@ func test_open_dossier_loopt_mee() -> void:
 	_kill(_round.assignment.targets[0].person)
 	await steps(3)
 	check(line.text != before, "aantal telt meteen af: %s" % line.text)
-	check_equal(line.text, Texts.one("CLIPBOARD_EVERYONE", {"count": _round.assignment.remaining()}), "klopt")
+	check_equal(line.text, Texts.one("CLIPBOARD_EVERYONE", {"count": _round.assignment.remaining()}), "matches")
 	await _start(2)
 	clipboard = _level.get_node("Clipboard")
 	clipboard.open()
@@ -138,14 +138,14 @@ func test_open_dossier_loopt_mee() -> void:
 	var shown: Dossier = clipboard._shown_dossier
 	_kill(shown.target.person)
 	await steps(3)
-	check_equal(clipboard._shown_dossier, shown, "het blad blijft liggen")
-	check_equal((clipboard._dossier_page as DossierPage)._stamp_text.text, Texts.one("END_STAMP_CLOSED"), "met stempel")
+	check_equal(clipboard._shown_dossier, shown, "the sheet stays")
+	check_equal((clipboard._dossier_page as DossierPage)._stamp_text.text, Texts.one("END_STAMP_CLOSED"), "with stamp")
 	clipboard.close()
 	clipboard.open()
-	check(clipboard._shown_dossier != shown, "daarna het volgende")
+	check(clipboard._shown_dossier != shown, "then the next one")
 
 
-func test_klembord_bladert() -> void:
+func test_clipboard_pages() -> void:
 	await _start(2)
 	var clipboard: Clipboard = _level.get_node("Clipboard")
 	clipboard.open()
@@ -165,6 +165,6 @@ func test_bedragen() -> void:
 	Career.level = 3
 	Career.money = 100
 	Career.complete(50)
-	check_equal([Career.level, Career.money], [1, 150], "na de laatste weer de eerste, met het geld")
+	check_equal([Career.level, Career.money], [1, 150], "after the last the first again, with the money")
 	Career.level = 1
 	Career.money = 0
