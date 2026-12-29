@@ -6,16 +6,20 @@ extends Node
 ## A target always earns money. Extra victims do too, but only if no
 ## witness is still alive at departure.
 
-const CHAIR := preload("res://accidents/chair/chair_accident.tscn")
-const COMPUTER := preload("res://accidents/computer/computer_accident.tscn")
-## Accidents on a kind of furniture: the furniture's group and the scene. Every
-## piece of furniture in that group gets one; none in the level, no accident.
-const ON_FURNITURE: Dictionary[StringName, PackedScene] = {
-	&"loose_windows": preload("res://accidents/window/window_accident.tscn"),
-	&"copiers": preload("res://accidents/copier/copier_accident.tscn"),
-	&"coffee_machines": preload("res://accidents/coffee/coffee_accident.tscn"),
-	&"cakes": preload("res://accidents/cake/cake_accident.tscn"),
-	&"cleaning_buckets": preload("res://accidents/suds/suds_bucket.tscn"),
+## Accidents on every workstation, by the cause of their plan.
+const ON_DESKS: Dictionary[StringName, PackedScene] = {
+	&"office_chair": preload("res://accidents/chair/chair_accident.tscn"),
+	&"computer": preload("res://accidents/computer/computer_accident.tscn"),
+}
+## Accidents on a kind of furniture: the furniture's group, the cause of the
+## plan and the scene. Every piece of furniture in that group gets one; none in
+## the level, no accident.
+const ON_FURNITURE: Dictionary[StringName, Array] = {
+	&"loose_windows": [&"window", preload("res://accidents/window/window_accident.tscn")],
+	&"copiers": [&"copier", preload("res://accidents/copier/copier_accident.tscn")],
+	&"coffee_machines": [&"coffee", preload("res://accidents/coffee/coffee_accident.tscn")],
+	&"cakes": [&"cake", preload("res://accidents/cake/cake_accident.tscn")],
+	&"cleaning_buckets": [&"suds", preload("res://accidents/suds/suds_bucket.tscn")],
 }
 ## How long the view stays with the accident after the blow.
 const REPORT_DELAY := 5.0
@@ -122,13 +126,15 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	backup.name = "Reinforcements"
 	backup.arrived.connect(_on_backup_arrived)
 	add_child(backup)
+	# What was hung per cause, to take it away again if its plan cannot be made.
+	var hung: Dictionary[StringName, Array] = {}
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
-		desk.add_child(CHAIR.instantiate())
-		desk.add_child(COMPUTER.instantiate())
+		for cause in ON_DESKS:
+			hung.get_or_add(cause, []).append(_hang(ON_DESKS[cause], desk))
 	if with_furniture_accidents:
 		for group in ON_FURNITURE:
 			for furniture in get_tree().get_nodes_in_group(group):
-				furniture.add_child(ON_FURNITURE[group].instantiate())
+				hung.get_or_add(ON_FURNITURE[group][0], []).append(_hang(ON_FURNITURE[group][1], furniture))
 		add_child(TreatBreak.new())
 	# Below the floor, so the reporters fade along with their wall.
 	var floor := get_tree().get_first_node_in_group("floor")
@@ -136,8 +142,11 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	add_child(Crowd.new())
 	if with_furniture_accidents:
 		add_child(LooseWeapons.new())
-	PatchPanel.place(get_parent())
+	# Only with a server room: that is where the owner goes to look.
+	if not Spot.of_kind(get_tree(), Spot.Kind.SERVER).is_empty():
+		PatchPanel.place(get_parent())
 	_start_plan()
+	_take_down(hung)
 	var exit := LiftExit.new()
 	exit.name = "LiftExit"
 	exit.assignment = assignment
@@ -153,6 +162,20 @@ func _equip(person: Person) -> void:
 	Watcher.attach_to(person)
 	PersonActions.attach_to(person)
 	Fighter.attach_to(person)
+
+
+func _hang(scene: PackedScene, furniture: Node) -> Node:
+	var accident := scene.instantiate()
+	furniture.add_child(accident)
+	return accident
+
+
+## An accident without a plan does not take part: no prompt, nothing armed.
+func _take_down(hung: Dictionary[StringName, Array]) -> void:
+	for cause in hung:
+		if not plans.any(func(each: AccidentPlan) -> bool: return each.cause == cause):
+			for accident: Node in hung[cause]:
+				accident.free()
 
 
 func _on_backup_arrived(guard: Person) -> void:

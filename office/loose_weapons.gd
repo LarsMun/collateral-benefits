@@ -23,10 +23,12 @@ const DESK_KINDS: Array[ThrownItem.Kind] = [ThrownItem.Kind.MUG, ThrownItem.Kind
 
 
 func _ready() -> void:
+	add_to_group(Items.SOURCES)
 	# The furniture has to be in the physics first.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_put(ALWAYS[0], ALWAYS[2])
+	if _has_always_room():
+		_put(ALWAYS[0], ALWAYS[2])
 	for place in PLACES:
 		if randf() < CHANCE:
 			_put(place[0], place[2])
@@ -38,6 +40,16 @@ func _ready() -> void:
 	if knife != null:
 		knife.visible = false
 		_lay(ThrownItem.Kind.CAKE_KNIFE, knife.global_position)
+
+
+## What always lies there (by the name of its kind, so "screwdriver"), as long
+## as its room is in the level. See Items.can_be_got.
+func provides(item: StringName) -> bool:
+	return item == StringName(String(ThrownItem.Kind.find_key(ALWAYS[0])).to_lower()) and _has_always_room()
+
+
+func _has_always_room() -> bool:
+	return get_tree().get_nodes_in_group("rooms").any(func(room: Node) -> bool: return room.name == ALWAYS[1])
 
 
 func owner_level() -> Node:

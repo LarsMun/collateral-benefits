@@ -16,6 +16,9 @@ const NAMES: Dictionary[StringName, String] = {
 	&"coffee_cup": "ITEM_COFFEE_CUP",
 }
 
+## Whatever hands out an item joins this group and answers `provides(item) -> bool`.
+const SOURCES := &"item_sources"
+
 var held: Array[StringName] = []
 
 
@@ -27,6 +30,12 @@ static func of(owner_node: Node) -> Items:
 		items.name = "Items"
 		owner_node.add_child(items)
 	return items
+
+
+## Can someone get this item somewhere in the level? Asks everything in SOURCES.
+static func can_be_got(tree: SceneTree, item: StringName) -> bool:
+	return tree.get_nodes_in_group(SOURCES).any(func(source: Node) -> bool:
+		return source.has_method(&"provides") and source.call(&"provides", item))
 
 
 ## Name for the player, in his language.

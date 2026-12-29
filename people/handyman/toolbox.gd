@@ -39,6 +39,12 @@ static func give_to(person: Person) -> Toolbox:
 
 func _ready() -> void:
 	add_to_group("toolboxes")
+	add_to_group(Items.SOURCES)
+
+
+## The wrench can always be got from the box, see Items.can_be_got.
+func provides(item: StringName) -> bool:
+	return item == TOOL
 
 
 func is_carried() -> bool:

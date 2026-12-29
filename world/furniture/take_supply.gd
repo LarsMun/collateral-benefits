@@ -26,6 +26,16 @@ static func place(parent: Node3D, new_item: StringName, new_label: String, at: V
 	return supply
 
 
+func _ready() -> void:
+	super()
+	add_to_group(Items.SOURCES)
+
+
+## There is always one, see Items.can_be_got.
+func provides(wanted: StringName) -> bool:
+	return wanted == item
+
+
 func perform(actor: Node3D) -> bool:
 	if not super(actor):
 		return false

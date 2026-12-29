@@ -20,7 +20,7 @@ func _start(prepare: Callable) -> void:
 	prepare.call(_level)
 	stage.add_child(_level)
 	_round = _level.get_node("Round")
-	await until(func() -> bool: return _level.has_node("PatchPanel"), 10.0)
+	await until(func() -> bool: return _round.has_node("Reinforcements"), 10.0)
 	await steps(30)
 
 
@@ -29,6 +29,40 @@ func _causes() -> Array[StringName]:
 	for plan in _round.plans:
 		result.append(plan.cause)
 	return result
+
+
+## Nodes of this script class anywhere in the level.
+func _count(class_of: StringName) -> int:
+	return _of_class(class_of).size()
+
+
+func _of_class(class_of: StringName) -> Array[Node]:
+	return _level.find_children("*", "", true, false).filter(func(node: Node) -> bool:
+		var script := node.get_script() as Script
+		while script != null:
+			if script.get_global_name() == class_of:
+				return true
+			script = script.get_base_script()
+		return false)
+
+
+## Plan, accidents and prompts of this cause are all gone.
+func _check_gone(cause: StringName) -> void:
+	check(not _causes().has(cause), "no %s puzzle on the clipboard" % cause)
+	var left := _of_class(&"Accident").filter(func(node: Node) -> bool:
+		return (node as Accident).cause == cause and not node is CoffeeDose)
+	check(left.is_empty(), "no %s accident is hung" % cause)
+
+
+func _check_all_take_part(causes: Array[StringName]) -> void:
+	for cause in causes:
+		check(_causes().has(cause), "the %s puzzle still takes part" % cause)
+
+
+func _remove_node(level: Node, path: NodePath) -> void:
+	var node := level.get_node(path)
+	node.get_parent().remove_child(node)
+	node.free()
 
 
 func _remove_group(level: Node, scene_group: StringName) -> void:
@@ -80,3 +114,52 @@ func test_office_has_every_puzzle() -> void:
 	await _start(func(_level: Node) -> void: pass)
 	check_equal(_causes(), [&"office_chair", &"computer", &"window", &"copier", &"suds", &"cake", &"coffee"] as Array[StringName],
 			"the office level keeps all seven puzzles")
+
+
+func test_without_handyman_no_chair() -> void:
+	await _start(func(level: Node) -> void: (level.get_node("Staff") as StaffSpawner).handyman_count = 0)
+	_check_gone(&"office_chair")
+	check_equal(_count("ChairAccident"), 0, "no chair can be sabotaged")
+	_check_all_take_part([&"computer", &"window", &"copier", &"suds", &"cake", &"coffee"])
+
+
+## The workshop has the gas spring, the screwdriver and the lunch box.
+func test_without_workshop_no_chair_window_or_cake() -> void:
+	await _start(func(level: Node) -> void: _remove_node(level, ^"Floor/Rooms/Workshop"))
+	for cause: StringName in [&"office_chair", &"window", &"cake"]:
+		_check_gone(cause)
+	check_equal(_count("Heating"), 0, "no radiator knobs")
+	check_equal(_count("BirthdayEntry"), 0, "no birthday list")
+	await steps(10)
+	var screwdrivers := get_tree().get_nodes_in_group(ThrownItem.GROUP).filter(func(item: Node) -> bool:
+		return (item as ThrownItem).kind == ThrownItem.Kind.SCREWDRIVER \
+				and (item as Node3D).global_position.distance_to(LooseWeapons.ALWAYS[2]) < 1.0)
+	check(screwdrivers.is_empty(), "the sure screwdriver is not laid out")
+	check(not Items.can_be_got(get_tree(), WindowPlan.SCREWDRIVER), "no sure screwdriver to be got")
+	_check_all_take_part([&"computer", &"copier", &"suds", &"coffee"])
+
+
+func test_without_server_room_no_network_puzzles() -> void:
+	await _start(func(level: Node) -> void: _remove_node(level, ^"Floor/Rooms/ServerRoom"))
+	for cause: StringName in [&"computer", &"copier", &"cake"]:
+		_check_gone(cause)
+	check(not _level.has_node("PatchPanel"), "no patch panel")
+	check_equal(_count("NetworkLabel"), 0, "no network numbers on the desks")
+	check_equal(_count("ComputerSabotage"), 0, "no cable to pull")
+	check_equal(_count("DeskCup"), 0, "no cups for chosen victims")
+	check_equal(_count("TakePanelKey"), 0, "no panel key to take")
+	_check_all_take_part([&"office_chair", &"window", &"suds", &"coffee"])
+
+
+func test_without_supplies_no_puzzles() -> void:
+	await _start(func(level: Node) -> void:
+		for scene_group: StringName in [&"cleaning_carts", &"key_cabinets", &"wet_floor_signs", &"guard_consoles"]:
+			_remove_group(level, scene_group))
+	for cause: StringName in [&"coffee", &"copier", &"suds", &"cake"]:
+		_check_gone(cause)
+	check_equal(_count("SudsBucket"), 0, "no bucket to knock over")
+	check_equal(_count("CoffeeFault") + _count("TakeCup") + _count("DeskCup"), 0, "no fault report or cups at the coffee")
+	var asks := get_tree().get_nodes_in_group(Items.SOURCES).filter(func(source: Node) -> bool:
+		return source.call(&"provides", CoffeeSabotage.DESCALER) or source.call(&"provides", CakeSabotage.POISON))
+	check(asks.is_empty(), "no descaler or rat poison to take")
+	_check_all_take_part([&"office_chair", &"computer", &"window"])

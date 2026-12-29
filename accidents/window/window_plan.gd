@@ -6,16 +6,18 @@ extends RefCounted
 const TOOL := &"tool"
 const FRAME := &"frame"
 const AIR := &"air"
+const SCREWDRIVER := &"screwdriver"
 
 
 ## Also attaches the radiator knobs, because without heat nobody goes to the window.
+## Null without a loose window or a screwdriver to be got.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
+	var loose := level.get_tree().get_first_node_in_group("loose_windows")
+	if loose == null or loose.get_node_or_null(^"WindowAccident/Sabotage") == null \
+			or not Items.can_be_got(level.get_tree(), SCREWDRIVER):
+		return null
 	var heating := Heating.place(level)
-	if heating == null:
-		return null
-	var sabotage: Sabotage = heating.window().get_node_or_null(^"WindowAccident/Sabotage")
-	if sabotage == null:
-		return null
+	var sabotage: Sabotage = heating.window().get_node(^"WindowAccident/Sabotage")
 	var steps: Array[PlanStep] = [
 		PlanStep.new(TOOL, "PLAN_WINDOW_TOOL_NOTE", PlanStep.hints("PLAN_WINDOW_TOOL_HINT"),
 				"PLAN_WINDOW_TOOL_COMMENT",
