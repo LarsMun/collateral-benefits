@@ -1,6 +1,6 @@
 extends TestCase
-## Wat de speler rechtstreeks met mensen doet: neerslaan, fouilleren, slepen,
-## opbergen en afronden.
+## What the player does directly with people: knocking out, frisking, dragging,
+## stashing and finishing off.
 
 const PLAYER := preload("res://people/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
@@ -24,7 +24,7 @@ func _ready() -> void:
 
 # --- Hulpjes ---
 
-## De speler staat op `at` en kijkt naar -Z.
+## The player stands at `at` and looks towards -Z.
 func _setup(at: Vector3) -> void:
 	_release()
 	_log.clear()
@@ -39,7 +39,7 @@ func _release() -> void:
 		Input.action_release(key)
 
 
-## Kijkt naar -Z, tenzij anders gezegd.
+## Looks towards -Z, unless stated otherwise.
 func _person(at: Vector3, angle: float = 0.0, job := StaffProfile.Job.EMPLOYEE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
@@ -89,7 +89,7 @@ func _prompt_is(text: String) -> Callable:
 	return func() -> bool: return _player.pencil.prompt == text
 
 
-## Neergeslagen en stil.
+## Knocked out and still.
 func _down(person: Person) -> void:
 	person.knock_out(KnockOut.SECONDS)
 	await until(func() -> bool: return PersonActions.of(person).is_lying(), 4.0)
@@ -100,7 +100,7 @@ func _place_at(sabotage: Sabotage) -> void:
 	await steps(4)
 
 
-## Loopt met de toetsen, zonder camera is dat gewoon langs de assen.
+## Walks with the keys; without a camera that is simply along the axes.
 func _walk(key: StringName, condition: Callable, seconds: float) -> bool:
 	Input.action_press(key)
 	var done := await until(condition, seconds)
@@ -110,82 +110,82 @@ func _walk(key: StringName, condition: Callable, seconds: float) -> bool:
 
 # --- Neerslaan ---
 
-func test_van_achteren_wel_van_voren_niet() -> void:
-	_setup(Vector3(0, 0, -0.9)) # hij kijkt de speler aan
+func test_from_behind_yes_from_the_front_no() -> void:
+	_setup(Vector3(0, 0, -0.9)) # he faces the player
 	var person := _person(Vector3.ZERO)
 	await steps(40)
-	check_equal(_player.pencil.prompt, "", "van voren niets")
+	check_equal(_player.pencil.prompt, "", "nothing from the front")
 	await _hold(0.6)
-	check(not person.is_helpless(), "staat nog")
+	check(not person.is_helpless(), "still standing")
 	_player.global_position = Vector3(0.95, 0, 0)
 	await steps(40)
-	check_equal(_player.pencil.prompt, "", "van opzij niets")
+	check_equal(_player.pencil.prompt, "", "nothing from the side")
 	_player.global_position = Vector3(0, 0, 0.9)
 	await steps(5)
-	check_equal(_player.pencil.prompt, "", "niet meteen")
+	check_equal(_player.pencil.prompt, "", "not at once")
 	await steps(25)
-	check_equal(_player.pencil.prompt, Texts.one("ACTION_KNOCK_OUT"), "van achteren wel")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_KNOCK_OUT"), "from behind it works")
 	await _hold(0.6)
 	check(person.is_unconscious() and not person.health.is_dead, "bewusteloos")
-	check_equal(_log.count(&"started"), 1, "één keer begonnen")
-	check_equal(_log.count(&"stopped"), 1, "en één keer klaar")
+	check_equal(_log.count(&"started"), 1, "started once")
+	check_equal(_log.count(&"stopped"), 1, "and finished once")
 
 
-func test_langslopen_geeft_geen_prompt_achternalopen_wel() -> void:
+func test_walking_past_gives_no_prompt_following_does() -> void:
 	_setup(Vector3(-2.5, 0, 0.8))
 	var person := _person(Vector3.ZERO)
 	var seen := [false]
 	await _walk(&"move_right", func() -> bool:
 		seen[0] = seen[0] or _player.pencil.prompt != ""
 		return _player.global_position.x > 2.0, 5.0)
-	check(not seen[0], "wie langsloopt, ziet niets")
+	check(not seen[0], "whoever walks past sees nothing")
 	_player.global_position = Vector3(0, 0, 1.0)
 	person.walk_to(Vector3(0, 0, -12))
 	Input.action_press("move_up")
-	check(await until(_prompt_is(Texts.one("ACTION_KNOCK_OUT")), 2.0), "achter hem aan wel")
+	check(await until(_prompt_is(Texts.one("ACTION_KNOCK_OUT")), 2.0), "following him it works")
 	Input.action_press("interact")
-	check(await until(person.is_helpless, 1.0), "ook lopend raak")
+	check(await until(person.is_helpless, 1.0), "hit while walking too")
 	_release()
 
 
-func test_niet_zittend_en_niet_bij_een_jagende_bewaker() -> void:
+func test_not_seated_and_not_with_a_hunting_guard() -> void:
 	_setup(Vector3(0, 0, 0.9))
 	var person := _person(Vector3.ZERO, 0.0, StaffProfile.Job.GUARD)
 	person.sit_at(Transform3D.IDENTITY)
 	await steps(30)
-	check_equal(_player.pencil.prompt, "", "zittend niet")
+	check_equal(_player.pencil.prompt, "", "not while seated")
 	person.act(CharacterLook.Action.IDLE)
 	var actions := PersonActions.of(person)
 	await steps(40)
-	check(actions.knock_out.can_perform(), "een rustige bewaker kan")
+	check(actions.knock_out.can_perform(), "a calm guard can")
 	var duty := Watcher.attach_to(person) as GuardDuty
 	duty.state = GuardDuty.State.GO_LOOK
-	check(not actions.knock_out.can_perform(), "een jagende niet")
+	check(not actions.knock_out.can_perform(), "a hunting one cannot")
 	duty.state = GuardDuty.State.OFF
 
 
-func test_dichterbij_staande_sabotage_gaat_voor() -> void:
+func test_closer_sabotage_comes_first() -> void:
 	_setup(Vector3(0, 0, 1.0))
 	_person(Vector3.ZERO)
 	var other := Sabotage.new()
 	other.position = Vector3(0.5, 0, 1.2)
 	stage.add_child(other)
 	await steps(40)
-	check_equal(_player.pencil.prompt, Texts.one(other.label), "het voorwerp eerst")
+	check_equal(_player.pencil.prompt, Texts.one(other.label), "the object first")
 
 
-func test_getuige_ziet_neerslaan() -> void:
+func test_witness_sees_knock_out() -> void:
 	_setup(Vector3(0, 0, 0.9))
 	_person(Vector3.ZERO)
 	_witness(Vector3(4, 0, 0.5), Vector3(0, 0, 0.5))
 	await steps(25)
 	await _hold(0.6)
-	check(_log.has(&"alarmed"), "getuige schrikt")
+	check(_log.has(&"alarmed"), "witness is startled")
 
 
-# --- Op de grond ---
+# --- On the ground ---
 
-func test_fouilleren_en_de_plek_bepaalt_wat_e_doet() -> void:
+func test_frisking_and_the_spot_decides_what_e_does() -> void:
 	_setup(Vector3(3, 0, 3))
 	stage.add_child(HUD.instantiate())
 	var person := _person(Vector3.ZERO)
@@ -196,31 +196,31 @@ func test_fouilleren_en_de_plek_bepaalt_wat_e_doet() -> void:
 			actions.review: Texts.one("ACTION_REVIEW")}
 	for sabotage: Sabotage in feet_first:
 		await _place_at(sabotage)
-		check_equal(_player.pencil.prompt, feet_first[sabotage], "prompt per plek")
+		check_equal(_player.pencil.prompt, feet_first[sabotage], "prompt per spot")
 	await _place_at(actions.frisk)
-	check_equal(_player.pencil.alternatives.size(), 2, "de andere twee staan erbij")
+	check_equal(_player.pencil.alternatives.size(), 2, "the other two are listed")
 	await _hold(1.0)
-	check(Items.of(_player).has(&"wrench"), "speler heeft de sleutel")
-	check(not Items.of(person).has(&"wrench"), "hij niet meer")
+	check(Items.of(_player).has(&"wrench"), "player has the wrench")
+	check(not Items.of(person).has(&"wrench"), "he no longer does")
 	await steps(20)
 	check(stage.find_child("Pocket", true, false).visible, "vakje in beeld")
-	check(_player.pencil.prompt != Texts.one("ACTION_FRISK"), "niets meer te halen")
+	check(_player.pencil.prompt != Texts.one("ACTION_FRISK"), "nothing left to take")
 
 
-func test_collega_wekt_een_bewusteloze() -> void:
+func test_colleague_wakes_an_unconscious_person() -> void:
 	_setup(Vector3(9, 0, 9))
 	var person := _person(Vector3.ZERO)
 	var colleague := _witness(Vector3(4, 0, 0), Vector3.ZERO)
 	await _down(person)
 	check(await until(func() -> bool: return not person.is_unconscious(), 10.0), "wakker gemaakt")
-	check(colleague.global_position.distance_to(person.global_position) < 2.0, "hij kwam erheen")
-	check(not _log.has(&"alarmed") and not _log.has(&"raised"), "zonder alarm")
+	check(colleague.global_position.distance_to(person.global_position) < 2.0, "he came over")
+	check(not _log.has(&"alarmed") and not _log.has(&"raised"), "without alarm")
 	await steps(150)
-	check(not person.look.is_busy(), "staat weer")
-	check(colleague.controller == null and person.controller == null, "allebei weer vrij")
+	check(not person.look.is_busy(), "stands again")
+	check(colleague.controller == null and person.controller == null, "both free again")
 
 
-func test_potlood_geeft_alarm_een_ongeval_niet() -> void:
+func test_pencil_raises_alarm_an_accident_does_not() -> void:
 	for cause: StringName in [PencilReview.CAUSE, &"office_chair"]:
 		_setup(Vector3(3, 0, 3))
 		var person := _person(Vector3.ZERO)
@@ -231,7 +231,7 @@ func test_potlood_geeft_alarm_een_ongeval_niet() -> void:
 			check_equal(person.health.last_cause, cause, "oorzaak")
 		else:
 			person.health.take_damage(INF, cause)
-		check(person.health.is_dead, "dood")
+		check(person.health.is_dead, "dead")
 		_player.global_position = Vector3(25, 0, 25)
 		_guard_spot(Vector3(8, 0, 0))
 		_witness(Vector3(4, 0, 0), Vector3.ZERO)
@@ -239,87 +239,87 @@ func test_potlood_geeft_alarm_een_ongeval_niet() -> void:
 		_log.clear()
 		if cause == PencilReview.CAUSE:
 			check(await until(func() -> bool: return _log.has(&"raised"), 12.0), "bewaking gebeld")
-			check(await until(func() -> bool: return guard.global_position.distance_to(person.global_position) < 3.0, 10.0), "bewaker gaat naar het lichaam")
-			check(await until(func() -> bool: return _log.has(&"cleared"), 40.0), "en geeft het op")
-			check(not _log.has(&"caught"), "de speler is niet gepakt")
+			check(await until(func() -> bool: return guard.global_position.distance_to(person.global_position) < 3.0, 10.0), "guard goes to the body")
+			check(await until(func() -> bool: return _log.has(&"cleared"), 40.0), "and gives up")
+			check(not _log.has(&"caught"), "the player is not caught")
 			_log.clear()
 			await steps(300)
-			check(not _log.has(&"raised"), "één melding per lichaam")
+			check(not _log.has(&"raised"), "one report per body")
 		else:
 			await steps(400)
-			check(not _log.has(&"alarmed") and not _log.has(&"raised"), "een ongeval is geen alarm")
+			check(not _log.has(&"alarmed") and not _log.has(&"raised"), "an accident is no alarm")
 		for child in stage.get_children():
 			child.free()
 
 
 # --- Slepen ---
 
-## Pakt de voeten en geeft de grip terug.
+## Takes the feet and returns the grip.
 func _grab(person: Person) -> BodyGrip:
 	await _down(person)
 	var feet := PersonActions.of(person).drag.global_position
 	_player.global_position = Vector3(feet.x, 0, feet.z - 0.4)
 	await steps(4)
-	check_equal(_player.pencil.prompt, Texts.one("ACTION_DRAG"), "bij de voeten")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_DRAG"), "at the feet")
 	await _hold(0.4)
-	check(_player.grip.is_dragging(), "heeft hem vast")
+	check(_player.grip.is_dragging(), "holds him")
 	return _player.grip
 
 
-func test_slepen_door_een_deur() -> void:
+func test_dragging_through_a_door() -> void:
 	_setup(Vector3(0, 0, -3))
-	# Muur dwars met een deur van 1,5 m. Hij ligt opzij, dus er moet een hoek om.
+	# Wall across with a 1.5 m door. He lies to the side, so there is a corner to turn.
 	_wall(Vector3(-3.75, 1.5, -3), Vector3(6, 3, 0.25))
 	_wall(Vector3(3.75, 1.5, -3), Vector3(6, 3, 0.25))
 	var person := _person(Vector3(1.9, 0, 0))
 	var grip := await _grab(person)
-	check(_log.count(&"started") == 2, "slepen is zelf ook verdacht")
+	check(_log.count(&"started") == 2, "dragging is suspicious in itself")
 	var from := _player.global_position
 	Input.action_press("hurry")
 	await _walk(&"move_left", func() -> bool: return _player.global_position.x < 0.0, 6.0)
 	Input.action_release("hurry")
-	check(_player.velocity.length() < _player.speed * 0.62, "langzaam, ook met Shift")
-	check(from.distance_to(_player.global_position) > 1.5, "komt vooruit")
+	check(_player.velocity.length() < _player.speed * 0.62, "slow, even with Shift")
+	check(from.distance_to(_player.global_position) > 1.5, "makes progress")
 	var inside := [false]
 	var passed := func() -> bool:
 		for bone: String in ["Head", "Hips", "Torso"]:
 			var at := person.look.bone_position(bone)
 			inside[0] = inside[0] or (absf(at.z + 3.0) < 0.12 and absf(at.x) > 0.75)
 		return person.look.bone_position("Head").z < -3.6
-	check(await _walk(&"move_up", passed, 12.0), "helemaal door de deur")
-	check(not inside[0], "nooit in de muur")
-	check(grip.is_dragging(), "nog vast")
+	check(await _walk(&"move_up", passed, 12.0), "all the way through the door")
+	check(not inside[0], "never in the wall")
+	check(grip.is_dragging(), "still holding")
 	await _hold(0.05)
-	check(not grip.is_dragging(), "nog eens E laat los")
+	check(not grip.is_dragging(), "E again lets go")
 	check_equal(_log.count(&"started"), _log.count(&"stopped"), "netjes afgemeld")
-	check(person.is_unconscious(), "ligt er nog")
+	check(person.is_unconscious(), "still lies there")
 	await steps(30)
-	check(PersonActions.of(person).is_lying(), "ligt plat")
+	check(PersonActions.of(person).is_lying(), "lies flat")
 
 
-func test_muur_houdt_het_lichaam_tegen() -> void:
+func test_wall_holds_back_the_body() -> void:
 	_setup(Vector3(0, 0, -3))
 	var person := _person(Vector3.ZERO)
 	await _grab(person)
-	_wall(Vector3(1.2, 1.5, 0.9), Vector3(0.25, 3, 1.4)) # alleen naast het lichaam
+	_wall(Vector3(1.2, 1.5, 0.9), Vector3(0.25, 3, 1.4)) # only beside the body
 	Input.action_press(&"move_right")
 	await steps(180)
 	Input.action_release(&"move_right")
-	check(person.look.bone_position("Head").x < 1.1 or person.look.bone_position("Head").z < 0.2, "hoofd niet door de muur")
+	check(person.look.bone_position("Head").x < 1.1 or person.look.bone_position("Head").z < 0.2, "head not through the wall")
 	_player.grip.let_go()
 
 
-func test_getuige_ziet_slepen() -> void:
+func test_witness_sees_dragging() -> void:
 	_setup(Vector3(0, 0, -3))
 	var person := _person(Vector3.ZERO)
 	var witness := _witness(Vector3(4, 0, 0), Vector3(20, 0, 0)) # rug ernaartoe
 	await _grab(person)
-	check(not _log.has(&"alarmed"), "nog niets gezien")
+	check(not _log.has(&"alarmed"), "nothing seen yet")
 	witness.rotation.y = PI / 2.0
-	check(await until(func() -> bool: return _log.has(&"alarmed"), 2.0), "ziet het slepen")
+	check(await until(func() -> bool: return _log.has(&"alarmed"), 2.0), "sees the dragging")
 
 
-func test_bijkomen_doodgaan_en_verdwijnen_tijdens_slepen() -> void:
+func test_waking_dying_and_vanishing_while_dragging() -> void:
 	for ending: StringName in [&"wakes", &"player_dies", &"freed", &"caught"]:
 		_setup(Vector3(0, 0, -3))
 		var person := _person(Vector3.ZERO)
@@ -331,56 +331,56 @@ func test_bijkomen_doodgaan_en_verdwijnen_tijdens_slepen() -> void:
 			&"freed": person.free()
 			&"caught": Events.player_caught.emit(person)
 		await steps(5)
-		check(not grip.is_dragging(), "los na " + ending)
-		check_equal(grip.get_child_count(), 0, "capsule weg na " + ending)
-		check_equal(_log.count(&"started"), _log.count(&"stopped"), "afgemeld na " + ending)
+		check(not grip.is_dragging(), "released after " + ending)
+		check_equal(grip.get_child_count(), 0, "capsule gone after " + ending)
+		check_equal(_log.count(&"started"), _log.count(&"stopped"), "signed off after " + ending)
 		if ending == &"wakes":
 			await steps(150)
-			check(absf(person.global_position.y) < 0.05 and not person.look.is_busy(), "staat op")
-			check_equal(person.look.action, CharacterLook.Action.IDLE, "gewoon weer mens")
+			check(absf(person.global_position.y) < 0.05 and not person.look.is_busy(), "gets up")
+			check_equal(person.look.action, CharacterLook.Action.IDLE, "an ordinary person again")
 		for child in stage.get_children():
 			child.free()
 
 
 # --- Kast ---
 
-func test_in_de_kast_en_eruit() -> void:
+func test_into_the_closet_and_out() -> void:
 	_setup(Vector3(0, 0, -3))
 	var closet: BroomCloset = CLOSET.instantiate()
 	closet.position = Vector3(0, 0, -4)
 	stage.add_child(closet)
 	var person := _person(Vector3.ZERO)
 	await _grab(person)
-	check_equal(_player.pencil.prompt, Texts.one("ACTION_RELEASE"), "nog te ver van de kast")
-	check(await _walk(&"move_up", _prompt_is(Texts.one("ACTION_STASH")), 8.0), "bij de kast")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_RELEASE"), "still too far from the closet")
+	check(await _walk(&"move_up", _prompt_is(Texts.one("ACTION_STASH")), 8.0), "at the closet")
 	await steps(15)
 	await _hold(0.8)
-	check(closet.occupant == person and person.is_hidden, "zit erin")
-	check(not _player.grip.is_dragging(), "handen vrij")
-	check(await until(func() -> bool: return not closet.is_moving(), 3.0), "deur dicht")
-	check(not person.look.visible, "niet te zien")
-	check(closet.occupant.is_unconscious(), "en nog steeds bewusteloos")
+	check(closet.occupant == person and person.is_hidden, "is inside")
+	check(not _player.grip.is_dragging(), "hands free")
+	check(await until(func() -> bool: return not closet.is_moving(), 3.0), "door closed")
+	check(not person.look.visible, "not visible")
+	check(closet.occupant.is_unconscious(), "and still unconscious")
 	var colleague := _witness(Vector3(2, 0, -2), closet.position)
 	await steps(200)
-	check(person.is_unconscious() and colleague.controller == null, "niemand vindt hem")
-	check(person.controller == person, "het dagritme heeft hem niet")
+	check(person.is_unconscious() and colleague.controller == null, "nobody finds him")
+	check(person.controller == person, "the routine does not have him")
 	colleague.queue_free()
 
 	var second := _person(Vector3(0, 0, 0))
 	await _down(second)
 	_player.grip.take(second)
-	check(not closet.get_node("Stash").can_be_done_by(_player), "één per kast")
+	check(not closet.get_node("Stash").can_be_done_by(_player), "one per closet")
 	_player.grip.let_go()
-	check(closet.get_node("Stash").can_be_done_by(_player), "wel eruit halen")
+	check(closet.get_node("Stash").can_be_done_by(_player), "taking out works")
 	closet._thump()
-	check(closet.take_out() == person, "ook midden in het gebonk")
+	check(closet.take_out() == person, "even in the middle of the banging")
 	await steps(60)
-	check(not person.is_hidden and person.look.visible and person.is_unconscious(), "ligt weer buiten")
+	check(not person.is_hidden and person.look.visible and person.is_unconscious(), "lies outside again")
 	check(PersonActions.of(person).is_lying(), "languit")
-	check(absf(person.look.bone_position("Head").z - person.global_position.z) < 0.1, "evenwijdig aan de kast")
+	check(absf(person.look.bone_position("Head").z - person.global_position.z) < 0.1, "parallel to the closet")
 
 
-func test_een_dode_mag_ook() -> void:
+func test_a_dead_person_works_too() -> void:
 	_setup(Vector3(0, 0, -3))
 	var closet: BroomCloset = CLOSET.instantiate()
 	closet.position = Vector3(0, 0, -4)
@@ -391,25 +391,25 @@ func test_een_dode_mag_ook() -> void:
 	check(closet.put_in(person), "past")
 	_witness(Vector3(2, 0, -2), closet.position)
 	await steps(120)
-	check(not _log.has(&"alarmed"), "in de kast vindt niemand hem")
+	check(not _log.has(&"alarmed"), "in the closet nobody finds him")
 
 
-# --- Op de verdieping ---
+# --- On the floor ---
 
-func test_verdieping_kasten_dagritme_en_stoel() -> void:
+func test_floor_closets_routine_and_chair() -> void:
 	var level := LEVEL.instantiate()
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	stage.add_child(level)
 	check(await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() >= 12, 10.0), "personeel")
 	_player = level.get_node("Floor/Player")
 	var closets := get_tree().get_nodes_in_group("broom_closets")
-	check_equal(closets.size(), 2, "twee kasten")
+	check_equal(closets.size(), 2, "two closets")
 	await steps(60)
 	var map := _player.get_world_3d().navigation_map
 	for closet: BroomCloset in closets:
 		var front: Vector3 = closet.global_transform * Vector3(0, 0, 0.95)
 		var nearest := NavigationServer3D.map_get_closest_point(map, front)
-		check(Reach.flat_distance(nearest, front) < 0.4, "voor de kast kun je staan")
+		check(Reach.flat_distance(nearest, front) < 0.4, "you can stand in front of the closet")
 
 	var person := get_tree().get_first_node_in_group("staff") as Person
 	PersonActions.attach_to(person)
@@ -417,14 +417,14 @@ func test_verdieping_kasten_dagritme_en_stoel() -> void:
 	person.knock_out(75.0)
 	(closets[0] as BroomCloset).put_in(person)
 	await steps(120)
-	check(not Routine.of(person).can_chat(), "geen praatje met wie in de kast zit")
-	check(not Routine.of(person).invite(_player.global_position, 0.0), "niet op de taart")
+	check(not Routine.of(person).can_chat(), "no chat with whoever is in the closet")
+	check(not Routine.of(person).invite(_player.global_position, 0.0), "not to the cake")
 	for spot: Spot in get_tree().get_nodes_in_group("spots"):
-		check(spot.occupant != person, "houdt geen plek bezet")
+		check(spot.occupant != person, "holds no spot")
 
 	var sabotage: Sabotage = get_tree().get_nodes_in_group("workstations")[0].get_node("ChairAccident/Sabotage")
-	check(not sabotage.can_be_done_by(_player), "stoel niet zonder sleutel")
+	check(not sabotage.can_be_done_by(_player), "chair not without wrench")
 	Items.of(_player).add(&"wrench")
 	Items.of(_player).add(&"gas_spring")
-	check(not sabotage.can_be_done_by(_player), "stoel niet met collega's erbij")
-	check_equal(sabotage.blocked_reason(_player), Texts.one("BLOCKED_COLLEAGUES"), "en dat staat erbij")
+	check(not sabotage.can_be_done_by(_player), "chair not with colleagues around")
+	check_equal(sabotage.blocked_reason(_player), Texts.one("BLOCKED_COLLEAGUES"), "and it says so")

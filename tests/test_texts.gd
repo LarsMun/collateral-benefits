@@ -1,10 +1,10 @@
 extends TestCase
-## Elke tekst bestaat in beide talen, met dezelfde plekhouders.
+## Every text exists in both languages, with the same placeholders.
 
 const FILES := ["menu", "people", "office"]
 
 
-func test_beide_talen_compleet() -> void:
+func test_both_languages_complete() -> void:
 	var holders := RegEx.create_from_string("\\{\\w+\\}")
 	var seen: Dictionary[String, bool] = {}
 	for name in FILES:
@@ -14,21 +14,21 @@ func test_beide_talen_compleet() -> void:
 			var row := file.get_csv_line()
 			if row.size() == 1 and row[0].is_empty():
 				continue
-			check_equal(row.size(), 3, "%s: drie kolommen bij %s" % [name, row[0]])
+			check_equal(row.size(), 3, "%s: three columns at %s" % [name, row[0]])
 			if row.size() != 3:
 				continue
-			check(not seen.has(row[0]), "%s staat er dubbel in" % row[0])
+			check(not seen.has(row[0]), "%s is in there twice" % row[0])
 			seen[row[0]] = true
-			check(not row[1].is_empty() and not row[2].is_empty(), "%s is in beide talen gevuld" % row[0])
+			check(not row[1].is_empty() and not row[2].is_empty(), "%s is filled in both languages" % row[0])
 			var sorted := func(text: String) -> Array:
 				var found := holders.search_all(text).map(func(hit: RegExMatch) -> String: return hit.get_string())
 				found.sort()
 				return found
-			check_equal(sorted.call(row[1]), sorted.call(row[2]), "%s: zelfde plekhouders" % row[0])
+			check_equal(sorted.call(row[1]), sorted.call(row[2]), "%s: same placeholders" % row[0])
 
 
 func test_taal_wisselen() -> void:
 	check_equal(Texts.one("MENU_CONTINUE"), "Back to work", "standaard Engels")
 	TranslationServer.set_locale("nl")
-	check_equal(Texts.one("MENU_CONTINUE"), "Weer aan het werk", "Nederlands")
+	check_equal(Texts.one("MENU_CONTINUE"), "Weer aan het werk", "Dutch")
 	TranslationServer.set_locale("en")

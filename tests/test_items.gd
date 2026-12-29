@@ -1,5 +1,5 @@
 extends TestCase
-## Voorwerpen, gereedschap voor sabotage en bewusteloos raken.
+## Items, tools for sabotage and being knocked out.
 
 
 func test_sabotage_eist_gereedschap() -> void:
@@ -8,19 +8,19 @@ func test_sabotage_eist_gereedschap() -> void:
 	var sabotage := Sabotage.new()
 	sabotage.needs = [&"wrench"]
 	stage.add_child(sabotage)
-	check(not sabotage.can_be_done_by(player), "zonder steeksleutel lukt het niet")
+	check(not sabotage.can_be_done_by(player), "without a wrench it fails")
 	Items.of(player).add(&"wrench")
-	check(sabotage.can_be_done_by(player), "met steeksleutel wel")
+	check(sabotage.can_be_done_by(player), "with a wrench it works")
 
 
-func test_bewusteloos_en_weer_bij() -> void:
+func test_unconscious_and_back() -> void:
 	var person: Person = preload("res://people/person.tscn").instantiate()
 	stage.add_child(person)
 	var routine := RefCounted.new()
 	person.take_control(routine, 20)
-	check(person.knock_out(1.0), "gaat neer")
-	check(person.is_helpless() and not person.health.is_dead, "bewusteloos, niet dood")
-	check(not person.take_control(routine, 20), "niemand anders bestuurt hem")
+	check(person.knock_out(1.0), "goes down")
+	check(person.is_helpless() and not person.health.is_dead, "unconscious, not dead")
+	check(not person.take_control(routine, 20), "nobody else controls him")
 	await steps(80)
-	check(not person.is_helpless(), "komt bij")
-	check(person.take_control(routine, 0), "en is weer vrij")
+	check(not person.is_helpless(), "comes round")
+	check(person.take_control(routine, 0), "and is free again")

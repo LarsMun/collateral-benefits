@@ -1,5 +1,5 @@
 extends TestCase
-## De speler samen met echte getuigen, dagritme, dossier en camera.
+## The player together with real witnesses, routine, dossier and camera.
 
 const PLAYER := preload("res://people/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
@@ -23,7 +23,7 @@ func _ready() -> void:
 	Events.person_calmed.connect(func(_p: Person) -> void: _calmed += 1)
 
 
-func test_getuige_ziet_het_werk_en_laat_zich_geruststellen() -> void:
+func test_witness_sees_the_work_and_can_be_reassured() -> void:
 	_alarmed = 0
 	_calmed = 0
 	add_floor()
@@ -34,24 +34,24 @@ func test_getuige_ziet_het_werk_en_laat_zich_geruststellen() -> void:
 	sabotage.work_time = 5.0
 	stage.add_child(sabotage)
 	var person: Person = PERSON.instantiate()
-	person.position = Vector3(0.0, 0.0, 1.3) # kijkt naar de speler
+	person.position = Vector3(0.0, 0.0, 1.3) # looks at the player
 	stage.add_child(person)
 	Watcher.attach_to(person)
 	await steps(4)
-	check_equal(player.pencil.prompt, Texts.one(sabotage.label), "eerst gewoon saboteren")
+	check_equal(player.pencil.prompt, Texts.one(sabotage.label), "first just sabotage")
 	Input.action_press("interact")
-	check(await until(func() -> bool: return _alarmed == 1, 3.0), "de getuige merkt het")
+	check(await until(func() -> bool: return _alarmed == 1, 3.0), "the witness notices")
 	Input.action_release("interact")
 	await steps(3)
-	check_equal(player.pencil.prompt, Texts.one(Pencil.CALM_TEXT), "geruststellen gaat voor")
+	check_equal(player.pencil.prompt, Texts.one(Pencil.CALM_TEXT), "reassuring comes first")
 	Input.action_press("interact")
 	await steps(3)
 	Input.action_release("interact")
 	check_equal(_calmed, 1, "gerustgesteld")
-	check(not sabotage.is_done, "niet per ongeluk gesaboteerd")
+	check(not sabotage.is_done, "not sabotaged by accident")
 
 
-func test_dagritme_gaat_verder_na_aanspreken() -> void:
+func test_routine_continues_after_call_out() -> void:
 	var level := FLOOR.instantiate()
 	stage.add_child(level)
 	var spawner := StaffSpawner.new()
@@ -67,7 +67,7 @@ func test_dagritme_gaat_verder_na_aanspreken() -> void:
 		if person == null and profile.job == StaffProfile.Job.EMPLOYEE:
 			person = profile.person
 	var routine := person.controller
-	check(routine is Routine, "dagritme heeft hem")
+	check(routine is Routine, "routine has him")
 	player.global_position = person.global_position + Vector3(0.0, 0.0, 1.5)
 	player.rotation.y = 0.0
 	await steps(3)
@@ -75,16 +75,16 @@ func test_dagritme_gaat_verder_na_aanspreken() -> void:
 	await steps(2)
 	Input.action_release("call_out")
 	var call_out: CallOut = player.get_node("CallOut")
-	check(call_out.listener != null, "iemand luistert")
+	check(call_out.listener != null, "someone listens")
 	if call_out.listener == null:
 		return
 	person = call_out.listener
 	await steps(100)
 	check(person.controller == call_out, "opgehouden")
-	check(await until(func() -> bool: return person.controller is Routine, 10.0), "dagritme pakt hem weer op")
+	check(await until(func() -> bool: return person.controller is Routine, 10.0), "routine picks him up again")
 
 
-func test_dossier_en_camera() -> void:
+func test_dossier_and_camera() -> void:
 	var rig := FakeRig.new()
 	rig.add_to_group("camera_rig")
 	stage.add_child(rig)
@@ -96,7 +96,7 @@ func test_dossier_en_camera() -> void:
 	rng.seed = 5
 	for look in Appearance.random_group(rng, Appearance.Role.OFFICE, 6):
 		var profile := StaffProfile.new()
-		profile.title = "junior synergiecoördinator"
+		profile.title = "junior synergy coordinator"
 		profile.appearance = look
 		profiles.append(profile)
 	Events.staff_ready.emit(profiles)
@@ -108,7 +108,7 @@ func test_dossier_en_camera() -> void:
 	check_equal(folder.get_child_count(), 2, "pagina geladen")
 	var page := folder.get_child(1) as DossierPage
 	check(page != null and page.is_visible_in_tree(), "DossierPage in beeld")
-	check_equal(page.size, (folder as Control).size, "vult het vel")
+	check_equal(page.size, (folder as Control).size, "fills the sheet")
 	check_equal((page.get_node("%Number") as Label).text, assignment.dossier.number, "dossiernummer")
 	clipboard.close()
-	check_equal(rig.offsets, [0.5, 0.0] as Array[float], "camera schuift op en terug")
+	check_equal(rig.offsets, [0.5, 0.0] as Array[float], "camera shifts over and back")

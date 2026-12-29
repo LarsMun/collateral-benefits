@@ -1,5 +1,5 @@
 extends TestCase
-## Potlood, geruststellen en aanspreken.
+## Pencil, reassuring and calling out.
 
 const PLAYER := preload("res://people/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
@@ -56,7 +56,7 @@ func _wall(at: Vector3, group: StringName) -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)
-	var parent := Node3D.new() # net als in de levels: de groep zit op de ouder
+	var parent := Node3D.new() # just like in the levels: the group is on the parent
 	parent.add_to_group(group)
 	parent.position = at + Vector3.UP * 0.65
 	parent.add_child(body)
@@ -79,7 +79,7 @@ func _press(action: StringName) -> void:
 	await steps(2)
 
 
-func test_vasthouden_voert_uit() -> void:
+func test_holding_performs() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -87,27 +87,27 @@ func test_vasthouden_voert_uit() -> void:
 	Input.action_press("interact")
 	await steps(15)
 	check(player.pencil.is_working() and not sabotage.is_done, "is bezig")
-	check(player.pencil.progress > 0.2 and player.pencil.progress < 0.8, "ring loopt")
+	check(player.pencil.progress > 0.2 and player.pencil.progress < 0.8, "ring runs")
 	check_equal(player.look.action, CharacterLook.Action.INTERACT, "beweging")
 	await steps(30)
 	check(sabotage.is_done, "uitgevoerd")
-	check(-player.global_basis.z.x > 0.9, "kijkt naar het voorwerp")
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check(-player.global_basis.z.x > 0.9, "looks at the object")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	await steps(10)
-	check_equal(player.pencil.prompt, "", "prompt weg")
-	check(player.look.action != CharacterLook.Action.INTERACT, "beweging stopt")
+	check_equal(player.pencil.prompt, "", "prompt gone")
+	check(player.look.action != CharacterLook.Action.INTERACT, "movement stops")
 	_release_all()
 
 
-func test_vasthouden_begint_niet_aan_het_volgende() -> void:
+func test_holding_does_not_start_the_next() -> void:
 	_player()
 	_sabotage(Vector3(0.8, 0.5, 0.0), 0.2)
 	var second := _sabotage(Vector3(-1.0, 0.5, 0.0), 0.2)
 	await steps(4)
 	Input.action_press("interact")
 	await steps(60)
-	check(not second.is_done, "tweede wacht op een nieuwe druk")
-	check_equal(_started, 1, "één keer begonnen")
+	check(not second.is_done, "second waits for a new press")
+	check_equal(_started, 1, "started once")
 	_release_all()
 
 
@@ -119,8 +119,8 @@ func test_loslaten_breekt_af() -> void:
 	await steps(12)
 	Input.action_release("interact")
 	await steps(60)
-	check(not sabotage.is_done, "niet uitgevoerd")
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check(not sabotage.is_done, "not performed")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 
 
 func test_weglopen_breekt_af() -> void:
@@ -130,18 +130,18 @@ func test_weglopen_breekt_af() -> void:
 	Input.action_press("interact")
 	await steps(12)
 	var before := player.global_position
-	check(before.length() < 0.05, "staat stil tijdens het werk")
+	check(before.length() < 0.05, "stands still during the work")
 	Input.action_press("move_left")
 	await steps(5)
 	check(not player.pencil.is_working(), "bewegen breekt af")
 	Input.action_release("move_left")
 	await steps(60)
-	check(not sabotage.is_done, "niet uitgevoerd")
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check(not sabotage.is_done, "not performed")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	_release_all()
 
 
-func test_meegenomen_worden_breekt_af() -> void:
+func test_being_carried_off_aborts() -> void:
 	var player := _player()
 	_sabotage(Vector3(1.0, 0.5, 0.0), 2.0)
 	await steps(4)
@@ -149,7 +149,7 @@ func test_meegenomen_worden_breekt_af() -> void:
 	await steps(5)
 	player.global_position = Vector3(-3, 0, 0)
 	await steps(5)
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	_release_all()
 
 
@@ -161,20 +161,20 @@ func test_doodgaan_breekt_af() -> void:
 	await steps(12)
 	player.health.take_damage(INF, &"test")
 	await steps(60)
-	check(not sabotage.is_done, "niet uitgevoerd")
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
-	check_equal(player.look.action, CharacterLook.Action.DEAD, "ligt")
+	check(not sabotage.is_done, "not performed")
+	check_equal([_started, _stopped], [1, 1], "start and end")
+	check_equal(player.look.action, CharacterLook.Action.DEAD, "lies")
 	_release_all()
 
 
-func test_doodgaan_door_eigen_werk_meldt_een_keer() -> void:
+func test_dying_by_own_work_reports_once() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0), 0.1)
 	sabotage.performed.connect(func() -> void: player.health.take_damage(INF, &"test"))
 	await steps(4)
 	Input.action_press("interact")
 	await steps(20)
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	_release_all()
 
 
@@ -186,10 +186,10 @@ func test_opgepakt_breekt_af() -> void:
 	await steps(12)
 	Events.player_caught.emit(null)
 	await steps(5)
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	Input.action_press("move_left")
 	await steps(20)
-	check(player.global_position.length() < 0.1, "loopt niet meer")
+	check(player.global_position.length() < 0.1, "no longer walks")
 	_release_all()
 
 
@@ -201,33 +201,33 @@ func test_verdwenen_voorwerp_breekt_af() -> void:
 	await steps(12)
 	sabotage.queue_free()
 	await steps(5)
-	check_equal([_started, _stopped], [1, 1], "begin en einde")
+	check_equal([_started, _stopped], [1, 1], "start and end")
 	_release_all()
 
 
-func test_muur_blokkeert_en_bureau_niet() -> void:
+func test_wall_blocks_and_desk_does_not() -> void:
 	var player := _player()
 	_sabotage(Vector3(0.0, 0.5, -1.2))
 	_wall(Vector3(0.0, 0.0, -0.7), &"nav_dynamic")
 	await steps(4)
-	check(not player.pencil.prompt.is_empty(), "over een bureau heen kan")
+	check(not player.pencil.prompt.is_empty(), "across a desk works")
 	_wall(Vector3(0.0, 0.0, -0.7), &"nav_static")
 	await steps(4)
-	check(player.pencil.prompt.is_empty(), "door een muur niet")
+	check(player.pencil.prompt.is_empty(), "through a wall does not")
 
 
-func test_dichtstbijzijnde_en_bereik() -> void:
+func test_nearest_and_reach() -> void:
 	var player := _player()
-	_sabotage(Vector3(0.0, 0.5, 1.6)).label = "te ver"
+	_sabotage(Vector3(0.0, 0.5, 1.6)).label = "too far"
 	await steps(4)
-	check_equal(player.pencil.prompt, "", "te ver weg")
+	check_equal(player.pencil.prompt, "", "too far away")
 	_sabotage(Vector3(0.0, 0.5, 1.2)).label = "ver"
 	_sabotage(Vector3(0.9, 0.5, 0.0)).label = "dichtbij"
 	await steps(4)
 	check_equal(player.pencil.prompt, "dichtbij", "dichtstbijzijnde")
 
 
-func test_geruststellen_gaat_voor() -> void:
+func test_reassuring_comes_first() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(0.5, 0.5, 0.0), 0.1)
 	var witness := FakeWitness.new()
@@ -238,17 +238,17 @@ func test_geruststellen_gaat_voor() -> void:
 	check_equal(player.pencil.prompt, Texts.one("ACTION_CALM"), "prompt")
 	Input.action_press("interact")
 	await steps(30)
-	check_equal(witness.calmed, 1, "één druk is genoeg")
-	check(not sabotage.is_done and _started == 0, "saboteren begint niet vanzelf")
+	check_equal(witness.calmed, 1, "one press is enough")
+	check(not sabotage.is_done and _started == 0, "sabotage does not start by itself")
 	Input.action_release("interact")
 	await steps(3)
 	Input.action_press("interact")
 	await steps(20)
-	check(sabotage.is_done, "daarna wel")
+	check(sabotage.is_done, "then it does")
 	_release_all()
 
 
-func test_aanspreken_houdt_op_en_laat_los() -> void:
+func test_call_out_holds_up_and_lets_go() -> void:
 	_player()
 	var routine := RefCounted.new()
 	var person := _staff(Vector3(0.0, 0.0, -3.0))
@@ -257,22 +257,22 @@ func test_aanspreken_houdt_op_en_laat_los() -> void:
 	person.rotation.y = 0.0
 	await steps(4)
 	await _press(&"call_out")
-	check(person.controller is CallOut, "wordt opgehouden")
-	check(behind.controller == null, "achter je telt niet")
-	check(not person.take_control(routine, 0), "dagritme wacht")
+	check(person.controller is CallOut, "is held up")
+	check(behind.controller == null, "behind you does not count")
+	check(not person.take_control(routine, 0), "routine waits")
 	await steps(80)
-	check(-person.global_basis.z.z > 0.95, "kijkt je aan")
-	check(person.controller is CallOut, "nog steeds")
+	check(-person.global_basis.z.z > 0.95, "looks at you")
+	check(person.controller is CallOut, "still")
 	await steps(90)
-	check(person.controller == null, "weer vrij")
+	check(person.controller == null, "free again")
 	await _press(&"call_out")
 	check(person.controller == null, "afkoeltijd")
 	await steps(200)
 	await _press(&"call_out")
-	check(person.controller is CallOut, "kan weer")
+	check(person.controller is CallOut, "can again")
 
 
-func test_zittende_blijft_zitten() -> void:
+func test_seated_stays_seated() -> void:
 	_player()
 	var person := _staff(Vector3(0.0, 0.0, -3.0))
 	await steps(2)
@@ -280,14 +280,14 @@ func test_zittende_blijft_zitten() -> void:
 	await steps(4)
 	await _press(&"call_out")
 	await steps(5)
-	check(person.is_seated, "blijft zitten")
-	check_equal(person.look.action, CharacterLook.Action.SIT, "stopt met typen")
+	check(person.is_seated, "stays seated")
+	check_equal(person.look.action, CharacterLook.Action.SIT, "stops typing")
 	await steps(170)
-	check(person.is_seated and person.controller == null, "zit nog, weer vrij")
-	check_equal(person.look.action, CharacterLook.Action.TYPE, "typt verder")
+	check(person.is_seated and person.controller == null, "still seated, free again")
+	check_equal(person.look.action, CharacterLook.Action.TYPE, "types on")
 
 
-func test_verlies_van_controle_laat_meteen_los() -> void:
+func test_losing_control_lets_go_at_once() -> void:
 	var player := _player()
 	var person := _staff(Vector3(0.0, 0.0, -3.0))
 	await steps(4)
@@ -296,22 +296,22 @@ func test_verlies_van_controle_laat_meteen_los() -> void:
 	person.take_control(fright, 20)
 	person.walk_to(Vector3(3.0, 0.0, -3.0))
 	var call_out: CallOut = player.get_node("CallOut")
-	check(call_out.listener == null, "meteen los")
+	check(call_out.listener == null, "lets go at once")
 	await steps(200)
-	check(person.controller == fright, "schrik houdt hem")
+	check(person.controller == fright, "fright holds him")
 
 
-func test_notities_en_oordeel() -> void:
+func test_notes_and_verdict() -> void:
 	var player := _player()
 	var seen := _staff(Vector3(0.0, 0.0, 4.0))
 	_staff(Vector3(0.0, 0.0, 8.0))
 	_staff(Vector3(4.0, 0.0, -4.0))
 	_wall(Vector3(3.0, 0.0, -3.0), &"nav_static")
 	await steps(30)
-	check_equal(player.notebook.entries.size(), 1, "alleen wie dichtbij en zichtbaar is")
+	check_equal(player.notebook.entries.size(), 1, "only who is near and visible")
 	var entry := player.notebook.entry_of(seen.profile)
-	check(entry != null, "de juiste")
+	check(entry != null, "the right one")
 	player.notebook.toggle_mark(entry, Notebook.Mark.SUSPECT)
 	check_equal(entry.mark, Notebook.Mark.SUSPECT, "verdacht")
 	player.notebook.toggle_mark(entry, Notebook.Mark.SUSPECT)
-	check_equal(entry.mark, Notebook.Mark.NONE, "weer weg")
+	check_equal(entry.mark, Notebook.Mark.NONE, "gone again")

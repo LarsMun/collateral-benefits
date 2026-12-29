@@ -1,5 +1,5 @@
 extends TestCase
-## Betrapt worden: getuigen, geruststellen, alarm en bewaking.
+## Getting caught: witnesses, reassuring, alarm and security.
 
 const PERSON := preload("res://people/person.tscn")
 const CONSULTANT := preload("res://people/consultant.tscn")
@@ -32,7 +32,7 @@ func _begin() -> void:
 	stage.add_child(_sabotage)
 
 
-## Vlak veld om over te lopen.
+## Flat field to walk across.
 func _add_routes(half: float) -> void:
 	var region := NavigationRegion3D.new()
 	var routes := NavigationMesh.new()
@@ -41,12 +41,12 @@ func _add_routes(half: float) -> void:
 	routes.add_polygon(PackedInt32Array([0, 1, 2, 3]))
 	region.navigation_mesh = routes
 	stage.add_child(region)
-	# Net als in office/navigation.gd: anders blijft de kaart hangen voor de volgende test.
+	# Just like in office/navigation.gd: otherwise the map hangs for the next test.
 	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	NavigationServer3D.map_set_use_async_iterations(region.get_navigation_map(), false)
 
 
-## De speler, zonder toetsen en camera. De test verplaatst hem zelf.
+## The player, without keys and camera. The test moves him itself.
 func _add_player(at: Vector3) -> void:
 	_player = CONSULTANT.instantiate()
 	_player.position = at
@@ -55,7 +55,7 @@ func _add_player(at: Vector3) -> void:
 	_player.health.damaged.connect(func(_amount: float) -> void: _log.append(&"hit"))
 
 
-## Iemand op een plek, kijkend naar een punt.
+## Someone at a spot, looking at a point.
 func _add_person(at: Vector3, looks_at: Vector3, job := StaffProfile.Job.EMPLOYEE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
@@ -97,7 +97,7 @@ func _logged(what: StringName) -> Callable:
 	return func() -> bool: return _log.has(what)
 
 
-## Laat de speler zelf lopen op zijn eigen snelheid, langs vaste punten.
+## Makes the player walk himself at his own speed, along fixed points.
 func _walk_player(points: Array[Vector3]) -> void:
 	for point in points:
 		while _player.global_position.distance_to(point) > 0.05 and not _log.has(&"hit"):
@@ -106,55 +106,55 @@ func _walk_player(points: Array[Vector3]) -> void:
 			await get_tree().physics_frame
 
 
-# --- Zien ---
+# --- Seeing ---
 
-func test_speler_zit_in_de_groep_player() -> void:
+func test_player_is_in_the_group_player() -> void:
 	_setup(Vector3.ZERO)
-	check(_player.is_in_group("player"), "consultant hoort in de groep player")
+	check(_player.is_in_group("player"), "consultant belongs in the group player")
 
 
-func test_ziet_sabotage_recht_voor_zich() -> void:
+func test_sees_sabotage_right_in_front() -> void:
 	_setup(Vector3(0, 0, -4))
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(1.0)
-	check(_log.has(&"alarmed"), "hij ziet het")
-	check(person.controller == Watcher.of(person), "schrik neemt de besturing over")
+	check(_log.has(&"alarmed"), "he sees it")
+	check(person.controller == Watcher.of(person), "fright takes over control")
 
 
-func test_rondlopen_is_niet_verdacht() -> void:
+func test_walking_around_is_not_suspicious() -> void:
 	_setup(Vector3(0, 0, -2))
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(120)
-	check_equal(Watcher.of(person).suspicion, 0.0, "geen verdenking zonder sabotage")
-	check(_log.is_empty(), "geen meldingen")
+	check_equal(Watcher.of(person).suspicion, 0.0, "no suspicion without sabotage")
+	check(_log.is_empty(), "no reports")
 
 
-func test_met_de_rug_te_ver_of_achter_een_muur_ziet_hij_niets() -> void:
+func test_with_his_back_too_far_or_behind_a_wall_he_sees_nothing() -> void:
 	_setup(Vector3(0, 0, -4))
-	_add_person(Vector3(0, 0, -6), Vector3(0, 0, -20)) # rug naar de speler
-	_add_person(Vector3(0, 0, 6), Vector3(0, 0, -4)) # tien meter weg
-	_add_person(Vector3(5, 0, -4), Vector3(0, 0, -4)) # achter de muur
+	_add_person(Vector3(0, 0, -6), Vector3(0, 0, -20)) # back to the player
+	_add_person(Vector3(0, 0, 6), Vector3(0, 0, -4)) # ten metres away
+	_add_person(Vector3(5, 0, -4), Vector3(0, 0, -4)) # behind the wall
 	_add_block(Vector3(3, 0, -4), Vector3(0.3, 1.3, 4))
-	_add_person(Vector3(-5, 0, -4), Vector3(0, 0, -4)) # achter een whiteboard
+	_add_person(Vector3(-5, 0, -4), Vector3(0, 0, -4)) # behind a whiteboard
 	_add_block(Vector3(-3, 0, -4), Vector3(0.5, 1.8, 2), 4)
 	await steps(5)
 	await _sabotage_for(2.0)
 	Events.sabotage_performed.emit(_sabotage, _player)
 	await steps(5)
-	check(_log.is_empty(), "niemand kan dit zien, kreeg %s" % [_log])
+	check(_log.is_empty(), "nobody can see this, got %s" % [_log])
 
 
-func test_laag_meubel_blokkeert_niet() -> void:
+func test_low_furniture_does_not_block() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	_add_block(Vector3(0, 0, -2), Vector3(2, 1.2, 0.1), 4)
 	await steps(5)
 	await _sabotage_for(1.0)
-	check(_log.has(&"alarmed"), "over een bureauschot heen zie je alles")
+	check(_log.has(&"alarmed"), "over a desk screen you see everything")
 
 
-func test_andere_ruimte_telt_niet() -> void:
+func test_other_room_does_not_count() -> void:
 	_setup(Vector3(0, 0, -4))
 	var room := OfficeRoom.new()
 	room.position = Vector3(0, 0, -5)
@@ -163,32 +163,32 @@ func test_andere_ruimte_telt_niet() -> void:
 	_add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(1.5)
-	check(_log.is_empty(), "vanaf de gang kijkt hij niet naar binnen")
+	check(_log.is_empty(), "from the corridor he does not look inside")
 
 
-func test_op_tijd_stoppen_geeft_geen_alarm() -> void:
+func test_stopping_in_time_gives_no_alarm() -> void:
 	_setup(Vector3(0, 0, -5))
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(0.25)
-	check(Watcher.of(person).suspicion > 0.2, "verdenking liep op")
+	check(Watcher.of(person).suspicion > 0.2, "suspicion rose")
 	await steps(120)
-	check_equal(Watcher.of(person).suspicion, 0.0, "verdenking zakt weer weg")
-	check(_log.is_empty(), "geen alarm")
+	check_equal(Watcher.of(person).suspicion, 0.0, "suspicion fades again")
+	check(_log.is_empty(), "no alarm")
 
 
-func test_dichtbij_gaat_sneller() -> void:
+func test_close_goes_faster() -> void:
 	_setup(Vector3(0, 0, -4))
 	var near := _add_person(Vector3(0, 0, -2.5), Vector3(0, 0, -4))
 	var far := _add_person(Vector3(0, 0, 4), Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(0.2)
-	check(Watcher.of(near).suspicion > Watcher.of(far).suspicion * 1.3, "dichtbij sneller")
+	check(Watcher.of(near).suspicion > Watcher.of(far).suspicion * 1.3, "faster up close")
 
 
-# --- Alarm en geruststellen ---
+# --- Alarm and reassuring ---
 
-func test_getuige_rent_naar_bewaking_en_slaat_alarm() -> void:
+func test_witness_runs_to_security_and_raises_alarm() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(30, 0, 30))
 	_add_guard_spot(Vector3(0, 0, 8))
@@ -196,39 +196,39 @@ func test_getuige_rent_naar_bewaking_en_slaat_alarm() -> void:
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(1.0)
-	check(not _log.has(&"raised"), "eerst nog rennen")
-	check(await until(_logged(&"raised"), 10.0), "alarm bij de bewaking")
-	check(person.global_position.distance_to(Vector3(0, 0, 8)) < 1.0, "dichtstbijzijnde plek")
-	check(GuardDuty.any_active(get_tree()), "bewaker komt in actie")
-	check(await until(func() -> bool: return person.controller == null, 5.0), "daarna weer vrij")
-	check_equal(person.walk_speed, 1.6, "en op gewone snelheid")
+	check(not _log.has(&"raised"), "first still running")
+	check(await until(_logged(&"raised"), 10.0), "alarm at security")
+	check(person.global_position.distance_to(Vector3(0, 0, 8)) < 1.0, "nearest spot")
+	check(GuardDuty.any_active(get_tree()), "guard takes action")
+	check(await until(func() -> bool: return person.controller == null, 5.0), "free again afterwards")
+	check_equal(person.walk_speed, 1.6, "and at normal speed")
 
 
-func test_kalmeren_werkt_een_keer() -> void:
+func test_calming_works_once() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(0, 0, 25))
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	var witness: Witness = Watcher.of(person)
 	await steps(5)
-	check(not witness.can_be_calmed_by(_player), "niets aan de hand")
+	check(not witness.can_be_calmed_by(_player), "nothing going on")
 	await _sabotage_for(1.0)
-	check(not witness.calm(_player), "te ver weg")
+	check(not witness.calm(_player), "too far away")
 	_player.global_position = person.global_position + Vector3(0, 0, -1.2)
-	check(get_tree().get_nodes_in_group("witnesses").has(witness), "vindbaar in de groep")
-	check(witness.calm(_player), "hij gelooft het")
+	check(get_tree().get_nodes_in_group("witnesses").has(witness), "findable in the group")
+	check(witness.calm(_player), "he believes it")
 	check_equal(_log, [&"alarmed", &"calmed"] as Array[StringName], "meldingen")
-	check(await until(func() -> bool: return person.controller == null, 5.0), "daarna weer vrij")
+	check(await until(func() -> bool: return person.controller == null, 5.0), "free again afterwards")
 	person.rotation.y = 0.0
 	await steps(60)
 	person.rotation.y = 0.0
 	await _sabotage_for(1.0)
-	check_equal(_log.count(&"alarmed"), 2, "hij betrapt de speler opnieuw")
-	check(not witness.can_be_calmed_by(_player), "tweede keer lukt niet")
-	check(not witness.calm(_player), "ook niet met aandringen")
+	check_equal(_log.count(&"alarmed"), 2, "he catches the player again")
+	check(not witness.can_be_calmed_by(_player), "second time fails")
+	check(not witness.calm(_player), "not even when insisting")
 	check(await until(_logged(&"raised"), 20.0), "alarm volgt alsnog")
 
 
-func test_dood_onderweg_geeft_geen_alarm() -> void:
+func test_death_on_the_way_gives_no_alarm() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(0, 0, 10))
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
@@ -237,10 +237,10 @@ func test_dood_onderweg_geeft_geen_alarm() -> void:
 	await steps(90)
 	person.health.take_damage(INF, &"test")
 	await steps(400)
-	check_equal(_log, [&"alarmed"] as Array[StringName], "geen melding meer")
+	check_equal(_log, [&"alarmed"] as Array[StringName], "no more reports")
 
 
-func test_zonder_levende_bewaker_vervalt_het_alarm() -> void:
+func test_without_living_guard_the_alarm_lapses() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(0, 0, 4))
 	var guard := _add_person(Vector3(2, 0, 30), Vector3(2, 0, 40), StaffProfile.Job.GUARD)
@@ -249,44 +249,44 @@ func test_zonder_levende_bewaker_vervalt_het_alarm() -> void:
 	await steps(5)
 	await _sabotage_for(1.0)
 	check(await until(_logged(&"cleared"), 15.0), "alarm vervalt")
-	check(_log.has(&"raised"), "er was wel een melding")
-	check(not _log.has(&"hit"), "niemand kwam")
+	check(_log.has(&"raised"), "there was a report")
+	check(not _log.has(&"hit"), "nobody came")
 
 
-func test_dode_maakt_nerveus_maar_speler_niet_verdacht() -> void:
+func test_dead_person_makes_nervous_but_player_not_suspicious() -> void:
 	_setup(Vector3(1, 0, -4))
 	var victim := _add_person(Vector3(0, 0, -4), Vector3.ZERO)
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	victim.health.take_damage(INF, &"test")
-	check(await until(func() -> bool: return person.controller != null, 2.0), "schrikt")
-	check(await until(func() -> bool: return person.controller == null, 4.0), "en gaat weer door")
-	check(Watcher.of(person).nervous, "is nu nerveuzer")
-	check(_log.is_empty(), "geen melding over de speler")
+	check(await until(func() -> bool: return person.controller != null, 2.0), "is startled")
+	check(await until(func() -> bool: return person.controller == null, 4.0), "and carries on")
+	check(Watcher.of(person).nervous, "is more nervous now")
+	check(_log.is_empty(), "no report about the player")
 
 
 # --- Security ---
 
-func test_bewaker_slaat_stilstaande_speler() -> void:
+func test_guard_hits_standing_player() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
-	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "sneller dan lopen, langzamer dan de speler")
+	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "faster than walking, slower than the player")
 	check(await until(_logged(&"hit"), 15.0), "geslagen")
 	check(guard.global_position.distance_to(_player.global_position) <= 1.8, "vlakbij")
-	check_equal(_player.health.last_cause, &"baton", "met zijn stok")
+	check_equal(_player.health.last_cause, &"baton", "with his baton")
 
 
-func test_bewaker_die_het_zelf_ziet_gaat_meteen() -> void:
+func test_guard_who_sees_it_himself_goes_at_once() -> void:
 	_setup(Vector3(0, 0, -7))
 	_add_person(Vector3.ZERO, Vector3(0, 0, -4), StaffProfile.Job.GUARD)
 	await steps(5)
 	await _sabotage_for(1.0)
-	check_equal(_log, [&"raised"] as Array[StringName], "alarm zonder tussenkomst")
+	check_equal(_log, [&"raised"] as Array[StringName], "alarm without intermediary")
 	check(await until(_logged(&"hit"), 6.0), "geslagen")
 
 
-func test_dode_bewaker_beeindigt_alarm() -> void:
+func test_dead_guard_ends_alarm() -> void:
 	_setup(Vector3(0, 0, -20))
 	var guard := _add_person(Vector3.ZERO, Vector3(0, 0, 20), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
@@ -295,24 +295,24 @@ func test_dode_bewaker_beeindigt_alarm() -> void:
 	check(_log.has(&"cleared"), "alarm voorbij")
 
 
-func test_verlies_van_zicht_eindigt_met_alarm_cleared() -> void:
+func test_loss_of_sight_ends_with_alarm_cleared() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 4), Vector3(0, 0, -4), StaffProfile.Job.GUARD)
 	Events.alarm_raised.emit(null)
 	await steps(20)
-	check_equal((Watcher.of(guard) as GuardDuty).state, GuardDuty.State.CHASE, "ziet hem")
-	# Weg uit beeld, achter hoge schermen.
+	check_equal((Watcher.of(guard) as GuardDuty).state, GuardDuty.State.CHASE, "sees him")
+	# Out of sight, behind tall screens.
 	_player.global_position = Vector3(20, 0, 20)
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 		_add_block(_player.global_position + side * 1.5,
 				Vector3(0.2, 1.8, 3.2) if side.z == 0.0 else Vector3(3.2, 1.8, 0.2), 4)
-	await steps(20 * 60) # hij loopt eerst nog naar de plek waar hij de speler verwacht
-	check(not _log.has(&"cleared"), "zoekt nog")
-	check(await until(_logged(&"cleared"), 10.0), "geeft het op")
-	check(guard.controller == null and guard.walk_speed == 1.6, "weer gewoon aan het werk")
+	await steps(20 * 60) # he first walks to where he expects the player
+	check(not _log.has(&"cleared"), "still searching")
+	check(await until(_logged(&"cleared"), 10.0), "gives up")
+	check(guard.controller == null and guard.walk_speed == 1.6, "back at work as usual")
 
 
-# --- Op de verdieping ---
+# --- On the floor ---
 
 func _load_office() -> void:
 	var before := Node.get_orphan_node_ids()
@@ -328,47 +328,47 @@ func _load_office() -> void:
 				Vector3(-16, 0, -7), Vector3(17, 0, 4), true).size() > 2, 10.0), "looproutes")
 
 
-func test_kantoor_van_getuige_tot_bewaker() -> void:
+func test_office_from_witness_to_guard() -> void:
 	await _load_office()
 	_add_player(Vector3(-8, 0, -10.6))
 	_begin()
 	var guard_at := Spot.of_kind(get_tree(), Spot.Kind.GUARD)[0].global_position
 	_add_person(guard_at, guard_at + Vector3.FORWARD, StaffProfile.Job.GUARD)
 	var person := _add_person(Vector3(-3, 0, -10.6), _player.position)
-	_add_person(Vector3(-8, 0, -5), _player.position) # gang, achter de muur
+	_add_person(Vector3(-8, 0, -5), _player.position) # corridor, behind the wall
 	await steps(5)
 	await _sabotage_for(1.0)
-	check_equal(_log.count(&"alarmed"), 1, "alleen wie in de kantoortuin staat")
-	check(await until(_logged(&"raised"), 30.0), "getuige haalt de bewaking")
+	check_equal(_log.count(&"alarmed"), 1, "only whoever stands in the open office")
+	check(await until(_logged(&"raised"), 30.0), "witness fetches security")
 	var room := OfficeRoom.at(get_tree(), person.global_position)
-	check(room != null and room.name == &"Security", "hij staat bij de bewaking")
-	check(await until(_logged(&"hit"), 40.0), "bewaker slaat de stilstaande speler")
+	check(room != null and room.name == &"Security", "he stands at security")
+	check(await until(_logged(&"hit"), 40.0), "guard hits the standing player")
 
 
-func test_kantoor_ontkomen_kan() -> void:
+func test_office_escaping_is_possible() -> void:
 	await _load_office()
 	_add_player(Vector3(-2, 0, 4.8))
 	_begin()
 	var guard := _add_person(Vector3(2, 0, 4.8), Vector3(-2, 0, 4.8), StaffProfile.Job.GUARD)
 	await steps(5)
 	await _sabotage_for(0.7)
-	check(_log.has(&"raised"), "bewaker zag het")
-	# Om de kern heen en dan ver weg een ruimte in. Geen heel rondje: dan loopt
-	# hij de hijgende bewaker van achteren in de armen.
+	check(_log.has(&"raised"), "guard saw it")
+	# Around the core and then far away into a room. Not a full loop: then he
+	# walks into the arms of the panting guard from behind.
 	var route: Array[Vector3] = [Vector3(-10.8, 0, 4.8), Vector3(-10.8, 0, -4.8)]
 	var hideout := Spot.of_kind(get_tree(), Spot.Kind.SMOKE)[0].global_position
 	for point in NavigationServer3D.map_get_path(
 			guard.agent.get_navigation_map(), route[-1], hideout, true):
 		route.append(Vector3(point.x, 0.0, point.z))
 	await _walk_player(route)
-	check(not _log.has(&"hit"), "niet geraakt tijdens het rennen")
+	check(not _log.has(&"hit"), "not hit while running")
 	var gap := guard.global_position.distance_to(_player.global_position)
 	check(gap > 8.0, "voorsprong was %.1f" % gap)
-	check(await until(_logged(&"cleared"), 60.0), "bewaker geeft het op")
+	check(await until(_logged(&"cleared"), 60.0), "guard gives up")
 	check(not _log.has(&"hit"), "ontkomen")
 
 
-func test_kantoor_buiten_beeld_blijven_wist_het_alarm() -> void:
+func test_office_staying_out_of_sight_clears_the_alarm() -> void:
 	await _load_office()
 	_add_player(Vector3(-17, 0, 2))
 	_begin()
@@ -378,5 +378,5 @@ func test_kantoor_buiten_beeld_blijven_wist_het_alarm() -> void:
 	_add_person(Vector3(11, 0, -4.5), Vector3(11, 0, 5), StaffProfile.Job.GUARD)
 	seed(4)
 	Events.alarm_raised.emit(witness)
-	check(await until(_logged(&"cleared"), 30.0), "zoektocht eindigt")
-	check(not _log.has(&"hit"), "speler zat ver weg")
+	check(await until(_logged(&"cleared"), 30.0), "search ends")
+	check(not _log.has(&"hit"), "player was far away")
