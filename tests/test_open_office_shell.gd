@@ -1,5 +1,5 @@
 extends TestCase
-## De lege kantoortuin: staat alles er, en kun je er in en uit?
+## The empty open office: is everything there, and can you get in and out?
 
 const SHELL := preload("res://office/look/open_office_shell.tscn")
 const DOORS := [1.0, 8.0]
@@ -14,60 +14,60 @@ func _load() -> void:
 	await steps(3)
 
 
-## Kijkt of er iets van de muren in de weg staat.
+## Checks whether anything of the walls is in the way.
 func _blocked(from: Vector3, to: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	return not _shell.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
-func test_onderdelen_zijn_er() -> void:
+func test_parts_are_there() -> void:
 	await _load()
 	check(_shell.get_node_or_null("LooseWindow") != null, "LooseWindow ontbreekt")
 	var structure := _shell.get_node_or_null("Structure")
-	check(structure != null and structure.is_in_group("nav_static"), "Structure hoort in nav_static")
+	check(structure != null and structure.is_in_group("nav_static"), "Structure belongs in nav_static")
 	for wall: String in ["Floor", "WallNorth", "WallWest", "WallSouth", "WallEast"]:
 		var body := structure.get_node_or_null(wall) as StaticBody3D
-		check(body != null and body.collision_layer == 1, "%s botst niet op laag 1" % wall)
+		check(body != null and body.collision_layer == 1, "%s does not collide on layer 1" % wall)
 
 
-func test_deuropeningen_zijn_vrij() -> void:
+func test_doorways_are_clear() -> void:
 	await _load()
 	for x: float in DOORS:
 		for side: float in [-0.95, 0.0, 0.95]:
 			check(not _blocked(Vector3(x + side, 1.0, 3.0), Vector3(x + side, 1.0, 5.0)),
-					"deuropening op x = %s is versperd" % (x + side))
+					"doorway at x = %s is blocked" % (x + side))
 		check(_blocked(Vector3(x + 1.1, 1.0, 3.0), Vector3(x + 1.1, 1.0, 5.0)),
-				"naast de deur op x = %s hoort muur" % x)
+				"next to the door at x = %s there should be wall" % x)
 
 
-func test_buitenmuren_en_vloer_zijn_dicht() -> void:
+func test_outer_walls_and_floor_are_closed() -> void:
 	await _load()
 	for x: float in [-10.5, -8.5, LOOSE_X, 0.0, 3.5, 10.5]:
-		check(_blocked(Vector3(x, 1.5, -3.0), Vector3(x, 1.5, -6.0)), "noordwand open op x = %s" % x)
-		check(_blocked(Vector3(x, 1.0, 0.0), Vector3(x, -1.0, 0.0)), "geen vloer op x = %s" % x)
-	check(_blocked(Vector3(-10.0, 1.0, 0.0), Vector3(-12.0, 1.0, 0.0)), "westwand open")
-	check(_blocked(Vector3(10.0, 1.0, 0.0), Vector3(12.0, 1.0, 0.0)), "oostwand open")
+		check(_blocked(Vector3(x, 1.5, -3.0), Vector3(x, 1.5, -6.0)), "north wall open at x = %s" % x)
+		check(_blocked(Vector3(x, 1.0, 0.0), Vector3(x, -1.0, 0.0)), "no floor at x = %s" % x)
+	check(_blocked(Vector3(-10.0, 1.0, 0.0), Vector3(-12.0, 1.0, 0.0)), "west wall open")
+	check(_blocked(Vector3(10.0, 1.0, 0.0), Vector3(12.0, 1.0, 0.0)), "east wall open")
 
 
-func test_zonder_los_raam_is_er_een_gat() -> void:
+func test_without_loose_window_there_is_a_gap() -> void:
 	await _load()
 	_shell.get_node("LooseWindow").free()
 	await steps(2)
 	for x: float in [LOOSE_X - 0.8, LOOSE_X, LOOSE_X + 0.8]:
-		check(not _blocked(Vector3(x, 1.5, -3.0), Vector3(x, 1.5, -6.0)), "gat versperd op x = %s" % x)
+		check(not _blocked(Vector3(x, 1.5, -3.0), Vector3(x, 1.5, -6.0)), "gap blocked at x = %s" % x)
 
 
-func test_lampen_blijven_binnen_budget() -> void:
+func test_lamps_stay_within_budget() -> void:
 	await _load()
 	var lamps := _shell.find_children("*", "Light3D", true, false)
 	var with_shadow := lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled)
-	check(lamps.size() <= 10, "%d lampen is te veel" % lamps.size())
-	check(with_shadow.size() <= 4, "%d lampen met schaduw is te veel" % with_shadow.size())
+	check(lamps.size() <= 10, "%d lamps is too many" % lamps.size())
+	check(with_shadow.size() <= 4, "%d lamps with shadow is too many" % with_shadow.size())
 
 
-func test_personeel_kan_door_beide_deuren() -> void:
+func test_staff_can_use_both_doors() -> void:
 	await _load()
-	# Corridor achter de deuren, zodat er iets is om naartoe te lopen.
+	# Corridor behind the doors, so there is somewhere to walk to.
 	var corridor := StaticBody3D.new()
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -95,7 +95,7 @@ func test_personeel_kan_door_beide_deuren() -> void:
 			var path := NavigationServer3D.map_get_path(map, Vector3(x, 0.0, -0.6), goal, true)
 			return path.size() > 1 and Vector2(path[-1].x, path[-1].z).distance_to(Vector2(goal.x, goal.z)) < 0.3 \
 					and _length(path) < 8.0, 5.0)
-		check(found, "geen looproute door de deur op x = %s" % x)
+		check(found, "no walk route through the door at x = %s" % x)
 
 
 func _length(path: PackedVector3Array) -> float:

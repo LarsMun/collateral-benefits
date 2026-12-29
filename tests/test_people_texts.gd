@@ -1,31 +1,31 @@
 extends TestCase
-## Elke code in de code bestaat, en elke oorzaak
-## heeft een melding.
+## Every code in the code exists, and every cause
+## has a report.
 
 const FOLDERS: Array[String] = ["core", "people", "dossier", "security/witness", "player/toolkit", "ui", "office"]
 const CAUSES: Array[StringName] = [&"office_chair", &"computer", &"electrocution", &"coffee", &"cake",
 		&"pencil", &"window", &"copier", &"suds"]
 
 
-func test_elke_code_bestaat() -> void:
+func test_every_code_exists() -> void:
 	var pattern := RegEx.create_from_string("\"([A-Z]+(?:_[A-Z0-9]+)+)\"")
 	var found := 0
 	for folder in FOLDERS:
 		for path in _files("res://" + folder):
 			for hit in pattern.search_all(FileAccess.get_file_as_string(path)):
 				var key := hit.get_string(1)
-				if key.begins_with("_"): # achtervoegsel, zoals _INFLECTED
+				if key.begins_with("_"): # suffix, such as _INFLECTED
 					continue
 				found += 1
-				check(Texts.has(key) or Texts.count(key) > 0, "%s in %s bestaat niet" % [key, path])
-	check(found > 150, "maar %d codes gevonden" % found)
+				check(Texts.has(key) or Texts.count(key) > 0, "%s in %s does not exist" % [key, path])
+	check(found > 150, "only %d codes found" % found)
 
 
 func test_verbogen_kleuren() -> void:
 	for palette: Dictionary in [Appearance.SUIT_COLORS, Appearance.CASUAL_COLORS, Appearance.SHIRT_COLORS,
 			Appearance.TIE_COLORS, Appearance.TROUSER_COLORS, Appearance.HAIR_COLORS]:
 		for key: String in palette.values():
-			check(Texts.has(key + "_INFLECTED"), key + " heeft een verbogen vorm")
+			check(Texts.has(key + "_INFLECTED"), key + " has an inflected form")
 
 
 func test_meldingen_per_oorzaak() -> void:
@@ -33,16 +33,16 @@ func test_meldingen_per_oorzaak() -> void:
 		TranslationServer.set_locale(language)
 		for cause in CAUSES:
 			var key := "REPORT_" + String(cause).to_upper()
-			check(Texts.count(key) >= 5, key + " heeft genoeg meldingen")
-			check(cause == &"suds" or Texts.has("METHOD_" + String(cause).to_upper()), key + " heeft een naam op het formulier")
+			check(Texts.count(key) >= 5, key + " has enough reports")
+			check(cause == &"suds" or Texts.has("METHOD_" + String(cause).to_upper()), key + " has a name on the form")
 			for text in Texts.all(key, {"name": "J. Bakker"}):
 				check(not text.contains("{"), "plekhouder ingevuld: " + text)
-		check(OfficeRound.report(&"onbekend", "J. Bakker").begins_with("J. Bakker"), "onbekende oorzaak kan ook")
-		check(not OfficeRound.method(&"onbekend").contains("_"), "en heeft een naam")
+		check(OfficeRound.report(&"unknown", "J. Bakker").begins_with("J. Bakker"), "unknown cause works too")
+		check(not OfficeRound.method(&"unknown").contains("_"), "and has a name")
 	TranslationServer.set_locale("en")
 
 
-func test_elk_wapen_heeft_teksten() -> void:
+func test_every_weapon_has_texts() -> void:
 	for kind: ThrownItem.Kind in ThrownItem.Kind.values():
 		var code := String(Weapon.STATS[kind][0]).to_upper()
 		check(Texts.has("METHOD_" + code) and Texts.has("ACTION_TAKE_" + code) and Texts.count("REPORT_" + code) >= 2, code)

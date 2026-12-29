@@ -157,7 +157,7 @@ func test_zitplekken_bij_overleg_en_lunch() -> void:
 			check(seat.global_position.distance_to(spot.global_position) < 1.0, "Seat ver van %s" % spot.name)
 
 
-func test_lampen_blijven_binnen_budget() -> void:
+func test_lamps_stay_within_budget() -> void:
 	await _load()
 	var lamps := _level.find_children("*", "Light3D", true, false)
 	var shadows := lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled)

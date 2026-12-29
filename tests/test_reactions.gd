@@ -24,18 +24,18 @@ func _cable(x: float) -> Reactive:
 	return cable
 
 
-func test_water_plus_stroom_geeft_vloer_onder_stroom() -> void:
+func test_water_plus_power_gives_live_floor() -> void:
 	var water := _spill(0.0)
 	var cable := _cable(0.8)
 	await steps(4)
-	check(not water.has_trait(Traits.Type.POWERED), "zonder stroom is de plas veilig")
+	check(not water.has_trait(Traits.Type.POWERED), "without power the puddle is safe")
 	cable.add_trait(Traits.Type.POWERED)
 	await steps(4)
-	check(water.has_trait(Traits.Type.POWERED), "plas naast een stroombron staat onder stroom")
-	check(not water.owns_trait(Traits.Type.POWERED), "de plas is zelf geen bron")
+	check(water.has_trait(Traits.Type.POWERED), "puddle next to a power source is live")
+	check(not water.owns_trait(Traits.Type.POWERED), "the puddle is not a source itself")
 
 
-func test_stroom_loopt_door_een_keten_en_stopt_weer() -> void:
+func test_power_runs_through_a_chain_and_stops_again() -> void:
 	var cable := _cable(0.0)
 	var near := _spill(1.0)
 	var middle := _spill(2.6)
@@ -43,38 +43,38 @@ func test_stroom_loopt_door_een_keten_en_stopt_weer() -> void:
 	var apart := _spill(9.0)
 	cable.add_trait(Traits.Type.POWERED)
 	await steps(4)
-	check(near.has_trait(Traits.Type.POWERED), "eerste plas")
-	check(middle.has_trait(Traits.Type.POWERED), "tweede plas")
-	check(far.has_trait(Traits.Type.POWERED), "derde plas")
-	check(not apart.has_trait(Traits.Type.POWERED), "losse plas blijft veilig")
+	check(near.has_trait(Traits.Type.POWERED), "first puddle")
+	check(middle.has_trait(Traits.Type.POWERED), "second puddle")
+	check(far.has_trait(Traits.Type.POWERED), "third puddle")
+	check(not apart.has_trait(Traits.Type.POWERED), "separate puddle stays safe")
 	middle.queue_free()
 	await steps(6)
-	check(near.has_trait(Traits.Type.POWERED), "eerste plas houdt stroom")
+	check(near.has_trait(Traits.Type.POWERED), "first puddle keeps power")
 	check(not far.has_trait(Traits.Type.POWERED), "keten is onderbroken")
 	cable.remove_trait(Traits.Type.POWERED)
 	await steps(4)
-	check(not near.has_trait(Traits.Type.POWERED), "stroom eraf")
+	check(not near.has_trait(Traits.Type.POWERED), "power off")
 
 
-func test_droog_voorwerp_geleidt_niet() -> void:
+func test_dry_object_does_not_conduct() -> void:
 	var cable := _cable(0.0)
 	var dry := _cable(0.4)
 	cable.add_trait(Traits.Type.POWERED)
 	await steps(4)
-	check(not dry.has_trait(Traits.Type.POWERED), "droog voorwerp krijgt geen stroom")
+	check(not dry.has_trait(Traits.Type.POWERED), "dry object gets no power")
 	dry.add_trait(Traits.Type.WET)
 	await steps(4)
-	check(dry.has_trait(Traits.Type.POWERED), "nat voorwerp wel")
+	check(dry.has_trait(Traits.Type.POWERED), "wet object does")
 
 
-func test_persoon_in_plas_overlijdt_zodra_er_stroom_op_komt() -> void:
+func test_person_in_puddle_dies_once_power_is_on() -> void:
 	add_floor()
 	var cable := _cable(0.8)
 	_spill(0.0)
 	var person: Person = PERSON.instantiate()
 	stage.add_child(person)
 	await steps(10)
-	check(not person.health.is_dead, "water alleen is onschuldig")
+	check(not person.health.is_dead, "water alone is harmless")
 	var causes: Array[StringName] = []
 	var listener := func(_who: Person, cause: StringName) -> void: causes.append(cause)
 	Events.person_died.connect(listener)
@@ -82,17 +82,17 @@ func test_persoon_in_plas_overlijdt_zodra_er_stroom_op_komt() -> void:
 	await steps(6)
 	Events.person_died.disconnect(listener)
 	check(person.health.is_dead, "persoon is overleden")
-	check_equal(causes, [Spill.CAUSE] as Array[StringName], "één keer gemeld, met oorzaak")
+	check_equal(causes, [Spill.CAUSE] as Array[StringName], "reported once, with cause")
 
 
-func test_zeepsop_laat_uitglijden_maar_is_niet_dodelijk() -> void:
+func test_suds_make_you_slip_but_are_not_deadly() -> void:
 	add_floor()
 	_spill(0.0, [Traits.Type.SLIPPERY])
 	var person: Person = PERSON.instantiate()
 	person.position = Vector3(0.0, 0.0, 0.3)
 	stage.add_child(person)
 	var fell := await until(func() -> bool: return person.is_slipping(), 1.0)
-	check(fell, "persoon glijdt uit")
+	check(fell, "person slips")
 	await steps(90)
-	check(not person.health.is_dead, "uitglijden alleen is niet dodelijk")
+	check(not person.health.is_dead, "slipping alone is not deadly")
 	check(person.global_position.length() > 1.5, "persoon is doorgegleden")

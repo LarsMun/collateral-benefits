@@ -1,10 +1,10 @@
 class_name ErrorCatcher
 extends Logger
-## Vangt foutmeldingen van de engine op tijdens een test. Een scriptfout breekt
-## een test af vóór zijn controles; zonder dit leek zo'n test geslaagd.
+## Catches engine error messages during a test. A script error aborts
+## a test before its checks; without this such a test looked passed.
 
 var _errors: PackedStringArray = []
-## Meldingen kunnen van een andere thread komen.
+## Messages can come from another thread.
 var _lock := Mutex.new()
 
 
@@ -17,7 +17,7 @@ func _log_error(_function: String, file: String, line: int, code: String, ration
 	_lock.unlock()
 
 
-## Alles sinds de vorige keer.
+## Everything since the previous time.
 func take() -> PackedStringArray:
 	_lock.lock()
 	var result := _errors.duplicate()
