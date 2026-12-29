@@ -1,14 +1,23 @@
 class_name Career
 extends RefCounted
-## Hoe ver de speler is en wat hij verdiend heeft, zolang het spel aanstaat.
+## Hoe ver de speler is en wat hij verdiend heeft. Na elke voltooide ronde
+## bewaard, zodat hij de volgende keer verder gaat waar hij was.
 
 ## Aantal doelwitten per opdracht. EVERYONE is het hele personeel.
 const EVERYONE := 0
 const TARGETS: Array[int] = [1, 3, EVERYONE]
+const SAVE_PATH := "user://career.json"
 
 ## Telt vanaf 1.
 static var level: int = 1
 static var money: int = 0
+## Waar de voortgang staat. Leeg is niet bewaren: zonder venster draaien de
+## tests, en die mogen nooit aan het echte bestand komen.
+static var path: String = "" if DisplayServer.get_name() == "headless" else SAVE_PATH
+
+
+static func _static_init() -> void:
+	load_saved()
 
 
 static func target_count() -> int:
@@ -23,6 +32,47 @@ static func is_last() -> bool:
 static func complete(earned: int) -> void:
 	money += earned
 	level = 1 if is_last() else level + 1
+	save()
+
+
+## Helemaal opnieuw: eerste opdracht, geen geld.
+static func reset() -> void:
+	level = 1
+	money = 0
+	save()
+
+
+static func save() -> void:
+	if path.is_empty():
+		return
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify({"level": level, "money": money}))
+
+
+## Leest de bewaarde voortgang. Ontbreekt het bestand of klopt het niet, dan
+## begint de speler gewoon opnieuw, zonder foutmelding.
+static func load_saved() -> void:
+	level = 1
+	money = 0
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return
+	var data: Dictionary = json.data
+	var saved_level: Variant = data.get("level")
+	var saved_money: Variant = data.get("money")
+	if not _is_whole(saved_level) or not _is_whole(saved_money):
+		return
+	if int(saved_level) < 1 or int(saved_level) > TARGETS.size() or int(saved_money) < 0:
+		return
+	level = int(saved_level)
+	money = int(saved_money)
+
+
+static func _is_whole(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value))
 
 
 ## Bedrag in de taal van de speler: €1,500 of €1.500.

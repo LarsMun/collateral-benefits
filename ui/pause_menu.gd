@@ -1,13 +1,19 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pauze met Escape: verder, opnieuw, taal en stoppen.
+## Pauze met Escape: verder, opnieuw, taal, helemaal opnieuw beginnen en stoppen.
 
 const PAPER := Color("e8e4d5")
 const INK := Color("2b2929")
 const BLUE := Color("2f4f73")
 
+## Uit in tests: daar is de huidige scène de testrunner.
+var reloads_scene: bool = true
+
 var _root: Control
 var _continue: Button
+var _start_over: Button
+## Vraagt of de speler echt opnieuw wil beginnen.
+var _confirm: Control
 
 
 func _ready() -> void:
@@ -38,6 +44,7 @@ func open() -> void:
 
 func close() -> void:
 	_root.hide()
+	cancel_start_over()
 	get_tree().paused = false
 
 
@@ -52,9 +59,26 @@ func choose_level(number: int) -> void:
 	restart()
 
 
+## Vraagt eerst om bevestiging; opdracht en saldo blijven tot de speler ja zegt.
+func ask_start_over() -> void:
+	_start_over.hide()
+	_confirm.show()
+
+
+func cancel_start_over() -> void:
+	_confirm.hide()
+	_start_over.show()
+
+
+func start_over() -> void:
+	Career.reset()
+	restart()
+
+
 func restart() -> void:
 	close()
-	get_tree().reload_current_scene.call_deferred()
+	if reloads_scene:
+		get_tree().reload_current_scene.call_deferred()
 
 
 func _build() -> void:
@@ -106,6 +130,18 @@ func _build() -> void:
 		line.add_child(choice)
 	rows.add_child(line)
 	rows.add_child(_label("MENU_LANGUAGE_NOTE", 13, Color("55524c")))
+	_start_over = _button("MENU_START_OVER", ask_start_over)
+	rows.add_child(_start_over)
+	var confirm := VBoxContainer.new()
+	confirm.add_child(_label("MENU_START_OVER_ASK", 15, INK))
+	var answers := HBoxContainer.new()
+	answers.add_theme_constant_override("separation", 14)
+	answers.add_child(_button("MENU_START_OVER_YES", start_over))
+	answers.add_child(_button("MENU_START_OVER_NO", cancel_start_over))
+	confirm.add_child(answers)
+	confirm.hide()
+	rows.add_child(confirm)
+	_confirm = confirm
 	rows.add_child(_button("MENU_QUIT", func() -> void: get_tree().quit()))
 
 
