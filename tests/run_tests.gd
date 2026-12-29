@@ -6,6 +6,9 @@ extends Node
 
 
 func _ready() -> void:
+	# Ook met venster (vanuit de editor) nooit aan de echte voortgang komen.
+	Career.path = ""
+	Career.load_saved()
 	var wanted := OS.get_cmdline_user_args()
 	var passed := 0
 	var failed := 0

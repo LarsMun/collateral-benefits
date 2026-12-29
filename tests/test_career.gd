@@ -30,8 +30,10 @@ func _state() -> Array[int]:
 
 func test_tests_komen_niet_aan_het_echte_bestand() -> void:
 	check_equal(Career.path, "", "zonder venster wordt niets bewaard")
+	var before := FileAccess.get_modified_time(Career.SAVE_PATH) if FileAccess.file_exists(Career.SAVE_PATH) else 0
 	Career.complete(100)
-	check(not FileAccess.file_exists(Career.SAVE_PATH) or Career.path.is_empty(), "niet bewaard")
+	var after := FileAccess.get_modified_time(Career.SAVE_PATH) if FileAccess.file_exists(Career.SAVE_PATH) else 0
+	check_equal(after, before, "echte bestand niet aangeraakt")
 	_clean_up()
 
 

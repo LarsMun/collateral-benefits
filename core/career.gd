@@ -45,9 +45,15 @@ static func reset() -> void:
 static func save() -> void:
 	if path.is_empty():
 		return
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify({"level": level, "money": money}))
+	# Eerst een tijdelijk bestand, dan hernoemen: valt het spel midden in het
+	# schrijven uit, dan blijft de vorige stand heel.
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({"level": level, "money": money}))
+	file.close()
+	DirAccess.rename_absolute(temp, path)
 
 
 ## Leest de bewaarde voortgang. Ontbreekt het bestand of klopt het niet, dan

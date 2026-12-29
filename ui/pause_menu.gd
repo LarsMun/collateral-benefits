@@ -14,6 +14,7 @@ var _continue: Button
 var _start_over: Button
 ## Vraagt of de speler echt opnieuw wil beginnen.
 var _confirm: Control
+var _no: Button
 
 
 func _ready() -> void:
@@ -63,11 +64,13 @@ func choose_level(number: int) -> void:
 func ask_start_over() -> void:
 	_start_over.hide()
 	_confirm.show()
+	_no.grab_focus.call_deferred()
 
 
 func cancel_start_over() -> void:
 	_confirm.hide()
 	_start_over.show()
+	_start_over.grab_focus.call_deferred()
 
 
 func start_over() -> void:
@@ -137,7 +140,8 @@ func _build() -> void:
 	var answers := HBoxContainer.new()
 	answers.add_theme_constant_override("separation", 14)
 	answers.add_child(_button("MENU_START_OVER_YES", start_over))
-	answers.add_child(_button("MENU_START_OVER_NO", cancel_start_over))
+	_no = _button("MENU_START_OVER_NO", cancel_start_over)
+	answers.add_child(_no)
 	confirm.add_child(answers)
 	confirm.hide()
 	rows.add_child(confirm)
