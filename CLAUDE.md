@@ -77,7 +77,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **StaffProfile** (`people/staff_profile.gd`): name, role, personality and appearance. `person.profile` and `profile.person` refer to each other.
 - **StaffRole** (`people/roles/`): a role is a data file (`employee`, `cleaner`, `guard`, `handyman.tres`, constants in `Roles`): clothing, workplace, outings, routine and watcher script, fight odds, strength. Code asks `profile.role.<property>`, never which role it is. How many of each role a level has is a `StaffList` of `StaffGroup`s (role, count, `at_desks`, `keeps_others`) on `StaffSpawner.staff`; the office has `office/office_staff.tres`.
 - **Keys**: WASD walk, `hurry` (Shift) walk briskly, `interact` (E) sabotage or stop someone, `clipboard` (Tab) clipboard, `call_out` (Q) call out to someone, `restart` (R).
-- **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `PeopleEvents.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer).
+- **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `PeopleEvents.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer). The handyman's chores are the first node in `flicker_lights`, `loose_grates`, `fridges`, `washbasins`; his rest spot is `Spot.Kind.WORKSHOP_BREAK`.
 - **Assignment**, **Dossier** and **DossierPage** (`dossier/`): the assignment of the round, group `assignment`. Texts are in `text/people.csv` (DOSSIER_).
 - **Watcher** (`security/witness/`): getting caught. `Watcher.attach_to(person)` picks `Witness` or `GuardDuty` itself.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) and **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
@@ -143,7 +143,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 
 ## Office: details
 
-- **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. New room with a different floor: a line in `FLOORS`.
+- **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. The Room says its floor (`floor_sound`) and what lies loose (`loose_things`).
 - **PatchPanel**, **NetworkLabel** (`accidents/shared/network/`): hangs at the level's marker in group `patch_panel_places`; disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (signals `power_changed`, `plugged_in`; `ComputerPlan` passes them to `ComputerAccident.is_powered`).
 - `Fight.drawn()` is what he has in his hand; `weapon` can also be in his jacket (`is_hidden`). A visible knife counts as a violation for Watcher.
 - **FloorMap** draws from collision shapes; a new wall or cupboard therefore appears on it by itself.
