@@ -9,8 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 012 | Eén toestand per persoon, speler en personeel los | te spelen |
-| 013 | Rollen als invulblad | klaar om te bouwen |
+| 013 | Rollen als invulblad | bezig |
 | 014 | Ongevallen zoeken zelf hun meubels | klaar om te bouwen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
 
@@ -114,26 +113,6 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 012 Eén toestand per persoon, speler en personeel los
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: people/, player/, security/, core/events.gd, tests/test_layers.gd
-
-**Klaar als**
-
-- Een persoon heeft één toestand op één plek, met een signaal bij verandering. Zintuigen, dagritme, reactie en vechten lezen die en houden zelf niets dubbels bij.
-- Wat iemand weet (speler gezien, lichaam gevonden) staat daar los van.
-- `Consultant` staat bij de speler. Personeel verwijst niet naar gereedschap van de speler, en andersom.
-- Het potlood kent geen ongevallen bij naam. Welke handeling voorgaat, geeft de handeling zelf aan.
-- Er is een test voor elke overgang, ook voor iemand die tijdens een gevecht bewusteloos raakt, iemand die bijkomt en een alarm dat stopt.
-- Signalen over personen, de speler en het personeel gaan uit `core/events.gd` naar een eigen autoload in de laag van de mensen, met de echte types `Person` en `StaffProfile`.
-- De lagentest keurt af dat personeel en speler rechtstreeks naar elkaar verwijzen.
-
-**Hoort er niet bij**
-
-Nieuw gedrag, rollen.
-
 ## 013 Rollen als invulblad
 
 - Agent: bouwer, daarna nakijker
@@ -145,6 +124,7 @@ Nieuw gedrag, rollen.
 - Medewerker, schoonmaker, bewaker en klusjesman zijn elk een bestand met: kleding, werkplek en dagindeling, wat hij bij zich heeft, hoe hij reageert, hoe sterk hij is, waar hij mag komen.
 - Nergens in de code staat nog "als dit een bewaker is". Code vraagt naar een eigenschap van de rol.
 - Persoonlijkheden werken bij elke rol.
+- De kansen per beroep in `fighter.gd` (`HANDYMAN_ODDS`, `CLEANER_ODDS`) staan in het invulblad van de rol.
 - Bewijs: een test voegt een nieuwe rol toe met alleen een invulblad, en die persoon werkt, reageert en kan doodgaan.
 
 **Hoort er niet bij**
