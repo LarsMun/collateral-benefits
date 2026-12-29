@@ -212,9 +212,13 @@ func _odds() -> Array[float]:
 	var odds: Array[float] = []
 	odds.assign(USUAL)
 	if person.profile != null:
-		# Odds in his role go before those of his personality.
+		# His role gives the base odds, his personality shifts them as it shifts USUAL.
 		var own := person.profile.role.fight_odds
-		odds.assign(own if own.size() == USUAL.size() else ODDS.get(person.profile.personality, USUAL))
+		if own.size() == USUAL.size():
+			odds.assign(own)
+		var shift: Array = ODDS.get(person.profile.personality, USUAL)
+		for i in odds.size():
+			odds[i] *= shift[i] / USUAL[i]
 	var fury := nerve * (1.5 if _was_hit else 1.0)
 	odds[Reaction.THROW] *= fury
 	odds[Reaction.HIT] *= fury

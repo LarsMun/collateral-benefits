@@ -41,3 +41,26 @@ func test_a_new_role_from_a_data_file_works_reacts_and_dies() -> void:
 	check_equal(fighter.choose(), Fighter.Reaction.FREEZE, "he reacts with the odds from his role")
 	visitor.health.take_damage(INF, &"test")
 	check(visitor.health.is_dead, "he can die")
+
+
+func _odds_of(role: StaffRole, personality: StaffProfile.Personality) -> Array[float]:
+	var person: Person = preload("res://people/person.tscn").instantiate()
+	person.profile = StaffProfile.new()
+	person.profile.role = role
+	person.profile.personality = personality
+	stage.add_child(person)
+	var fighter := Fighter.attach_to(person)
+	fighter.nerve = 1.0
+	return fighter._odds()
+
+
+func test_role_gives_base_odds_and_personality_shifts_them() -> void:
+	var none := StaffProfile.Personality.NONE
+	var panicker := StaffProfile.Personality.PANICKER
+	check_equal(_odds_of(Roles.EMPLOYEE, none), Fighter.USUAL, "an employee without personality has the usual odds")
+	check_equal(_odds_of(Roles.EMPLOYEE, panicker), Fighter.ODDS[panicker] as Array[float], "an employee has his personality's odds, as before")
+	var handyman := _odds_of(Roles.HANDYMAN, none)
+	check_equal(handyman, Roles.HANDYMAN.fight_odds, "a handyman without personality has his role's odds")
+	var scared := _odds_of(Roles.HANDYMAN, panicker)
+	check(scared[Fighter.Reaction.FLEE] > handyman[Fighter.Reaction.FLEE], "a panicking handyman flees more often")
+	check_equal(scared[Fighter.Reaction.HIT], 0.0, "and like every panicker he never hits")
