@@ -1,5 +1,5 @@
 extends TestCase
-## Klembord en HUD.
+## Clipboard and HUD.
 
 const FLOOR := preload("res://office/office_floor.tscn")
 const PLAYER := preload("res://people/consultant.tscn")
@@ -29,33 +29,33 @@ func _key(key: Key) -> void:
 	await steps(2)
 
 
-func test_openen_tabbladen_en_sluiten() -> void:
+func test_open_tabs_and_close() -> void:
 	add_floor()
 	stage.add_child(PLAYER.instantiate())
 	var clipboard := _open_clipboard()
 	await steps(2)
 	await _key(KEY_2)
-	check_equal(clipboard.tab, Clipboard.Tab.DOSSIER, "dicht: cijfers doen niets")
+	check_equal(clipboard.tab, Clipboard.Tab.DOSSIER, "closed: digits do nothing")
 	await _key(KEY_TAB)
 	check(clipboard.is_open, "tab opent")
-	check(not get_tree().paused, "het spel loopt door")
-	check(clipboard.get_node("Board/Pages/Dossier/Empty").is_visible_in_tree(), "nog geen opdracht")
+	check(not get_tree().paused, "the game keeps running")
+	check(clipboard.get_node("Board/Pages/Dossier/Empty").is_visible_in_tree(), "no assignment yet")
 	await _key(KEY_2)
-	check(clipboard.get_node("Board/Pages/Map").is_visible_in_tree(), "plattegrond")
+	check(clipboard.get_node("Board/Pages/Map").is_visible_in_tree(), "floor map")
 	await _key(KEY_3)
-	check(clipboard.get_node("Board/Pages/Notes").is_visible_in_tree(), "notities")
+	check(clipboard.get_node("Board/Pages/Notes").is_visible_in_tree(), "notes")
 	(clipboard.get_node("Board/Tabs/Dossier") as Button).pressed.emit()
-	check_equal(clipboard.tab, Clipboard.Tab.DOSSIER, "klikken werkt ook")
+	check_equal(clipboard.tab, Clipboard.Tab.DOSSIER, "clicking works too")
 	await steps(40)
 	var width := clipboard.get_viewport().get_visible_rect().size.x
-	check(clipboard.free_width() >= width / 2.0, "linkerhelft blijft vrij")
+	check(clipboard.free_width() >= width / 2.0, "left half stays free")
 	await _key(KEY_TAB)
-	check(not clipboard.is_open, "tab sluit")
+	check(not clipboard.is_open, "tab closes")
 	await steps(40)
-	check(not clipboard.get_node("Board").visible, "uit beeld")
+	check(not clipboard.get_node("Board").visible, "out of view")
 
 
-func test_dossier_komt_van_de_opdracht() -> void:
+func test_dossier_comes_from_the_assignment() -> void:
 	var script := GDScript.new()
 	script.source_code = "extends Control\nvar shown: Variant\nfunc show_dossier(d: Variant) -> void:\n\tshown = d\n"
 	script.reload()
@@ -74,17 +74,17 @@ func test_dossier_komt_van_de_opdracht() -> void:
 	clipboard.dossier_page_path = path
 	clipboard.open()
 	var folder := clipboard.get_node("Board/Pages/Dossier")
-	check_equal(folder.get_child_count(), 1, "opdracht nog zonder dossier")
+	check_equal(folder.get_child_count(), 1, "assignment still without dossier")
 	clipboard.close()
 	assignment.dossier = StaffProfile.new()
 	clipboard.open()
 	check_equal(folder.get_child_count(), 2, "pagina geladen")
-	check(folder.get_child(1).get("shown") == assignment.dossier, "dossier getoond")
-	check(not clipboard.get_node("Board/Pages/Dossier/Empty").visible, "lege tekst weg")
+	check(folder.get_child(1).get("shown") == assignment.dossier, "dossier shown")
+	check(not clipboard.get_node("Board/Pages/Dossier/Empty").visible, "empty text gone")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-func test_plattegrond_bevat_alle_ruimtes() -> void:
+func test_floor_map_contains_all_rooms() -> void:
 	stage.add_child(FLOOR.instantiate())
 	var clipboard := _open_clipboard()
 	clipboard.open()
@@ -92,23 +92,23 @@ func test_plattegrond_bevat_alle_ruimtes() -> void:
 	await steps(3)
 	var map: FloorMap = clipboard.get_node("Board/Pages/Map/Drawing")
 	var rects := map.room_rects()
-	check_equal(rects.size(), get_tree().get_nodes_in_group("rooms").size(), "aantal ruimtes")
+	check_equal(rects.size(), get_tree().get_nodes_in_group("rooms").size(), "number of rooms")
 	check(rects.size() >= 8, "minstens acht")
 	for room in rects:
-		check(Rect2(Vector2.ZERO, map.size).encloses(rects[room]), "%s past op het vel" % room.display_name)
-		check(rects[room].grow(0.5).has_point(map.to_paper(room.global_position)), "midden klopt")
+		check(Rect2(Vector2.ZERO, map.size).encloses(rects[room]), "%s fits on the sheet" % room.display_name)
+		check(rects[room].grow(0.5).has_point(map.to_paper(room.global_position)), "center is right")
 		for other in rects:
 			check(room == other or not rects[room].grow(-1).intersects(rects[other].grow(-1)),
-					"%s ligt over %s" % [room.display_name, other.display_name])
+					"%s overlaps %s" % [room.display_name, other.display_name])
 
 
-func test_notities_tonen_en_afstrepen() -> void:
+func test_notes_show_and_cross_off() -> void:
 	add_floor()
 	var player: Consultant = PLAYER.instantiate()
 	stage.add_child(player)
 	var person: Person = preload("res://people/person.tscn").instantiate()
 	person.profile = StaffProfile.new()
-	person.profile.display_name = "Geheim"
+	person.profile.display_name = "Secret"
 	person.position = Vector3(2, 0, 0)
 	stage.add_child(person)
 	person.add_to_group("staff")
@@ -117,12 +117,12 @@ func test_notities_tonen_en_afstrepen() -> void:
 	clipboard.show_tab(Clipboard.Tab.NOTES)
 	await steps(30)
 	var list := clipboard.get_node("Board/Pages/Notes/Scroll/List")
-	check_equal(list.get_child_count(), 1, "één regel")
+	check_equal(list.get_child_count(), 1, "one line")
 	for label: Label in list.find_children("*", "Label", true, false):
-		check(not label.text.contains("Geheim"), "geen naam verklappen")
+		check(not label.text.contains("Secret"), "no name given away")
 	var cross := list.find_children("*", "Button", true, false)[1] as Button
 	cross.pressed.emit()
-	check_equal(player.notebook.entries[0].mark, Notebook.Mark.CLEARED, "valt af")
+	check_equal(player.notebook.entries[0].mark, Notebook.Mark.CLEARED, "is ruled out")
 
 
 func test_hud() -> void:
@@ -140,27 +140,27 @@ func test_hud() -> void:
 	stage.add_child(hud)
 	var clipboard := _open_clipboard()
 	await steps(4)
-	check(hud.get_node("Prompt").visible, "prompt zichtbaar")
+	check(hud.get_node("Prompt").visible, "prompt visible")
 
-	get_tree().call_group("office_hud", "say", player, "Een.")
-	get_tree().call_group("office_hud", "say", player, "Twee.")
+	get_tree().call_group("office_hud", "say", player, "One.")
+	get_tree().call_group("office_hud", "say", player, "Two.")
 	await steps(3)
-	check_equal(hud.get_node("Bubbles").get_child_count(), 1, "één ballon per persoon")
-	get_tree().call_group("office_hud", "announce", "Welkom.")
-	get_tree().call_group("office_hud", "announce", "Tot ziens.")
+	check_equal(hud.get_node("Bubbles").get_child_count(), 1, "one bubble per person")
+	get_tree().call_group("office_hud", "announce", "Welcome.")
+	get_tree().call_group("office_hud", "announce", "Goodbye.")
 	await steps(3)
 	var text: Label = hud.get_node("Announcement/Margin/Line/Text")
-	check_equal(text.text, "Welkom.", "eerste melding")
+	check_equal(text.text, "Welcome.", "first message")
 	await steps(240)
-	check_equal(text.text, "Tot ziens.", "tweede melding")
-	check_equal(hud.get_node("Bubbles").get_child_count(), 0, "ballon weg")
+	check_equal(text.text, "Goodbye.", "second message")
+	check_equal(hud.get_node("Bubbles").get_child_count(), 0, "bubble gone")
 
 	clipboard.open()
 	Events.player_caught.emit(null)
 	await steps(3)
-	check(hud.get_node("EndScreen").visible, "eindscherm")
-	hud.show_end("END_COMPLETE", "END_STAMP_CLOSED", ["Te laat."])
+	check(hud.get_node("EndScreen").visible, "end screen")
+	hud.show_end("END_COMPLETE", "END_STAMP_CLOSED", ["Too late."])
 	var title: Label = hud.get_node("EndScreen/Center/Form/Margin/Lines/Title")
-	check_equal(title.text, "END_INTERRUPTED", "de eerste aanroep wint")
-	check(not clipboard.is_open, "klembord dicht")
-	check(not hud.get_node("Prompt").visible, "prompt weg")
+	check_equal(title.text, "END_INTERRUPTED", "the first call wins")
+	check(not clipboard.is_open, "clipboard closed")
+	check(not hud.get_node("Prompt").visible, "prompt gone")

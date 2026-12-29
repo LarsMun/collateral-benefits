@@ -1,11 +1,11 @@
 extends TestCase
-## Koffieautomaat: een klaargezet kopje of een ontkalkte automaat.
+## Coffee machine: a prepared cup or a descaled machine.
 
 const PERSON := preload("res://people/person.tscn")
 const MACHINE := preload("res://office/furniture/coffee_machine.tscn")
 const ACCIDENT := preload("res://office/accidents/coffee/coffee_accident.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
-## Ruim genoeg voor ruiken en opdrinken.
+## Long enough for smelling and drinking up.
 const DRINK_TIME := 7.0
 const FINALE_TIME := 9.0
 
@@ -39,7 +39,7 @@ func _add_person(at: Vector3) -> Person:
 	return person
 
 
-## Iemand staat koffie te drinken.
+## Someone is drinking coffee.
 func _add_drinker() -> Person:
 	var person := _add_person(_spot.position)
 	_pour_for(person)
@@ -71,65 +71,65 @@ func _is_dead(person: Person) -> Callable:
 	return func() -> bool: return person.health.is_dead
 
 
-func test_zonder_sabotage_gebeurt_er_niets() -> void:
+func test_without_sabotage_nothing_happens() -> void:
 	_setup()
 	var person := _add_drinker()
 	await steps(12 * 60)
-	check(not person.health.is_dead, "gewone koffie")
-	check(_dose_of(person) == null, "geen vergiftigd kopje")
+	check(not person.health.is_dead, "ordinary coffee")
+	check(_dose_of(person) == null, "no poisoned cup")
 
 
-func test_twee_sabotages_apart_te_kiezen() -> void:
+func test_two_sabotages_can_be_chosen_apart() -> void:
 	_setup()
 	var cup: Sabotage = _accident.get_node("CupSabotage")
 	var tap: Sabotage = _accident.get_node("DescaleSabotage")
-	check_equal(cup.work_time, 0.9, "kopje is kort werk")
-	check_equal(tap.work_time, 2.4, "ontkalken is lang werk")
-	check(Reach.flat_distance(cup.global_position, tap.global_position) > 0.9, "duidelijk uit elkaar")
+	check_equal(cup.work_time, 0.9, "cup is short work")
+	check_equal(tap.work_time, 2.4, "descaling is long work")
+	check(Reach.flat_distance(cup.global_position, tap.global_position) > 0.9, "clearly apart")
 	cup.perform(_accident)
-	check(tap.can_perform(), "daarna kan de ander nog")
+	check(tap.can_perform(), "then the other is still possible")
 	tap.perform(_accident)
-	check_equal(_accident.phase, Accident.Phase.ARMED, "automaat op scherp")
-	check_equal(_accident.cup.phase, Accident.Phase.ARMED, "kopje op scherp")
+	check_equal(_accident.phase, Accident.Phase.ARMED, "machine armed")
+	check_equal(_accident.cup.phase, Accident.Phase.ARMED, "cup armed")
 
 
-func test_kopje_treft_er_precies_een() -> void:
+func test_cup_strikes_exactly_one() -> void:
 	_setup()
 	_sabotage("Cup")
 	var first := _add_drinker()
-	check(await until(_swallowed(first), DRINK_TIME), "eerste drinkt het op")
-	check(not first.health.is_dead, "valt niet meteen om")
+	check(await until(_swallowed(first), DRINK_TIME), "first drinks it up")
+	check(not first.health.is_dead, "does not fall over at once")
 	_leave(first)
 	var second := _add_drinker()
 	await steps(int(DRINK_TIME * 60))
-	check(first.health.is_dead, "eerste is er geweest")
-	check_equal(first.health.last_cause, &"coffee", "oorzaak")
-	check(_dose_of(second) == null, "tweede krijgt gewone koffie")
+	check(first.health.is_dead, "first one is done for")
+	check_equal(first.health.last_cause, &"coffee", "cause")
+	check(_dose_of(second) == null, "second gets ordinary coffee")
 	await steps(6 * 60)
-	check(not second.health.is_dead, "tweede leeft")
-	check(not (_accident.get_node("CupSabotage") as Sabotage).can_perform(), "kopje is op")
+	check(not second.health.is_dead, "second lives")
+	check(not (_accident.get_node("CupSabotage") as Sabotage).can_perform(), "cup is used up")
 
 
-func test_automaat_treft_er_drie_en_is_dan_leeg() -> void:
+func test_machine_strikes_three_and_is_then_empty() -> void:
 	_setup()
 	_sabotage("Descale")
 	var people: Array[Person] = []
 	for i in 3:
 		var person := _add_drinker()
 		people.append(person)
-		check(await until(_swallowed(person), DRINK_TIME), "slachtoffer %d drinkt" % i)
+		check(await until(_swallowed(person), DRINK_TIME), "victim %d drinks" % i)
 		_leave(person, Vector3(4 - 4 * i, 0, 5))
-	check_equal(_accident.phase, Accident.Phase.DONE, "automaat leeg")
-	check_equal(_accident._popup.current_text(), Texts.one("COFFEE_EMPTY"), "melding")
+	check_equal(_accident.phase, Accident.Phase.DONE, "machine empty")
+	check_equal(_accident._popup.current_text(), Texts.one("COFFEE_EMPTY"), "message")
 	var late := _add_drinker()
 	await steps(int((DRINK_TIME + FINALE_TIME) * 60))
 	for person in people:
-		check(person.health.is_dead, "alle drie zijn er geweest")
-	check(not late.health.is_dead, "de vierde leeft")
-	check(not (_accident.get_node("DescaleSabotage") as Sabotage).can_perform(), "niet nog eens")
+		check(person.health.is_dead, "all three are done for")
+	check(not late.health.is_dead, "the fourth lives")
+	check(not (_accident.get_node("DescaleSabotage") as Sabotage).can_perform(), "not again")
 
 
-func test_werking_komt_later_en_ergens_anders() -> void:
+func test_effect_comes_later_and_elsewhere() -> void:
 	_setup()
 	_accident.delay_range = Vector2(4.0, 8.0)
 	_sabotage("Cup")
@@ -139,64 +139,64 @@ func test_werking_komt_later_en_ergens_anders() -> void:
 	check(dose.delay >= 4.0 and dose.delay <= 8.0, "wachttijd")
 	_leave(person)
 	await steps(int(3.9 * 60))
-	check(not person.health.is_dead, "loopt eerst gewoon weg")
+	check(not person.health.is_dead, "first just walks away")
 	check(person.global_position.distance_to(_spot.global_position) > 2.0, "is ergens anders")
-	check(dose.global_position.distance_to(person.global_position) < 0.1, "ongeval loopt mee")
-	check(await until(_is_dead(person), 9.0), "daarna de klap")
+	check(dose.global_position.distance_to(person.global_position) < 0.1, "accident walks along")
+	check(await until(_is_dead(person), 9.0), "then the blow")
 	var furthest := 0.0
 	var highest := 0.0
 	while not dose._flight.is_done():
 		await get_tree().physics_frame
 		furthest = maxf(furthest, dose.global_position.distance_to(person.global_position))
 		highest = maxf(highest, person.look.bone_position("Torso").y)
-	check(furthest < 0.6, "ongeval blijft bij het slachtoffer (%.2f)" % furthest)
-	check(highest > 1.8, "vliegt door de ruimte (%.2f)" % highest)
+	check(furthest < 0.6, "accident stays with the victim (%.2f)" % furthest)
+	check(highest > 1.8, "flies through the room (%.2f)" % highest)
 	for bone: String in ["Head", "Hips", "Foot.L"]:
-		check(absf(person.look.bone_position(bone).y) < 0.25, "%s ligt plat" % bone)
+		check(absf(person.look.bone_position(bone).y) < 0.25, "%s lies flat" % bone)
 
 
-func test_herstellen_voor_de_slok_redt() -> void:
+func test_restoring_before_the_sip_saves() -> void:
 	for kind: String in ["Cup", "Descale"]:
 		_setup()
 		var sabotage := _sabotage(kind)
 		var person := _add_drinker()
 		await steps(2 * 60)
-		check(_dose_of(person) != null, "staat te ruiken")
+		check(_dose_of(person) != null, "is smelling it")
 		sabotage.restore()
 		await steps(12 * 60)
-		check(not person.health.is_dead, kind + ": niets aan de hand")
-		check(sabotage.can_perform(), kind + ": kan opnieuw")
+		check(not person.health.is_dead, kind + ": nothing wrong")
+		check(sabotage.can_perform(), kind + ": can be done again")
 		for child in stage.get_children():
 			child.free()
 
 
-func test_herstellen_na_de_slok_is_te_laat() -> void:
+func test_restoring_after_the_sip_is_too_late() -> void:
 	_setup()
 	var sabotage := _sabotage("Descale")
 	var person := _add_drinker()
 	await until(_swallowed(person), DRINK_TIME)
 	sabotage.restore()
-	check(await until(_is_dead(person), FINALE_TIME), "hij had het al op")
+	check(await until(_is_dead(person), FINALE_TIME), "he had already drunk it")
 	var next := _add_drinker()
 	_spot.occupant = next
 	await steps(int((DRINK_TIME + 5.0) * 60))
-	check(not next.health.is_dead, "de volgende drinkt gewone koffie")
+	check(not next.health.is_dead, "the next one drinks ordinary coffee")
 
 
-func test_weglopen_voor_de_slok() -> void:
+func test_walking_away_before_the_sip() -> void:
 	_setup()
 	_sabotage("Cup")
 	var person := _add_drinker()
 	await steps(2 * 60)
 	_leave(person)
 	await steps(6 * 60)
-	check(not person.health.is_dead, "niets gedronken")
-	check_equal(_accident.cup.phase, Accident.Phase.ARMED, "kopje staat er nog")
+	check(not person.health.is_dead, "nothing drunk")
+	check_equal(_accident.cup.phase, Accident.Phase.ARMED, "cup is still there")
 	var next := _add_drinker()
-	check(await until(_is_dead(next), DRINK_TIME + FINALE_TIME), "voor de volgende")
+	check(await until(_is_dead(next), DRINK_TIME + FINALE_TIME), "for the next one")
 
 
-func test_al_overleden_geeft_geen_tweede_dood() -> void:
+func test_already_dead_gives_no_second_death() -> void:
 	_setup()
 	_sabotage("Cup")
 	var struck: Array = []
@@ -205,31 +205,31 @@ func test_al_overleden_geeft_geen_tweede_dood() -> void:
 	var on_death := func(person: Person, _cause: StringName) -> void: deaths.append(person)
 	Events.accident_struck.connect(on_struck)
 	Events.person_died.connect(on_death)
-	# Eén keer tijdens het lopen, één keer tijdens het opzwellen.
+	# Once while walking, once while swelling up.
 	for wait: float in [0.5, 1.8]:
 		var person := _add_drinker()
 		await until(_swallowed(person), DRINK_TIME)
 		await steps(int(wait * 60))
 		person.health.take_damage(INF, &"computer")
 		await steps(6 * 60)
-		check_equal(person.health.last_cause, &"computer", "andere oorzaak blijft staan")
-		check_equal(_dose_of(person).phase, Accident.Phase.DONE, "koffie is klaar met hem")
+		check_equal(person.health.last_cause, &"computer", "other cause stays")
+		check_equal(_dose_of(person).phase, Accident.Phase.DONE, "coffee is done with him")
 		_spot.release(person)
 		person.free()
-		_accident.cup.phase = Accident.Phase.ARMED # nog een kopje
+		_accident.cup.phase = Accident.Phase.ARMED # another cup
 	Events.accident_struck.disconnect(on_struck)
 	Events.person_died.disconnect(on_death)
-	check_equal(struck.size(), 0, "geen klap meer")
-	check_equal(deaths.size(), 2, "ieder gaat één keer dood")
+	check_equal(struck.size(), 0, "no more blow")
+	check_equal(deaths.size(), 2, "each dies once")
 
 
-func test_plas_geleidt_stroom() -> void:
+func test_puddle_conducts_power() -> void:
 	_setup()
 	_sabotage("Cup")
 	var person := _add_drinker()
-	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "klap")
+	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "blow")
 	var flight := _dose_of(person)._flight
-	check(await until(func() -> bool: return flight.spill != null, 6.0), "er ligt een plas")
+	check(await until(func() -> bool: return flight.spill != null, 6.0), "there is a puddle")
 	check(flight.spill.has_trait(Traits.Type.WET), "nat")
 	var source := Reactive.new()
 	var collision := CollisionShape3D.new()
@@ -239,10 +239,10 @@ func test_plas_geleidt_stroom() -> void:
 	source.position = flight.spill.global_position
 	stage.add_child(source)
 	await steps(10)
-	check(flight.spill.has_trait(Traits.Type.POWERED), "staat onder stroom")
+	check(flight.spill.has_trait(Traits.Type.POWERED), "is live")
 
 
-func test_vliegt_niet_door_een_muur() -> void:
+func test_does_not_fly_through_a_wall() -> void:
 	_setup()
 	for wall: Array in [[Vector3(0, 1.5, 3.2), Vector3(6, 3, 0.2)], [Vector3(1.8, 1.5, 0), Vector3(0.2, 3, 8)],
 			[Vector3(-1.8, 1.5, 0), Vector3(0.2, 3, 8)]]:
@@ -255,29 +255,29 @@ func test_vliegt_niet_door_een_muur() -> void:
 		stage.add_child(body)
 	_sabotage("Cup")
 	var person := _add_drinker()
-	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "klap")
+	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "blow")
 	var dose := _dose_of(person)
 	while not dose._flight.is_done():
 		await get_tree().physics_frame
 		var belly := person.look.bone_position("Torso")
 		if absf(belly.x) > 1.75 or belly.z > 3.15:
-			check(false, "buik door de muur (%s)" % belly)
+			check(false, "belly through the wall (%s)" % belly)
 			return
 	for bone: String in ["Head", "Hips"]:
 		var at := person.look.bone_position(bone)
-		check(absf(at.x) < 1.7 and at.z < 3.1, "%s binnen de muren (%s)" % [bone, at])
+		check(absf(at.x) < 1.7 and at.z < 3.1, "%s inside the walls (%s)" % [bone, at])
 
 
 
-func test_demo_loopt() -> void:
+func test_demo_runs() -> void:
 	var demo: Node3D = load("res://office/accidents/coffee/coffee_demo.tscn").instantiate()
 	stage.add_child(demo)
 	var accident: CoffeeAccident = demo.get_node("CoffeeMachine/CoffeeAccident")
 	check(await until(func() -> bool: return not accident._served.is_empty() \
-			and accident._served[0].health.is_dead, 20.0), "demo eindigt raak")
+			and accident._served[0].health.is_dead, 20.0), "demo ends with a hit")
 
 
-# --- Op de echte verdieping ---
+# --- On the real floor ---
 
 func _load_floor(staff_seed: int) -> Array[StaffProfile]:
 	var level: Node3D = FLOOR.instantiate()
@@ -294,7 +294,7 @@ func _load_floor(staff_seed: int) -> Array[StaffProfile]:
 	return spawner.spawn()
 
 
-func test_speler_kan_bij_beide_plekken() -> void:
+func test_player_can_reach_both_places() -> void:
 	await _load_floor(3)
 	var consultant := get_tree().get_first_node_in_group("player") as Consultant
 	var map := consultant.get_world_3d().navigation_map
@@ -307,33 +307,33 @@ func test_speler_kan_bij_beide_plekken() -> void:
 		var place := NavigationServer3D.map_get_closest_point(map, wanted)
 		consultant.global_position = Vector3(place.x, 0.05, place.z)
 		await steps(10)
-		check(Reach.flat_distance(consultant.global_position, sabotage.global_position) < Pencil.REACH, kind + " binnen bereik")
+		check(Reach.flat_distance(consultant.global_position, sabotage.global_position) < Pencil.REACH, kind + " within reach")
 		var pencil: Pencil = consultant.find_children("*", "Pencil", true, false)[0]
-		check_equal(pencil._nearest_sabotage(), sabotage, kind + " is hier de eerste keus")
+		check_equal(pencil._nearest_sabotage(), sabotage, kind + " is the first choice here")
 
 
-func test_in_het_echte_dagritme() -> void:
+func test_in_the_real_routine() -> void:
 	var profiles := await _load_floor(11)
 	_sabotage("Descale")
 	var victims: Array[Person] = []
 	var on_struck := func(_accident_: Accident, struck: Array[Node3D]) -> void: victims.append(struck[0])
 	Events.accident_struck.connect(on_struck)
-	check(await until(func() -> bool: return victims.size() >= 1, 300.0), "eerste binnen 5 minuten")
-	check(await until(func() -> bool: return victims.size() >= 3, 600.0), "alle drie")
+	check(await until(func() -> bool: return victims.size() >= 1, 300.0), "first within 5 minutes")
+	check(await until(func() -> bool: return victims.size() >= 3, 600.0), "all three")
 	Events.accident_struck.disconnect(on_struck)
 	if victims.is_empty():
 		return
-	check_equal(victims[0].profile.personality, StaffProfile.Personality.COFFEE, "de koffieverslaafde komt het eerst")
-	check_equal(_accident.phase, Accident.Phase.DONE, "automaat leeg")
-	# De rest gaat gewoon door.
+	check_equal(victims[0].profile.personality, StaffProfile.Personality.COFFEE, "the coffee addict comes first")
+	check_equal(_accident.phase, Accident.Phase.DONE, "machine empty")
+	# The rest just carries on.
 	var changes: Dictionary[Person, int] = {}
 	for profile in profiles:
 		if not profile.person.health.is_dead:
 			changes[profile.person] = 0
 			Routine.of(profile.person).activity_changed.connect(
 					func(_id: StringName) -> void: changes[profile.person] += 1)
-	check_equal(changes.size(), profiles.size() - 3, "verder is iedereen er nog")
+	check_equal(changes.size(), profiles.size() - 3, "otherwise everyone is still there")
 	await steps(90 * 60)
 	for person in changes:
-		check(changes[person] > 0, "%s staat stil" % person.display_name)
-	check_equal(victims.size(), 3, "geen vierde slachtoffer")
+		check(changes[person] > 0, "%s stands still" % person.display_name)
+	check_equal(victims.size(), 3, "no fourth victim")

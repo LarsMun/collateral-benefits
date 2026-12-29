@@ -1,10 +1,10 @@
 extends TestCase
-## De computer als puzzel: nummer, loskoppelen, kabel strippen, zelf inpluggen.
+## The computer as a puzzle: number, disconnect, strip cable, plug in himself.
 
 const LEVEL := preload("res://office/play_office.tscn")
 const LAST_DESK := 0
 const FIRST_DESK := 9
-## Zoals Consultant loopt.
+## As Consultant walks.
 const WALK := 1.8
 
 var _level: Node3D
@@ -30,7 +30,7 @@ func _start(index: int = 3) -> void:
 	await steps(30)
 	_player = get_tree().get_first_node_in_group("player")
 	pocket_pencil(_player)
-	# Uit het zicht: hier gaat het niet om betrapt worden.
+	# Out of sight: this is not about getting caught.
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
 	_desk = get_tree().get_nodes_in_group("workstations")[index]
@@ -62,39 +62,39 @@ func _is_normal() -> bool:
 func test_hele_keten() -> void:
 	await _start()
 	var plan := _plan()
-	check_equal(plan.steps.size(), 3, "drie stappen")
-	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_LIVE"), "eerst staat hij onder stroom")
-	check(not _sabotage.can_be_done_by(_player), "strippen zonder loskoppelen kan niet")
+	check_equal(plan.steps.size(), 3, "three steps")
+	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_LIVE"), "first it is live")
+	check(not _sabotage.can_be_done_by(_player), "stripping without disconnecting is not possible")
 	_unplug()
-	check(not _screen_on(), "scherm uit")
-	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_OCCUPIED"), "hij zit er nog")
-	check(await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0), "hij staat op")
+	check(not _screen_on(), "screen off")
+	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_OCCUPIED"), "he is still sitting there")
+	check(await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0), "he stands up")
 	await steps(15)
-	check_equal(plan.done_count(), 2, "twee stappen")
+	check_equal(plan.done_count(), 2, "two steps")
 	var colleagues := not ChairSabotage.is_deserted(_desk)
-	check(colleagues, "er zijn nog collega's, en dat mag")
+	check(colleagues, "there are still colleagues, and that is allowed")
 	_sabotage.perform(_player)
 	await steps(15)
-	check(plan.is_complete(), "plan compleet")
+	check(plan.is_complete(), "plan complete")
 	var activities: Array[StringName] = []
 	Routine.of(_victim).activity_changed.connect(func(id: StringName) -> void: activities.append(id))
 	var room := OfficeRoom.at(get_tree(), PatchPanel.STAND)
-	check(await until(func() -> bool: return room.contains(_victim.global_position), 40.0), "loopt naar de serverruimte")
-	check(await until(func() -> bool: return _victim.is_seated, 60.0), "gaat weer zitten")
-	check(not _accident.is_powered and _accident.phase == Accident.Phase.ARMED, "nog zonder stroom gebeurt er niets")
-	check(await until(func() -> bool: return _accident.is_powered, 3.0), "plugt zichzelf in")
-	check(_screen_on() and not _victim.health.is_dead, "scherm weer aan")
-	check(activities.all(func(id: StringName) -> bool: return id == &""), "zonder omweg (%s)" % [activities])
-	check(await until(func() -> bool: return _victim.health.is_dead, 14.0), "en dan gaat het mis")
-	check_equal(_victim.health.last_cause, &"computer", "door de computer")
-	check(not _victim.was_attacked(), "een ongeval")
+	check(await until(func() -> bool: return room.contains(_victim.global_position), 40.0), "walks to the server room")
+	check(await until(func() -> bool: return _victim.is_seated, 60.0), "sits down again")
+	check(not _accident.is_powered and _accident.phase == Accident.Phase.ARMED, "still without power nothing happens")
+	check(await until(func() -> bool: return _accident.is_powered, 3.0), "plugs himself in")
+	check(_screen_on() and not _victim.health.is_dead, "screen on again")
+	check(activities.all(func(id: StringName) -> bool: return id == &""), "without detour (%s)" % [activities])
+	check(await until(func() -> bool: return _victim.health.is_dead, 14.0), "and then it goes wrong")
+	check_equal(_victim.health.last_cause, &"computer", "by the computer")
+	check(not _victim.was_attacked(), "an accident")
 	await steps(200)
-	check(_is_normal() or _accident.phase == Accident.Phase.DONE, "alles is opgeruimd")
-	check(_panel.offline == null, "het schakelbord is weer vrij")
+	check(_is_normal() or _accident.phase == Accident.Phase.DONE, "everything is cleaned up")
+	check(_panel.offline == null, "the patch panel is free again")
 
 
-## Met de E-toets, vanaf de kant van de stoel: de stoel mag niet in de weg zitten.
-func test_strippen_met_de_toets() -> void:
+## With the E key, from the side of the chair: the chair must not be in the way.
+func test_stripping_with_the_key() -> void:
 	await _start()
 	pocket_pencil(_player, false)
 	for watcher in get_tree().get_nodes_in_group("watchers"):
@@ -103,27 +103,27 @@ func test_strippen_met_de_toets() -> void:
 	await steps(150)
 	_player.global_position = _desk.to_global(Vector3(0.5, 0.05, 1.15))
 	await steps(5)
-	check_equal(_player.pencil.prompt, Texts.one("ACTION_COMPUTER"), "de kabel is aan de beurt")
+	check_equal(_player.pencil.prompt, Texts.one("ACTION_COMPUTER"), "the cable is next")
 	Input.action_press("interact")
 	check(await until(func() -> bool: return _sabotage.is_done, 4.0), "gestript")
 	Input.action_release("interact")
 
 
-func test_te_laat_dan_opnieuw() -> void:
+func test_too_late_then_again() -> void:
 	await _start()
 	_unplug()
-	check(await until(func() -> bool: return _panel.offline == null, 80.0), "hij is terug")
-	check(_is_normal(), "alles weer normaal")
-	check(_victim.is_seated and Routine.of(_victim).activity == Routine.WORK, "en aan het werk")
-	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_LIVE"), "te laat")
+	check(await until(func() -> bool: return _panel.offline == null, 80.0), "he is back")
+	check(_is_normal(), "everything normal again")
+	check(_victim.is_seated and Routine.of(_victim).activity == Routine.WORK, "and at work")
+	check_equal(_sabotage.blocked_reason(_player), Texts.one("BLOCKED_LIVE"), "too late")
 	await steps(300)
-	check(not _victim.health.is_dead, "er is niets gebeurd")
-	check(_panel.can_be_done_by(_player), "opnieuw proberen kan")
+	check(not _victim.health.is_dead, "nothing happened")
+	check(_panel.can_be_done_by(_player), "trying again is possible")
 	_unplug()
-	check(await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0), "en dan lukt het alsnog")
+	check(await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0), "and then it still works")
 
 
-## Weg van het schakelbord naar het bureau, zoals de speler hem loopt.
+## Away from the patch panel to the desk, the way the player walks it.
 func _route_length() -> float:
 	var map := stage.get_viewport().find_world_3d().navigation_map
 	var from := NavigationServer3D.map_get_closest_point(map, PatchPanel.STAND)
@@ -134,13 +134,13 @@ func _route_length() -> float:
 	return length
 
 
-func test_tijd_is_krap_maar_haalbaar() -> void:
+func test_time_is_tight_but_feasible() -> void:
 	for index: int in [LAST_DESK, FIRST_DESK]:
 		for starts_near: bool in [false, true]:
 			await _start(index)
 			var length := _route_length()
 			var needed := length / (WALK * Consultant.HURRY) + _sabotage.work_time
-			if starts_near: # het ergste geval: hij liep er al
+			if starts_near: # the worst case: he was already walking there
 				_victim.take_control(self, 5)
 				_victim.stand_up()
 				await steps(60)
@@ -151,58 +151,58 @@ func test_tijd_is_krap_maar_haalbaar() -> void:
 			var window := [0.0]
 			check(await until(func() -> bool:
 				window[0] += 1.0 / Engine.physics_ticks_per_second
-				return not _sabotage.can_be_done_by(_player), 90.0), "hij komt terug")
-			var text := "bureau %d, %.0f m, dichtbij %s: vrij %.1f s, snel %.1f s, wandelen %.1f s" \
+				return not _sabotage.can_be_done_by(_player), 90.0), "he comes back")
+			var text := "desk %d, %.0f m, near %s: free %.1f s, fast %.1f s, walking %.1f s" \
 					% [index + 1, length, starts_near, window[0], needed, length / WALK + _sabotage.work_time]
 			print("        ", text)
-			check(window[0] > needed + 6.0, "haalbaar: " + text)
-			check(window[0] < needed + 36.0, "niet te ruim: " + text)
+			check(window[0] > needed + 6.0, "feasible: " + text)
+			check(window[0] < needed + 36.0, "not too generous: " + text)
 
 
-func test_onderweg_dood_of_buiten_westen() -> void:
+func test_dead_or_unconscious_on_the_way() -> void:
 	await _start()
 	_unplug()
 	await steps(240)
 	_victim.health.take_damage(INF, &"pencil")
-	check(await until(_is_normal, 3.0), "dood op de heenweg")
+	check(await until(_is_normal, 3.0), "dead on the way there")
 
 	await _start()
 	_unplug()
-	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "op de terugweg")
+	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "on the way back")
 	var speed: float = _panel._return._normal_speed
 	await steps(60)
 	_victim.knock_out(4.0)
 	await steps(120)
-	check(not _accident.is_powered, "wacht tot hij bijkomt")
-	check(await until(_is_normal, 60.0), "daarna plugt hij in")
-	check(is_equal_approx(_victim.walk_speed, speed), "gewone tempo terug")
+	check(not _accident.is_powered, "waits until he comes round")
+	check(await until(_is_normal, 60.0), "then he plugs in")
+	check(is_equal_approx(_victim.walk_speed, speed), "normal pace back")
 
 	await _start()
 	_unplug()
-	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "op de terugweg")
+	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "on the way back")
 	await steps(60)
 	_victim.health.take_damage(INF, &"pencil")
-	check(await until(_is_normal, 3.0), "dood op de terugweg")
+	check(await until(_is_normal, 3.0), "dead on the way back")
 
 
-func test_brandalarm_en_taart_breken_niets() -> void:
+func test_fire_alarm_and_cake_break_nothing() -> void:
 	await _start()
 	_unplug()
 	await steps(300)
-	check(not Routine.of(_victim).invite(_victim.global_position, 0.0), "geen taart onderweg")
+	check(not Routine.of(_victim).invite(_victim.global_position, 0.0), "no cake on the way")
 	for melder: Sabotage in get_tree().get_nodes_in_group("sabotages"):
 		if melder is AlarmSabotage:
 			melder.perform(_player)
 			break
-	check(await until(func() -> bool: return _victim.controller is Gathering and _victim.controller != _panel._visit, 5.0), "alarm gaat voor")
-	check(await until(_is_normal, 180.0), "daarna komt het vanzelf goed")
-	check(not _victim.health.is_dead, "hij leeft nog")
+	check(await until(func() -> bool: return _victim.controller is Gathering and _victim.controller != _panel._visit, 5.0), "alarm comes first")
+	check(await until(_is_normal, 180.0), "then it sorts itself out")
+	check(not _victim.health.is_dead, "he is still alive")
 
 
 func test_kapotte_werkplek_onderweg() -> void:
 	await _start()
 	_unplug()
-	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "op de terugweg")
+	check(await until(func() -> bool: return _panel._return.is_active(), 60.0), "on the way back")
 	_desk.get_node("Chair").add_to_group("broken")
-	check(await until(_is_normal, 3.0), "dan maar niet")
-	check(_victim.controller is Routine or _victim.controller == null, "terug naar zijn dagritme")
+	check(await until(_is_normal, 3.0), "then not")
+	check(_victim.controller is Routine or _victim.controller == null, "back to his routine")

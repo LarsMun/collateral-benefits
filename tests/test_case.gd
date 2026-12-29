@@ -1,11 +1,11 @@
 class_name TestCase
 extends Node
-## Basis voor tests. Elke functie die met test_ begint wordt uitgevoerd, met een
-## schone "stage" om dingen in te zetten.
+## Base for tests. Every function that starts with test_ is run, with a
+## clean "stage" to put things in.
 
 var stage: Node3D
 var failures: PackedStringArray = []
-## Hoeveel er in deze test is gecontroleerd.
+## How many checks this test made.
 var checks: int = 0
 
 
@@ -16,19 +16,19 @@ func check(condition: bool, message: String) -> void:
 
 
 func check_equal(actual: Variant, expected: Variant, message: String) -> void:
-	check(actual == expected, "%s (verwacht %s, kreeg %s)" % [message, expected, actual])
+	check(actual == expected, "%s (expected %s, got %s)" % [message, expected, actual])
 
 
-## Wacht een aantal physics-stappen.
+## Waits a number of physics steps.
 func steps(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
 
 
-## Wacht tot de voorwaarde klopt. Geeft false als het te lang duurt.
+## Waits until the condition holds. Returns false if it takes too long.
 func until(condition: Callable, max_seconds: float) -> bool:
-	# Zonder venster loopt de speltijd sneller dan de klok, terwijl rekenwerk op de
-	# achtergrond echte tijd kost. Geef pas op als allebei voorbij zijn.
+	# Without a window the game time runs faster than the clock, while computing in the
+	# background costs real time. Only give up once both have passed.
 	var deadline := Time.get_ticks_msec() + int(minf(max_seconds, 5.0) * 1000.0)
 	var steps_left := int(max_seconds * Engine.physics_ticks_per_second)
 	while steps_left > 0 or Time.get_ticks_msec() < deadline:
@@ -39,9 +39,9 @@ func until(condition: Callable, max_seconds: float) -> bool:
 	return condition.call()
 
 
-## Ruimt een scène op die nooit in het spel is gezet. Nodes die hij zelf al had
-## gemaakt maar pas in _ready aanhangt, gaan mee; `before` zijn de losse nodes
-## van vóór het laden.
+## Frees a scene that was never put in the game. Nodes it had made itself but
+## only attaches in _ready go along; `before` are the stray nodes from before
+## loading.
 func free_unused(scene: Node, before: Array[int]) -> void:
 	scene.free()
 	for id in Node.get_orphan_node_ids():
@@ -69,7 +69,7 @@ func pocket_pencil(player: Consultant, pocketed: bool = true) -> void:
 	player.pencil.set_physics_process(not pocketed)
 
 
-## Vloer om op te staan, voor tests met personen.
+## Floor to stand on, for tests with people.
 func add_floor(size: float = 20.0) -> void:
 	var body := StaticBody3D.new()
 	var shape := BoxShape3D.new()

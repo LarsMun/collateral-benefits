@@ -1,5 +1,5 @@
 extends TestCase
-## Bureaustoel met losgedraaide gasveer.
+## Office chair with a loosened gas spring.
 
 const PERSON := preload("res://people/person.tscn")
 const WORKSTATION := preload("res://office/furniture/workstation.tscn")
@@ -42,11 +42,11 @@ func _launch() -> ChairLaunch:
 	return _accident.get_node("Launch")
 
 
-## Laat hem raken en wacht tot alles stilligt.
+## Lets it strike and waits until everything lies still.
 func _strike() -> void:
 	_sabotage.perform(_person)
 	_sit()
-	check(await until(func() -> bool: return _launch()._step == ChairLaunch.Step.DONE, 8.0), "ongeval speelt af")
+	check(await until(func() -> bool: return _launch()._step == ChairLaunch.Step.DONE, 8.0), "accident plays out")
 	await steps(20)
 
 
@@ -61,69 +61,69 @@ func _add_wall(center: Vector3, size: Vector3) -> void:
 	stage.add_child(body)
 
 
-func test_zonder_sabotage_gebeurt_er_niets() -> void:
+func test_without_sabotage_nothing_happens() -> void:
 	_setup(0)
 	_sit()
 	await steps(200)
-	check(not _person.health.is_dead, "leeft nog")
-	check_equal(_accident.phase, Accident.Phase.IDLE, "ongeval slaapt")
-	check_equal(_accident._sag, 0.0, "stoel zakt niet")
+	check(not _person.health.is_dead, "still alive")
+	check_equal(_accident.phase, Accident.Phase.IDLE, "accident sleeps")
+	check_equal(_accident._sag, 0.0, "chair does not sink")
 
 
-func test_eerst_bijna_en_bij_de_volgende_keer_zitten_raak() -> void:
+func test_first_near_miss_and_a_hit_the_next_time_sitting() -> void:
 	_setup(1)
 	var seat: Node3D = _workstation.get_node("Chair/Seat")
 	var height := seat.position.y
 	_sabotage.perform(_person)
 	_sit()
 	await steps(160)
-	check(not _person.health.is_dead and _person.is_seated, "bijna: blijft gewoon zitten")
-	check(seat.position.y < height - 0.1, "stoel is weggezakt")
-	check_equal(_accident.phase, Accident.Phase.ARMED, "nog steeds op scherp")
+	check(not _person.health.is_dead and _person.is_seated, "near miss: just stays seated")
+	check(seat.position.y < height - 0.1, "chair has sunk")
+	check_equal(_accident.phase, Accident.Phase.ARMED, "still armed")
 	_stand()
 	await steps(70)
-	check(absf(seat.position.y - height) < 0.01, "lege stoel veert terug")
-	check(_person.look.transform.is_equal_approx(Transform3D.IDENTITY), "wie opstaat, staat weer recht")
+	check(absf(seat.position.y - height) < 0.01, "empty chair springs back")
+	check(_person.look.transform.is_equal_approx(Transform3D.IDENTITY), "who stands up stands straight again")
 	_sit()
 	await steps(110)
-	check(_person.health.is_dead, "tweede keer is raak")
-	check_equal(_person.health.last_cause, &"office_chair", "oorzaak")
+	check(_person.health.is_dead, "second time is a hit")
+	check_equal(_person.health.last_cause, &"office_chair", "cause")
 
 
-func test_blijven_zitten_is_ook_raak() -> void:
+func test_staying_seated_is_also_a_hit() -> void:
 	_setup(1)
 	_person.add_to_group("staff")
 	_sabotage.perform(_person)
 	_sit()
 	await steps(5 * 60)
-	check(not _person.health.is_dead, "na 5 s nog niet")
-	check(await until(func() -> bool: return _person.health.is_dead, 9.0), "binnen de tijd alsnog")
+	check(not _person.health.is_dead, "not yet after 5 s")
+	check(await until(func() -> bool: return _person.health.is_dead, 9.0), "still within the time")
 
 
-func test_op_tijd_opstaan_redt() -> void:
+func test_standing_up_in_time_saves() -> void:
 	_setup(0)
 	_sabotage.perform(_person)
 	_sit()
 	await steps(30)
 	_stand()
 	await steps(120)
-	check(not _person.health.is_dead, "was al weg")
-	check_equal(_accident.phase, Accident.Phase.ARMED, "wacht op de volgende")
+	check(not _person.health.is_dead, "was already gone")
+	check_equal(_accident.phase, Accident.Phase.ARMED, "waits for the next one")
 
 
-func test_herstellen_maakt_de_stoel_weer_veilig() -> void:
+func test_restoring_makes_the_chair_safe_again() -> void:
 	_setup(0)
 	_sabotage.perform(_person)
 	_sit()
 	await steps(40)
 	_sabotage.restore()
 	await steps(240)
-	check(not _person.health.is_dead, "leeft nog")
+	check(not _person.health.is_dead, "still alive")
 	check_equal(_accident.phase, Accident.Phase.IDLE, "onschadelijk")
-	check(_accident._sag < 0.001, "stoel staat weer op hoogte")
+	check(_accident._sag < 0.001, "chair is at height again")
 
 
-func test_alleen_het_slachtoffer_en_hij_eindigt_op_de_vloer() -> void:
+func test_only_the_victim_and_he_ends_on_the_floor() -> void:
 	_setup(0)
 	var colleague := _add_person(Vector3(2.0, 0, 0.74))
 	_sabotage.perform(_person)
@@ -133,29 +133,29 @@ func test_alleen_het_slachtoffer_en_hij_eindigt_op_de_vloer() -> void:
 		await get_tree().physics_frame
 		top = maxf(top, _person.look.bone_position("Head").y)
 	await steps(30)
-	check(top > 2.4 and top < 3.0, "hoofd raakt het plafond (%.2f)" % top)
-	check(_person.health.is_dead, "slachtoffer is dood")
-	check(not colleague.health.is_dead, "collega op 2 m leeft")
-	check(absf(_person.global_position.y) < 0.02, "ligt op de vloer")
-	check(_person.global_basis.y.dot(Vector3.UP) > 0.999, "ligt recht")
+	check(top > 2.4 and top < 3.0, "head hits the ceiling (%.2f)" % top)
+	check(_person.health.is_dead, "victim is dead")
+	check(not colleague.health.is_dead, "colleague at 2 m lives")
+	check(absf(_person.global_position.y) < 0.02, "lies on the floor")
+	check(_person.global_basis.y.dot(Vector3.UP) > 0.999, "lies straight")
 	for bone: String in ["Head", "Hips", "Foot.L"]:
-		check(absf(_person.look.bone_position(bone).y) < 0.25, "%s ligt laag" % bone)
+		check(absf(_person.look.bone_position(bone).y) < 0.25, "%s lies low" % bone)
 	check_equal(_person.look.action, CharacterLook.Action.DEAD, "houding")
 
 
-func test_landt_binnen_een_krappe_ruimte() -> void:
+func test_lands_inside_a_cramped_room() -> void:
 	_setup(0)
-	_add_wall(Vector3(0, 1.5, 1.7), Vector3(6, 3, 0.2)) # vlak achter de stoel
+	_add_wall(Vector3(0, 1.5, 1.7), Vector3(6, 3, 0.2)) # right behind the chair
 	_add_wall(Vector3(1.6, 1.5, 0), Vector3(0.2, 3, 6))
 	_add_wall(Vector3(-3.0, 1.5, 0), Vector3(0.2, 3, 6))
 	await steps(2)
 	await _strike()
 	for bone: String in ["Head", "Hips", "Foot.L", "Foot.R"]:
 		var at := _person.look.bone_position(bone)
-		check(at.z < 1.6 and at.x > -2.9 and at.x < 1.5, "%s binnen de muren (%s)" % [bone, at])
+		check(at.z < 1.6 and at.x > -2.9 and at.x < 1.5, "%s inside the walls (%s)" % [bone, at])
 
 
-func test_collega_op_de_landingsplek() -> void:
+func test_colleague_on_the_landing_spot() -> void:
 	for enabled: bool in [true, false]:
 		_setup(0)
 		_accident.can_hit_bystander = enabled
@@ -163,31 +163,31 @@ func test_collega_op_de_landingsplek() -> void:
 		await steps(2)
 		var colleague := _add_person(_accident.landing_point() + Vector3(0.4, 0, 0.3))
 		await _strike()
-		check_equal(colleague.health.is_dead, enabled, "collega geraakt")
+		check_equal(colleague.health.is_dead, enabled, "colleague hit")
 		for child in stage.get_children():
 			child.free()
 
 
-func test_landen_in_een_plas_onder_stroom() -> void:
+func test_landing_in_a_live_puddle() -> void:
 	_setup(0)
 	_workstation.occupy()
 	await steps(2)
 	var spill: Spill = load("res://core/spill.tscn").instantiate()
 	spill.position = _accident.landing_point()
-	spill.radius = 0.5 # niet tot onder de stoel
+	spill.radius = 0.5 # not reaching under the chair
 	stage.add_child(spill)
 	spill.add_trait(Traits.Type.POWERED)
 	_sabotage.perform(_person)
 	_sit()
 	var twitched := func() -> bool: return _person.health.is_dead and _person.look.position.y > 0.05
-	check(await until(twitched, 8.0), "stuiptrekt in de plas")
+	check(await until(twitched, 8.0), "convulses in the puddle")
 	await steps(120)
-	check_equal(_person.health.last_cause, &"office_chair", "de stoel was het, niet de plas")
-	check(_person.look.transform.is_equal_approx(Transform3D.IDENTITY), "na het stuiptrekken ligt hij stil")
+	check_equal(_person.health.last_cause, &"office_chair", "it was the chair, not the puddle")
+	check(_person.look.transform.is_equal_approx(Transform3D.IDENTITY), "after convulsing he lies still")
 
 
 
-func test_demo_loopt() -> void:
+func test_demo_runs() -> void:
 	var demo: Node3D = load("res://office/accidents/chair/chair_demo.tscn").instantiate()
 	stage.add_child(demo)
-	check(await until(func() -> bool: return demo.get_node("Person").health.is_dead, 14.0), "demo eindigt raak")
+	check(await until(func() -> bool: return demo.get_node("Person").health.is_dead, 14.0), "demo ends with a hit")

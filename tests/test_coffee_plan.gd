@@ -1,6 +1,6 @@
 extends TestCase
-## De koffieautomaat als puzzel: ontkalker, klepje, bijvullen, en een kopje naar
-## het bureau van wie de speler kiest.
+## The coffee machine as a puzzle: descaler, flap, refill, and a cup to
+## the desk of whoever the player picks.
 
 const LEVEL := preload("res://office/play_office.tscn")
 
@@ -29,7 +29,7 @@ func _start(staff_seed: int = 11) -> void:
 	await steps(30)
 	_player = get_tree().get_first_node_in_group("player")
 	pocket_pencil(_player)
-	# Uit het zicht: hier gaat het niet om betrapt worden.
+	# Out of sight: this is not about getting caught.
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
 	_coffee = _level.get_node(CoffeePlan.COFFEE)
@@ -56,14 +56,14 @@ func _desk(index: int) -> Workstation:
 	return get_tree().get_nodes_in_group("workstations")[index]
 
 
-## Zet de speler op het dichtstbijzijnde looppunt en drukt E in tot het gelukt is.
+## Puts the player on the nearest walk point and presses E until it worked.
 func _use(target: Sabotage, from: Vector3) -> bool:
 	var map := _player.get_world_3d().navigation_map
 	var place := NavigationServer3D.map_get_closest_point(map, from)
 	_player.global_position = Vector3(place.x, 0.05, place.z)
 	pocket_pencil(_player, false)
 	await steps(6)
-	check(_player.pencil.prompt.begins_with(Texts.one(target.label)), "prompt bij %s: %s" % [target.name, _player.pencil.prompt])
+	check(_player.pencil.prompt.begins_with(Texts.one(target.label)), "prompt at %s: %s" % [target.name, _player.pencil.prompt])
 	var hit := [false]
 	target.performed.connect(func() -> void: hit[0] = true, CONNECT_ONE_SHOT)
 	Input.action_press("interact")
@@ -81,12 +81,12 @@ func _handyman() -> Person:
 	return null
 
 
-## Voor de automaat, `side` naar rechts.
+## In front of the machine, `side` to the right.
 func _before(target: Node3D, side: float) -> Vector3:
 	return target.global_position + _coffee.global_basis * Vector3(side, 0, 0.7)
 
 
-## Niemand anders komt koffie halen: alleen het kopje op het bureau telt.
+## Nobody else comes for coffee: only the cup on the desk counts.
 func _close_canteen() -> void:
 	_coffee.spot.claim(_handyman())
 
@@ -97,103 +97,103 @@ func _prepare() -> void:
 	check(_fill.perform(_player), "gevuld")
 
 
-func test_hele_keten_tot_op_het_bureau() -> void:
+func test_whole_chain_up_to_the_desk() -> void:
 	await _start()
 	_blind_everyone()
 	var plan := _plan()
-	check_equal(plan.steps.size(), 3, "drie stappen")
-	check(not (_coffee.get_node("Can") as Node3D).visible, "geen jerrycan voor het grijpen")
-	check_equal(_fill.blocked_reason(_player), Texts.one("BLOCKED_FLAP"), "klepje dicht")
-	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "gewone koffie")
+	check_equal(plan.steps.size(), 3, "three steps")
+	check(not (_coffee.get_node("Can") as Node3D).visible, "no jerrycan up for grabs")
+	check_equal(_fill.blocked_reason(_player), Texts.one("BLOCKED_FLAP"), "flap closed")
+	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "ordinary coffee")
 	check(await _use(_take, _take.global_position + Vector3(0.1, 0, -0.8)), "ontkalker gepakt")
 	check_equal(plan.done_count(), 1, "stap 1")
 	check(await _use(_fault, _before(_fault, 0.0)), "storing gemeld")
-	check(not _coffee.is_flap_open, "melden is nog niet open")
+	check(not _coffee.is_flap_open, "reporting is not open yet")
 	_player.global_position = Vector3(0, 0.05, 2.4)
-	check(await until(func() -> bool: return _coffee.is_flap_open, 60.0), "de klusjesman maakt hem open")
-	check(Reach.flat_distance(_handyman().global_position, _fault.global_position) < 2.0, "en staat erbij")
-	check(await until(func() -> bool: return not _fault.is_in_group(FaultReport.GROUP), 40.0), "hij gaat weer")
+	check(await until(func() -> bool: return _coffee.is_flap_open, 60.0), "the handyman opens it")
+	check(Reach.flat_distance(_handyman().global_position, _fault.global_position) < 2.0, "and stands next to it")
+	check(await until(func() -> bool: return not _fault.is_in_group(FaultReport.GROUP), 40.0), "he leaves again")
 	await steps(15)
-	check(_coffee.is_flap_open and plan.done_count() == 2, "en laat het klepje open")
-	check(_coffee.spot.occupant != _handyman(), "de automaat is weer vrij")
+	check(_coffee.is_flap_open and plan.done_count() == 2, "and leaves the flap open")
+	check(_coffee.spot.occupant != _handyman(), "the machine is free again")
 	check(await _use(_fill, _before(_fill, -0.2)), "bijgevuld")
-	check(plan.is_complete(), "plan compleet")
-	check(not Items.of(_player).has(&"descaler") and _coffee.phase == Accident.Phase.ARMED, "op scherp")
+	check(plan.is_complete(), "plan complete")
+	check(not Items.of(_player).has(&"descaler") and _coffee.phase == Accident.Phase.ARMED, "armed")
 	_close_canteen()
-	check(await _use(_pour, _before(_pour, 0.2)), "kopje getapt")
-	check(await _use(_take_cup, _before(_pour, 0.2)), "kopje mee")
-	check(Items.of(_player).has(&"coffee_cup") and _pour.can_be_done_by(_player), "er kan een nieuw kopje")
+	check(await _use(_pour, _before(_pour, 0.2)), "cup poured")
+	check(await _use(_take_cup, _before(_pour, 0.2)), "cup taken")
+	check(Items.of(_player).has(&"coffee_cup") and _pour.can_be_done_by(_player), "a new cup is possible")
 	var desk := _desk(6)
 	var victim := _panel.owner_of(desk)
 	var cup: DeskCup = desk.get_node("DeskCup")
-	check(await _use(cup, desk.to_global(Vector3(-0.6, 0, 1.3))), "kopje op het bureau")
-	check(not Items.of(_player).has(&"coffee_cup"), "uit zijn zak")
+	check(await _use(cup, desk.to_global(Vector3(-0.6, 0, 1.3))), "cup on the desk")
+	check(not Items.of(_player).has(&"coffee_cup"), "out of his pocket")
 	_player.global_position = Vector3(0, 0.05, 2.4)
-	check(await until(func() -> bool: return _coffee.has_served(victim), 150.0), "de eigenaar drinkt het op")
-	check(await until(func() -> bool: return victim.health.is_dead, 25.0), "en dat was het")
-	check_equal(victim.health.last_cause, &"coffee", "door de koffie")
-	check(not victim.was_attacked(), "een ongeval")
-	check_equal(_coffee._served, [victim] as Array[Person], "en verder niemand")
-	check_equal(cup.stage, DeskCup.Stage.EMPTY, "kopje is weg")
+	check(await until(func() -> bool: return _coffee.has_served(victim), 150.0), "the owner drinks it up")
+	check(await until(func() -> bool: return victim.health.is_dead, 25.0), "and that was it")
+	check_equal(victim.health.last_cause, &"coffee", "by the coffee")
+	check(not victim.was_attacked(), "an accident")
+	check_equal(_coffee._served, [victim] as Array[Person], "and nobody else")
+	check_equal(cup.stage, DeskCup.Stage.EMPTY, "cup is gone")
 
 
-func test_zonder_klusjesman() -> void:
+func test_without_handyman() -> void:
 	for is_dead: bool in [true, false]:
 		await _start()
 		_player.global_position = _before(_fault, 0.0)
 		if is_dead:
 			_handyman().health.take_damage(INF, &"test")
-			check(_fault.perform(_player), "melden kan")
-		else: # onderweg uitgeschakeld
-			check(_fault.perform(_player), "melden kan")
+			check(_fault.perform(_player), "reporting is possible")
+		else: # taken out on the way
+			check(_fault.perform(_player), "reporting is possible")
 			await steps(60)
 			_handyman().knock_out(200.0)
-		check(await until(func() -> bool: return _coffee.is_flap_open, 12.0), "dan doet de automaat het zelf")
+		check(await until(func() -> bool: return _coffee.is_flap_open, 12.0), "then the machine does it itself")
 		check(not _fault.is_in_group(FaultReport.GROUP), "melding gesloten")
 
 
-func test_verkeerde_volgorde_en_opnieuw() -> void:
+func test_wrong_order_and_again() -> void:
 	await _start()
-	check(not _take.is_innocent() and not _fill.is_innocent(), "gezien worden telt")
+	check(not _take.is_innocent() and not _fill.is_innocent(), "being seen counts")
 	_coffee.open_flap()
-	check_equal(_fill.blocked_reason(_player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"descaler")}), "wel open, geen middel")
+	check_equal(_fill.blocked_reason(_player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"descaler")}), "open, but no descaler")
 	check(not _fault.can_perform(), "storing is al verholpen")
 	_take.perform(_player)
-	check(_fill.can_be_done_by(_player), "nu wel")
+	check(_fill.can_be_done_by(_player), "now it works")
 	_fill.perform(_player)
 	await steps(90)
-	check(not _take.is_done, "er staat weer een nieuwe jerrycan")
+	check(not _take.is_done, "there is a new jerrycan again")
 	_fill.restore()
-	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "weer gewone koffie")
+	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "ordinary coffee again")
 	_take.perform(_player)
-	check(_fill.can_be_done_by(_player), "kan opnieuw")
+	check(_fill.can_be_done_by(_player), "can be done again")
 
 
-func test_kopje_terugpakken_en_dode_eigenaar() -> void:
+func test_taking_the_cup_back_and_dead_owner() -> void:
 	await _start()
 	_prepare()
 	_close_canteen()
 	_pour.perform(_player)
-	check(_take_cup.perform(_player), "mee")
+	check(_take_cup.perform(_player), "taken")
 	_pour.perform(_player)
-	check_equal(_take_cup.blocked_reason(_player), Texts.one("BLOCKED_ONE_CUP"), "een tegelijk")
+	check_equal(_take_cup.blocked_reason(_player), Texts.one("BLOCKED_ONE_CUP"), "one at a time")
 	var desk := _desk(3)
 	var victim := _panel.owner_of(desk)
 	var cup: DeskCup = desk.get_node("DeskCup")
-	victim.take_control(self, 30) # hij heeft het even druk
+	victim.take_control(self, 30) # he is busy for a moment
 	check(cup.perform(_player), "neergezet")
 	await steps(300)
-	check(not _coffee.has_served(victim), "drinkt niet als iets anders hem bezighoudt")
-	check(cup.perform(_player) and Items.of(_player).has(&"coffee_cup"), "en weer mee")
+	check(not _coffee.has_served(victim), "does not drink while something else keeps him busy")
+	check(cup.perform(_player) and Items.of(_player).has(&"coffee_cup"), "and taken again")
 	victim.release_control(self)
 	victim.health.take_damage(INF, &"test")
-	check_equal(cup.blocked_reason(_player), Texts.one("BLOCKED_NOBODY", {"number": _panel.number_of(desk)}), "daar drinkt niemand meer")
-	check(not cup.perform(_player) and Items.of(_player).has(&"coffee_cup"), "kopje blijft in zijn zak")
-	check((_desk(4).get_node("DeskCup") as DeskCup).can_be_done_by(_player), "een ander bureau kan wel")
+	check_equal(cup.blocked_reason(_player), Texts.one("BLOCKED_NOBODY", {"number": _panel.number_of(desk)}), "nobody drinks there any more")
+	check(not cup.perform(_player) and Items.of(_player).has(&"coffee_cup"), "cup stays in his pocket")
+	check((_desk(4).get_node("DeskCup") as DeskCup).can_be_done_by(_player), "another desk is possible")
 
 
-## Wie voor de slok wordt weggeroepen, laat het kopje staan en komt terug.
-func test_gestoord_voor_de_slok() -> void:
+## Who is called away before the sip leaves the cup and comes back.
+func test_disturbed_before_the_sip() -> void:
 	await _start()
 	_prepare()
 	_close_canteen()
@@ -202,31 +202,31 @@ func test_gestoord_voor_de_slok() -> void:
 	var cup: DeskCup = desk.get_node("DeskCup")
 	Items.of(_player).add(&"coffee_cup")
 	cup.perform(_player)
-	check(await until(func() -> bool: return cup.stage == DeskCup.Stage.DRINKING, 150.0), "hij pakt het")
+	check(await until(func() -> bool: return cup.stage == DeskCup.Stage.DRINKING, 150.0), "he picks it up")
 	await steps(30)
 	(get_tree().get_first_node_in_group("fire_alarm") as FireAlarm).ring()
-	check(await until(func() -> bool: return cup.stage == DeskCup.Stage.WAITING, 10.0), "alarm: kopje blijft staan")
-	check(not victim.health.is_dead, "niets gedronken")
-	check(await until(func() -> bool: return victim.health.is_dead, 250.0), "later alsnog")
-	check_equal(victim.health.last_cause, &"coffee", "door de koffie")
+	check(await until(func() -> bool: return cup.stage == DeskCup.Stage.WAITING, 10.0), "alarm: cup stays")
+	check(not victim.health.is_dead, "nothing drunk")
+	check(await until(func() -> bool: return victim.health.is_dead, 250.0), "still later")
+	check_equal(victim.health.last_cause, &"coffee", "by the coffee")
 
 
-func test_voorraad_en_kopje_bij_de_automaat() -> void:
+func test_supply_and_cup_at_the_machine() -> void:
 	await _start()
 	_prepare()
 	_close_canteen()
 	for i in 3:
-		check_equal(_coffee.phase, Accident.Phase.ARMED, "kopje %d" % (i + 1))
+		check_equal(_coffee.phase, Accident.Phase.ARMED, "cup %d" % (i + 1))
 		check(_pour.perform(_player), "tappen")
 		_take_cup.perform(_player)
 		Items.of(_player).remove(&"coffee_cup")
-	check_equal(_coffee.phase, Accident.Phase.DONE, "na drie kopjes leeg")
-	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "er komt niets meer")
+	check_equal(_coffee.phase, Accident.Phase.DONE, "empty after three cups")
+	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "nothing more comes")
 
 
-## Zonder ingreep blijft koffie gewoon koffie.
-func test_gewone_koffie_blijft_gewoon() -> void:
+## Without intervention coffee simply stays coffee.
+func test_ordinary_coffee_stays_ordinary() -> void:
 	await _start()
 	await steps(90 * 60)
-	check(_coffee._served.is_empty(), "niemand kreeg iets binnen")
-	check(not _coffee.is_flap_open, "klepje dicht")
+	check(_coffee._served.is_empty(), "nobody swallowed anything")
+	check(not _coffee.is_flap_open, "flap closed")

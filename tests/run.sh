@@ -1,31 +1,32 @@
 #!/bin/bash
-# Draait tests naast elkaar.
-#   tests/run.sh               snelle reeks, voor elke gewone wijziging
-#   tests/run.sh alles         alles, voor een mijlpaal
-#   tests/run.sh suds_plan ... alleen deze bestanden
-# Andere Godot? GODOT=/pad/naar/godot tests/run.sh
+# Runs tests side by side.
+#   tests/run.sh               quick set, for every ordinary change
+#   tests/run.sh all           everything, for a milestone ("alles" works too)
+#   tests/run.sh suds_plan ... only these files
+# Another Godot? GODOT=/path/to/godot tests/run.sh
 # As on a smaller machine: CORES=2 tests/run.sh alles
 cd "$(dirname "$0")/.." || exit 1
-# Lange simulaties met de hele verdieping.
+# Long simulations with the whole floor.
 SLOW=" fight_back handyman staff_sitting cake_plan alarm_crowd suds_accident cake_accident computer_plan staff window_accident copier_accident coffee_plan suds_plan "
 
 if [ -z "$GODOT" ]; then
 	GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 	[ -x "$GODOT" ] || GODOT=$(command -v godot)
 fi
-[ -x "$GODOT" ] || { echo "Godot niet gevonden; zet GODOT=/pad/naar/godot"; exit 1; }
+[ -x "$GODOT" ] || { echo "Godot not found; set GODOT=/path/to/godot"; exit 1; }
 export GODOT
 export LOGS=$(mktemp -d)
 # By default at most half the cores, at low priority, so the machine stays usable.
 CORES=${CORES:-$(( $(nproc 2>/dev/null || sysctl -n hw.ncpu) / 2 ))}
 [ "$CORES" -ge 1 ] || CORES=1
 
+[ "$1" = alles ] && set -- all "${@:2}"
 names=()
-if [ $# -gt 0 ] && [ "$1" != alles ]; then
+if [ $# -gt 0 ] && [ "$1" != all ]; then
 	names=("$@")
 else
 	# Slow files first, so no core is left with one at the end.
-	[ "$1" = alles ] && for name in $SLOW; do
+	[ "$1" = all ] && for name in $SLOW; do
 		[ -f "tests/test_$name.gd" ] && names+=("$name")
 	done
 	for file in tests/test_*.gd; do
@@ -55,7 +56,7 @@ wait
 
 passed=0; expected=0; bad=0
 for slot in "${!shares[@]}"; do
-	if ! grep -q '^[0-9]* geslaagd' "$LOGS/share_$slot"; then
+	if ! grep -q '^[0-9]* passed' "$LOGS/share_$slot"; then
 		bad=1; echo "== Godot stopped early with:${shares[$slot]}"
 		grep -A5 '^SCRIPT ERROR\|^ERROR' "$LOGS/share_$slot" | head -30
 	fi
@@ -66,10 +67,10 @@ for name in "${names[@]}"; do
 	wanted=$(grep -c '^func test_' "tests/test_$name.gd" 2>/dev/null)
 	passed=$((passed + count)); expected=$((expected + ${wanted:-0}))
 	if [ "$count" != "$wanted" ]; then
-		bad=1; echo "== $name: $count van ${wanted:-0}"
-		grep -A5 "^FOUT  *test_$name[. ]" "$LOGS/all" | head -30
+		bad=1; echo "== $name: $count of ${wanted:-0}"
+		grep -A5 "^FAIL  *test_$name[. ]" "$LOGS/all" | head -30
 	fi
 done
-echo "$passed van $expected geslaagd in ${SECONDS}s"
-[ $bad = 0 ] && rm -r "$LOGS" || echo "Logboeken: $LOGS"
+echo "$passed of $expected passed in ${SECONDS}s"
+[ $bad = 0 ] && rm -r "$LOGS" || echo "Logs: $LOGS"
 exit $bad
