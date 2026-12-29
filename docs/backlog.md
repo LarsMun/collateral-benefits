@@ -9,7 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 014 | Ongevallen zoeken zelf hun meubels | bezig |
+| 014 | Ongevallen zoeken zelf hun meubels | te spelen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
 
@@ -145,6 +145,8 @@ Nieuwe ongevallen, andere puzzelstappen.
 - Hoeveel mensen van welke rol er zijn, staat in het level en niet in de spawner.
 - Een beker blijft horen bij de automaat waar hij vandaan komt.
 - `office/loose_weapons.gd` en het patchpaneel gebruiken geen vaste paden of coördinaten meer.
+- De klusjes en rustplek van de klusjesman (`handyman_routine.gd`), het vloergeluid per kamer (`footsteps.gd`) en wat er per kamer los ligt (`thrown_item.gd`) zoeken niet meer op kamernaam. Hun uitzonderingen onder `FOREIGN_NAMES` zijn weg.
+- De lagentest laat geen namen van bouwstenen meer door (zoals Chair, Body): alleen namen uit de eigen scène mogen. Wat dan opvalt, zoals ongevallen die in hun meubel op naam zoeken (Mop, Lid, Seat), is opgelost.
 - De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd.
 
 **Hoort er niet bij**
