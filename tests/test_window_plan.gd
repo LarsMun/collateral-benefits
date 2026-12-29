@@ -52,6 +52,8 @@ func _fans(person: Person) -> int:
 func test_every_column_has_a_knob() -> void:
 	await _start()
 	check_equal(_heating.knobs.size(), 5, "five columns")
+	check_equal(_heating.knobs.map(func(knob: RadiatorKnob) -> float: return knob.side), [1.0, 1.0, 1.0, -1.0, 1.0],
+			"the column between two windows gets its knob on the near side of the next one")
 	for knob in _heating.knobs:
 		check_equal(knob.desks.size(), 2, "%s: two desks" % knob.name)
 		check(knob.is_innocent(), "not a sabotage")

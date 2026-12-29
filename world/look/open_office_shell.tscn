@@ -683,7 +683,7 @@ left_drop = 0.5
 right_drop = 0.5
 slat_angle = 35.0
 
-[node name="LooseWindowBlinds" type="MultiMeshInstance3D" parent="Windows"]
+[node name="LooseWindowBlinds" type="MultiMeshInstance3D" parent="Windows" groups=["loose_window_blinds"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.72, -3.99)
 script = ExtResource("4")
 left_drop = 0.24

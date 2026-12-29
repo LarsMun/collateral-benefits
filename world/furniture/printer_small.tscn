@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="box0"]
 size = Vector3(0.6, 0.86, 0.5)
 
-[node name="PrinterSmall" type="Node3D"]
+[node name="PrinterSmall" type="Node3D" groups=["printers"]]
 
 [node name="Stand" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

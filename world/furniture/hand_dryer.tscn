@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/hand_dryer.res" id="1"]
 
-[node name="HandDryer" type="Node3D"]
+[node name="HandDryer" type="Node3D" groups=["hand_dryers"]]
 
 [node name="Dryer" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

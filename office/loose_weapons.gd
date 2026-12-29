@@ -14,7 +14,8 @@ const PLACES: Array[Array] = [
 	[ThrownItem.Kind.MUG, &"Canteen", Vector3(2.35, 0, 11.1)],
 	[ThrownItem.Kind.MUG, &"Canteen", Vector3(6.3, 0, 11.0)],
 ]
-const ALWAYS := [ThrownItem.Kind.SCREWDRIVER, &"Workshop", Vector3(3.35, 0, 0.08)]
+## A marker in this group always gets a screwdriver; the workshop has one.
+const SCREWDRIVER_PLACES := &"screwdriver_places"
 const CHANCE := 0.75
 ## Something lies on every desk, at this spot on the top.
 const DESK_PLACE := Vector3(0.7, 0, 0.32)
@@ -27,8 +28,8 @@ func _ready() -> void:
 	# The furniture has to be in the physics first.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if _has_always_room():
-		_put(ALWAYS[0], ALWAYS[2])
+	for place: Node3D in get_tree().get_nodes_in_group(SCREWDRIVER_PLACES):
+		_put(ThrownItem.Kind.SCREWDRIVER, place.global_position)
 	for place in PLACES:
 		if randf() < CHANCE:
 			_put(place[0], place[2])
@@ -43,13 +44,10 @@ func _ready() -> void:
 
 
 ## What always lies there (by the name of its kind, so "screwdriver"), as long
-## as its room is in the level. See Items.can_be_got.
+## as the level has a place for it. See Items.can_be_got.
 func provides(item: StringName) -> bool:
-	return item == StringName(String(ThrownItem.Kind.find_key(ALWAYS[0])).to_lower()) and _has_always_room()
-
-
-func _has_always_room() -> bool:
-	return get_tree().get_nodes_in_group("rooms").any(func(room: Node) -> bool: return room.name == ALWAYS[1])
+	return item == StringName(String(ThrownItem.Kind.find_key(ThrownItem.Kind.SCREWDRIVER)).to_lower()) \
+			and get_tree().has_group(SCREWDRIVER_PLACES)
 
 
 func owner_level() -> Node:

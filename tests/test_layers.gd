@@ -62,6 +62,8 @@ const DEMO_FOLDERS := ["res://accidents/", "res://office/"]
 const LEVEL_SCENES := ["res://world/look/look_test.tscn"]
 ## The top nodes of a level under which its places hang.
 const LEVEL_ROOTS := ["Floor", "Rooms", "Corridor"]
+## The level scenes whose node names code below the level layer may not use.
+const LEVEL_FOLDER := "res://office/"
 const SKIPPED := ["res://tests"]
 
 
@@ -86,8 +88,15 @@ func test_no_fixed_path_into_a_level() -> void:
 		check(Exceptions.LEVEL_PATHS.has(key), found[key])
 
 
+func test_no_name_from_another_scene() -> void:
+	var found := _foreign_names()
+	check(_scenes().size() > 50, "the scan reads the scenes")
+	for key: String in found:
+		check(Exceptions.FOREIGN_NAMES.has(key), found[key])
+
+
 func test_every_exception_is_still_needed() -> void:
-	for list: Dictionary in [Exceptions.UPWARD, Exceptions.LEVEL_PATHS]:
+	for list: Dictionary in [Exceptions.UPWARD, Exceptions.LEVEL_PATHS, Exceptions.FOREIGN_NAMES]:
 		for key: String in list:
 			check(str(list[key]) != "", "exception without a reason: %s" % key)
 	var upward := _upward_references()
@@ -96,6 +105,9 @@ func test_every_exception_is_still_needed() -> void:
 	var paths := _level_paths()
 	for key: String in Exceptions.LEVEL_PATHS:
 		check(paths.has(key), "exception no longer needed, remove it from tests/layer_exceptions.gd: %s" % key)
+	var names := _foreign_names()
+	for key: String in Exceptions.FOREIGN_NAMES:
+		check(names.has(key), "exception no longer needed, remove it from tests/layer_exceptions.gd: %s" % key)
 
 
 func test_detects_a_reference_upwards() -> void:
@@ -126,6 +138,30 @@ func test_detects_a_fixed_level_path() -> void:
 	check_equal(found.size(), 3, "three paths into the level, not one inside its own scene")
 	check(found.has("res://accidents/x.gd: Floor/Rooms/Canteen/Cake"), "names file and path")
 	check(_level_paths_in("res://office/play_demo.gd", source).is_empty(), "a level may use its own paths")
+
+
+func test_detects_a_name_from_another_scene() -> void:
+	var scenes := {
+		"res://office/floor/canteen.tscn": _scene_of("[node name=\"Canteen\" type=\"Node3D\"]\n[node name=\"Furniture\" type=\"Node3D\" parent=\".\"]\n[node name=\"ServerRoom\" type=\"Node3D\" parent=\".\"]\n[node name=\"Chair\" type=\"Node3D\" parent=\".\"]\n"),
+		"res://world/chair.tscn": _scene_of("[node name=\"Chair\" type=\"Node3D\"]\n"),
+		"res://office/play_demo.tscn": _scene_of("[node name=\"Demo\" type=\"Node3D\"]\n"),
+		"res://world/look/shell.tscn": _scene_of("[node name=\"Shell\" type=\"Node3D\"]\n[node name=\"LooseWindow\" type=\"Node3D\" parent=\".\"]\n"),
+		"res://accidents/x/x.tscn": _scene_of("[ext_resource type=\"Script\" path=\"res://accidents/x/x.gd\" id=\"1\"]\n[ext_resource type=\"PackedScene\" path=\"res://world/look/shell.tscn\" id=\"2\"]\n[node name=\"X\" type=\"Node3D\"]\nscript = ExtResource(\"1\")\n[node name=\"Shell\" parent=\".\" instance=ExtResource(\"2\")]\n"),
+	}
+	var source := "var a = get_node(\"../Canteen/Furniture\")\nvar b = find_child(\"LooseWindow\")\nvar c = $Shell/LooseWindow\nvar d = \"ACTION_CANTEEN\"\nvar e = \"Canteen is closed\" # Canteen\n"
+	var found := _foreign_names_in("res://accidents/x/x.gd", source, scenes)
+	check(found.has("res://accidents/x/x.gd: Canteen"), "a room of a level is someone else's: " + str(found.keys()))
+	check(found.has("res://accidents/x/x.gd: Furniture"), "so is a node inside it")
+	check(not found.has("res://accidents/x/x.gd: LooseWindow"), "a node of a scene it instantiates itself is its own")
+	check(_foreign_names_in("res://accidents/x/x.gd", "var a = $ServerRoom\n", scenes).size() == 1, "a room is never its own")
+	check_equal(found.size(), 2, "not a text code, a sentence or a comment")
+	check(_foreign_names_in("res://accidents/y/y.gd", "var b = $Shell\nvar c = $Demo\nvar d = $Chair\n", scenes).is_empty(),
+			"only names that only a level scene has count, not from a demo or a building block")
+	check(_foreign_names_in("res://accidents/y/y.gd", "var b = find_child(\"ServerRoom\")\n", scenes).size() == 1,
+			"searching someone else's scene is wrong")
+	check(_foreign_names_in("res://accidents/y/y.gd", "func f() -> void:\n\tnode.name = \"Canteen\"\n\tif has_node(\"Canteen\"): pass\n", scenes).is_empty(),
+			"a name it gives a node itself is its own")
+	check(_foreign_names_in("res://office/y.gd", "var a = $Canteen\n", scenes).is_empty(), "a level may use any name")
 
 
 func test_demos_only_count_as_level_where_allowed() -> void:
@@ -235,6 +271,100 @@ func _level_paths_in(file: String, source: String) -> Dictionary:
 	for path in paths:
 		if path.get_slice("/", 0) in LEVEL_ROOTS:
 			found["%s: %s" % [file, path]] = "%s has a fixed path into a level: %s" % [file, path]
+	return found
+
+
+func _foreign_names() -> Dictionary:
+	var scenes := _scenes()
+	var found := {}
+	for file in _source_files():
+		if file.ends_with(".gd"):
+			found.merge(_foreign_names_in(file, FileAccess.get_file_as_string(file), scenes))
+	return found
+
+
+## Every scene outside tests/, parsed: res:// path -> see _scene_of.
+func _scenes() -> Dictionary:
+	var scenes := {}
+	for file in _source_files():
+		if file.ends_with(".tscn"):
+			scenes[file] = _scene_of(FileAccess.get_file_as_string(file))
+	return scenes
+
+
+## The node names of a scene, the scripts it uses and the scenes it instantiates.
+static func _scene_of(text: String) -> Dictionary:
+	var names: PackedStringArray = []
+	for result in RegEx.create_from_string("\\[node name=\"([^\"]+)\"").search_all(text):
+		names.append(result.get_string(1))
+	var scripts: PackedStringArray = []
+	var instances: PackedStringArray = []
+	for result in RegEx.create_from_string("\\[ext_resource type=\"(\\w+)\"[^\\]]*path=\"(res://[^\"]+)\"").search_all(text):
+		if result.get_string(1) == "Script":
+			scripts.append(result.get_string(2))
+		elif result.get_string(1) == "PackedScene":
+			instances.append(result.get_string(2))
+	return {"names": names, "scripts": scripts, "instances": instances}
+
+
+## A scene that puts a playable level together; its node names are rooms and
+## places. Demos and the look test are levels too, but small ones of their own.
+static func is_level_scene(path: String) -> bool:
+	return path.begins_with(LEVEL_FOLDER) and path.ends_with(".tscn") and not path.ends_with("_demo.tscn")
+
+
+## Node names that only a level scene has (rooms and places), used by a file
+## below the level layer. Its own: the scenes that have it as script, the scenes it loads
+## itself, everything those instantiate, and the names it gives nodes itself.
+func _foreign_names_in(file: String, source: String, scenes: Dictionary) -> Dictionary:
+	var found := {}
+	if layer_of(file) >= LEVELS:
+		return found
+	var parts := _split(source)
+	var own_scenes: PackedStringArray = []
+	for scene: String in scenes:
+		if file in scenes[scene].scripts:
+			own_scenes.append(scene)
+	for literal: String in parts.literals:
+		if literal.begins_with("res://") and scenes.has(literal):
+			own_scenes.append(literal)
+	var own := {}
+	var i := 0
+	while i < own_scenes.size():
+		var scene: Dictionary = scenes.get(own_scenes[i], {})
+		for name: String in scene.get("names", []):
+			own[name] = true
+		for instance: String in scene.get("instances", []):
+			if not instance in own_scenes:
+				own_scenes.append(instance)
+		i += 1
+	for result in RegEx.create_from_string("\\bname\\s*=\\s*\"([^\"]+)\"").search_all(source):
+		own[result.get_string(1)] = true
+	# A name a building block has too (Chair, Body) may well mean that block.
+	var shared := {}
+	for scene: String in scenes:
+		if layer_of(scene) < LEVELS:
+			for name: String in scenes[scene].names:
+				shared[name] = true
+	var foreign := {}
+	for scene: String in scenes:
+		if not is_level_scene(scene):
+			continue
+		for name: String in scenes[scene].names:
+			if not own.has(name) and not shared.has(name):
+				foreign[name] = true
+	var paths: PackedStringArray = []
+	for literal: String in parts.literals:
+		paths.append(literal)
+	for result in RegEx.create_from_string("\\$([\\w/]+)").search_all(parts.code):
+		paths.append(result.get_string(1))
+	var node_path := RegEx.create_from_string("^[A-Z]\\w*$")
+	for path in paths:
+		if path.contains(" ") or path.begins_with("res://"):
+			continue
+		for segment in path.split("/", false):
+			if node_path.search(segment) != null and foreign.has(segment):
+				found["%s: %s" % [file, segment]] = "%s uses %s, a node of someone else's scene; let it say what it is (a group)" % [file, segment]
 	return found
 
 

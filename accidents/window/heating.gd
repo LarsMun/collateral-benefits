@@ -7,16 +7,10 @@ extends Node3D
 ## Someone who got too hot is standing at the window.
 signal aired(person: Person)
 
-## Per column of desks: the window with the radiator, which side the knob is on, and
-## where the desks stand (x in the room).
-const COLUMNS: Array[Array] = [
-	["Window1", 1.0, -8.5],
-	["Window3", 1.0, -4.5],
-	["Window5", 1.0, -0.5],
-	["Window7", -1.0, 3.5],
-	["Window8", 1.0, 7.5],
-]
+## Desks this close together in x form one column.
 const DESK_REACH := 1.5
+## Desks further than this from the middle of the room are not under the windows.
+const DESK_DEPTH := 4.2
 
 var knobs: Array[RadiatorKnob] = []
 ## Has the heat already got someone to the window?
@@ -42,17 +36,52 @@ func window() -> Node3D:
 	return _window
 
 
+## Every column of desks gets a knob on the nearest radiator in the wall of
+## the loose window, on the side of the column. A tie goes to the radiator
+## further along x.
 func _ready() -> void:
 	var shell: Node3D = get_parent()
-	for column in COLUMNS:
+	var radiators: Array[Node3D] = []
+	for radiator: Node3D in get_tree().get_nodes_in_group("radiators"):
+		if shell.is_ancestor_of(radiator):
+			radiators.append(radiator)
+	if radiators.is_empty():
+		return
+	for x in _columns(shell):
+		var radiator := _nearest(shell, radiators, x)
+		var offset := x - shell.to_local(radiator.global_position).x
 		var knob := RadiatorKnob.new()
 		knob.name = "Knob%d" % (knobs.size() + 1)
 		knob.heating = self
-		knob.radiator = shell.get_node("Windows/%s/Radiator" % column[0])
-		knob.side = column[1]
-		knob.desks = _desks_at(shell, column[2])
+		knob.radiator = radiator
+		knob.side = -1.0 if offset < -0.01 else 1.0
+		knob.desks = _desks_at(shell, x)
 		knobs.append(knob)
 		add_child(knob)
+
+
+## The x of every column of desks in the room, from low to high.
+func _columns(shell: Node3D) -> Array[float]:
+	var result: Array[float] = []
+	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
+		var at := shell.to_local(desk.global_position)
+		if absf(at.z) >= DESK_DEPTH or result.any(func(x: float) -> bool: return absf(x - at.x) < DESK_REACH):
+			continue
+		result.append(at.x)
+	result.sort()
+	return result
+
+
+func _nearest(shell: Node3D, radiators: Array[Node3D], x: float) -> Node3D:
+	var best: Node3D = null
+	var best_distance := INF
+	for radiator in radiators:
+		var rx := shell.to_local(radiator.global_position).x
+		var distance := absf(rx - x)
+		if distance < best_distance - 0.01 or (absf(distance - best_distance) <= 0.01 and rx > shell.to_local(best.global_position).x):
+			best = radiator
+			best_distance = distance
+	return best
 
 
 ## As long as the window is in, fresh air can be had there. After that there is a draught everywhere.
@@ -81,7 +110,7 @@ func _desks_at(shell: Node3D, x: float) -> Array[Workstation]:
 	var result: Array[Workstation] = []
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
 		var at := shell.to_local(desk.global_position)
-		if absf(at.x - x) < DESK_REACH and absf(at.z) < 4.2:
+		if absf(at.x - x) < DESK_REACH and absf(at.z) < DESK_DEPTH:
 			result.append(desk)
 	result.sort_custom(func(a: Workstation, b: Workstation) -> bool:
 		return a.global_position.z < b.global_position.z)

@@ -156,16 +156,16 @@ func _find_cleaner() -> void:
 
 
 ## The routine goes past every CLEANING spot. One at the loose window makes the
-## bucket usable there.
+## bucket usable there. The spot belongs to the bucket: without it, he has no reason to go there.
 func _add_window_stop() -> void:
-	var window := get_tree().root.find_child("LooseWindow", true, false) as Node3D
-	if window == null or window.has_node("CleaningWindow"):
+	var window := get_tree().get_first_node_in_group("loose_windows") as Node3D
+	if window == null or has_node("CleaningWindow"):
 		return
 	var spot := Spot.new()
 	spot.name = "CleaningWindow"
 	spot.kind = Spot.Kind.CLEANING
 	spot.top_level = true
-	window.add_child(spot)
+	add_child(spot)
 	var inward := Vector3(window.global_basis.z.x, 0.0, window.global_basis.z.z).normalized()
 	spot.global_position = Vector3(window.global_position.x, _home.y, window.global_position.z) \
 			+ inward * WINDOW_DISTANCE

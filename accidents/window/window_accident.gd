@@ -43,7 +43,7 @@ var _script: Tween
 func _ready() -> void:
 	var window: Node3D = get_parent()
 	if blinds == null:
-		blinds = window.get_node_or_null("../Windows/LooseWindowBlinds")
+		blinds = _nearest_blinds(window)
 	var inward := window.global_basis.z
 	_frame = Transform3D(Basis(Vector3.UP, atan2(inward.x, inward.z)),
 			window.global_position + Vector3.DOWN * SILL)
@@ -55,6 +55,16 @@ func _ready() -> void:
 	WindowClips.library(&"men")
 	WindowClips.library(&"women")
 	_calm = settle_time
+
+
+## The blinds of the loose window say what they are; the nearest ones are these.
+func _nearest_blinds(window: Node3D) -> Node3D:
+	var best: Node3D = null
+	for each: Node3D in get_tree().get_nodes_in_group("loose_window_blinds"):
+		if best == null or each.global_position.distance_to(window.global_position) \
+				< best.global_position.distance_to(window.global_position):
+			best = each
+	return best
 
 
 func arm() -> void:

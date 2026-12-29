@@ -7,15 +7,15 @@ extends Sabotage
 const COOLDOWN := 30.0
 const GROUP := &"reported_faults"
 
-## Where you can report something. "room" is the name of the node, paths
-## go from there.
-const PLACES: Array[Dictionary] = [
-	{"room": "Canteen", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
-	{"room": "OpenOffice", "node": ^"Interior/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
-	{"room": "ServerRoom", "node": ^"Furniture/Console", "where": "FAULT_AT_SERVER"},
-	{"room": "Toilets", "node": ^"Decor/HandDryer", "where": "FAULT_AT_TOILETS"},
-	{"room": "SmokingBalcony", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},
-]
+## Where you can report something: the group the furniture is in, and the code
+## of the place.
+const PLACES: Dictionary[StringName, String] = {
+	&"vending_machines": "FAULT_AT_VENDING",
+	&"printers": "FAULT_AT_PRINTER",
+	&"server_consoles": "FAULT_AT_SERVER",
+	&"hand_dryers": "FAULT_AT_TOILETS",
+	&"air_units": "FAULT_AT_BALCONY",
+}
 
 ## Code of the place, see PLACES.
 var where: String = ""
@@ -29,16 +29,15 @@ func is_innocent() -> bool:
 
 ## Hangs a report on every place in this level, if there is none yet.
 static func place_all(tree: SceneTree) -> void:
-	for room: Room in tree.get_nodes_in_group("rooms"):
-		for place in PLACES:
-			var node := room.get_node_or_null(place["node"]) if room.name == place["room"] else null
-			if node == null or node.has_node("FaultReport"):
+	for group in PLACES:
+		for node in tree.get_nodes_in_group(group):
+			if node.has_node("FaultReport"):
 				continue
 			var report := FaultReport.new()
 			report.name = "FaultReport"
 			report.label = "ACTION_REPORT_FAULT"
 			report.work_time = 0.0
-			report.where = place["where"]
+			report.where = PLACES[group]
 			report.position.z = 0.35 # the front
 			node.add_child(report)
 

@@ -4,6 +4,8 @@ extends TestCase
 
 const LEVEL := preload("res://office/play_office.tscn")
 const MACHINE := preload("res://world/furniture/coffee_machine.tscn")
+## Where the workshop of the office floor has its sure screwdriver.
+const WORKSHOP_SCREWDRIVER := Vector3(3.35, 0, 0.08)
 
 var _level: Node3D
 var _round: OfficeRound
@@ -150,7 +152,7 @@ func test_without_workshop_no_chair_window_or_cake() -> void:
 	await steps(10)
 	var screwdrivers := get_tree().get_nodes_in_group(ThrownItem.GROUP).filter(func(item: Node) -> bool:
 		return (item as ThrownItem).kind == ThrownItem.Kind.SCREWDRIVER \
-				and (item as Node3D).global_position.distance_to(LooseWeapons.ALWAYS[2]) < 1.0)
+				and (item as Node3D).global_position.distance_to(WORKSHOP_SCREWDRIVER) < 1.0)
 	check(screwdrivers.is_empty(), "the sure screwdriver is not laid out")
 	check(not Items.can_be_got(get_tree(), WindowPlan.SCREWDRIVER), "no sure screwdriver to be got")
 	_check_all_take_part([&"computer", &"copier", &"suds", &"coffee"])
@@ -175,6 +177,7 @@ func test_without_supplies_no_puzzles() -> void:
 	for cause: StringName in [&"coffee", &"copier", &"suds", &"cake"]:
 		_check_gone(cause)
 	check_equal(_count("SudsBucket"), 0, "no bucket to knock over")
+	check(_level.find_child("CleaningWindow", true, false) == null, "no cleaning stop at the window without a bucket")
 	check_equal(_count("CoffeeFault") + _count("TakeCup") + _count("DeskCup"), 0, "no fault report or cups at the coffee")
 	var asks := get_tree().get_nodes_in_group(Items.SOURCES).filter(func(source: Node) -> bool:
 		return source.call(&"provides", CoffeeSabotage.DESCALER) or source.call(&"provides", CakeSabotage.POISON))
