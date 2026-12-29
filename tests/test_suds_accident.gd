@@ -161,7 +161,7 @@ func test_slides_far_enough_and_then_looks_angry() -> void:
 	check_equal(hud.heard.size(), 1, "one notice per puddle")
 
 
-func test_kegelen() -> void:
+func test_bowling() -> void:
 	add_floor()
 	_puddle(Vector3.ZERO)
 	var bowler := _person(Vector3(2.6, 0, 0))
