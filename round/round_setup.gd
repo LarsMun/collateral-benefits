@@ -67,6 +67,8 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 			for furniture in get_tree().get_nodes_in_group(group):
 				hung.get_or_add(ON_FURNITURE[group][0], []).append(_hang(ON_FURNITURE[group][1], furniture))
 		get_parent().add_child(TreatBreak.new())
+	for treat: TreatBreak in get_tree().get_nodes_in_group("treat_break"):
+		treat.target_of = _current_target
 	# Below the floor, so the reporters fade along with their wall.
 	var floor := get_tree().get_first_node_in_group("floor")
 	(floor if floor != null else level).add_child(FireAlarm.new())
@@ -92,6 +94,12 @@ static func equip(person: Person) -> void:
 	Watcher.attach_to(person)
 	PersonActions.attach_to(person)
 	Fighter.attach_to(person)
+
+
+## The target of the dossier on top, or null.
+func _current_target() -> Person:
+	var dossier := assignment.dossier if assignment != null else null
+	return dossier.target.person if dossier != null else null
 
 
 func _hang(scene: PackedScene, furniture: Node) -> Node:

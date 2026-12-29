@@ -47,6 +47,9 @@ class Guest:
 @export var guests_max: int = 5
 ## 0: different every time.
 @export var random_seed: int = 0
+## Who the round wants gone now, or null. Set by the round; without it there is
+## no target to look after.
+var target_of: Callable
 
 var stage := Stage.WAITING
 ## Who has taken a bite at this moment.
@@ -361,10 +364,8 @@ func _is_alive(person: Variant) -> bool:
 
 
 func _target() -> Person:
-	var assignment := get_tree().get_first_node_in_group("assignment") as Assignment
-	if assignment == null or assignment.dossier == null or not _is_alive(assignment.dossier.target.person):
-		return null
-	return assignment.dossier.target.person
+	var target: Variant = target_of.call() if target_of.is_valid() else null
+	return target if _is_alive(target) else null
 
 
 # --- Helpers ---
