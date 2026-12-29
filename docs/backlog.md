@@ -8,7 +8,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 003 | Bestelformulier | wacht op besluit |
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
-| 006 | Trage tests versnellen | klaar om te bouwen |
+| 006 | Trage tests versnellen | bezig |
 | 007 | Kantoorronde opsplitsen | klaar om te bouwen |
 | 008 | Los te starten versie | klaar om te bouwen |
 | 009 | Alles in de code naar het Engels | klaar om te bouwen |
