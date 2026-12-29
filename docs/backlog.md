@@ -9,8 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 014 | Ongevallen zoeken zelf hun meubels | te spelen |
-| 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
+| 015 | Ronde splitsen, met proeflevel als bewijs | bezig |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
@@ -113,24 +112,6 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 014 Ongevallen zoeken zelf hun meubels
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: de ongevallen, meubels, de ronde
-
-**Klaar als**
-
-- Er staat geen enkel vast pad naar een plek in een level meer in de code. Het waren er 17.
-- Een meubel of voorwerp zegt zelf wat het is; een ongeval en zijn puzzel zoeken op wat ze nodig hebben.
-- Ontbreekt er iets in een level, zoals een klusjesman of een serverruimte, dan doet dat ongeval niet mee. Geen foutmelding, geen onoplosbare puzzel op het klembord.
-- Staan er twee koffieautomaten, dan werken ze allebei.
-- Ongevallen kennen elkaar niet. De lagentest keurt af dat een ongeval naar een ander ongeval verwijst; `accidents/shared/` mag iedereen gebruiken.
-
-**Hoort er niet bij**
-
-Nieuwe ongevallen, andere puzzelstappen.
-
 ## 015 Ronde splitsen, met proeflevel als bewijs
 
 - Agent: bouwer, daarna nakijker
@@ -146,7 +127,6 @@ Nieuwe ongevallen, andere puzzelstappen.
 - Een beker blijft horen bij de automaat waar hij vandaan komt.
 - `office/loose_weapons.gd` en het patchpaneel gebruiken geen vaste paden of coördinaten meer.
 - De klusjes en rustplek van de klusjesman (`handyman_routine.gd`), het vloergeluid per kamer (`footsteps.gd`) en wat er per kamer los ligt (`thrown_item.gd`) zoeken niet meer op kamernaam. Hun uitzonderingen onder `FOREIGN_NAMES` zijn weg.
-- De lagentest laat geen namen van bouwstenen meer door (zoals Chair, Body): alleen namen uit de eigen scène mogen. Wat dan opvalt, zoals ongevallen die in hun meubel op naam zoeken (Mop, Lid, Seat), is opgelost.
 - De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd.
 
 **Hoort er niet bij**

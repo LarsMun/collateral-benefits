@@ -13,6 +13,8 @@ Besloten door Lars op 29 december 2026: een strikte scheiding tussen alle onderd
 | 2. Wereld | Ruimtes, plekken, meubels, looproutes, camera |
 | 1. Basis | Eigenschappen, sabotage, teksten, geluid, effecten |
 
+**Namen:** code onder de levellaag zoekt nooit op een naam uit een level, zoals een kamer of een pad. Een bestand mag namen uit zijn eigen scène gebruiken, en een ongeval mag de onderdelen van zijn eigen meubel bij naam kennen (de stoel zijn `Seat`, de emmer zijn `Mop`). Al het andere vindt het via een groep of een plek die het voorwerp zelf aangeeft.
+
 **De regel:** een onderdeel kent alleen zijn eigen laag en de lagen eronder. Naar boven praten kan alleen via signalen. Binnen laag 4 kennen ongevallen elkaar niet. Binnen laag 3 kennen personeel en speler elkaar alleen via een gedeelde basis, niet rechtstreeks.
 
 Een test bewaakt dit. Een uitzondering moet in de lijst bij die test staan, met de reden. Die lijst mag alleen korter worden.
