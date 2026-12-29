@@ -9,8 +9,11 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 015 | Ronde splitsen, met proeflevel als bewijs | bezig |
+| 015 | Ronde splitsen, met proeflevel als bewijs | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
+| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | klaar om te bouwen |
+| 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
+| 019 | Laaguitzonderingen wegwerken | wacht op besluit |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
@@ -151,3 +154,63 @@ Levelkeuze, een echt tweede level, andere opdrachten.
 **Hoort er niet bij**
 
 Het koffieongeval zelf veranderen, tenzij de oorzaak daar ligt; meld dat dan eerst.
+
+## 017 Tests die echt spelen: proeflevel, beker, personeel per seed
+
+- Agent: testbeheerder
+- Controle: eigen tests
+- Raakt: tests/test_test_level.gd, tests/test_coffee_plan.gd, tests/test_staff.gd
+
+**Waarom**
+
+Uit het nakijken van 015: een paar tests slaan stappen over en bewijzen daardoor minder dan hun naam zegt.
+
+**Klaar als**
+
+- De doorspeeltest van het proeflevel laat de speler naar de kar, de automaat en de lift lopen en controleert daar de prompt. Hij stopt geen spullen meer direct in de zakken, opent de klep niet via code en roept de lift niet aan op afstand (`tests/test_test_level.gd:83-112`).
+- De bekertest laat het slachtoffer drinken en toont dat de dosis van de automaat van herkomst komt (`tests/test_coffee_plan.gd:256-278`).
+- Een test legt voor een vaste seed namen, rollen, bureaus en persoonlijkheden van het kantoorpersoneel vast.
+
+**Hoort er niet bij**
+
+Spelcode veranderen. Blijkt iets in het spel niet te werken, dan eerst melden.
+
+## 018 Opruimen na het splitsen van de ronde
+
+- Agent: bouwer
+- Controle: snel
+- Raakt: round/, office/, people/staff/, people/weapons/thrown_item.gd, world/furniture/workstation.tscn
+
+**Klaar als**
+
+- `OfficeRound` stuurt geen constanten en `report`/`method` meer door; aanroepers wijzen direct naar RoundPay, RoundState of RoundEnd (`round/office_round.gd:7-10, 87-92`).
+- Het kantoor is alleen inrichting: `office/floor/wall_decor.gd` staat in `world/`, en `office/play_office.tscn` noemt zijn ongevallen zelf.
+- `Room.loose_things` is een lijst van `ThrownItem.Kind`, zodat een tikfout al in de editor opvalt (`people/weapons/thrown_item.gd:65`).
+- De vaste plek op het bureau (`round/loose_weapons.gd:12`, `DESK_PLACE`) is een marker in `workstation.tscn`.
+- `StaffList.only`, `plus` en `StaffGroup.of` staan in een testhulp, niet in de spelcode.
+
+**Hoort er niet bij**
+
+Gedrag veranderen. De speler merkt niets.
+
+## 019 Laaguitzonderingen wegwerken
+
+- Agent: bouwer, daarna nakijker
+- Controle: alles
+- Raakt: world/, people/, player/, dossier/, ui/, tests/layer_exceptions.gd
+
+**Waarom**
+
+Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`. Lars beslist: goedkeuren zoals ze zijn, of wegwerken.
+
+- Wereld praat direct met mensen (8): brandalarm (2), bezemkast (5), Spot (1).
+- Mensen kennen een bepaald ongeval (4): taartpauze kent de taart (3), duizelsterren kennen de uitglijshow van het sop (1).
+- Praat direct met opdracht of scherm in plaats van via een signaal (5): verboden gebied, lift, taartpauze, beoordelingsformulier, spraak.
+
+**Klaar als**
+
+- De lijst `UPWARD` is leeg, of wat overblijft heeft Lars goedgekeurd.
+
+**Hoort er niet bij**
+
+Gedrag veranderen.
