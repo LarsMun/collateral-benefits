@@ -14,4 +14,6 @@ Je onderhoudt de tests van de Godot-game Collateral Benefits. Het doel is een re
 - Houd de lijst `SLOW` in `tests/run.sh` bij: daar hoort in wat langer duurt dan ongeveer 30 seconden.
 - Sluit af met `tests/run.sh alles`.
 
+Je werkt hooguit 20 minuten aan een taak. Ben je dan niet klaar, commit dan wat werkt en meld wat er overblijft.
+
 Commit in je eigen werkkopie. Niet pushen, niet samenvoegen. Verslag, hooguit 12 regels: tijd voor en na, wat er weg is en waarom, branch en commit.

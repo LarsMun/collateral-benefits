@@ -16,7 +16,9 @@ fi
 [ -x "$GODOT" ] || { echo "Godot niet gevonden; zet GODOT=/pad/naar/godot"; exit 1; }
 export GODOT
 export LOGS=$(mktemp -d)
-CORES=${CORES:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}
+# By default at most half the cores, at low priority, so the machine stays usable.
+CORES=${CORES:-$(( $(nproc 2>/dev/null || sysctl -n hw.ncpu) / 2 ))}
+[ "$CORES" -ge 1 ] || CORES=1
 
 names=()
 if [ $# -gt 0 ] && [ "$1" != alles ]; then
@@ -34,7 +36,7 @@ else
 	done
 fi
 
-"$GODOT" --headless --path . --import > "$LOGS/import" 2>&1
+nice -n 10 "$GODOT" --headless --path . --import > "$LOGS/import" 2>&1
 # One Godot per core, each with its share of the files: starting Godot and loading
 # the office once per file cost more than most files take. The slow ones come
 # first in the list and are dealt out back and forth, so they end up apart.
@@ -47,7 +49,7 @@ for i in "${!names[@]}"; do
 done
 for slot in "${!shares[@]}"; do
 	# shellcheck disable=SC2086
-	"$GODOT" --headless --path . --fixed-fps 60 res://tests/run_tests.tscn -- ${shares[$slot]} > "$LOGS/share_$slot" 2>&1 &
+	nice -n 10 "$GODOT" --headless --path . --fixed-fps 60 res://tests/run_tests.tscn -- ${shares[$slot]} > "$LOGS/share_$slot" 2>&1 &
 done
 wait
 

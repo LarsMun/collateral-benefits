@@ -12,4 +12,6 @@ Kijk in deze volgorde:
 3. Bewijzen de tests het gedrag, of alleen dat de code doet wat hij doet?
 4. Is er iets dubbel gebouwd dat al bestond?
 
+Je werkt hooguit 20 minuten. Ben je dan niet klaar, meld dan wat je hebt nagetrokken en wat er overblijft.
+
 Meld alleen wat je hebt nagetrokken, met bestand en regel, het gevolg voor de speler, en of het nu moet of later kan. Geen complimenten, geen smaakkwesties. Niets gevonden? Zeg dat in één regel.

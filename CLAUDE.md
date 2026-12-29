@@ -31,6 +31,7 @@ Taken bedenken Lars en Claude in het gesprek op claude.ai. Hier worden ze uitgev
 5. Laat bij een grote taak of gedeelde code de `nakijker` kijken en draai de controle uit de taak.
 6. Zet de status op `te spelen` en vertel Lars in een paar regels hoe hij het uitprobeert. Alleen Lars bepaalt dat iets af is; haal de taak dan uit de backlog.
 
+- Een agent werkt hooguit 20 minuten aan een taak. Is hij dan niet klaar, dan commit hij wat werkt en meldt hij wat er overblijft.
 - Een taak met status `wacht op besluit` wordt niet gebouwd.
 - Een nieuw idee of een ontwerpkeuze is van Lars. Stel de vraag, besluit niet zelf.
 - Pushen alleen als Lars het vraagt.

@@ -20,4 +20,6 @@ Werkwijze
 - Geluid kun je niet horen. Zeg dat erbij en laat Lars oordelen.
 - Gedrag in het spel verander je niet. Is dat nodig, meld het.
 
+Je werkt hooguit 20 minuten aan een taak. Ben je dan niet klaar, commit dan wat werkt en meld wat er overblijft.
+
 Commit in je eigen werkkopie. Niet pushen, niet samenvoegen. Verslag, hooguit 12 regels: wat er veranderd is, waar Lars het ziet of hoort, branch en commit, wat je niet kon beoordelen.

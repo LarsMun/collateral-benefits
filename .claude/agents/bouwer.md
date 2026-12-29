@@ -18,4 +18,6 @@ Regels voor code
 - Hergebruik wat onder Interfaces in CLAUDE.md staat.
 - Kom je een fout tegen buiten je taak? Meld hem in één regel en los hem niet op.
 
+Je werkt hooguit 20 minuten aan een taak. Ben je dan niet klaar, commit dan wat werkt en meld wat er overblijft.
+
 Verslag, hooguit 12 regels: wat de speler nu merkt, hoe Lars het uitprobeert, welke branch en commit, welke tests met uitslag, welke gedeelde bestanden je raakte, wat je niet kon beoordelen.
