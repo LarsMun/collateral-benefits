@@ -50,6 +50,10 @@ const SIDE_OF := {
 	"res://security/": STAFF,
 	"res://player/": PLAYER,
 }
+## Inside the accidents layer, every folder is one accident that knows no other.
+## What more of them use is in the shared folder.
+const ACCIDENTS_FOLDER := "res://accidents/"
+const SHARED_ACCIDENT := "shared"
 ## Demo scenes put a small level together; they belong to the level layer,
 ## but only in the folders that may hold one.
 const LEVEL_FILES := ["_demo.gd", "_demo.tscn"]
@@ -107,6 +111,12 @@ func test_detects_a_reference_upwards() -> void:
 	check(_upward_in("res://player/a.gd", "var r: Routine\n", {"Routine": "res://people/staff/routine.gd"}).size() == 1, "the player may not know the staff")
 	check(_upward_in("res://people/person.gd", "var f: Fight\n", {"Fight": "res://player/toolkit/fight/fight.gd"}).size() == 1, "shared person code knows neither side")
 	check(_upward_in("res://player/a.gd", "var p: Person\n", {"Person": "res://people/person.gd"}).is_empty(), "both sides may use the shared person code")
+	var coffee_uses_chair := _upward_in("res://accidents/coffee/a.gd", "var p: ChairPlan\n", {"ChairPlan": "res://accidents/chair/chair_plan.gd"})
+	check(coffee_uses_chair.size() == 1, "one accident may not know another")
+	check(_upward_in("res://accidents/coffee/a.gd", "var p: Spill\n", {"Spill": "res://accidents/shared/spill.gd"}).is_empty(), "every accident may use the shared folder")
+	check(_upward_in("res://accidents/coffee/a.gd", "var p: CoffeeFault\n", {"CoffeeFault": "res://accidents/coffee/coffee_fault.gd"}).is_empty(), "an accident knows itself")
+	check(_upward_in("res://accidents/shared/a.gd", "var p: ChairPlan\n", {"ChairPlan": "res://accidents/chair/chair_plan.gd"}).size() == 1, "the shared folder knows no single accident")
+	check(_upward_in("res://accidents/cake/cake_demo.gd", "var p: ChairPlan\n", {"ChairPlan": "res://accidents/chair/chair_plan.gd"}).is_empty(), "a demo is a level and may combine accidents")
 	check(_upward_in("res://core/a.tscn", "[ext_resource type=\"Script\" path=\"res://people/person.gd\" id=\"1\"]\n", {}).size() == 1, "scenes count too")
 
 
@@ -185,7 +195,19 @@ func _upward_in(file: String, source: String, classes: Dictionary) -> Dictionary
 		elif own == PEOPLE and layer == PEOPLE and side_of(target) != SHARED and side_of(target) != side:
 			found["%s -> %s" % [file, target]] = "%s (%s) refers to %s (%s); go through the shared person code" % [
 					file, SIDES[side], target, SIDES[side_of(target)]]
+		elif own == ACCIDENTS and layer == ACCIDENTS and accident_of(target) != "" \
+				and accident_of(target) != accident_of(file):
+			found["%s -> %s" % [file, target]] = "%s refers to %s, another accident; move what both use to accidents/shared/" % [
+					file, target]
 	return found
+
+
+## The accident a file belongs to, or "" for the shared folder and everything else.
+static func accident_of(path: String) -> String:
+	if layer_of(path) != ACCIDENTS:
+		return ""
+	var folder := path.trim_prefix(ACCIDENTS_FOLDER).get_slice("/", 0)
+	return "" if folder == SHARED_ACCIDENT or not path.trim_prefix(ACCIDENTS_FOLDER).contains("/") else folder
 
 
 ## Side within the people layer: staff, player, or the shared person code.

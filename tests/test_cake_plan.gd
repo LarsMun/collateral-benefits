@@ -31,9 +31,9 @@ func _start(staff_seed: int = 11) -> void:
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
 	_treat = get_tree().get_first_node_in_group("treat_break")
-	_entry = _level.get_node(BirthdayEntry.CONSOLE).get_node("BirthdayEntry")
-	_take = _level.get_node(CakePlan.CRATE).get_node("TakeRatPoison")
-	_sabotage = _level.get_node(CakePlan.SABOTAGE)
+	_entry = get_tree().get_first_node_in_group("guard_consoles").get_node("BirthdayEntry")
+	_take = get_tree().get_first_node_in_group(CakePlan.CRATE).get_node("TakeRatPoison")
+	_sabotage = get_tree().get_first_node_in_group("cakes").get_node("CakeAccident/Sabotage")
 	_accident = _sabotage.get_parent()
 
 
@@ -73,7 +73,7 @@ func _use(target: Sabotage, from: Vector3) -> bool:
 
 func _empty_canteen() -> void:
 	(get_tree().get_first_node_in_group("fire_alarm") as FireAlarm).ring()
-	check(await until(func() -> bool: return ChairSabotage.is_deserted(_sabotage), 25.0), "canteen empty")
+	check(await until(func() -> bool: return EmptyRoom.is_deserted(_sabotage), 25.0), "canteen empty")
 
 
 func test_whole_chain_with_the_key() -> void:

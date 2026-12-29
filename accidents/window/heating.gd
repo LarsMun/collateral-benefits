@@ -7,7 +7,6 @@ extends Node3D
 ## Someone who got too hot is standing at the window.
 signal aired(person: Person)
 
-const SHELL := ^"Floor/Rooms/OpenOffice/Interior/Shell"
 ## Per column of desks: the window with the radiator, which side the knob is on, and
 ## where the desks stand (x in the room).
 const COLUMNS: Array[Array] = [
@@ -26,16 +25,21 @@ var has_lured: bool = false
 var _window: Node3D
 
 
-## Hangs up the knobs. Null if this level has no open office.
+## Hangs up the knobs in the wall of the loose window. Null if this level has none.
 static func place(level: Node) -> Heating:
-	var shell := level.get_node_or_null(SHELL)
-	if shell == null:
+	var loose := level.get_tree().get_first_node_in_group("loose_windows") as Node3D
+	if loose == null:
 		return null
 	var heating := Heating.new()
 	heating.name = "Heating"
-	heating._window = shell.get_node("LooseWindow")
-	shell.add_child(heating)
+	heating._window = loose
+	loose.get_parent().add_child(heating)
 	return heating
+
+
+## The loose window the heat drives people to.
+func window() -> Node3D:
+	return _window
 
 
 func _ready() -> void:

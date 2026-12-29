@@ -34,7 +34,7 @@ func _start(staff_seed: int = 11) -> void:
 		watcher.process_mode = Node.PROCESS_MODE_DISABLED
 	_player = get_tree().get_first_node_in_group("player")
 	pocket_pencil(_player)
-	_suds = _level.get_node(SudsPlan.BUCKET)
+	_suds = get_tree().get_first_node_in_group("cleaning_buckets").get_node("SudsBucket")
 	_tip = _suds.get_node("Sabotage")
 	_take = _suds.get_node("Take")
 	_pour = _suds.get_node("Pour")

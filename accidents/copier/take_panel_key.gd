@@ -4,7 +4,6 @@ extends Sabotage
 ## nobody has it any more, another one hangs there as soon as the player is not looking.
 
 const ITEM := &"panel_key"
-const CABINET := ^"Floor/Rooms/Security/Decor/KeyCabinet"
 ## The hook at the bottom left. The cabinet hangs on the wall, so the spot sticks out a bit.
 const PLACE := Vector3(-0.05, -0.05, 0.12)
 const CHECK_TIME := 0.5
@@ -15,7 +14,7 @@ var _model: MeshInstance3D
 
 ## Hangs up the key. Does nothing in a level without a key cabinet.
 static func place(level: Node) -> TakePanelKey:
-	var cabinet := level.get_node_or_null(CABINET)
+	var cabinet := level.get_tree().get_first_node_in_group("key_cabinets")
 	if cabinet == null:
 		return null
 	var key := TakePanelKey.new()

@@ -12,7 +12,7 @@ func _init() -> void:
 
 func blocked_reason(actor: Node3D) -> String:
 	var reason := super(actor)
-	if reason.is_empty() and not ChairSabotage.is_deserted(self):
+	if reason.is_empty() and not EmptyRoom.is_deserted(self):
 		return Texts.one("BLOCKED_COLLEAGUES")
 	return reason
 

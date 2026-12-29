@@ -8,13 +8,14 @@ extends Node
 
 const CHAIR := preload("res://accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://accidents/computer/computer_accident.tscn")
-## Accidents that can only happen in one place: furniture in the level and the scene.
-const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
-	^"Floor/Rooms/OpenOffice/Interior/Shell/LooseWindow": preload("res://accidents/window/window_accident.tscn"),
-	^"Floor/Rooms/CopyRoom/Furniture/Copier": preload("res://accidents/copier/copier_accident.tscn"),
-	^"Floor/Rooms/Canteen/Furniture/CoffeeMachine": preload("res://accidents/coffee/coffee_accident.tscn"),
-	^"Floor/Rooms/Canteen/Furniture/Cake": preload("res://accidents/cake/cake_accident.tscn"),
-	^"Floor/Rooms/Toilets/Furniture/Bucket": preload("res://accidents/suds/suds_bucket.tscn"),
+## Accidents on a kind of furniture: the furniture's group and the scene. Every
+## piece of furniture in that group gets one; none in the level, no accident.
+const ON_FURNITURE: Dictionary[StringName, PackedScene] = {
+	&"loose_windows": preload("res://accidents/window/window_accident.tscn"),
+	&"copiers": preload("res://accidents/copier/copier_accident.tscn"),
+	&"coffee_machines": preload("res://accidents/coffee/coffee_accident.tscn"),
+	&"cakes": preload("res://accidents/cake/cake_accident.tscn"),
+	&"cleaning_buckets": preload("res://accidents/suds/suds_bucket.tscn"),
 }
 ## How long the view stays with the accident after the blow.
 const REPORT_DELAY := 5.0
@@ -125,11 +126,13 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 		desk.add_child(CHAIR.instantiate())
 		desk.add_child(COMPUTER.instantiate())
 	if with_furniture_accidents:
-		for path in ON_FURNITURE:
-			get_parent().get_node(path).add_child(ON_FURNITURE[path].instantiate())
+		for group in ON_FURNITURE:
+			for furniture in get_tree().get_nodes_in_group(group):
+				furniture.add_child(ON_FURNITURE[group].instantiate())
 		add_child(TreatBreak.new())
 	# Below the floor, so the reporters fade along with their wall.
-	get_parent().get_node("Floor").add_child(FireAlarm.new())
+	var floor := get_tree().get_first_node_in_group("floor")
+	(floor if floor != null else get_parent()).add_child(FireAlarm.new())
 	add_child(Crowd.new())
 	if with_furniture_accidents:
 		add_child(LooseWeapons.new())
@@ -160,10 +163,12 @@ func _on_backup_arrived(guard: Person) -> void:
 func _start_plan() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Consultant
 	var level := get_parent()
-	plans = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
+	var made: Array[AccidentPlan] = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
 			ComputerPlan.create(player, level), WindowPlan.create(player, level),
 			CopierPlan.create(player, level), SudsPlan.create(player, level),
 			CakePlan.create(player, level), CoffeePlan.create(player, level)]
+	# A plan is null when its accident cannot happen in this level.
+	plans.assign(made.filter(func(each: AccidentPlan) -> bool: return each != null))
 	for each in plans:
 		each.step_completed.connect(_on_step_completed)
 		each.completed.connect(_announce.bind("ROUND_PLAN_DONE"))

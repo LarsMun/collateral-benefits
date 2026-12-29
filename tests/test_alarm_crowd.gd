@@ -37,7 +37,7 @@ func _with_role(role: StaffRole) -> Person:
 
 
 func _is_empty() -> bool:
-	return ChairSabotage.is_deserted(_office)
+	return EmptyRoom.is_deserted(_office)
 
 
 ## Everyone must really have been busy with something again within this time.

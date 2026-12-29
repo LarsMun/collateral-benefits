@@ -110,10 +110,10 @@ func test_chair_only_after_three_steps() -> void:
 func test_unconscious_and_hidden_do_not_count() -> void:
 	await _start()
 	var desk: Workstation = get_tree().get_first_node_in_group("workstations")
-	check(not ChairSabotage.is_deserted(desk), "vol")
+	check(not EmptyRoom.is_deserted(desk), "vol")
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		person.knock_out(60.0)
-	check(ChairSabotage.is_deserted(desk), "everyone is asleep")
+	check(EmptyRoom.is_deserted(desk), "everyone is asleep")
 
 
 func test_bonus_for_plan_accident_or_attack() -> void:

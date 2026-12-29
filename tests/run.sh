@@ -7,7 +7,7 @@
 # As on a smaller machine: CORES=2 tests/run.sh alles
 cd "$(dirname "$0")/.." || exit 1
 # Long simulations with the whole floor.
-SLOW=" fight_back handyman staff_sitting cake_plan alarm_crowd suds_accident cake_accident computer_plan staff window_accident copier_accident coffee_plan suds_plan "
+SLOW=" fight_back handyman staff_sitting cake_plan alarm_crowd suds_accident cake_accident computer_plan staff window_accident copier_accident coffee_plan suds_plan furniture_lookup "
 
 if [ -z "$GODOT" ]; then
 	GODOT=/Applications/Godot.app/Contents/MacOS/Godot

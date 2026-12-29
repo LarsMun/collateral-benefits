@@ -31,10 +31,10 @@ func _start(index: int = 3) -> void:
 	pocket_pencil(_player)
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
-	_accident = _level.get_node(CopierPlan.ACCIDENT)
+	_accident = get_tree().get_first_node_in_group("copiers").get_node("CopierAccident")
 	_sabotage = _accident.get_node("Sabotage")
 	_order = _accident.get_node("PrintOrder")
-	_key = _level.get_node(TakePanelKey.CABINET).get_node("PanelKey")
+	_key = get_tree().get_first_node_in_group("key_cabinets").get_node("PanelKey")
 	for each in _round.plans:
 		if each.cause == &"copier":
 			_plan = each

@@ -32,9 +32,9 @@ func _start(staff_seed: int = 11) -> void:
 	# Out of sight: this is not about getting caught.
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
-	_coffee = _level.get_node(CoffeePlan.COFFEE)
+	_coffee = CoffeePlan.all_machines(get_tree())[0]
 	_fault = _coffee.get_parent().get_node("CoffeeFault")
-	_take = _level.get_node(CoffeePlan.CART).get_node("TakeDescaler")
+	_take = get_tree().get_first_node_in_group("cleaning_carts").get_node("TakeDescaler")
 	_fill = _coffee.get_node("DescaleSabotage")
 	_pour = _coffee.get_node("CupSabotage")
 	_take_cup = _coffee.get_node("TakeCup")

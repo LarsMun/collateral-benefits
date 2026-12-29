@@ -4,7 +4,6 @@ extends Sabotage
 ## noted down (see PatchPanel) has a birthday today: the cake moment comes earlier and he
 ## gets the first bite. A wrong name can be overwritten.
 
-const CONSOLE := ^"Floor/Rooms/Security/Furniture/Console"
 const PLACE := Vector3(-0.3, 0.83, 0.22)
 
 var panel: PatchPanel
@@ -15,7 +14,7 @@ var has_entered: bool = false
 
 ## Null if this level has no security.
 static func put_in(level: Node, new_panel: PatchPanel, new_treat: TreatBreak) -> BirthdayEntry:
-	var console := level.get_node_or_null(CONSOLE)
+	var console := level.get_tree().get_first_node_in_group("guard_consoles")
 	if console == null or new_panel == null or new_treat == null:
 		return null
 	var entry := BirthdayEntry.new()

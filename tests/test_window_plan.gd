@@ -20,8 +20,8 @@ func _start() -> void:
 	await until(func() -> bool: return _level.has_node("PatchPanel"), 10.0)
 	await steps(10)
 	_player = get_tree().get_first_node_in_group("player")
-	_heating = _level.get_node(Heating.SHELL).get_node("Heating")
-	_accident = _level.get_node(Heating.SHELL).get_node("LooseWindow/WindowAccident")
+	_heating = get_tree().get_first_node_in_group("loose_windows").get_parent().get_node("Heating")
+	_accident = get_tree().get_first_node_in_group("loose_windows").get_node("WindowAccident")
 	_sabotage = _accident.get_node("Sabotage")
 	for plan: AccidentPlan in get_tree().get_nodes_in_group("accident_plan"):
 		if plan.cause == &"window":

@@ -760,7 +760,7 @@ left_drop = 0.35
 right_drop = 0.35
 slat_angle = 35.0
 
-[node name="LooseWindow" type="Node3D" parent="."]
+[node name="LooseWindow" type="Node3D" parent="." groups=["loose_windows"]]
 transform = Transform3D(0.9999, 0.0157, 0, -0.0157, 0.9999, 0, 0, 0, 1, -6.5, 0.45, -4.14)
 
 [node name="FrameLeft" type="MeshInstance3D" parent="LooseWindow"]

@@ -7,7 +7,7 @@
 [sub_resource type="BoxShape3D" id="box0"]
 size = Vector3(0.42, 0.6, 0.42)
 
-[node name="CleaningBucket" type="Node3D"]
+[node name="CleaningBucket" type="Node3D" groups=["cleaning_buckets"]]
 
 [node name="Bucket" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

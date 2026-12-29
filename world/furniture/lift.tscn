@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="box0"]
 size = Vector3(2.92, 2.5, 0.3)
 
-[node name="Lift" type="Node3D"]
+[node name="Lift" type="Node3D" groups=["lifts"]]
 
 [node name="Frame" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

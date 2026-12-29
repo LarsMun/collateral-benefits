@@ -4,7 +4,6 @@ extends Sabotage
 ## what happens next.
 
 const PLACE := Vector3(0, 1.1, 0.95)
-const DOORS := ^"Floor/Corridor/Furniture/Lift"
 
 var assignment: Assignment
 
@@ -35,7 +34,7 @@ func perform(actor: Node3D) -> bool:
 
 ## Slides the doors open and closes them again after `hold` seconds.
 static func open_doors(level: Node, hold: float = 1.8) -> void:
-	var lift := level.get_node_or_null(DOORS) as Node3D
+	var lift := level.get_tree().get_first_node_in_group("lifts") as Node3D
 	if lift == null:
 		return
 	Sfx.play(level, &"door", lift.global_position, -4.0)

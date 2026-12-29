@@ -174,7 +174,7 @@ font_size = 34
 outline_size = 0
 line_spacing = -6
 
-[node name="Crate" type="Node3D" parent="Furniture"]
+[node name="Crate" type="Node3D" parent="Furniture" groups=["lunch_boxes"]]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.86, 0, 0.75)
 
 [node name="Mesh" type="MeshInstance3D" parent="Furniture/Crate"]

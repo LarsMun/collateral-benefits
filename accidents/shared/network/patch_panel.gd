@@ -4,6 +4,11 @@ extends Sabotage
 ## noted down, and whoever works there comes to look himself. Alone. Until he plugs himself
 ## back in at his desk, there is no power on his computer.
 
+## The workstation got its power back, or lost it.
+signal power_changed(desk: Workstation, is_on: bool)
+## Its owner plugged himself back in.
+signal plugged_in(desk: Workstation)
+
 const PLACE := Vector3(14.87, 1.05, -4.86)
 ## Where the victim goes to stand, with his back to the door.
 const STAND := Vector3(14.87, 0.0, -4.0)
@@ -125,9 +130,7 @@ func _on_dispersed() -> void:
 
 func _restore_power() -> void:
 	_set_power(offline, true)
-	var accident := _accident_of(offline)
-	if accident != null:
-		accident.greet()
+	plugged_in.emit(offline)
 
 
 ## Done, or he never comes any more. Then the workstation simply works again.
@@ -138,13 +141,7 @@ func _on_returned() -> void:
 
 
 func _set_power(desk: Workstation, on: bool) -> void:
-	var accident := _accident_of(desk)
-	if accident != null:
-		accident.is_powered = on
-
-
-func _accident_of(desk: Workstation) -> ComputerAccident:
-	return desk.get_node_or_null("ComputerAccident") as ComputerAccident
+	power_changed.emit(desk, on)
 
 
 ## A plate with two rows of sockets and too many loose wires.

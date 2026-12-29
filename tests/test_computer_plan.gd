@@ -71,7 +71,7 @@ func test_whole_chain() -> void:
 	check(await until(func() -> bool: return _sabotage.can_be_done_by(_player), 5.0), "he stands up")
 	await steps(15)
 	check_equal(plan.done_count(), 2, "two steps")
-	var colleagues := not ChairSabotage.is_deserted(_desk)
+	var colleagues := not EmptyRoom.is_deserted(_desk)
 	check(colleagues, "there are still colleagues, and that is allowed")
 	_sabotage.perform(_player)
 	await steps(15)

@@ -26,11 +26,12 @@ var _model: MeshInstance3D
 @onready var _desk: Workstation = get_parent()
 
 
-static func place_all(tree: SceneTree, new_coffee: CoffeeAccident, new_panel: PatchPanel) -> void:
+## One per desk, served by the nearest machine.
+static func place_all(tree: SceneTree, machines: Array[CoffeeAccident], new_panel: PatchPanel) -> void:
 	for desk: Workstation in tree.get_nodes_in_group("workstations"):
 		var cup := DeskCup.new()
 		cup.name = "DeskCup"
-		cup.coffee = new_coffee
+		cup.coffee = _nearest(machines, desk.global_position)
 		cup.panel = new_panel
 		desk.add_child(cup)
 
@@ -161,3 +162,11 @@ func _can_drink(person: Person) -> bool:
 func _is_working(person: Person) -> bool:
 	return person.controller is Routine and person.is_seated and not person.is_changing_seat() \
 			and Reach.flat_distance(person.global_position, _desk.global_position) < 1.3
+
+
+static func _nearest(machines: Array[CoffeeAccident], point: Vector3) -> CoffeeAccident:
+	var best: CoffeeAccident = machines[0]
+	for machine in machines:
+		if machine.global_position.distance_to(point) < best.global_position.distance_to(point):
+			best = machine
+	return best

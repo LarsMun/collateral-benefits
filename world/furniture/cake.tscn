@@ -5,7 +5,7 @@
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/cake_candles.res" id="3"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/cake_knife.res" id="4"]
 
-[node name="Cake" type="Node3D"]
+[node name="Cake" type="Node3D" groups=["cakes"]]
 
 [node name="Stand" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

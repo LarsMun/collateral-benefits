@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/wet_floor_sign.res" id="1"]
 
-[node name="WetFloorSign" type="Node3D"]
+[node name="WetFloorSign" type="Node3D" groups=["wet_floor_signs"]]
 
 [node name="Sign" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

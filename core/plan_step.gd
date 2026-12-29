@@ -25,3 +25,11 @@ func _init(new_id: StringName, new_note: String, hints: Array[String], new_comme
 	hint = hints.pick_random()
 	comment = new_comment
 	condition = new_condition
+
+
+## The codes of all variants; PlanStep picks one.
+static func hints(key: String) -> Array[String]:
+	var codes: Array[String] = []
+	for i in Texts.count(key):
+		codes.append("%s_%d" % [key, i + 1])
+	return codes

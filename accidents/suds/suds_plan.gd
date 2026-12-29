@@ -6,23 +6,24 @@ extends RefCounted
 const SPILL := &"spill"
 const SIGN := &"sign"
 const RUSH := &"rush"
-const BUCKET := ^"Floor/Rooms/Toilets/Furniture/Bucket/SudsBucket"
 
 
-## Also gives the cleaner his warning sign.
+## Also gives the cleaner his warning sign. Null without a bucket or a sign.
 static func create(_player: Node3D, level: Node) -> AccidentPlan:
-	var bucket := level.get_node_or_null(BUCKET) as SudsBucket
+	var furniture := level.get_tree().get_first_node_in_group("cleaning_buckets")
+	var bucket := furniture.get_node_or_null(^"SudsBucket") as SudsBucket if furniture != null else null
 	var board := FloorSign.place(level) if bucket != null else null
-	if board != null:
-		bucket.board = board
+	if board == null:
+		return null
+	bucket.board = board
 	var steps: Array[PlanStep] = [
-		PlanStep.new(SPILL, "PLAN_SUDS_SPILL_NOTE", ChairPlan.hints("PLAN_SUDS_SPILL_HINT"),
+		PlanStep.new(SPILL, "PLAN_SUDS_SPILL_NOTE", PlanStep.hints("PLAN_SUDS_SPILL_HINT"),
 				"PLAN_SUDS_SPILL_COMMENT",
 				func() -> bool: return is_instance_valid(bucket) and bucket.has_spilled),
-		PlanStep.new(SIGN, "PLAN_SUDS_SIGN_NOTE", ChairPlan.hints("PLAN_SUDS_SIGN_HINT"),
+		PlanStep.new(SIGN, "PLAN_SUDS_SIGN_NOTE", PlanStep.hints("PLAN_SUDS_SIGN_HINT"),
 				"PLAN_SUDS_SIGN_COMMENT",
 				func() -> bool: return is_instance_valid(board) and board.was_taken),
-		PlanStep.new(RUSH, "PLAN_SUDS_RUSH_NOTE", ChairPlan.hints("PLAN_SUDS_RUSH_HINT"),
+		PlanStep.new(RUSH, "PLAN_SUDS_RUSH_NOTE", PlanStep.hints("PLAN_SUDS_RUSH_HINT"),
 				"PLAN_SUDS_RUSH_COMMENT",
 				func() -> bool: return is_instance_valid(level) and _is_rushing(level.get_tree())),
 	]

@@ -4,7 +4,7 @@
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/keys.res" id="2"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/key_cabinet_door.res" id="3"]
 
-[node name="KeyCabinet" type="Node3D"]
+[node name="KeyCabinet" type="Node3D" groups=["key_cabinets"]]
 
 [node name="Cabinet" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

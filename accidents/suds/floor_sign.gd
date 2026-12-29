@@ -5,7 +5,6 @@ extends Sabotage
 ## everyone walks carefully, so taking it away really is sabotage.
 ## Hangs under the sign itself. Group: "floor_signs".
 
-const BOARD := ^"Floor/Rooms/Toilets/Furniture/WetFloorSign"
 ## Up to this far from the middle of a puddle the sign belongs to it.
 const REACH := 3.0
 ## Where it hangs when the cleaner carries it, seen from him.
@@ -23,7 +22,7 @@ var _home: Transform3D
 
 ## Makes the sign in this level usable. Null if there is none.
 static func place(level: Node) -> FloorSign:
-	var board := level.get_node_or_null(BOARD)
+	var board := level.get_tree().get_first_node_in_group("wet_floor_signs")
 	if board == null:
 		return null
 	var sign_board := FloorSign.new()

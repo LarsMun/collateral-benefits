@@ -8,29 +8,32 @@ const POISON := &"poison"
 const BIRTHDAY := &"birthday"
 const CAKE := &"cake"
 ## On the handyman's lunch box. He thought that was a good spot.
-const CRATE := ^"Floor/Rooms/Workshop/Furniture/Crate"
+const CRATE := &"lunch_boxes"
 const POISON_PLACE := Vector3(-0.14, 0.783, 0.2)
-const SABOTAGE := ^"Floor/Rooms/Canteen/Furniture/Cake/CakeAccident/Sabotage"
 
 
-## Also sets out the agent and turns on the birthday list.
+## Also sets out the agent and turns on the birthday list. Null without a
+## cake, a lunch box for the agent, a security console or a server room.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
-	var sabotage := level.get_node_or_null(SABOTAGE) as Sabotage
-	var crate := level.get_node_or_null(CRATE) as Node3D
-	var entry: BirthdayEntry = null
-	if sabotage != null:
-		entry = BirthdayEntry.put_in(level, level.get_node_or_null("PatchPanel") as PatchPanel,
-				level.get_tree().get_first_node_in_group("treat_break") as TreatBreak)
-		if crate != null:
-			TakeSupply.place(crate, CakeSabotage.POISON, "ACTION_TAKE_RAT_POISON", POISON_PLACE, _tin())
+	var tree := level.get_tree()
+	var cake := tree.get_first_node_in_group("cakes")
+	var sabotage := cake.get_node_or_null(^"CakeAccident/Sabotage") as Sabotage if cake != null else null
+	var crate := tree.get_first_node_in_group(CRATE) as Node3D
+	if sabotage == null or crate == null or Spot.of_kind(tree, Spot.Kind.SERVER).is_empty():
+		return null
+	var entry := BirthdayEntry.put_in(level, level.get_node_or_null("PatchPanel") as PatchPanel,
+			tree.get_first_node_in_group("treat_break") as TreatBreak)
+	if entry == null:
+		return null
+	TakeSupply.place(crate, CakeSabotage.POISON, "ACTION_TAKE_RAT_POISON", POISON_PLACE, _tin())
 	var steps: Array[PlanStep] = [
-		PlanStep.new(POISON, "PLAN_CAKE_POISON_NOTE", ChairPlan.hints("PLAN_CAKE_POISON_HINT"),
+		PlanStep.new(POISON, "PLAN_CAKE_POISON_NOTE", PlanStep.hints("PLAN_CAKE_POISON_HINT"),
 				"PLAN_CAKE_POISON_COMMENT",
 				func() -> bool: return is_instance_valid(player) and Items.of(player).has(CakeSabotage.POISON)),
-		PlanStep.new(BIRTHDAY, "PLAN_CAKE_BIRTHDAY_NOTE", ChairPlan.hints("PLAN_CAKE_BIRTHDAY_HINT"),
+		PlanStep.new(BIRTHDAY, "PLAN_CAKE_BIRTHDAY_NOTE", PlanStep.hints("PLAN_CAKE_BIRTHDAY_HINT"),
 				"PLAN_CAKE_BIRTHDAY_COMMENT",
 				func() -> bool: return is_instance_valid(entry) and entry.has_entered),
-		PlanStep.new(CAKE, "PLAN_CAKE_CAKE_NOTE", ChairPlan.hints("PLAN_CAKE_CAKE_HINT"),
+		PlanStep.new(CAKE, "PLAN_CAKE_CAKE_NOTE", PlanStep.hints("PLAN_CAKE_CAKE_HINT"),
 				"PLAN_CAKE_CAKE_COMMENT",
 				func() -> bool: return is_instance_valid(sabotage) and sabotage.is_done),
 	]

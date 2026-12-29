@@ -7,25 +7,29 @@ extends RefCounted
 const KEY := &"key"
 const GUARD := &"guard"
 const PRINT := &"print"
-const ACCIDENT := ^"Floor/Rooms/CopyRoom/Furniture/Copier/CopierAccident"
 
 
 ## Also hangs up the key and gives the machine the numbers of the workstations.
+## Null without a copier, a key cabinet or a server room.
 static func create(player: Node3D, level: Node) -> AccidentPlan:
-	TakePanelKey.place(level)
-	var accident := level.get_node_or_null(ACCIDENT) as CopierAccident
-	var sabotage: Sabotage = accident.get_node("Sabotage") if accident != null else null
-	var order: PrintOrder = accident.get_node("PrintOrder") if accident != null else null
-	if order != null:
-		order.panel = level.get_node_or_null("PatchPanel")
+	var tree := level.get_tree()
+	var copier := tree.get_first_node_in_group("copiers")
+	var accident := copier.get_node_or_null(^"CopierAccident") as CopierAccident if copier != null else null
+	var panel := level.get_node_or_null("PatchPanel") as PatchPanel
+	if accident == null or panel == null or Spot.of_kind(tree, Spot.Kind.SERVER).is_empty() \
+			or TakePanelKey.place(level) == null:
+		return null
+	var sabotage: Sabotage = accident.get_node("Sabotage")
+	var order: PrintOrder = accident.get_node("PrintOrder")
+	order.panel = panel
 	var steps: Array[PlanStep] = [
-		PlanStep.new(KEY, "PLAN_COPIER_KEY_NOTE", ChairPlan.hints("PLAN_COPIER_KEY_HINT"),
+		PlanStep.new(KEY, "PLAN_COPIER_KEY_NOTE", PlanStep.hints("PLAN_COPIER_KEY_HINT"),
 				"PLAN_COPIER_KEY_COMMENT",
 				func() -> bool: return is_instance_valid(player) and Items.of(player).has(TakePanelKey.ITEM)),
-		PlanStep.new(GUARD, "PLAN_COPIER_GUARD_NOTE", ChairPlan.hints("PLAN_COPIER_GUARD_HINT"),
+		PlanStep.new(GUARD, "PLAN_COPIER_GUARD_NOTE", PlanStep.hints("PLAN_COPIER_GUARD_HINT"),
 				"PLAN_COPIER_GUARD_COMMENT",
 				func() -> bool: return is_instance_valid(sabotage) and sabotage.is_done),
-		PlanStep.new(PRINT, "PLAN_COPIER_PRINT_NOTE", ChairPlan.hints("PLAN_COPIER_PRINT_HINT"),
+		PlanStep.new(PRINT, "PLAN_COPIER_PRINT_NOTE", PlanStep.hints("PLAN_COPIER_PRINT_HINT"),
 				"PLAN_COPIER_PRINT_COMMENT",
 				func() -> bool: return is_instance_valid(order) and order.has_sent),
 	]

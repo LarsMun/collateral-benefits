@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://accidents/computer/computer_accident.gd" id="1"]
 [ext_resource type="Script" path="res://accidents/computer/computer_sabotage.gd" id="2"]
 [ext_resource type="Script" path="res://core/reactive.gd" id="3"]
-[ext_resource type="Script" path="res://accidents/computer/ai_popup.gd" id="4"]
+[ext_resource type="Script" path="res://accidents/shared/ai_popup.gd" id="4"]
 [ext_resource type="Material" path="res://world/furniture/materials/plastic_dark.tres" id="5"]
 [ext_resource type="Material" path="res://world/furniture/materials/plastic_key.tres" id="6"]
 

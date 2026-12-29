@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://accidents/coffee/coffee_accident.gd" id="1"]
 [ext_resource type="Script" path="res://core/accident.gd" id="2"]
-[ext_resource type="Script" path="res://accidents/computer/ai_popup.gd" id="4"]
+[ext_resource type="Script" path="res://accidents/shared/ai_popup.gd" id="4"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/coffee_cup.res" id="5"]
 [ext_resource type="Material" path="res://world/furniture/materials/accent_teal.tres" id="6"]
 [ext_resource type="Material" path="res://world/furniture/materials/accent_mustard.tres" id="7"]

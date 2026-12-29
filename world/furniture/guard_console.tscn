@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="box0"]
 size = Vector3(2.4, 1, 0.8)
 
-[node name="GuardConsole" type="Node3D"]
+[node name="GuardConsole" type="Node3D" groups=["guard_consoles"]]
 
 [node name="Console" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")
