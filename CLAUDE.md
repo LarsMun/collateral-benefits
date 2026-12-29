@@ -1,8 +1,39 @@
 # Collateral Benefits
 
 Isometrische puzzelgame in Godot 4.8 (GDScript). Je bent een consultant die
-medewerkers een bedrijfsongeval bezorgt. Ontwerp en takenplan staan in het
-Claude-project "Game": `claude/game-design.md` en `claude/takenplan-kantoor.md`.
+medewerkers een bedrijfsongeval bezorgt. Het ontwerp staat in `docs/ontwerp.md`,
+de taken in `docs/backlog/`. Antwoord Lars in het Nederlands, kort en direct.
+
+## Werkwijze: snelheid eerst
+
+Kies de lichtste vorm die past. Lars speelt zelf en ziet meer dan een test.
+
+| Wijziging | Controle |
+|---|---|
+| Getal, tekst, geluid, kleur | Alleen importeren. Meteen opleveren. |
+| Gedrag in één onderdeel | De tests van dat onderdeel: `tests/run.sh suds_plan suds_accident` |
+| Gedeelde code (`core/`, `people/`, `player/`, `office_round.gd`) | De snelle reeks: `tests/run.sh` |
+| Mijlpaal: groot onderdeel af, of voor een release | Alles: `tests/run.sh alles` |
+
+- Eerst opleveren, dan pas uitgebreider testen als dat nog nodig is.
+- Alleen beeld renderen als het uiterlijk verandert, en dan één keer.
+- Documenten bijwerken bij een besluit of mijlpaal, niet bij elke wijziging.
+- Niet ongevraagd uitbreiden. Iets gezien? Meld het in één regel.
+
+## Werkwijze: backlog en agents
+
+Taken bedenken Lars en Claude in het gesprek op claude.ai. Hier worden ze uitgevoerd.
+
+1. Vraagt Lars om iets kleins, doe het dan zelf en direct. Geen taak, geen agent.
+2. Voor een taak uit de backlog: status op `bezig` in het taakbestand en in `docs/backlog/README.md`, en commit dat. Een agent begint namelijk bij de laatste commit.
+3. Start de agent die in de taak staat (`.claude/agents/`), met het pad van het taakbestand. Hooguit drie bouwers tegelijk, en nooit twee taken die dezelfde bestanden raken.
+4. Voeg de branch van de agent samen met `kantoor`. Botsen `text/*.csv`, houd dan beide blokken; `.translation` maak je opnieuw door te importeren.
+5. Laat bij een grote taak of gedeelde code de `nakijker` kijken en draai de controle uit de taak.
+6. Zet de status op `te spelen` en vertel Lars in een paar regels hoe hij het uitprobeert. Alleen Lars zet iets op `af`.
+
+- Een taak met status `wacht op besluit` wordt niet gebouwd.
+- Een nieuw idee of een ontwerpkeuze is van Lars. Stel de vraag, besluit niet zelf.
+- Pushen alleen als Lars het vraagt.
 
 ## Tests
 
@@ -14,7 +45,7 @@ godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn -- test_acci
 
 Op de Mac is `godot` meestal `/Applications/Godot.app/Contents/MacOS/Godot`.
 Nieuwe test: `tests/test_<naam>.gd`, `extends TestCase`, functies met `test_`.
-Een taak is pas klaar als er een test bij zit en alles slaagt.
+Nieuw gedrag krijgt een test. Hoeveel je draait, staat onder Werkwijze.
 
 ## Mappen
 
