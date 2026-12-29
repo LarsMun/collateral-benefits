@@ -7,7 +7,7 @@ extends Node
 ## He starts on something else. Empty: someone else controls him.
 signal activity_changed(activity: StringName)
 
-enum State { IDLE, WALKING, BUSY, CHATTING, FLEEING }
+enum State { IDLE, WALKING, BUSY, CHATTING }
 
 const WORK := &"work"
 const CHAT := &"chat"
@@ -188,7 +188,7 @@ func can_chat() -> bool:
 ## Calls him away for a group moment. He walks to `point`, looks towards `angle`
 ## and stays there until dismiss(). False if he cannot leave now.
 func invite(point: Vector3, angle: float) -> bool:
-	if _person.health.is_dead or _person.controller != self or state == State.FLEEING:
+	if _person.health.is_dead or _person.controller != self or _is_fleeing():
 		return false
 	if not _can_reach(point):
 		return false
@@ -234,6 +234,9 @@ func _physics_process(delta: float) -> void:
 		if not _person.take_control(self, 0):
 			return
 		_person.walk_speed = _base_speed
+	if _is_fleeing():
+		_flee(delta)
+		return
 	match state:
 		State.IDLE:
 			_left -= scaled
@@ -248,8 +251,6 @@ func _physics_process(delta: float) -> void:
 				_finish()
 		State.CHATTING:
 			_chat(scaled)
-		State.FLEEING:
-			_flee(delta)
 
 
 # --- Choosing ---
@@ -745,7 +746,7 @@ func _on_accident_struck(accident: Accident, _victims: Array[Node3D]) -> void:
 	_drop()
 	_stop = Stop.new()
 	_stop.point = shelter
-	state = State.FLEEING
+	_person.feel(self, Person.State.FRIGHTENED)
 	_left = 4.0
 	_still_time = 0.0
 	_set_activity(FLEE)
@@ -787,6 +788,7 @@ func _flee(delta: float) -> void:
 		_person.walk_speed = _base_speed
 		_person.take_control(self, 0)
 		_base_done = 0
+		_person.calm_down(self)
 		state = State.IDLE
 
 
@@ -798,8 +800,14 @@ func _drop() -> void:
 	_queue.clear()
 	_glancing = false
 	_show_puffs(false)
+	_person.calm_down(self)
 	state = State.IDLE
 	_left = 0.0
+
+
+## Running for shelter from an accident: that is the person's state, not a step of his own.
+func _is_fleeing() -> bool:
+	return _person.state == Person.State.FRIGHTENED
 
 
 func _on_control_changed(holder: Object) -> void:

@@ -104,14 +104,18 @@ func test_suspicion_makes_uneasy_and_fades() -> void:
 	check(await until(_is(person, Person.State.CALM), 3.0), "and he forgets it")
 
 
-func test_witness_is_alarmed_and_reassured() -> void:
+func test_witness_goes_from_uneasy_to_alarmed_and_is_reassured() -> void:
 	await _setup(Vector3(0, 0, -1.2))
 	var person := _person(Vector3.ZERO)
 	await steps(5)
+	var states := _record(person)
 	await _sabotage_for(1.0)
 	check_equal(person.state, Person.State.ALARMED, "he saw it")
+	check(states.find(Person.State.UNEASY) != -1 and states.find(Person.State.UNEASY) < states.find(Person.State.ALARMED),
+			"first uneasy, then alarmed")
 	check((Watcher.of(person) as Witness).calm(_player), "the excuse works")
-	check_equal(person.state, Person.State.CALM, "reassured")
+	check_equal(person.state, Person.State.ALARMED, "still listening to the excuse")
+	check(await until(_is(person, Person.State.CALM), Witness.CALM_TIME + 1.0), "reassured")
 
 
 func test_alarm_that_stops() -> void:
@@ -135,7 +139,121 @@ func test_seen_attack_makes_fighting_and_guard_on_duty_too() -> void:
 	Events.sabotage_performed.emit(attack, _player)
 	attack.free()
 	check_equal(person.state, Person.State.FIGHTING, "the colleague reacts to violence")
-	check_equal(guard.state, Person.State.FIGHTING, "the guard is on duty")
+	check_equal(guard.state, Person.State.ON_DUTY, "the guard is on duty")
+
+
+func test_guard_calm_again_when_duty_ends() -> void:
+	await _setup(Vector3.ZERO)
+	var guard := _person(Vector3(0, 0, 4), StaffProfile.Job.GUARD)
+	await steps(3)
+	var attack := KnockOut.new()
+	Events.sabotage_performed.emit(attack, _player)
+	attack.free()
+	check_equal(guard.state, Person.State.ON_DUTY, "on duty")
+	(Watcher.of(guard) as GuardDuty)._abort()
+	check_equal(guard.state, Person.State.CALM, "duty over, calm again")
+	check(_cleared > 0, "and the alarm stops")
+
+
+func test_panicker_frightened_by_an_accident_and_calm_at_shelter() -> void:
+	await _setup(Vector3(0, 0, -20))
+	var person := _person(Vector3.ZERO)
+	person.profile.personality = StaffProfile.Personality.PANICKER
+	var routine := Routine.new()
+	routine.name = "Routine"
+	person.add_child(routine)
+	await steps(3)
+	var accident := Accident.new()
+	accident.position = Vector3(1, 0, 0)
+	stage.add_child(accident)
+	var victims: Array[Node3D] = []
+	Events.accident_struck.emit(accident, victims)
+	check_equal(person.state, Person.State.FRIGHTENED, "he runs for shelter")
+	check(PersonActions.attach_to(person).knock_out.can_perform(), "fright gives way to the player")
+	check(await until(_is(person, Person.State.CALM), 15.0), "calm once he is safe")
+
+
+# --- Behaviour that must not change ---
+
+## The player stands 80 degrees to the side: out of sight, but not behind him.
+func _turn_away(person: Person, degrees: float) -> void:
+	var offset := _player.global_position - person.global_position
+	person.rotation.y = atan2(-offset.x, -offset.z) + deg_to_rad(degrees)
+
+
+func test_stab_from_the_side_surprises_a_colleague_but_not_a_guard_on_duty() -> void:
+	await _setup(Vector3.ZERO)
+	var person := _person(Vector3(0, 0, 4))
+	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	await steps(3)
+	var attack := KnockOut.new()
+	Events.sabotage_performed.emit(attack, _player)
+	attack.free()
+	check(Fighter.of(person).is_active(), "the colleague is shocked")
+	_turn_away(person, 80.0)
+	check(_player.fight._is_surprised(person), "shocked colleague: from the side is enough")
+	Fighter.of(person).give_way()
+	_turn_away(person, 80.0)
+	check(_player.fight._is_surprised(person), "keeping away: from the side is enough")
+	check(Watcher.of(guard).is_active(), "the guard is on duty")
+	_turn_away(guard, 80.0)
+	check(not _player.fight._is_surprised(guard), "a guard on duty looks sideways")
+	_turn_away(guard, 150.0)
+	check(_player.fight._is_surprised(guard), "but not behind him")
+
+
+func test_guard_shows_the_alarm_sign_only_when_hunting() -> void:
+	await _setup(Vector3(0, 0, -30))
+	var guard := _person(Vector3.ZERO, StaffProfile.Job.GUARD)
+	guard.rotation.y = PI
+	await steps(3)
+	var duty := Watcher.of(guard) as GuardDuty
+	duty.seen_at = Vector3(0, 0, 6)
+	duty._on_blood_found()
+	await steps(2)
+	check_equal(duty.state, GuardDuty.State.GO_LOOK, "he goes to look")
+	check(not duty.mark.alert, "going to look: no alarm sign")
+	duty._abort()
+	_player.global_position = Vector3(0, 0, -3)
+	guard.rotation.y = 0.0
+	await steps(2)
+	var attack := KnockOut.new()
+	Events.sabotage_performed.emit(attack, _player)
+	attack.free()
+	await steps(2)
+	check_equal(duty.state, GuardDuty.State.CHASE, "he hunts")
+	check(duty.mark.alert, "hunting: the alarm sign")
+
+
+func test_knock_out_allowed_and_refused_as_before() -> void:
+	await _setup(Vector3.ZERO)
+	var free := _person(Vector3(-3, 0, 4))
+	var person := _person(Vector3(0, 0, 4))
+	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	var victim := _person(Vector3(6, 0, 4))
+	for someone: Person in [free, person, guard, victim]:
+		PersonActions.attach_to(someone)
+	await steps(3)
+	victim.take_control(self, Person.ACCIDENT_PRIORITY)
+	check(not PersonActions.of(victim).knock_out.can_perform(), "an accident has him: refused")
+	check(PersonActions.of(free).knock_out.can_perform(), "nobody has him: allowed")
+	var attack := KnockOut.new()
+	Events.sabotage_performed.emit(attack, _player)
+	attack.free()
+	check(person.controller is Fighter, "the colleague reacts")
+	check(not PersonActions.of(person).knock_out.can_perform(), "a reacting colleague: refused")
+	check(not PersonActions.of(guard).knock_out.can_perform(), "a guard on duty: refused")
+	victim.release_control(self)
+
+
+func test_knock_out_allowed_on_a_running_witness() -> void:
+	await _setup(Vector3(0, 0, -1.2))
+	var person := _person(Vector3.ZERO)
+	PersonActions.attach_to(person)
+	await steps(5)
+	await _sabotage_for(1.0)
+	check(person.controller is Witness, "the witness has him")
+	check(PersonActions.of(person).knock_out.can_perform(), "fright gives way to the player")
 
 
 func test_knocked_out_during_a_fight_and_waking_up() -> void:
@@ -151,9 +269,7 @@ func test_knocked_out_during_a_fight_and_waking_up() -> void:
 	check_equal(person.state, Person.State.UNCONSCIOUS, "unconscious goes over fighting")
 	check(not Fighter.of(person).is_active(), "the fighter reads it and stops")
 	check(await until(func() -> bool: return not person.is_unconscious(), 4.0), "comes round")
-	check(person.state != Person.State.UNCONSCIOUS, "awake again")
-	check_equal(person.state == Person.State.FIGHTING, Fighter.of(person).is_active(),
-			"state and fighter agree")
+	check(person.state < Person.State.ON_DUTY, "awake again, and the fight he was knocked out of is over")
 	check(states.has(Person.State.UNCONSCIOUS), "the change was signalled")
 
 

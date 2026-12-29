@@ -168,7 +168,7 @@ func see_attack(player: Node3D) -> bool:
 		return true
 	if state != State.CALM:
 		return true
-	if watcher != null and watcher._is_busy() or not person.take_control(self, PRIORITY):
+	if person.state == Person.State.ALARMED or not person.take_control(self, PRIORITY):
 		return false
 	_alert()
 	_was_hit = false
@@ -237,7 +237,7 @@ func _is_panicker() -> bool:
 ## Is nobody on the way to security yet?
 func _should_warn() -> bool:
 	return not GuardDuty.any_active(get_tree()) and not get_tree().get_nodes_in_group("witnesses").any(
-			func(witness: Witness) -> bool: return witness._is_busy())
+			func(witness: Witness) -> bool: return witness.person.state == Person.State.ALARMED)
 
 
 func _notices(victim: Person, player: Node3D) -> bool:
@@ -317,7 +317,8 @@ func _flee() -> void:
 	var witness := Watcher.of(person) as Witness
 	_stop_everything()
 	_let_go()
-	if witness == null or witness._is_busy() or not witness.run_from(player):
+	# With his own fight over, his state is what the witness makes him feel.
+	if witness == null or person.state == Person.State.ALARMED or not witness.run_from(player):
 		if person.take_control(self, PRIORITY):
 			_enter(State.KEEP_AWAY, randf_range(3.0, 6.0))
 

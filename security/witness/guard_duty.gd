@@ -42,12 +42,12 @@ const SEARCH_TIME := 14.0
 const SEARCH_RADIUS := 5.0
 
 
-## His own step; the Person's state follows: on duty he is fighting.
+## His own step; the Person's state follows: on duty.
 var state := State.OFF:
 	set(value):
 		state = value
 		if is_instance_valid(person):
-			person.feel(self, Person.State.CALM if value == State.OFF else Person.State.FIGHTING)
+			person.feel(self, Person.State.CALM if value == State.OFF else Person.State.ON_DUTY)
 
 var _last_seen: Vector3
 var _unseen: float = 0.0

@@ -14,15 +14,15 @@ const CALM_TIME := 2.4
 ## If he still has not got there by then, the way is blocked and he lets it go.
 const MAX_RUN_TIME := 60.0
 const BLOOD_REPORT_CHANCE := 0.85
-const ALARMED: Array[State] = [State.STARTLED, State.RUNNING, State.REPORTING, State.UNHEARD]
 
 
-## His own step; the Person's state follows: from startled to reporting he is alarmed.
+## His own step; the Person's state follows: whenever he is not watching he is alarmed,
+## also while he listens to an excuse.
 var state := State.WATCHING:
 	set(value):
 		state = value
 		if is_instance_valid(person):
-			person.feel(self, Person.State.ALARMED if value in ALARMED else Person.State.CALM)
+			person.feel(self, Person.State.CALM if value == State.WATCHING else Person.State.ALARMED)
 ## He has been reassured once. That does not work a second time.
 var was_fooled: bool = false
 

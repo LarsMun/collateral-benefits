@@ -47,7 +47,10 @@ const BESIDE_SEAT: Array[Array] = [
 ## reaction and fighting read it. Later states win: someone who fights and is
 ## alarmed is fighting, someone unconscious is unconscious whatever he felt.
 ## What he knows (saw the player, found a body) is not a state; see Watcher.
-enum State { CALM, UNEASY, ALARMED, FIGHTING, UNCONSCIOUS, DEAD }
+## FRIGHTENED: an accident nearby, he runs for shelter. ALARMED: busy raising the
+## alarm, or listening to an excuse. ON_DUTY: a guard hunting. FIGHTING: a colleague
+## reacting to violence (fleeing, cowering, fighting back).
+enum State { CALM, UNEASY, FRIGHTENED, ALARMED, ON_DUTY, FIGHTING, UNCONSCIOUS, DEAD }
 ## How wide he sees, in degrees.
 const SIGHT_ANGLE := 110.0
 
@@ -139,6 +142,11 @@ func release_control(holder: Object) -> void:
 		controller = null
 		_control_priority = -1
 		control_changed.emit(null)
+
+
+## Is fright holding him: a witness, a guard or his own panic? That gives way to the player.
+func is_held_by_fright() -> bool:
+	return is_instance_valid(controller) and _control_priority == FRIGHT_PRIORITY
 
 
 ## Is he in the middle of an accident? Then everyone leaves him alone.
