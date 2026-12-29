@@ -16,7 +16,7 @@ func _start(staff_seed: int) -> void:
 	stage.add_child(_level)
 	await until(func() -> bool: return _staff().size() >= 13, 10.0)
 	_alarm = get_tree().get_first_node_in_group("fire_alarm")
-	_office = _level.get_node("Floor/Rooms/Kantoortuin")
+	_office = _level.get_node("Floor/Rooms/OpenOffice")
 	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	await until(func() -> bool: return Routine.of(_staff()[0])._has_paths(), 10.0)
 
@@ -145,7 +145,7 @@ func test_klusjesman_en_het_alarm() -> void:
 
 
 func test_klusjesman_en_de_samenloop() -> void:
-	await _run_handyman(func() -> void: _strike("Kopieerruimte/Furniture/Copier", "CopierAccident"),
+	await _run_handyman(func() -> void: _strike("CopyRoom/Furniture/Copier", "CopierAccident"),
 			func() -> bool: return not _crowd().is_active())
 
 
@@ -195,11 +195,11 @@ func _run_crowd(staff_seed: int, furniture: String, accident_name: String) -> vo
 
 
 func test_samenloop_in_de_kopieerruimte() -> void:
-	await _run_crowd(11, "Kopieerruimte/Furniture/Copier", "CopierAccident")
+	await _run_crowd(11, "CopyRoom/Furniture/Copier", "CopierAccident")
 
 
 func test_samenloop_in_de_kantine() -> void:
-	await _run_crowd(7, "Kantine/Furniture/CoffeeMachine", "CoffeeAccident")
+	await _run_crowd(7, "Canteen/Furniture/CoffeeMachine", "CoffeeAccident")
 
 
 func test_potlood_is_stil_en_een_tegelijk() -> void:
@@ -210,7 +210,7 @@ func test_potlood_is_stil_en_een_tegelijk() -> void:
 	var victims: Array[Node3D] = [_staff()[0]]
 	Events.accident_struck.emit(quiet, victims)
 	check(not _crowd().is_active(), "potlood maakt geen kabaal")
-	_strike("Kopieerruimte/Furniture/Copier", "CopierAccident")
+	_strike("CopyRoom/Furniture/Copier", "CopierAccident")
 	var before := _crowd().guests()
-	_strike("Kantine/Furniture/CoffeeMachine", "CoffeeAccident", StaffProfile.Job.GUARD)
+	_strike("Canteen/Furniture/CoffeeMachine", "CoffeeAccident", StaffProfile.Job.GUARD)
 	check_equal(_crowd().guests(), before, "geen tweede samenloop")

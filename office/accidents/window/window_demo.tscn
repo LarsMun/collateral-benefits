@@ -19,12 +19,12 @@ environment = ExtResource("3")
 
 [node name="Rooms" type="Node3D" parent="."]
 
-[node name="Kantoortuin" type="Node3D" parent="Rooms"]
+[node name="OpenOffice" type="Node3D" parent="Rooms"]
 script = ExtResource("4")
 display_name = "ROOM_OPEN_OFFICE"
 size = Vector2(22.25, 8.25)
 
-[node name="Window1" type="Marker3D" parent="Rooms/Kantoortuin"]
+[node name="Window1" type="Marker3D" parent="Rooms/OpenOffice"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -3.1)
 script = ExtResource("5")
 kind = 1

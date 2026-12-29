@@ -5,7 +5,7 @@ extends Sabotage
 ## loopt iedereen voorzichtig, dus is het weghalen wel degelijk sabotage.
 ## Hangt onder het bord zelf. Groep: "floor_signs".
 
-const BOARD := ^"Floor/Rooms/Toiletten/Furniture/WetFloorSign"
+const BOARD := ^"Floor/Rooms/Toilets/Furniture/WetFloorSign"
 ## Tot zo ver van het midden van een plas hoort het bord erbij.
 const REACH := 3.0
 ## Waar het hangt als de schoonmaker het draagt, gezien vanaf hem.

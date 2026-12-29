@@ -67,7 +67,7 @@ func test_lampen_blijven_binnen_budget() -> void:
 
 func test_personeel_kan_door_beide_deuren() -> void:
 	await _load()
-	# Gang achter de deuren, zodat er iets is om naartoe te lopen.
+	# Corridor achter de deuren, zodat er iets is om naartoe te lopen.
 	var corridor := StaticBody3D.new()
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

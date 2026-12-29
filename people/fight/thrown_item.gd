@@ -18,9 +18,9 @@ const KEYBOARD_MESH := preload("res://office/furniture/meshes/computer_keyboard.
 const BIN_MESH := preload("res://office/furniture/meshes/trash_bin.res")
 const DESK_THINGS: Array[Kind] = [Kind.STAPLER, Kind.MUG, Kind.BINDER, Kind.KEYBOARD, Kind.PLANT]
 const ROOM_THINGS: Dictionary[StringName, Array] = {
-	&"Kantine": [Kind.MUG, Kind.MUG, Kind.PLANT, Kind.BIN],
-	&"Kopieerruimte": [Kind.BINDER, Kind.STAPLER, Kind.BIN],
-	&"Vergaderzaal": [Kind.MUG, Kind.BINDER, Kind.PLANT],
+	&"Canteen": [Kind.MUG, Kind.MUG, Kind.PLANT, Kind.BIN],
+	&"CopyRoom": [Kind.BINDER, Kind.STAPLER, Kind.BIN],
+	&"MeetingRoom": [Kind.MUG, Kind.BINDER, Kind.PLANT],
 }
 
 static var _meshes: Dictionary[Kind, Mesh] = {}

@@ -81,7 +81,7 @@ roughness = 0.6
 material = SubResource("standard_material3d_15")
 size = Vector3(0.95, 0.2, 0.03)
 
-[node name="Gang" type="Node3D"]
+[node name="Corridor" type="Node3D"]
 
 [node name="Furniture" type="Node3D" parent="." groups=["nav_dynamic"]]
 

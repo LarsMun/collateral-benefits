@@ -137,7 +137,7 @@ static func _mug(b: FurnitureBuilder, base: Vector3, material := "ceramic") -> v
 			base + Vector3(0.066, 0.03, 0), base + Vector3(0.038, 0.02, 0)], 3), 0.006, 5)
 
 
-# --- Kantine ---
+# --- Canteen ---
 
 static func canteen_table() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
@@ -699,7 +699,7 @@ static func paper_loose() -> ArrayMesh:
 	return b.build()
 
 
-# --- Vergaderzaal ---
+# --- MeetingRoom ---
 
 ## Lang in de z-richting, 4,2 x 1,3 m.
 static func meeting_table() -> ArrayMesh:
@@ -783,7 +783,7 @@ static func sideboard() -> ArrayMesh:
 	return b.build()
 
 
-# --- Toiletten ---
+# --- Toilets ---
 
 static func toilet() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
@@ -937,7 +937,7 @@ static func wet_floor_sign() -> ArrayMesh:
 	return b.build()
 
 
-# --- Serverruimte ---
+# --- ServerRoom ---
 
 const RACK := Vector3(0.72, 2.1, 0.92)
 
@@ -1071,7 +1071,7 @@ static func open_floor_tile() -> ArrayMesh:
 	return b.build()
 
 
-# --- Rookbalkon ---
+# --- SmokingBalcony ---
 
 ## Reling van 2 m langs de x-as.
 static func balcony_rail() -> ArrayMesh:
@@ -1180,7 +1180,7 @@ static func wall_lamp() -> ArrayMesh:
 	return b.build()
 
 
-# --- Bewaking ---
+# --- Security ---
 
 ## Negen schermen op een rek aan de muur. Nulpunt is het midden.
 static func monitor_wall() -> ArrayMesh:
@@ -1325,7 +1325,7 @@ static func coat_stand() -> ArrayMesh:
 	return b.build()
 
 
-# --- Gang ---
+# --- Corridor ---
 
 ## Liftportaal, 3 m breed en 2,5 m hoog. De deuren zijn losse onderdelen.
 static func lift_frame() -> ArrayMesh:

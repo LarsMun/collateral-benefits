@@ -6,7 +6,7 @@ extends Node3D
 
 
 func _ready() -> void:
-	$Kantine/Lights/Fixture2.hide() # hangt precies voor de gasten
+	$Canteen/Lights/Fixture2.hide() # hangt precies voor de gasten
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var looks := Appearance.random_group(rng, Appearance.Role.OFFICE, $Guests.get_child_count())
@@ -16,7 +16,7 @@ func _ready() -> void:
 		var routine := Routine.new()
 		person.add_child(routine)
 		person.add_to_group("staff")
-	($Kantine/Furniture/Cake/CakeAccident/Sabotage as Sabotage).perform(self)
+	($Canteen/Furniture/Cake/CakeAccident/Sabotage as Sabotage).perform(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:

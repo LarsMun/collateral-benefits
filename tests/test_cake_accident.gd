@@ -26,7 +26,7 @@ func _load_level(level_seed: int, first_after: float) -> void:
 	_level.add_child(_treat)
 	stage.add_child(_level)
 	# Vervangt OfficeRound, als die de taart later zelf ophangt.
-	var cake := _level.get_node("Floor/Rooms/Kantine/Furniture/Cake")
+	var cake := _level.get_node("Floor/Rooms/Canteen/Furniture/Cake")
 	_accident = cake.get_node_or_null("CakeAccident")
 	if _accident == null:
 		_accident = ACCIDENT.instantiate()
@@ -41,7 +41,7 @@ func _load_demo(sabotaged: bool) -> void:
 	var demo: Node3D = DEMO.instantiate()
 	stage.add_child(demo)
 	_treat = demo.get_node("TreatBreak")
-	_accident = demo.get_node("Kantine/Furniture/Cake/CakeAccident")
+	_accident = demo.get_node("Canteen/Furniture/Cake/CakeAccident")
 	if not sabotaged:
 		(_accident.get_node("Sabotage") as Sabotage).restore()
 

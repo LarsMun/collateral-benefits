@@ -86,11 +86,11 @@ func _slide_into(furniture: NodePath, accident_name: String) -> void:
 
 
 func test_zeepsop_en_raam() -> void:
-	await _slide_into("Floor/Rooms/Kantoortuin/OpenOffice/Shell/LooseWindow", "WindowAccident")
+	await _slide_into("Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow", "WindowAccident")
 
 
 func test_zeepsop_en_kopieerapparaat() -> void:
-	await _slide_into("Floor/Rooms/Kopieerruimte/Furniture/Copier", "CopierAccident")
+	await _slide_into("Floor/Rooms/CopyRoom/Furniture/Copier", "CopierAccident")
 
 
 func _sabotage_of(type: Variant) -> Sabotage:

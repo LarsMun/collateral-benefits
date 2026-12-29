@@ -46,7 +46,7 @@ size = Vector2(0.9, 1.2)
 material = ExtResource("16")
 size = Vector3(2.4, 0.006, 0.07)
 
-[node name="Bewaking" type="Node3D"]
+[node name="Security" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_SECURITY"
 size = Vector2(8.25, 6.25)

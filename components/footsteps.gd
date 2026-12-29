@@ -10,12 +10,12 @@ const FOLDER := "res://audio/steps/%s_%d.wav"
 const VARIANTS := 8
 ## Soort vloer per ruimte. Wat er niet staat (ook de gang) is tapijt.
 const FLOORS: Dictionary[StringName, StringName] = {
-	&"Kantine": &"tile",
-	&"Toiletten": &"tile",
-	&"Kopieerruimte": &"vinyl",
-	&"Serverruimte": &"metal",
-	&"Rookbalkon": &"concrete",
-	&"Werkplaats": &"concrete",
+	&"Canteen": &"tile",
+	&"Toilets": &"tile",
+	&"CopyRoom": &"vinyl",
+	&"ServerRoom": &"metal",
+	&"SmokingBalcony": &"concrete",
+	&"Workshop": &"concrete",
 }
 ## Tapijt slikt veel, tegels galmen.
 const VOLUME: Dictionary[StringName, float] = {

@@ -7,7 +7,7 @@ const PERSON := preload("res://people/person.tscn")
 const ACCIDENT := preload("res://office/accidents/window/window_accident.tscn")
 const PUDDLE := Vector3(-6.4, 0, -1.9)
 
-@onready var _spot: Spot = $Rooms/Kantoortuin/Window1
+@onready var _spot: Spot = $Rooms/OpenOffice/Window1
 
 var accident: WindowAccident
 

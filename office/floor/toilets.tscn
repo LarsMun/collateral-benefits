@@ -64,7 +64,7 @@ size = Vector2(2.2, 1.5)
 material = ExtResource("16")
 size = Vector3(0.22, 0.012, 0.22)
 
-[node name="Toiletten" type="Node3D"]
+[node name="Toilets" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_TOILETS"
 size = Vector2(8, 6.25)

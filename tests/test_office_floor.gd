@@ -167,10 +167,10 @@ func test_lampen_blijven_binnen_budget() -> void:
 
 func test_onderdelen_voor_ongevallen_zijn_los() -> void:
 	await _load()
-	for path: String in ["Kantine/Furniture/CoffeeMachine/WaterPipe", "Kantine/Furniture/CoffeeMachine/Hopper",
-			"Kantine/Furniture/Cake/Cake", "Kantine/Furniture/Cake/Knife", "Kopieerruimte/Furniture/Copier/Lid/Feeder",
-			"Kopieerruimte/Furniture/Copier/PowerCable", "Toiletten/Furniture/Bucket/Suds",
-			"Rookbalkon/Furniture/LooseGrate/Grate", "Kantoortuin/OpenOffice/Shell/LooseWindow"]:
+	for path: String in ["Canteen/Furniture/CoffeeMachine/WaterPipe", "Canteen/Furniture/CoffeeMachine/Hopper",
+			"Canteen/Furniture/Cake/Cake", "Canteen/Furniture/Cake/Knife", "CopyRoom/Furniture/Copier/Lid/Feeder",
+			"CopyRoom/Furniture/Copier/PowerCable", "Toilets/Furniture/Bucket/Suds",
+			"SmokingBalcony/Furniture/LooseGrate/Grate", "OpenOffice/OpenOffice/Shell/LooseWindow"]:
 		check(_level.get_node_or_null("Rooms/" + path) != null, "%s ontbreekt" % path)
 
 

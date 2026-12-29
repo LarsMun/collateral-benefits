@@ -10,11 +10,11 @@ const GROUP := &"reported_faults"
 ## Waar je iets kunt melden. "room" is de naam van de node, paden
 ## gaan vanaf daar.
 const PLACES: Array[Dictionary] = [
-	{"room": "Kantine", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
-	{"room": "Kantoortuin", "node": ^"OpenOffice/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
-	{"room": "Serverruimte", "node": ^"Furniture/Console", "where": "FAULT_AT_SERVER"},
-	{"room": "Toiletten", "node": ^"Decor/HandDryer", "where": "FAULT_AT_TOILETS"},
-	{"room": "Rookbalkon", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},
+	{"room": "Canteen", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
+	{"room": "OpenOffice", "node": ^"OpenOffice/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
+	{"room": "ServerRoom", "node": ^"Furniture/Console", "where": "FAULT_AT_SERVER"},
+	{"room": "Toilets", "node": ^"Decor/HandDryer", "where": "FAULT_AT_TOILETS"},
+	{"room": "SmokingBalcony", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},
 ]
 
 ## Code van de plek, zie PLACES.

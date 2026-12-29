@@ -62,7 +62,7 @@ func test_dertig_duwen_in_kantoortuin_en_kantine() -> void:
 	var level := FLOOR.instantiate()
 	stage.add_child(level)
 	await steps(5)
-	for room_name: String in ["Kantoortuin", "Kantine"]:
+	for room_name: String in ["OpenOffice", "Canteen"]:
 		var room: Node3D = level.get_node("Rooms/" + room_name)
 		var size: Vector2 = (room as OfficeRoom).size
 		for round_ in 3:

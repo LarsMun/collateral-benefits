@@ -307,7 +307,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		without_cutaway(level)
 		level.get_node("Round").set("with_furniture_accidents", false)
 		(level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
-		_bucket = level.get_node("Floor/Rooms/Toiletten/Furniture/Bucket")
+		_bucket = level.get_node("Floor/Rooms/Toilets/Furniture/Bucket")
 		stage.add_child(level)
 		_bucket.add_child(_suds)
 		await until(func() -> bool: return _suds.cleaner != null, 10.0)
@@ -316,7 +316,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		without_cutaway(level)
 		level.set_script(null)
 		stage.add_child(level)
-		_bucket = level.get_node("Rooms/Toiletten/Furniture/Bucket")
+		_bucket = level.get_node("Rooms/Toilets/Furniture/Bucket")
 		_bucket.add_child(_suds)
 		var spawner := StaffSpawner.new()
 		spawner.staff_seed = staff_seed
@@ -368,7 +368,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 				moved_at[person] = second
 	check(tips >= 2, "kon %d keer omstoten" % tips)
 	check(refills.size() >= 1, "emmer opnieuw gevuld")
-	check(rooms.has("Kantoortuin") and rooms.has("Kopieerruimte"), "emmer was in %s" % [rooms.keys()])
+	check(rooms.has("OpenOffice") and rooms.has("CopyRoom"), "emmer was in %s" % [rooms.keys()])
 	print("    seed %d: %d keer uitgegleden, emmer in %s" % [staff_seed, falls[0], rooms.keys()])
 
 

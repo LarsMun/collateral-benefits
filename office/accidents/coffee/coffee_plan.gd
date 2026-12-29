@@ -7,8 +7,8 @@ extends RefCounted
 const DESCALER := &"descaler"
 const FLAP := &"flap"
 const FILL := &"fill"
-const COFFEE := ^"Floor/Rooms/Kantine/Furniture/CoffeeMachine/CoffeeAccident"
-const CART := ^"Floor/Rooms/Toiletten/Furniture/CleaningCart"
+const COFFEE := ^"Floor/Rooms/Canteen/Furniture/CoffeeMachine/CoffeeAccident"
+const CART := ^"Floor/Rooms/Toilets/Furniture/CleaningCart"
 const CART_PLACE := Vector3(0.36, 0.945, -0.05)
 
 

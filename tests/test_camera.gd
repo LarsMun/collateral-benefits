@@ -93,7 +93,7 @@ func test_kiest_in_elke_ruimte_de_juiste() -> void:
 func test_overgang_is_vloeiend_en_stabiel_op_de_drempel() -> void:
 	await _load()
 	await _go(Vector3(8.5, 0.0, 4.0))
-	var kitchen := _room("Kantine").global_position
+	var kitchen := _room("Canteen").global_position
 	_player.global_position = Vector3(8.5, 0.0, 6.1)
 	await _wait(0.2)
 	check_equal(_view.current, null, "op de drempel nog niet om")
@@ -110,11 +110,11 @@ func test_personeel_alleen_in_de_eigen_ruimte() -> void:
 	var tester: Person = PERSON.instantiate()
 	_level.add_child(tester)
 	tester.process_mode = Node.PROCESS_MODE_DISABLED
-	tester.global_position = _room("Kantine").global_position
+	tester.global_position = _room("Canteen").global_position
 	await _go(CORRIDOR)
 	check(not tester.look.visible, "collega in de kantine hoort onzichtbaar te zijn")
 	check(tester.visible, "de persoon zelf blijft aan")
-	await _go(_room("Kantine").global_position + Vector3.RIGHT)
+	await _go(_room("Canteen").global_position + Vector3.RIGHT)
 	check(tester.look.visible, "collega in dezelfde ruimte is zichtbaar")
 	await _go(CORRIDOR)
 	_view.queue_free()
@@ -128,14 +128,14 @@ func test_overzicht_toont_alles() -> void:
 	for room: OfficeRoom in get_tree().get_nodes_in_group("rooms"):
 		check(_view.visibility_at(room.global_position) > 0.99, "%s hoort in het overzicht" % room.name)
 	await _wait(0.2)
-	check_equal(_view.cutaway.cut_of(_level.get_node("Rooms/Serverruimte/Furniture/Rack1/Rack")), 0.0, "meubels blijven staan in het overzicht")
+	check_equal(_view.cutaway.cut_of(_level.get_node("Rooms/ServerRoom/Furniture/Rack1/Rack")), 0.0, "meubels blijven staan in het overzicht")
 	await _wait(1.2)
-	check(_view.visibility_at(_room("Kantine").global_position) < 0.01, "daarna alleen de eigen ruimte")
+	check(_view.visibility_at(_room("Canteen").global_position) < 0.01, "daarna alleen de eigen ruimte")
 
 
 func test_muren_zakken_maar_botsen_en_schaduw_blijven() -> void:
 	await _load()
-	await _go(_room("Kantine").global_position)
+	await _go(_room("Canteen").global_position)
 	var cut := _view.cutaway
 	var south := _wall("CanteenSouth")
 	check_equal(cut.cut_of(south), 1.0, "zuidmuur van de kantine zakt")
@@ -145,7 +145,7 @@ func test_muren_zakken_maar_botsen_en_schaduw_blijven() -> void:
 	check(not south.get_world_3d().direct_space_state.intersect_ray(query).is_empty(), "muur botst nog")
 	await _go(CORRIDOR)
 	check_equal(cut.cut_of(_wall("CanteenNorth2")), 1.0, "die muur staat wel voor de gang")
-	await _go(_room("Serverruimte").global_position)
+	await _go(_room("ServerRoom").global_position)
 	await _wait(0.6)
 	check_equal(cut.cut_of(south), 0.0, "zuidmuur staat weer overeind")
 	check_equal(south.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "en is weer zichtbaar")
@@ -201,7 +201,7 @@ func test_kijkt_mee_binnen_bereik() -> void:
 	watcher.linger_time = 1.8
 	_level.add_child(watcher)
 	await _go(Vector3(8.5, 0.0, 4.5))
-	var kitchen := _room("Kantine")
+	var kitchen := _room("Canteen")
 	var point := kitchen.global_position
 	var accident := _accident(point)
 	accident.trigger(_victim(point))
@@ -219,8 +219,8 @@ func test_kijkt_niet_mee_buiten_bereik() -> void:
 	await _load()
 	var watcher := AccidentView.new()
 	_level.add_child(watcher)
-	await _go(_room("Kopieerruimte").global_position)
-	var point := _room("Bewaking").global_position
+	await _go(_room("CopyRoom").global_position)
+	var point := _room("Security").global_position
 	var accident := _accident(point)
 	accident.trigger(_victim(point))
 	var slowed := [false]

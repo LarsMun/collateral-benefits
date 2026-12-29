@@ -4,7 +4,7 @@ extends Sabotage
 ## niemand hem meer, dan hangt er weer een zodra de speler niet kijkt.
 
 const ITEM := &"panel_key"
-const CABINET := ^"Floor/Rooms/Bewaking/Decor/KeyCabinet"
+const CABINET := ^"Floor/Rooms/Security/Decor/KeyCabinet"
 ## Het haakje linksonder. De kast hangt aan de muur, dus de plek steekt iets uit.
 const PLACE := Vector3(-0.05, -0.05, 0.12)
 const CHECK_TIME := 0.5

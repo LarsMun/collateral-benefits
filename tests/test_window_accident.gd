@@ -69,11 +69,11 @@ func _load_level() -> void:
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(level)
-	var window := level.get_node("Floor/Rooms/Kantoortuin/OpenOffice/Shell/LooseWindow")
+	var window := level.get_node("Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow")
 	_accident = ACCIDENT.instantiate()
 	window.add_child(_accident)
 	_sabotage = _accident.get_node("Sabotage")
-	_spot = level.get_node("Floor/Rooms/Kantoortuin/Window1")
+	_spot = level.get_node("Floor/Rooms/OpenOffice/Window1")
 	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 13, 10.0)
 	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	await steps(30)

@@ -10,11 +10,11 @@ const CHAIR := preload("res://office/accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://office/accidents/computer/computer_accident.tscn")
 ## Ongevallen die maar op één plek kunnen: meubel in het level en de scène.
 const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
-	^"Floor/Rooms/Kantoortuin/OpenOffice/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
-	^"Floor/Rooms/Kopieerruimte/Furniture/Copier": preload("res://office/accidents/copier/copier_accident.tscn"),
-	^"Floor/Rooms/Kantine/Furniture/CoffeeMachine": preload("res://office/accidents/coffee/coffee_accident.tscn"),
-	^"Floor/Rooms/Kantine/Furniture/Cake": preload("res://office/accidents/cake/cake_accident.tscn"),
-	^"Floor/Rooms/Toiletten/Furniture/Bucket": preload("res://office/accidents/suds/suds_bucket.tscn"),
+	^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
+	^"Floor/Rooms/CopyRoom/Furniture/Copier": preload("res://office/accidents/copier/copier_accident.tscn"),
+	^"Floor/Rooms/Canteen/Furniture/CoffeeMachine": preload("res://office/accidents/coffee/coffee_accident.tscn"),
+	^"Floor/Rooms/Canteen/Furniture/Cake": preload("res://office/accidents/cake/cake_accident.tscn"),
+	^"Floor/Rooms/Toilets/Furniture/Bucket": preload("res://office/accidents/suds/suds_bucket.tscn"),
 }
 ## Zo lang blijft het beeld na de klap bij het ongeval.
 const REPORT_DELAY := 5.0

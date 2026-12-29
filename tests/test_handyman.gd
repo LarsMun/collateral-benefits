@@ -205,11 +205,11 @@ func test_storing_melden() -> void:
 
 func test_kapot_apparaat_gaat_voor() -> void:
 	await _load_floor(1, true)
-	var copier: Node3D = _level.get_node("Rooms/Kopieerruimte/Furniture/Copier")
+	var copier: Node3D = _level.get_node("Rooms/CopyRoom/Furniture/Copier")
 	copier.add_to_group("broken")
 	check(await until(func() -> bool:
 		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "gaat erheen")
-	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"Kopieerruimte", "juiste ruimte")
+	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"CopyRoom", "juiste ruimte")
 	check(await until(func() -> bool: return _routine.activity == &"grate", 90.0), "één poging, dan verder")
 	check(copier.is_in_group("broken"), "nog steeds kapot")
 
@@ -268,11 +268,11 @@ func test_verstopt_laat_de_kist_achter() -> void:
 
 
 func test_door_het_raam() -> void:
-	await _slide_into(^"Floor/Rooms/Kantoortuin/OpenOffice/Shell/LooseWindow", "WindowAccident", Spot.Kind.WINDOW)
+	await _slide_into(^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow", "WindowAccident", Spot.Kind.WINDOW)
 
 
 func test_in_het_kopieerapparaat() -> void:
-	await _slide_into(^"Floor/Rooms/Kopieerruimte/Furniture/Copier", "CopierAccident", Spot.Kind.COPIER)
+	await _slide_into(^"Floor/Rooms/CopyRoom/Furniture/Copier", "CopierAccident", Spot.Kind.COPIER)
 
 
 ## Hij glijdt met de kist in zijn hand in een scherp ongeval.

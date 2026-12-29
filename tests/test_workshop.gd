@@ -42,7 +42,7 @@ func _seconds(time: float) -> void:
 
 
 func _spring() -> TakeGasSpring:
-	return _level.get_node("Rooms/Werkplaats/Furniture/Workbench/RejectedBin/TakeGasSpring")
+	return _level.get_node("Rooms/Workshop/Furniture/Workbench/RejectedBin/TakeGasSpring")
 
 
 func test_ongezien_in_de_werkplaats_geeft_niets() -> void:
@@ -112,8 +112,8 @@ func test_bewaker_waarschuwt_ook_eerst() -> void:
 
 func test_vaste_plekken_kijken_wel_en_niet_naar_de_gasveer() -> void:
 	await _load(Vector3(3.0, 0, 0.75)) # bij de bak
-	var bench: Spot = _level.get_node("Rooms/Werkplaats/WorkshopBench")
-	var rest: Spot = _level.get_node("Rooms/Werkplaats/WorkshopBreak")
+	var bench: Spot = _level.get_node("Rooms/Workshop/WorkshopBench")
+	var rest: Spot = _level.get_node("Rooms/Workshop/WorkshopBreak")
 	var seen := {}
 	for spot: Spot in [bench, rest]:
 		var offset := _spring().global_position - spot.global_position

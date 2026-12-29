@@ -8,9 +8,9 @@ const POISON := &"poison"
 const BIRTHDAY := &"birthday"
 const CAKE := &"cake"
 ## Op de lunchkist van de klusjesman. Dat leek hem een goede plek.
-const CRATE := ^"Floor/Rooms/Werkplaats/Furniture/Crate"
+const CRATE := ^"Floor/Rooms/Workshop/Furniture/Crate"
 const POISON_PLACE := Vector3(-0.14, 0.783, 0.2)
-const SABOTAGE := ^"Floor/Rooms/Kantine/Furniture/Cake/CakeAccident/Sabotage"
+const SABOTAGE := ^"Floor/Rooms/Canteen/Furniture/Cake/CakeAccident/Sabotage"
 
 
 ## Zet ook het middel klaar en de verjaardagslijst aan.

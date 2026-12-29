@@ -55,7 +55,7 @@ shader_parameter/motif = 1
 material = SubResource("poster_copies")
 size = Vector2(0.95, 1.2667)
 
-[node name="Kopieerruimte" type="Node3D"]
+[node name="CopyRoom" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_COPY"
 size = Vector2(7.25, 8.25)

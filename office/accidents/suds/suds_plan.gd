@@ -6,7 +6,7 @@ extends RefCounted
 const SPILL := &"spill"
 const SIGN := &"sign"
 const RUSH := &"rush"
-const BUCKET := ^"Floor/Rooms/Toiletten/Furniture/Bucket/SudsBucket"
+const BUCKET := ^"Floor/Rooms/Toilets/Furniture/Bucket/SudsBucket"
 
 
 ## Geeft de schoonmaker ook zijn waarschuwingsbord.

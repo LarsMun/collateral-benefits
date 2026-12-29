@@ -44,7 +44,7 @@ shader = ExtResource("12")
 material = SubResource("haze")
 size = Vector2(13, 6)
 
-[node name="Rookbalkon" type="Node3D"]
+[node name="SmokingBalcony" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_BALCONY"
 size = Vector2(10.75, 8.25)

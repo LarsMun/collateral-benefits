@@ -3,18 +3,18 @@ extends Node
 ## Legt aan het begin van een ronde bruikbare spullen neer. Welke plekken gevuld
 ## zijn, wisselt per ronde; taartmes en schroevendraaier liggen er altijd.
 
-const KNIFE := ^"Floor/Rooms/Kantine/Furniture/Cake/Knife"
+const KNIFE := ^"Floor/Rooms/Canteen/Furniture/Cake/Knife"
 ## [voorwerp, ruimte, plek op de vloer]. De hoogte zoekt hij zelf.
 const PLACES: Array[Array] = [
-	[ThrownItem.Kind.SCREWDRIVER, &"Serverruimte", Vector3(17.5, 0, -0.3)],
-	[ThrownItem.Kind.SCISSORS, &"Kopieerruimte", Vector3(-16.1, 0, 1.9)],
-	[ThrownItem.Kind.SCISSORS, &"Vergaderzaal", Vector3(2.53, 0, -8.2)],
-	[ThrownItem.Kind.STAPLER, &"Bewaking", Vector3(16.2, 0, 4.6)],
-	[ThrownItem.Kind.MUG, &"Vergaderzaal", Vector3(6.35, 0, -9.3)],
-	[ThrownItem.Kind.MUG, &"Kantine", Vector3(2.35, 0, 11.1)],
-	[ThrownItem.Kind.MUG, &"Kantine", Vector3(6.3, 0, 11.0)],
+	[ThrownItem.Kind.SCREWDRIVER, &"ServerRoom", Vector3(17.5, 0, -0.3)],
+	[ThrownItem.Kind.SCISSORS, &"CopyRoom", Vector3(-16.1, 0, 1.9)],
+	[ThrownItem.Kind.SCISSORS, &"MeetingRoom", Vector3(2.53, 0, -8.2)],
+	[ThrownItem.Kind.STAPLER, &"Security", Vector3(16.2, 0, 4.6)],
+	[ThrownItem.Kind.MUG, &"MeetingRoom", Vector3(6.35, 0, -9.3)],
+	[ThrownItem.Kind.MUG, &"Canteen", Vector3(2.35, 0, 11.1)],
+	[ThrownItem.Kind.MUG, &"Canteen", Vector3(6.3, 0, 11.0)],
 ]
-const ALWAYS := [ThrownItem.Kind.SCREWDRIVER, &"Werkplaats", Vector3(3.35, 0, 0.08)]
+const ALWAYS := [ThrownItem.Kind.SCREWDRIVER, &"Workshop", Vector3(3.35, 0, 0.08)]
 const CHANCE := 0.75
 ## Op elk bureau ligt iets, op deze plek van het blad.
 const DESK_PLACE := Vector3(0.7, 0, 0.32)

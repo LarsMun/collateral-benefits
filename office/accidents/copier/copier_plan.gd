@@ -7,7 +7,7 @@ extends RefCounted
 const KEY := &"key"
 const GUARD := &"guard"
 const PRINT := &"print"
-const ACCIDENT := ^"Floor/Rooms/Kopieerruimte/Furniture/Copier/CopierAccident"
+const ACCIDENT := ^"Floor/Rooms/CopyRoom/Furniture/Copier/CopierAccident"
 
 
 ## Hangt ook de sleutel op en geeft het apparaat de nummers van de werkplekken.

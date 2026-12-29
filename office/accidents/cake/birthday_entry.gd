@@ -4,7 +4,7 @@ extends Sabotage
 ## noteerde (zie PatchPanel), is vandaag jarig: het taartmoment komt eerder en hij
 ## krijgt de eerste hap. Een verkeerde naam is te overschrijven.
 
-const CONSOLE := ^"Floor/Rooms/Bewaking/Furniture/Console"
+const CONSOLE := ^"Floor/Rooms/Security/Furniture/Console"
 const PLACE := Vector3(-0.3, 0.83, 0.22)
 
 var panel: PatchPanel

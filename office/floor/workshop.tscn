@@ -49,7 +49,7 @@ size = Vector3(1.65, 1.98, 0.56)
 [sub_resource type="BoxShape3D" id="crate"]
 size = Vector3(0.48, 0.95, 0.76)
 
-[node name="Werkplaats" type="Node3D"]
+[node name="Workshop" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_WORKSHOP"
 size = Vector2(4.5, 4)

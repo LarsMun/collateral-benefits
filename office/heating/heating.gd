@@ -7,7 +7,7 @@ extends Node3D
 ## Iemand die het te warm kreeg, staat bij het raam.
 signal aired(person: Person)
 
-const SHELL := ^"Floor/Rooms/Kantoortuin/OpenOffice/Shell"
+const SHELL := ^"Floor/Rooms/OpenOffice/OpenOffice/Shell"
 ## Per kolom bureaus: het raam met de radiator, aan welke kant de knop zit, en
 ## waar de bureaus staan (x in de ruimte).
 const COLUMNS: Array[Array] = [

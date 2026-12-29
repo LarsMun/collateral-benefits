@@ -265,7 +265,7 @@ func test_dode_maakt_nerveus_maar_speler_niet_verdacht() -> void:
 	check(_log.is_empty(), "geen melding over de speler")
 
 
-# --- Bewaking ---
+# --- Security ---
 
 func test_bewaker_slaat_stilstaande_speler() -> void:
 	_setup(Vector3(0, 0, -4))
@@ -341,7 +341,7 @@ func test_kantoor_van_getuige_tot_bewaker() -> void:
 	check_equal(_log.count(&"alarmed"), 1, "alleen wie in de kantoortuin staat")
 	check(await until(_logged(&"raised"), 30.0), "getuige haalt de bewaking")
 	var room := OfficeRoom.at(get_tree(), person.global_position)
-	check(room != null and room.name == &"Bewaking", "hij staat bij de bewaking")
+	check(room != null and room.name == &"Security", "hij staat bij de bewaking")
 	check(await until(_logged(&"hit"), 40.0), "bewaker slaat de stilstaande speler")
 
 

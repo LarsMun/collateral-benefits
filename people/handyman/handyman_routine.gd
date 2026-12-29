@@ -16,20 +16,20 @@ const FETCH := &"fetch"
 ## In looprichting, zodat de ronde ongeveer 2,5 minuut duurt. `node` gaat vanaf
 ## de ruimte; `stand` is waar hij staat ten opzichte daarvan.
 const JOBS: Array[Dictionary] = [
-	{"id": &"lamp", "room": "Kantoortuin", "node": ^"OpenOffice/Shell/Lights/FlickerFixture",
+	{"id": &"lamp", "room": "OpenOffice", "node": ^"OpenOffice/Shell/Lights/FlickerFixture",
 		"stand": Vector3(-1.3, 0, 0.3), "seconds": 15.0, "action": CharacterLook.Action.REPAIR_HIGH,
 		"line": "HANDYMAN_LAMP"},
-	{"id": &"grate", "room": "Rookbalkon", "node": ^"Furniture/LooseGrate",
+	{"id": &"grate", "room": "SmokingBalcony", "node": ^"Furniture/LooseGrate",
 		"stand": Vector3(0, 0, 1.05), "seconds": 18.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_GRATE"},
 	{"id": &"server", "kind": Spot.Kind.SERVER, "seconds": 16.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_SERVER"},
-	{"id": &"fridge", "room": "Kantine", "node": ^"Furniture/Fridge",
+	{"id": &"fridge", "room": "Canteen", "node": ^"Furniture/Fridge",
 		"stand": Vector3(0, 0, 1.3), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_FRIDGE"},
 	{"id": &"workshop", "kind": Spot.Kind.WORKSHOP, "seconds": 20.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_WORKSHOP"},
-	{"id": &"toilets", "room": "Toiletten", "node": ^"Furniture/Washbasins",
+	{"id": &"toilets", "room": "Toilets", "node": ^"Furniture/Washbasins",
 		"stand": Vector3(0, 0, 1.0), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_TOILETS"},
 ]

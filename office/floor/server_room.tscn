@@ -42,7 +42,7 @@ size = Vector2(0.8, 1.0667)
 material = SubResource("standard_material3d_1")
 size = Vector3(1.2, 0.26, 0.03)
 
-[node name="Serverruimte" type="Node3D"]
+[node name="ServerRoom" type="Node3D"]
 script = ExtResource("1")
 display_name = "ROOM_SERVER"
 size = Vector2(8.25, 6.25)
