@@ -1,5 +1,5 @@
 extends TestCase
-## Dossier, pagina en opdracht.
+## Dossier, page and assignment.
 
 const PAGE := preload("res://dossier/dossier_page.tscn")
 
@@ -10,7 +10,7 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 	return rng
 
 
-## Tien medewerkers met een bewaker en een schoonmaker erbij.
+## Ten employees with a guard and a cleaner as well.
 func _group(rng: RandomNumberGenerator, count: int = 10) -> Array[StaffProfile]:
 	var result: Array[StaffProfile] = []
 	var looks := Appearance.random_group(rng, Appearance.Role.OFFICE, count)
@@ -19,7 +19,7 @@ func _group(rng: RandomNumberGenerator, count: int = 10) -> Array[StaffProfile]:
 	for i in looks.size():
 		var profile := StaffProfile.new()
 		profile.display_name = "Persoon %d" % i
-		profile.title = "junior synergiecoördinator"
+		profile.title = "junior synergy coordinator"
 		profile.appearance = looks[i]
 		if i < count:
 			profile.personality = rng.randi_range(0, 4) as StaffProfile.Personality
@@ -46,9 +46,9 @@ func _add_spot(spot_name: String, kind: Spot.Kind, place: Vector3) -> void:
 	stage.add_child(spot)
 
 
-func test_altijd_precies_een_persoon() -> void:
+func test_always_exactly_one_person() -> void:
 	var targets := _check_groups("en")
-	check_equal(_check_groups("nl"), targets, "in elke taal hetzelfde doelwit met dezelfde aanwijzingen")
+	check_equal(_check_groups("nl"), targets, "in every language the same target with the same clues")
 	TranslationServer.set_locale("en")
 
 
@@ -63,20 +63,20 @@ func _check_groups(language: String) -> Array:
 	for i in 300:
 		var rng := _rng(i + 1)
 		var profiles := _group(rng)
-		# De helft zonder gegevens over werkplekken.
+		# Half without information about workstations.
 		var dossier := Dossier.create(profiles, rng, spots if i % 2 else [])
-		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "groep %d: niet precies het doelwit" % i)
-		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "groep %d: doelwit is geen medewerker" % i)
+		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "group %d: not exactly the target" % i)
+		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "group %d: target is not an employee" % i)
 		check(dossier.clues.size() in [3, 4], "groep %d: %d aanwijzingen" % [i, dossier.clues.size()])
 		var kinds: Array = dossier.clues.map(func(clue: Clue) -> int: return clue.kind)
 		if dossier.target.personality != StaffProfile.Personality.NONE:
-			check(kinds.has(Clue.Kind.BEHAVIOUR), "groep %d: geen gedrag" % i)
+			check(kinds.has(Clue.Kind.BEHAVIOUR), "group %d: no behaviour" % i)
 		for clue in dossier.clues:
 			giveaways += int(Dossier.matching([clue], profiles).size() == 1)
 			last_resorts += int(clue.kind in [Clue.Kind.TITLE, Clue.Kind.NAME])
 		_check_texts(dossier)
 		found.append([profiles.find(dossier.target), kinds])
-	check_equal(giveaways, 0, "aanwijzingen die het alleen al verraden")
+	check_equal(giveaways, 0, "clues that give it away on their own")
 	check_equal(last_resorts, 0, "functie of naam was nergens nodig")
 	return found
 
@@ -91,24 +91,24 @@ func _check_texts(dossier: Dossier) -> void:
 		check(not text.contains(dossier.target.display_name), "naam verraden in: " + text)
 
 
-func test_dezelfde_seed_geeft_hetzelfde_dossier() -> void:
+func test_the_same_seed_gives_the_same_dossier() -> void:
 	var profiles := _group(_rng(5))
 	var first := Dossier.create(profiles, _rng(9))
 	var second := Dossier.create(profiles, _rng(9))
-	check(first.target == second.target and first.reason == second.reason, "zelfde doelwit en reden")
+	check(first.target == second.target and first.reason == second.reason, "same target and reason")
 	check_equal(first.clues.map(func(clue: Clue) -> String: return clue.text),
-			second.clues.map(func(clue: Clue) -> String: return clue.text), "zelfde aanwijzingen")
+			second.clues.map(func(clue: Clue) -> String: return clue.text), "same clues")
 
 
-func test_iedereen_kan_doelwit_zijn() -> void:
+func test_anyone_can_be_target() -> void:
 	var profiles := _group(_rng(3))
 	var seen := {}
 	for i in 100:
 		seen[Dossier.create(profiles, _rng(i)).target] = true
-	check(seen.size() >= 6, "maar %d verschillende doelwitten" % seen.size())
+	check(seen.size() >= 6, "only %d different targets" % seen.size())
 
 
-func test_terugval_bij_dubbelgangers() -> void:
+func test_fallback_for_lookalikes() -> void:
 	var profiles := _group(_rng(1), 4)
 	for profile in profiles.slice(0, 4):
 		profile.appearance = profiles[0].appearance
@@ -117,53 +117,53 @@ func test_terugval_bij_dubbelgangers() -> void:
 	profiles[1].title = "manager vooroverleg"
 	for i in 20:
 		var dossier := Dossier.create(profiles, _rng(i))
-		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "toch precies een")
+		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "still exactly one")
 		var uses_name := dossier.clues.any(func(clue: Clue) -> bool: return clue.kind == Clue.Kind.NAME)
-		check_equal(uses_name, profiles.find(dossier.target) >= 2, "naam alleen als de functie niet genoeg is")
+		check_equal(uses_name, profiles.find(dossier.target) >= 2, "name only when the job is not enough")
 	var alone: Array[StaffProfile] = [profiles[0]]
-	check(Dossier.create(alone, _rng(1)).target == profiles[0], "een enkele medewerker")
+	check(Dossier.create(alone, _rng(1)).target == profiles[0], "a single employee")
 	var bare: Array[StaffProfile] = [StaffProfile.new(), StaffProfile.new()]
 	var empty := Dossier.create(bare, _rng(1))
-	check(Dossier.matching(empty.clues, bare) == [empty.target], "ook zonder uiterlijk en functie")
+	check(Dossier.matching(empty.clues, bare) == [empty.target], "also without appearance and job")
 
 
-func test_werkplek_klopt() -> void:
+func test_workstation_is_right() -> void:
 	var spots := _add_spots()
 	var options := Dossier._workplace_clues(&"Desk2", _rng(1), spots)
-	check_equal(options.size(), 1, "aanwijzing over de werkplek")
-	check(options[0].text in Texts.all("DOSSIER_WINDOW"), "Desk2 is bij het raam")
-	check(Dossier._workplace_clues(&"Desk9", _rng(1), spots)[0].text in Texts.all("DOSSIER_NO_WINDOW"), "Desk9 niet")
-	check(Dossier._workplace_clues(&"Onbekend", _rng(1), spots).is_empty(), "onbekend bureau: niets zeggen")
+	check_equal(options.size(), 1, "clue about the workstation")
+	check(options[0].text in Texts.all("DOSSIER_WINDOW"), "Desk2 is by the window")
+	check(Dossier._workplace_clues(&"Desk9", _rng(1), spots)[0].text in Texts.all("DOSSIER_NO_WINDOW"), "Desk9 is not")
+	check(Dossier._workplace_clues(&"Unknown", _rng(1), spots).is_empty(), "unknown desk: say nothing")
 
 
-func test_genoeg_variatie() -> void:
+func test_enough_variety() -> void:
 	check(Texts.count("DOSSIER_REASON") >= 12, "minstens twaalf redenen")
 	for key: String in ["DEPARTMENT", "CLOSING", "STAMP", "TOP_COLOR", "TOP_KIND", "HAIR", "BALD", "GLASSES",
 			"NO_GLASSES", "BEARD", "MOUSTACHE", "TROUSERS", "SKIRT", "HEADSET", "TIE", "LANYARD", "COFFEE",
 			"SMOKER", "TALKER", "PANICKER", "BREAKS", "UNREST", "WINDOW", "NO_WINDOW", "TITLE", "NAME"]:
-		check(Texts.count("DOSSIER_" + key) >= 3, "te weinig formuleringen: " + key)
+		check(Texts.count("DOSSIER_" + key) >= 3, "too few phrasings: " + key)
 
 
-## "Groen" geldt ook voor lichtgroen, in elke taal.
+## "Green" also covers light green, in every language.
 func test_kleuren_ruim_opgevat() -> void:
 	check(Dossier._same_color("COLOR_GREEN", "COLOR_LIGHT_GREEN"), "lichtgroen is groen")
-	check(not Dossier._same_color("COLOR_LIGHT_GREEN", "COLOR_GREEN"), "andersom niet")
+	check(not Dossier._same_color("COLOR_LIGHT_GREEN", "COLOR_GREEN"), "not the other way round")
 
 
 func test_functie_deels_zwart() -> void:
-	check_equal(Dossier.redact("junior manager"), "junior █████er", "langste woord grotendeels zwart")
-	check(not Dossier.redact("").is_empty(), "ook zonder functie staat er iets")
+	check_equal(Dossier.redact("junior manager"), "junior █████er", "longest word mostly black")
+	check(not Dossier.redact("").is_empty(), "something shows even without a job")
 	for language: String in ["en", "nl"]:
 		TranslationServer.set_locale(language)
 		for title in Texts.all(StaffNames.TITLES):
 			var hidden := Dossier.redact(title)
-			check_equal(hidden.length(), title.length(), "even lang: " + title)
-			check(hidden.count(Dossier.REDACTED) >= 4, "genoeg zwart: " + hidden)
-			check(not hidden.replace(Dossier.REDACTED, "").strip_edges().is_empty(), "er blijft iets over: " + hidden)
+			check_equal(hidden.length(), title.length(), "same length: " + title)
+			check(hidden.count(Dossier.REDACTED) >= 4, "enough black: " + hidden)
+			check(not hidden.replace(Dossier.REDACTED, "").strip_edges().is_empty(), "something remains: " + hidden)
 	TranslationServer.set_locale("en")
 
 
-## Op de kleinste maat en groot moet elk dossier in elke taal op het papier passen.
+## At the smallest size and large, every dossier must fit on the paper in every language.
 func test_pagina_past() -> void:
 	var page: DossierPage = PAGE.instantiate()
 	stage.add_child(page)
@@ -179,30 +179,30 @@ func test_pagina_past() -> void:
 				dossier.redacted_title = Dossier.redact(titles[i % titles.size()])
 				page.show_dossier(dossier)
 				await steps(16)
-				check(page._shrink > 0.85, "%s, dossier %d is klein gedrukt: %.2f" % [language, i, page._shrink])
+				check(page._shrink > 0.85, "%s, dossier %d is printed small: %.2f" % [language, i, page._shrink])
 				check(column.get_combined_minimum_size().y <= extent.y,
-						"%s, dossier %d is %d hoog op %s" % [language, i, column.get_combined_minimum_size().y, extent])
+						"%s, dossier %d is %d high on %s" % [language, i, column.get_combined_minimum_size().y, extent])
 	TranslationServer.set_locale("en")
 
 
-func test_pagina_past_ook_na_verbergen() -> void:
+func test_page_fits_after_hiding_too() -> void:
 	var page: DossierPage = PAGE.instantiate()
 	page.size = Vector2(420, 560)
 	page.hide()
 	stage.add_child(page)
 	var rng := _rng(36)
 	var dossier := Dossier.create(_group(rng), rng)
-	# Veel te veel aanwijzingen, zoals bij een noodgreep.
+	# Far too many clues, as with an emergency measure.
 	dossier.clues.append_array(dossier.clues.duplicate())
 	page.show_dossier(dossier)
 	await steps(5)
 	page.show()
 	await steps(20)
-	check(page._shrink < 1.0, "de letters zijn kleiner gemaakt")
-	check((page.get_node("Margin") as Control).get_combined_minimum_size().y <= 560.0, "en dan past het")
+	check(page._shrink < 1.0, "the letters were made smaller")
+	check((page.get_node("Margin") as Control).get_combined_minimum_size().y <= 560.0, "and then it fits")
 
 
-func test_opdracht_telt() -> void:
+func test_assignment_counts() -> void:
 	add_floor()
 	var assignment := Assignment.new()
 	assignment.random_seed = 4
@@ -226,18 +226,18 @@ func test_opdracht_telt() -> void:
 	Events.staff_ready.emit(profiles)
 	Events.target_chosen.disconnect(on_chosen)
 
-	check(get_tree().get_first_node_in_group("assignment") == assignment, "te vinden via de groep")
-	check(chosen == [assignment.dossier.target], "doelwit gemeld")
+	check(get_tree().get_first_node_in_group("assignment") == assignment, "found via the group")
+	check(chosen == [assignment.dossier.target], "target reported")
 	var target := assignment.dossier.target.person
 	for profile in profiles:
 		if profile.person != target:
-			profile.person.health.take_damage(INF, &"koffie")
+			profile.person.health.take_damage(INF, &"coffee")
 			break
-	check_equal(mistakes.size(), 1, "een omstander")
+	check_equal(mistakes.size(), 1, "one bystander")
 	check_equal(assignment.bystanders.size(), 1, "naam bewaard")
-	check(not assignment.is_target_dead and hits.is_empty(), "doelwit leeft nog")
+	check(not assignment.is_target_dead and hits.is_empty(), "target still alive")
 	target.health.take_damage(INF, &"printer")
 	Events.person_died.emit(target, &"printer")
-	check(assignment.is_target_dead, "doelwit dood")
-	check_equal(hits, [&"printer"] as Array[StringName], "precies een keer gemeld")
-	check_equal(mistakes.size(), 1, "nog steeds een omstander")
+	check(assignment.is_target_dead, "target dead")
+	check_equal(hits, [&"printer"] as Array[StringName], "reported exactly once")
+	check_equal(mistakes.size(), 1, "still one bystander")
