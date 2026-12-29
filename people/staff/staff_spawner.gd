@@ -97,6 +97,11 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 		var look := Appearance.random_group(own_rng, role.look, 1, taken)
 		taken.append_array(look)
 		result.append_array(_service(role, look))
+	# Its own randomness too, so that the employees stay the same.
+	var character_rng := RandomNumberGenerator.new()
+	character_rng.seed = hash([used_seed, "personality"])
+	for profile in result.slice(count):
+		profile.personality = personality_for(profile.role, character_rng)
 	_give_names(result, rng)
 	return result
 
@@ -111,6 +116,22 @@ func _service(role: StaffRole, looks: Array[Appearance]) -> Array[StaffProfile]:
 		profile.appearance = look
 		result.append(profile)
 	return result
+
+
+## A random personality from those his role allows.
+static func personality_for(role: StaffRole, rng: RandomNumberGenerator) -> StaffProfile.Personality:
+	var allowed: Array = role.personalities if not role.personalities.is_empty() \
+			else StaffProfile.Personality.values()
+	return allowed[rng.randi_range(0, allowed.size() - 1)]
+
+
+## How fast someone with this personality walks.
+static func walk_speed_for(personality: StaffProfile.Personality, rng: RandomNumberGenerator) -> float:
+	match personality:
+		StaffProfile.Personality.COFFEE: return 1.75
+		StaffProfile.Personality.SMOKER: return 1.4
+		StaffProfile.Personality.PANICKER: return 2.2
+	return rng.randf_range(1.5, 1.7)
 
 
 ## First one of everything, then a few doubles, the rest ordinary.
@@ -163,11 +184,7 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 	person.appearance = profile.appearance
 	person.profile = profile
 	profile.person = person
-	match profile.personality:
-		StaffProfile.Personality.COFFEE: person.walk_speed = 1.75
-		StaffProfile.Personality.SMOKER: person.walk_speed = 1.4
-		StaffProfile.Personality.PANICKER: person.walk_speed = 2.2
-		_: person.walk_speed = rng.randf_range(1.5, 1.7)
+	person.walk_speed = walk_speed_for(profile.personality, rng)
 	person.add_to_group("staff")
 	add_child(person)
 	var script := profile.role.routine

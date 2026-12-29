@@ -12,6 +12,7 @@ errands = Array[StringName]([&"patrol", &"toilet", &"window"])
 random_errands = false
 patrols_in_panic = true
 watcher = ExtResource("2")
+personalities = Array[int]([0, 1, 2, 3])
 feels_tension = false
 invited_to_treats = false
 can_be_target = false

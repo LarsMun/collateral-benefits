@@ -100,6 +100,28 @@ func test_distribution_is_right_for_every_seed() -> void:
 				Roles.GUARD: 1, Roles.HANDYMAN: 1}, "jobs")
 
 
+func test_every_role_gets_a_personality_but_a_guard_never_panics() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for role: StaffRole in [Roles.CLEANER, Roles.GUARD, Roles.HANDYMAN]:
+		var found := {}
+		for i in 200:
+			found[StaffSpawner.personality_for(role, rng)] = true
+		if role == Roles.GUARD:
+			check(not found.has(StaffProfile.Personality.PANICKER), "a guard never panics")
+			check_equal(found.size(), StaffProfile.Personality.size() - 1, "every other personality occurs")
+		else:
+			check_equal(found.size(), StaffProfile.Personality.size(), "every personality occurs")
+	var spawner := _load_floor(1)
+	var seen := {}
+	for staff_seed in range(1, 21):
+		spawner.staff_seed = staff_seed
+		for profile in spawner.spawn():
+			if profile.role != Roles.EMPLOYEE:
+				seen[profile.personality] = true
+	check(seen.size() > 1, "the spawner hands them out too: %s" % [seen.keys()])
+
+
 func test_few_minutes_in_office() -> void:
 	await _run_office(7)
 
@@ -150,14 +172,17 @@ func _run_office(staff_seed: int) -> void:
 		var kinds := {}
 		for id: StringName in done[person]:
 			kinds[id] = true
-		check(kinds.size() >= 3, "%s only does %s" % [person.name, kinds.keys()])
+		# Whoever works several times per break, with a favourite, sees less in four minutes.
+		var least := 3 if person.profile.role.work_before_break == 1 else 2
+		check(kinds.size() >= least, "%s (%s, %s) only does %s" % [person.name, person.profile.title, person.profile.personality, kinds.keys()])
 		coffee[person] = done[person].count(&"coffee")
 	var total := 0.0
 	for person: Person in coffee:
 		total += coffee[person]
 	for person: Person in coffee:
-		if person.profile.personality == StaffProfile.Personality.COFFEE:
-			check(coffee[person] > total / coffee.size() * 1.5, "coffee: %d, average %.1f" % [coffee[person], total / coffee.size()])
+		# His own daily routine (the handyman) has its own breaks.
+		if person.profile.personality == StaffProfile.Personality.COFFEE and person.profile.role.routine == null:
+			check(coffee[person] > total / coffee.size() * 1.5, "%s (%s) coffee: %d, average %.1f" % [person.name, person.profile.title, coffee[person], total / coffee.size()])
 
 
 func test_take_over_and_hand_back() -> void:

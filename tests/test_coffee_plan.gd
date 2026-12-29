@@ -137,6 +137,26 @@ func test_whole_chain_up_to_the_desk() -> void:
 	check_equal(cup.stage, DeskCup.Stage.EMPTY, "cup is gone")
 
 
+## The coffee puzzle and the wrench need him, whatever his personality.
+func test_handyman_comes_with_every_personality() -> void:
+	var rng := RandomNumberGenerator.new()
+	for personality: StaffProfile.Personality in StaffProfile.Personality.values():
+		await _start()
+		var handyman: Person
+		for person: Person in get_tree().get_nodes_in_group("staff"):
+			if person.profile.role.repairs_faults:
+				handyman = person
+		handyman.profile.personality = personality
+		handyman.walk_speed = StaffSpawner.walk_speed_for(personality, rng)
+		Routine.of(handyman).plan([])
+		var name: String = StaffProfile.Personality.keys()[personality]
+		check(_fault.perform(_player), "%s: fault reported" % name)
+		check(await until(func() -> bool: return _coffee.is_flap_open, CoffeeFault.PATIENCE - 5.0),
+				"%s: the lid is open" % name)
+		check(_fault._waited < CoffeeFault.PATIENCE and _fault._alone < CoffeeFault.SELF_SERVICE_TIME,
+				"%s: he opened it himself, not the machine" % name)
+
+
 func test_without_handyman() -> void:
 	for is_dead: bool in [true, false]:
 		await _start()

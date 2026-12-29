@@ -9,7 +9,6 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 013 | Rollen als invulblad | te spelen |
 | 014 | Ongevallen zoeken zelf hun meubels | klaar om te bouwen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
 
@@ -113,24 +112,6 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 013 Rollen als invulblad
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: people/, en elke plek die nu op `StaffProfile.Job` controleert
-
-**Klaar als**
-
-- Medewerker, schoonmaker, bewaker en klusjesman zijn elk een bestand met: kleding, werkplek en dagindeling, wat hij bij zich heeft, hoe hij reageert, hoe sterk hij is, waar hij mag komen.
-- Nergens in de code staat nog "als dit een bewaker is". Code vraagt naar een eigenschap van de rol.
-- Persoonlijkheden werken bij elke rol.
-- De kansen per beroep in `fighter.gd` (`HANDYMAN_ODDS`, `CLEANER_ODDS`) staan in het invulblad van de rol.
-- Bewijs: een test voegt een nieuwe rol toe met alleen een invulblad, en die persoon werkt, reageert en kan doodgaan.
-
-**Hoort er niet bij**
-
-Nieuwe rollen in het spel. Die verzint Lars.
-
 ## 014 Ongevallen zoeken zelf hun meubels
 
 - Agent: bouwer, daarna nakijker
@@ -160,6 +141,7 @@ Nieuwe ongevallen, andere puzzelstappen.
 - Opbouwen van een level, stand van de ronde, betaling en einde zijn aparte onderdelen in de laag Spelregels.
 - Het kantoor is alleen nog inrichting: scène, personeel, welke ongevallen, welke opdracht.
 - Er is een proeflevel: twee ruimtes, drie mensen, een stoel, een koffieautomaat en een lift. Het is van begin tot eind speelbaar en bevat geen eigen code. Het zit niet in de losse versie.
+- Hoeveel mensen van welke rol er zijn, staat in het level en niet in de spawner.
 - De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd.
 
 **Hoort er niet bij**
