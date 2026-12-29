@@ -1,6 +1,6 @@
 extends TestCase
-## Zeepsop: emmer omstoten, uitglijden, kegelen, stroom, opdweilen en opnieuw
-## vullen, en de schoonmaker die zijn emmer meeneemt.
+## Suds: knocking over the bucket, slipping, bowling, power, mopping up and
+## refilling, and the cleaner who takes his bucket along.
 
 const PERSON := preload("res://people/person.tscn")
 const PLAYER := preload("res://people/consultant.tscn")
@@ -76,31 +76,31 @@ func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)
 
 
-func test_plas_loopt_van_de_speler_weg() -> void:
+func test_puddle_runs_away_from_the_player() -> void:
 	add_floor()
 	for angle: float in [0.0, PI / 2.0, 2.5]:
 		_add_bucket()
 		var actor := _person(Vector3.ZERO, angle)
 		actor.position = actor.basis.z * 0.9
 		await steps(2)
-		check(_sabotage.can_perform(), "de emmer is om te stoten")
+		check(_sabotage.can_perform(), "the bucket can be knocked over")
 		_sabotage.perform(actor)
 		await steps(20)
-		check(_suds.puddle.current_radius() < 1.55, "loopt nog uit")
+		check(_suds.puddle.current_radius() < 1.55, "still spreading")
 		await steps(60)
 		var offset := _flat(_suds.puddle.center() - _bucket.global_position)
-		check(offset.normalized().dot(-actor.basis.z) > 0.97, "ligt voor de speler uit (%s)" % offset)
-		check(offset.length() > 1.0 and offset.length() < 2.2, "begint bij de emmer (%.2f)" % offset.length())
+		check(offset.normalized().dot(-actor.basis.z) > 0.97, "lies ahead of the player (%s)" % offset)
+		check(offset.length() > 1.0 and offset.length() < 2.2, "starts at the bucket (%.2f)" % offset.length())
 		check_equal(_suds.puddle.current_radius(), 1.6, "straal")
-		check(_bucket.global_basis.y.dot(-actor.basis.z) > 0.9, "de emmer ligt dezelfde kant op")
+		check(_bucket.global_basis.y.dot(-actor.basis.z) > 0.9, "the bucket lies the same way")
 		check(not _sabotage.can_perform(), "leeg is leeg")
-		check(not _is_down(actor), "de speler staat er niet in")
+		check(not _is_down(actor), "the player does not stand in it")
 		_suds.puddle.free()
 		_bucket.free()
 		actor.free()
 
 
-func test_muur_houdt_het_sop_tegen() -> void:
+func test_wall_holds_back_the_suds() -> void:
 	add_floor()
 	_add_wall(Vector3(0, 1, -1.0), Vector3(8, 2, 0.2))
 	_add_bucket()
@@ -110,15 +110,15 @@ func test_muur_houdt_het_sop_tegen() -> void:
 	await steps(3)
 	_sabotage.perform(actor)
 	await steps(70)
-	check(_suds.puddle.center().z > -0.9, "blijft aan deze kant")
-	check(not _is_down(behind), "achter de muur blijft het droog")
-	check(_is_down(before), "ervoor niet")
+	check(_suds.puddle.center().z > -0.9, "stays on this side")
+	check(not _is_down(behind), "behind the wall it stays dry")
+	check(_is_down(before), "in front of it not")
 	_suds.puddle.add_trait(Traits.Type.POWERED)
 	await steps(5)
-	check(not behind.health.is_dead, "en veilig")
+	check(not behind.health.is_dead, "and safe")
 
 
-func test_uitglijden_is_nooit_dodelijk_en_gaat_niet_door_muren() -> void:
+func test_slipping_is_never_deadly_and_does_not_go_through_walls() -> void:
 	add_floor()
 	_add_wall(Vector3(0, 1, -2.6), Vector3(12, 2, 0.2))
 	_puddle(Vector3.ZERO)
@@ -127,20 +127,20 @@ func test_uitglijden_is_nooit_dodelijk_en_gaat_niet_door_muren() -> void:
 	for i in 5:
 		people.append(_person(Vector3(-1.0 + i * 0.5, 0, 2.6)))
 		people[i].walk_to(Vector3(-1.0 + i * 0.5, 0, -2.0))
-	check(await until(func() -> bool: return people.any(_is_down), 3.0), "iemand gaat onderuit")
+	check(await until(func() -> bool: return people.any(_is_down), 3.0), "someone goes down")
 	for i in 60 * 20:
 		await steps(1)
 		for person in people:
 			if person.global_position.z < -2.45:
-				check(false, "door de muur: %s" % person.global_position)
+				check(false, "through the wall: %s" % person.global_position)
 				return
 	for person in people:
-		check(not person.health.is_dead, "leeft nog")
-		check(not _is_down(person) and not person.look.is_busy(), "staat weer")
+		check(not person.health.is_dead, "still alive")
+		check(not _is_down(person) and not person.look.is_busy(), "stands again")
 		check(not person.has_node("SlipShow"), "vertoon is klaar")
 
 
-func test_glijdt_ver_genoeg_en_kijkt_daarna_kwaad() -> void:
+func test_slides_far_enough_and_then_looks_angry() -> void:
 	add_floor()
 	var hud := FakeHud.new()
 	hud.add_to_group("office_hud")
@@ -148,17 +148,17 @@ func test_glijdt_ver_genoeg_en_kijkt_daarna_kwaad() -> void:
 	var puddle := _puddle(Vector3.ZERO)
 	var person := _person(Vector3(2.6, 0, 0))
 	person.walk_to(Vector3(-4.0, 0, 0))
-	check(await until(person.is_slipping, 3.0), "glijdt uit")
+	check(await until(person.is_slipping, 3.0), "slips")
 	var from := person.global_position
 	await until(func() -> bool: return not person.is_slipping(), 2.0)
-	check(from.distance_to(person.global_position) > 2.8, "ver genoeg om iets te raken")
-	check(await until(func() -> bool: return not _is_down(person), 5.0), "staat op")
+	check(from.distance_to(person.global_position) > 2.8, "far enough to hit something")
+	check(await until(func() -> bool: return not _is_down(person), 5.0), "gets up")
 	await steps(45)
-	check(not person.is_walking or person.velocity.length() < 0.3, "blijft even staan")
+	check(not person.is_walking or person.velocity.length() < 0.3, "stands still for a moment")
 	var offset := _flat(puddle.global_position - person.global_position).normalized()
-	check((-person.global_basis.z).dot(offset) > 0.8, "kijkt kwaad naar de plas")
-	check(await until(func() -> bool: return person.global_position.x < -3.5, 8.0), "loopt daarna gewoon door")
-	check_equal(hud.heard.size(), 1, "één melding per plas")
+	check((-person.global_basis.z).dot(offset) > 0.8, "looks angrily at the puddle")
+	check(await until(func() -> bool: return person.global_position.x < -3.5, 8.0), "then just walks on")
+	check_equal(hud.heard.size(), 1, "one notice per puddle")
 
 
 func test_kegelen() -> void:
@@ -171,30 +171,30 @@ func test_kegelen() -> void:
 	stage.add_child(desk)
 	desk.position = Vector3(0, 0, 6)
 	bowler.walk_to(Vector3(-5, 0, 0))
-	check(await until(func() -> bool: return _is_down(pin), 4.0), "de collega gaat om")
+	check(await until(func() -> bool: return _is_down(pin), 4.0), "the colleague goes over")
 	await steps(400)
-	check(not pin.health.is_dead and not bowler.health.is_dead, "niemand raakt gewond")
-	check(not _is_down(pin), "en staat weer")
-	check(pin.global_position.x < -2.5, "hij gleed mee")
-	check(far.global_position.distance_to(Vector3(-1.0, 0, 4.0)) < 0.1, "wie verderop staat, blijft staan")
+	check(not pin.health.is_dead and not bowler.health.is_dead, "nobody gets hurt")
+	check(not _is_down(pin), "and stands again")
+	check(pin.global_position.x < -2.5, "he slid along")
+	check(far.global_position.distance_to(Vector3(-1.0, 0, 4.0)) < 0.1, "whoever stands further on stays standing")
 
 
-func test_stroom_is_wel_dodelijk() -> void:
+func test_power_is_deadly() -> void:
 	add_floor()
 	var puddle := _puddle(Vector3.ZERO)
 	var person := _person(Vector3(0.4, 0, 0))
 	person.is_seated = true
 	var dry := _person(Vector3(3.0, 0, 0))
 	await steps(20)
-	check(not _is_down(person), "wie zit, blijft zitten")
+	check(not _is_down(person), "whoever sits stays seated")
 	puddle.add_trait(Traits.Type.POWERED)
 	await steps(6)
-	check(person.health.is_dead, "geraakt")
+	check(person.health.is_dead, "hit")
 	check_equal(person.health.last_cause, Spill.CAUSE, "oorzaak")
-	check(not dry.health.is_dead, "wie droog staat niet")
+	check(not dry.health.is_dead, "whoever stands dry is not")
 
 
-func test_na_drie_keer_kijkt_hij_uit() -> void:
+func test_after_three_times_he_watches_out() -> void:
 	add_floor()
 	var puddle := _puddle(Vector3.ZERO)
 	var person := _person(Vector3(5, 0, 0))
@@ -208,22 +208,22 @@ func test_na_drie_keer_kijkt_hij_uit() -> void:
 		person.global_position = Vector3(1.0, 0, 0)
 		await steps(6)
 		await until(func() -> bool: return not person.look.is_busy() and not person.has_node("SlipShow"), 8.0)
-	check_equal(falls[0], 3, "keer uitgegleden")
+	check_equal(falls[0], 3, "times slipped")
 
 
-func test_droogt_op() -> void:
+func test_dries_up() -> void:
 	add_floor()
 	var puddle := _puddle(Vector3.ZERO)
-	check(puddle.lifetime >= 55.0, "blijft ongeveer een minuut liggen")
+	check(puddle.lifetime >= 55.0, "stays about a minute")
 	puddle.lifetime = 1.0
 	puddle.dry_time = 1.0
 	await steps(90)
-	check(is_instance_valid(puddle) and puddle.current_radius() < 1.4, "wordt kleiner")
+	check(is_instance_valid(puddle) and puddle.current_radius() < 1.4, "gets smaller")
 	await steps(60)
-	check(not is_instance_valid(puddle), "is weg")
+	check(not is_instance_valid(puddle), "is gone")
 
 
-func test_speler_loopt_voorzichtig() -> void:
+func test_player_walks_carefully() -> void:
 	add_floor()
 	var player: Consultant = PLAYER.instantiate()
 	stage.add_child(player)
@@ -232,77 +232,77 @@ func test_speler_loopt_voorzichtig() -> void:
 	var puddle := _puddle(Vector3.ZERO)
 	await steps(5)
 	check(player.speed < speed * 0.7, "trager")
-	check(player.velocity.length() < 0.1, "glijdt niet uit")
+	check(player.velocity.length() < 0.1, "does not slip")
 	puddle.queue_free()
 	await steps(3)
-	check_equal(player.speed, speed, "daarna weer gewoon")
+	check_equal(player.speed, speed, "then normal again")
 
 
-func test_schoonmaker_dweilt_en_vult_opnieuw() -> void:
+func test_cleaner_mops_and_refills() -> void:
 	add_floor(30.0)
 	_add_bucket()
 	var cleaner := _cleaner(Vector3(0.3, 0, 1.0))
 	var actor := _person(Vector3(0, 0, 0.9))
 	for round_number in 3:
 		await steps(3)
-		check(_sabotage.can_perform(), "ronde %d: emmer is vol" % round_number)
+		check(_sabotage.can_perform(), "round %d: bucket is full" % round_number)
 		_sabotage.perform(actor)
 		await steps(100)
-		check_equal(cleaner.controller, null, "hij merkt het niet meteen")
-		check(not _is_down(cleaner), "zijn eigen sop kent hij")
-		check(await until(func() -> bool: return _suds.chore == SudsBucket.Chore.MOP, 5.0), "gaat dweilen")
-		check(await until(func() -> bool: return not is_instance_valid(_suds.puddle), 15.0), "plas is weg")
-		check(await until(func() -> bool: return _suds.state == SudsBucket.State.FULL, 25.0), "vult de emmer")
-		check(await until(func() -> bool: return cleaner.controller == null, 5.0), "en gaat verder")
-		check(_bucket.global_basis.y.y > 0.99, "emmer staat rechtop")
+		check_equal(cleaner.controller, null, "he does not notice at once")
+		check(not _is_down(cleaner), "he knows his own suds")
+		check(await until(func() -> bool: return _suds.chore == SudsBucket.Chore.MOP, 5.0), "starts mopping")
+		check(await until(func() -> bool: return not is_instance_valid(_suds.puddle), 15.0), "puddle is gone")
+		check(await until(func() -> bool: return _suds.state == SudsBucket.State.FULL, 25.0), "fills the bucket")
+		check(await until(func() -> bool: return cleaner.controller == null, 5.0), "and carries on")
+		check(_bucket.global_basis.y.y > 0.99, "bucket stands upright")
 		actor.position = _bucket.global_position + actor.basis.z * 0.9
-	check_equal(_suds.times_cleaned, 3, "keer opgeruimd")
+	check_equal(_suds.times_cleaned, 3, "times cleaned up")
 
 
-func test_dode_schoonmaker_laat_de_emmer_staan() -> void:
+func test_dead_cleaner_leaves_the_bucket() -> void:
 	add_floor(30.0)
 	_add_bucket()
 	var cleaner := _cleaner(Vector3(0, 0, 1.0))
 	cleaner.walk_to(Vector3(0, 0, 9.0))
 	await steps(180)
 	var place := _bucket.global_position
-	check(place.z > 2.0, "de emmer gaat mee (%s)" % place)
+	check(place.z > 2.0, "the bucket comes along (%s)" % place)
 	cleaner.health.take_damage(INF, &"test")
 	await steps(60)
-	check(_bucket.global_position.distance_to(place) < 0.1, "blijft staan")
+	check(_bucket.global_position.distance_to(place) < 0.1, "stays put")
 	check(_sabotage.can_perform(), "bruikbaar")
 	_sabotage.perform(_person(place + Vector3(0, 0, 0.9)))
 	await steps(180)
-	check(is_instance_valid(_suds.puddle), "en geeft gewoon een plas")
+	check(is_instance_valid(_suds.puddle), "and just gives a puddle")
 
 
-func test_dood_tijdens_het_dweilen() -> void:
+func test_death_while_mopping() -> void:
 	add_floor(30.0)
 	_add_bucket()
 	var cleaner := _cleaner(Vector3(0.3, 0, 1.0))
 	_sabotage.perform(_person(Vector3(0, 0, 0.9)))
-	check(await until(func() -> bool: return _suds._work > 0.5, 15.0), "hij dweilt")
+	check(await until(func() -> bool: return _suds._work > 0.5, 15.0), "he mops")
 	cleaner.health.take_damage(INF, &"test")
 	await steps(120)
-	check(is_instance_valid(_suds.puddle), "de rest van de plas blijft liggen")
-	check(cleaner.look.action == CharacterLook.Action.DEAD, "hij ligt")
+	check(is_instance_valid(_suds.puddle), "the rest of the puddle remains")
+	check(cleaner.look.action == CharacterLook.Action.DEAD, "he lies down")
 
 
-func test_emmer_volgt_op_de_verdieping() -> void:
+func test_bucket_follows_on_the_floor() -> void:
 	await _run_floor(11)
 
 
-func test_emmer_volgt_in_een_echte_ronde() -> void:
+func test_bucket_follows_in_a_real_round() -> void:
 	await _run_floor(7, true)
 
 
-## Ruim vier minuten kantoor. De speler stoot de emmer om zodra hij bij het losse
-## raam staat, en later nog eens waar hij dan is.
+## Over four minutes of office. The player knocks the bucket over as soon as he stands at the loose
+## window, and later once more wherever he is then.
 func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 	var level: Node3D
 	_suds = SUDS.instantiate()
 	if in_round:
-		# Met getuigen, HUD en dossier. Het personeel komt pas na het laden.
+		# With witnesses, HUD and dossier. The staff only arrive after loading.
 		level = LEVEL.instantiate()
 		without_cutaway(level)
 		level.get_node("Round").set("with_furniture_accidents", false)
@@ -327,7 +327,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	var cleaner := _suds.cleaner
 	check(cleaner != null, "schoonmaker gevonden")
-	# Geen speler, anders gaan getuigen erachteraan.
+	# No player, otherwise witnesses go after him.
 	var actor := Node3D.new()
 	level.add_child(actor)
 	var window := Vector3(-15.5, 0, -13.1)
@@ -343,35 +343,35 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		if _suds.state == SudsBucket.State.FULL and routine.activity == Routine.CLEAN \
 				and routine.state == Routine.State.BUSY:
 			var gap := _flat(cleaner.global_position - _bucket.global_position).length()
-			check(gap < 1.6, "emmer staat bij hem (%.1f m)" % gap)
+			check(gap < 1.6, "bucket is near him (%.1f m)" % gap)
 			rooms[OfficeRoom.at(get_tree(), _bucket.global_position).name] = true
 			var by_window := _flat(_bucket.global_position - window).length() < 3.6
 			if (tips == 0 and by_window) or (tips == 1 and second > 150):
 				tips += 1
-				# Alsof de speler achter de emmer staat en naar het raam kijkt.
+				# As if the player stands behind the bucket and looks at the window.
 				var aim := _flat(window - _bucket.global_position)
 				actor.rotation.y = atan2(-aim.x, -aim.z)
-				check(_sabotage.perform(actor), "omstoten lukt")
+				check(_sabotage.perform(actor), "knocking over works")
 				await steps(1)
 				_suds.puddle.person_slipped.connect(func(_who: Person) -> void: falls[0] += 1)
 				_sabotage.restored.connect(func() -> void: refills.append(second), CONNECT_ONE_SHOT)
 				if tips == 1:
 					await steps(65)
-					check(_flat(_suds.puddle.center() - window).length() < 2.0, "plas ligt bij het raam (%s)" % _suds.puddle.center())
+					check(_flat(_suds.puddle.center() - window).length() < 2.0, "puddle lies by the window (%s)" % _suds.puddle.center())
 		for person: Person in get_tree().get_nodes_in_group("staff"):
-			check(not person.health.is_dead, "%s is dood" % person.name)
+			check(not person.health.is_dead, "%s is dead" % person.name)
 			if not last.has(person) or person.global_position.distance_to(last[person]) > 0.4:
 				last[person] = person.global_position
 				moved_at[person] = second
 			if second - moved_at[person] > 50:
-				check(false, "%s staat stil bij %s (%s)" % [person.name, person.global_position, Routine.of(person).activity])
+				check(false, "%s stands still at %s (%s)" % [person.name, person.global_position, Routine.of(person).activity])
 				moved_at[person] = second
-	check(tips >= 2, "kon %d keer omstoten" % tips)
-	check(refills.size() >= 1, "emmer opnieuw gevuld")
-	check(rooms.has("OpenOffice") and rooms.has("CopyRoom"), "emmer was in %s" % [rooms.keys()])
-	print("    seed %d: %d keer uitgegleden, emmer in %s" % [staff_seed, falls[0], rooms.keys()])
+	check(tips >= 2, "could knock over %d times" % tips)
+	check(refills.size() >= 1, "bucket refilled")
+	check(rooms.has("OpenOffice") and rooms.has("CopyRoom"), "bucket was in %s" % [rooms.keys()])
+	print("    seed %d: slipped %d times, bucket in %s" % [staff_seed, falls[0], rooms.keys()])
 
 
 func test_teksten() -> void:
 	for key in SudsBucket.COMPLAINTS:
-		check(Texts.count(key) >= 2, "%s heeft varianten" % key)
+		check(Texts.count(key) >= 2, "%s has variants" % key)
