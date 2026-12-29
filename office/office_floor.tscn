@@ -111,7 +111,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -3.1)
 script = ExtResource("5")
 kind = 1
 
-[node name="OpenOffice" parent="Rooms/OpenOffice" instance=ExtResource("6")]
+[node name="Interior" parent="Rooms/OpenOffice" instance=ExtResource("6")]
 
 [node name="MeetingRoom" parent="Rooms" instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, -10)

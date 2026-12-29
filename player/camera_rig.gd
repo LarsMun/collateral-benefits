@@ -11,7 +11,7 @@ extends Node3D
 ## How far the view moves towards an event: 0 is not at all, 1 is all the way.
 @export_range(0.0, 1.0, 0.05) var watch_weight: float = 0.7
 
-@export_group("Overzicht bij start")
+@export_group("Overview at start")
 ## Centre of the overview. Empty: no overview, close up at once.
 @export var overview: Node3D
 @export var overview_size: float = 14.0

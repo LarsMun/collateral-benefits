@@ -14,7 +14,7 @@ signal stood_up
 signal knocked_out
 signal woke_up
 
-@export var display_name: String = "Medewerker"
+@export var display_name: String = "Employee"
 @export var walk_speed: float = 1.6
 ## Empty: a random appearance.
 @export var appearance: Appearance

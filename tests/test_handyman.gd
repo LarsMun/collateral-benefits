@@ -268,7 +268,7 @@ func test_hidden_leaves_the_box_behind() -> void:
 
 
 func test_through_the_window() -> void:
-	await _slide_into(^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow", "WindowAccident", Spot.Kind.WINDOW)
+	await _slide_into(^"Floor/Rooms/OpenOffice/Interior/Shell/LooseWindow", "WindowAccident", Spot.Kind.WINDOW)
 
 
 func test_in_the_copier() -> void:

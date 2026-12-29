@@ -170,7 +170,7 @@ func test_parts_for_accidents_are_separate() -> void:
 	for path: String in ["Canteen/Furniture/CoffeeMachine/WaterPipe", "Canteen/Furniture/CoffeeMachine/Hopper",
 			"Canteen/Furniture/Cake/Cake", "Canteen/Furniture/Cake/Knife", "CopyRoom/Furniture/Copier/Lid/Feeder",
 			"CopyRoom/Furniture/Copier/PowerCable", "Toilets/Furniture/Bucket/Suds",
-			"SmokingBalcony/Furniture/LooseGrate/Grate", "OpenOffice/OpenOffice/Shell/LooseWindow"]:
+			"SmokingBalcony/Furniture/LooseGrate/Grate", "OpenOffice/Interior/Shell/LooseWindow"]:
 		check(_level.get_node_or_null("Rooms/" + path) != null, "%s is missing" % path)
 
 

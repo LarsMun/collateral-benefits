@@ -83,7 +83,7 @@ func test_workstation_variants() -> void:
 		var letter: String = ["A", "B", "C"][variant]
 		check(station.has_node("DeskClutter" + letter), "variant %s is on the desk" % letter)
 		check(_meshes(station).size() < 40, "too many separate meshes")
-	station.clutter = Workstation.Clutter.GEEN
+	station.clutter = Workstation.Clutter.NONE
 	check_equal(_meshes(station).size(), 11, "without clutter, desk, chair and computer remain")
 
 

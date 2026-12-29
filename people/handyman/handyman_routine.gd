@@ -16,7 +16,7 @@ const FETCH := &"fetch"
 ## In walking order, so that the round takes about 2.5 minutes. `node` goes from
 ## the room; `stand` is where he stands relative to it.
 const JOBS: Array[Dictionary] = [
-	{"id": &"lamp", "room": "OpenOffice", "node": ^"OpenOffice/Shell/Lights/FlickerFixture",
+	{"id": &"lamp", "room": "OpenOffice", "node": ^"Interior/Shell/Lights/FlickerFixture",
 		"stand": Vector3(-1.3, 0, 0.3), "seconds": 15.0, "action": CharacterLook.Action.REPAIR_HIGH,
 		"line": "HANDYMAN_LAMP"},
 	{"id": &"grate", "room": "SmokingBalcony", "node": ^"Furniture/LooseGrate",

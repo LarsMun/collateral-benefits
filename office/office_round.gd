@@ -10,7 +10,7 @@ const CHAIR := preload("res://office/accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://office/accidents/computer/computer_accident.tscn")
 ## Accidents that can only happen in one place: furniture in the level and the scene.
 const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
-	^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
+	^"Floor/Rooms/OpenOffice/Interior/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
 	^"Floor/Rooms/CopyRoom/Furniture/Copier": preload("res://office/accidents/copier/copier_accident.tscn"),
 	^"Floor/Rooms/Canteen/Furniture/CoffeeMachine": preload("res://office/accidents/coffee/coffee_accident.tscn"),
 	^"Floor/Rooms/Canteen/Furniture/Cake": preload("res://office/accidents/cake/cake_accident.tscn"),

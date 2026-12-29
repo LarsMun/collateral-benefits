@@ -18,7 +18,7 @@ const SEGMENTS := 64
 ## How much foam is on it.
 @export_range(0.0, 1.0, 0.05) var foam: float = 0.0
 
-@export_group("Uitlopen en opdrogen")
+@export_group("Spreading and drying")
 ## How long spreading takes. 0: it is there at once.
 @export var flow_time: float = 0.0
 ## Point on the floor (local) where it comes from.
@@ -27,7 +27,7 @@ const SEGMENTS := 64
 @export var lifetime: float = 0.0
 @export var dry_time: float = 7.0
 
-@export_group("Uitglijden")
+@export_group("Slipping")
 ## This many times the same person slips; after that he watches his step. 0: always.
 @export var max_slips: int = 0
 

@@ -86,7 +86,7 @@ func _slide_into(furniture: NodePath, accident_name: String) -> void:
 
 
 func test_suds_and_window() -> void:
-	await _slide_into("Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow", "WindowAccident")
+	await _slide_into("Floor/Rooms/OpenOffice/Interior/Shell/LooseWindow", "WindowAccident")
 
 
 func test_suds_and_copier() -> void:

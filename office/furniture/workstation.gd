@@ -4,7 +4,7 @@ extends Node3D
 ## Complete workstation: desk, chair, computer and clutter. Every seed gives its own,
 ## fixed small deviation, so a row of desks does not look cloned.
 
-enum Clutter { NETJES, CHAOS, PERSOONLIJK, GEEN }
+enum Clutter { TIDY, CHAOS, PERSONAL, NONE }
 
 const CLUTTER_SCENES: Array[PackedScene] = [
 	preload("res://office/furniture/desk_clutter_a.tscn"),
@@ -14,7 +14,7 @@ const CLUTTER_SCENES: Array[PackedScene] = [
 const DESK_HEIGHT := 0.74
 const CHAIR_PLACE := Vector3(0, 0, 1.05)
 
-@export_enum("Netjes", "Chaos", "Persoonlijk", "Geen") var clutter: int = Clutter.NETJES:
+@export_enum("Tidy", "Chaos", "Personal", "None") var clutter: int = Clutter.TIDY:
 	set(value):
 		clutter = value
 		_arrange()

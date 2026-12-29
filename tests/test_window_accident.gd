@@ -69,7 +69,7 @@ func _load_level() -> void:
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(level)
-	var window := level.get_node("Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow")
+	var window := level.get_node("Floor/Rooms/OpenOffice/Interior/Shell/LooseWindow")
 	_accident = ACCIDENT.instantiate()
 	window.add_child(_accident)
 	_sabotage = _accident.get_node("Sabotage")

@@ -11,7 +11,7 @@ const GROUP := &"reported_faults"
 ## go from there.
 const PLACES: Array[Dictionary] = [
 	{"room": "Canteen", "node": ^"Furniture/VendingMachine", "where": "FAULT_AT_VENDING"},
-	{"room": "OpenOffice", "node": ^"OpenOffice/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
+	{"room": "OpenOffice", "node": ^"Interior/Furniture/Printer", "where": "FAULT_AT_PRINTER"},
 	{"room": "ServerRoom", "node": ^"Furniture/Console", "where": "FAULT_AT_SERVER"},
 	{"room": "Toilets", "node": ^"Decor/HandDryer", "where": "FAULT_AT_TOILETS"},
 	{"room": "SmokingBalcony", "node": ^"Furniture/AirUnit", "where": "FAULT_AT_BALCONY"},

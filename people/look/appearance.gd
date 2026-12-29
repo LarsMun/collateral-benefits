@@ -71,13 +71,13 @@ const SHOE_COLORS: Array[String] = ["1c1c1d", "2c211a", "3a3c40"]
 const DISTINCT_SCORE := 4
 
 @export var model: StringName = &"men"
-@export_group("Onderdelen")
+@export_group("Parts")
 ## Names from CharacterParts.MODELS[model].
 @export var head: StringName = &"parted"
 @export var top: StringName = &"suit"
 @export var legs: StringName = &"slacks"
 @export var shoes: StringName = &"dress"
-@export_group("Kleuren")
+@export_group("Colors")
 @export var skin_color: Color = Color("c69a78")
 @export var hair_color: Color = Color("33231a")
 @export var top_color: Color = Color("5f656c")
@@ -85,7 +85,7 @@ const DISTINCT_SCORE := 4
 @export var tie_color: Color = Color("1b1c1e")
 @export var trouser_color: Color = Color("5f656c")
 @export var shoe_color: Color = Color("1c1c1d")
-@export_group("Accessoires")
+@export_group("Accessories")
 @export var has_moustache: bool = false
 @export var has_glasses: bool = false
 @export var has_lanyard: bool = false
@@ -96,7 +96,7 @@ const DISTINCT_SCORE := 4
 @export var has_tool_gear: bool = false
 ## Clipboard and pencil of the consultant.
 @export var has_clipboard: bool = false
-@export_group("Postuur")
+@export_group("Build")
 @export_range(0.92, 1.08) var height_factor: float = 1.0
 @export_range(0.9, 1.25) var build_factor: float = 1.0
 

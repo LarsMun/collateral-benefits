@@ -10,15 +10,12 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 007 | Kantoorronde opsplitsen | klaar om te bouwen |
 | 008 | Los te starten versie | klaar om te bouwen |
-| 009 | Alles in de code naar het Engels | te spelen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
 **Tegelijk te bouwen:** 003, 004, 005 en 007 raken allemaal de ronde of de opdracht: die na elkaar. 007 pas als er een tweede level komt.
-
-009 raakt bijna elk bestand: alleen uitvoeren als er verder niets loopt.
 
 **Een taak bevat:** agent, controle (geen, eigen tests, snel of alles), welke bestanden hij raakt, wat de speler merkt, wanneer hij klaar is en wat er niet bij hoort.
 
@@ -133,30 +130,3 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 **Hoort er niet bij**
 
 Ondertekenen, Steam zelf, een installatieprogramma.
-
-## 009 Alles in de code naar het Engels
-
-- Agent: bouwer
-- Controle: alles
-- Raakt: bijna elk bestand
-
-**Waarom**
-
-Voorbereiding op publicatie en op eventuele samenwerking. De speler merkt er niets van.
-
-**In deze volgorde**
-
-1. Eén bouwer hernoemt de ruimtes in de scènes en overal waar ze worden gebruikt: Kantoortuin wordt OpenOffice, Kantine Canteen, Kopieerruimte CopyRoom, Vergaderzaal MeetingRoom, Toiletten Toilets, Serverruimte ServerRoom, Rookbalkon SmokingBalcony, Bewaking Security, Werkplaats Workshop, Gang Corridor. Daarna `tests/run.sh alles`, samenvoegen en vastleggen.
-2. Daarna drie bouwers tegelijk, elk met eigen mappen: `office/`, `tests/`, en al het andere (inclusief `CLAUDE.md` en `.claude/agents/`). Zij vertalen commentaar, namen van testfuncties en testmeldingen.
-
-**Klaar als**
-
-- Er staat geen Nederlands meer in `.gd`, `.tscn`, `.gdshader`, `tests/run.sh`, `CLAUDE.md` en `.claude/agents/`.
-- Er slagen precies evenveel tests als ervoor.
-- `tests/run.sh` leest de uitslag van `tests/run_tests.gd` ("geslaagd", "FOUT"): pas die twee samen aan.
-- In stap 2 verandert er geen regel uitvoerbare code, behalve namen en teksten van tests.
-- `CLAUDE.md` zegt nog steeds dat Lars Nederlands antwoord krijgt.
-
-**Hoort er niet bij**
-
-De Nederlandse speltekst in `text/*.csv`, alles in `docs/`, code verbeteren onderweg.
