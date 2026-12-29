@@ -18,7 +18,6 @@ const UPWARD := {
 	"res://world/furniture/broom_closet.tscn -> res://player/toolkit/people/stash_body.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/lift_exit.gd -> res://dossier/assignment.gd": KNOWS_RULES,
 	"res://world/spot.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
-	"res://player/toolkit/people/dizzy_stars.gd -> res://accidents/suds/slip_show.gd": PEOPLE_KNOW_ACCIDENTS,
 	"res://player/toolkit/people/review_form.gd -> res://ui/clipboard/stationery.gd": KNOWS_RULES,
 	"res://people/speech.gd -> res://ui/office_hud.gd": KNOWS_RULES,
 }

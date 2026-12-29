@@ -15,7 +15,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in COUNT:
 		var star := MeshInstance3D.new()
-		star.mesh = SlipShow._star()
+		star.mesh = StarMesh.get_mesh()
 		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(star)
 	visible = false

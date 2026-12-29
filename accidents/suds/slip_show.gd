@@ -30,8 +30,6 @@ var _settle_to: float = 0.0
 var _fist_left: float = -1.0
 var _stars: Array[MeshInstance3D] = []
 
-static var _star_mesh: ArrayMesh
-
 
 ## `blame` is the spot he will look at angrily later.
 static func start(person: Person, blame: Vector3, was_hit: bool = false, is_fatal: bool = false) -> SlipShow:
@@ -53,7 +51,7 @@ func _ready() -> void:
 	_person.face(NAN)
 	for i in STARS:
 		var star := MeshInstance3D.new()
-		star.mesh = _star()
+		star.mesh = StarMesh.get_mesh()
 		star.visible = false
 		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(star)
@@ -198,28 +196,3 @@ func _play(stream: AudioStream, volume_db: float) -> void:
 	speaker.finished.connect(speaker.queue_free)
 	_person.add_child(speaker)
 	speaker.play()
-
-
-static func _star() -> ArrayMesh:
-	if _star_mesh != null:
-		return _star_mesh
-	var points: PackedVector3Array = []
-	for i in 10:
-		var ends: Array[Vector3] = []
-		for step: int in [i, i + 1]:
-			var reach := 0.085 if step % 2 == 0 else 0.036
-			ends.append(Vector3(sin(step * TAU / 10.0), cos(step * TAU / 10.0), 0.0) * reach)
-		points.append_array([Vector3.ZERO, ends[0], ends[1]])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	_star_mesh = ArrayMesh.new()
-	_star_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(1.0, 0.82, 0.25)
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.billboard_keep_scale = true
-	_star_mesh.surface_set_material(0, material)
-	return _star_mesh
