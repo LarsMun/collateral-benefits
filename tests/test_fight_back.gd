@@ -321,7 +321,7 @@ func test_bloed_wordt_gevonden_gemeld_en_opgeruimd() -> void:
 	check(await until(func() -> bool: return cleaner.controller == null, 5.0), "schoonmaker weer vrij")
 
 
-func test_bloed_van_een_ongeval_is_niet_verdacht() -> void:
+func test_blood_from_an_accident_is_not_suspicious() -> void:
 	await _setup(Vector3(-20, 0, -20))
 	Stain.add(stage, Vector3(0, 0, 3), 0.6, false)
 	var person := _person(Vector3(0, 0, 0))

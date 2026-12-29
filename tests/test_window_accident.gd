@@ -1,5 +1,5 @@
 extends TestCase
-## Los raam: leunen, vallen, en het gat dat overblijft.
+## Loose window: leaning, falling, and the gap that remains.
 
 const PERSON := preload("res://people/person.tscn")
 const SHELL := preload("res://office/look/open_office_shell.tscn")
@@ -41,7 +41,7 @@ func _visitor() -> Person:
 	return person
 
 
-## Laat iemand uitglijden in de richting van het raam.
+## Makes someone slip in the direction of the window.
 func _slide(from: Vector3) -> Person:
 	var person := _person(from)
 	person.velocity = Vector3(0, 0, -1.6)
@@ -79,82 +79,82 @@ func _load_level() -> void:
 	await steps(30)
 
 
-func test_zonder_sabotage_leunt_er_niemand() -> void:
+func test_without_sabotage_nobody_leans() -> void:
 	await _setup(0)
 	var person := _visitor()
 	await steps(400)
-	check(not person.health.is_dead, "leeft nog")
-	check(not _is_leaning(person), "blijft rechtop staan")
+	check(not person.health.is_dead, "still alive")
+	check(not _is_leaning(person), "stays upright")
 	check_equal(_accident.phase, Accident.Phase.IDLE, "ongeval slaapt")
 
 
-func test_eerst_bijna_dan_samen_met_het_raam_naar_buiten() -> void:
+func test_first_close_call_then_out_with_the_window() -> void:
 	await _setup()
 	var note: Node3D = _shell.get_node("LooseWindow/Note")
 	var frame: Node3D = _shell.get_node("LooseWindow/FrameTop")
 	var straight := frame.global_transform
-	check(_sabotage.perform(null), "sponning los")
+	check(_sabotage.perform(null), "frame loose")
 	var person := _visitor()
 	var colleague := _person(PLACE + Vector3(0.4, 0, 1.6))
-	check(await until(func() -> bool: return _is_leaning(person), 5.0), "gaat leunen")
-	check(await until(func() -> bool: return _accident._near_misses_left == 0, 5.0), "bijna-moment")
+	check(await until(func() -> bool: return _is_leaning(person), 5.0), "starts leaning")
+	check(await until(func() -> bool: return _accident._near_misses_left == 0, 5.0), "close call")
 	await steps(20)
-	check(not person.health.is_dead, "de eerste keer gaat het net goed")
-	check(frame.global_position.distance_to(straight.origin) > 0.15, "raam hangt scheef")
+	check(not person.health.is_dead, "the first time it just goes well")
+	check(frame.global_position.distance_to(straight.origin) > 0.15, "window hangs crooked")
 	await steps(35)
 	check(not _is_leaning(person), "springt overeind")
 	await steps(105)
 	check(frame.global_position.distance_to(straight.origin) < 0.02, "netjes teruggezet")
-	check(await until(_dead(person), 6.0), "de tweede keer is raak")
+	check(await until(_dead(person), 6.0), "the second time is a hit")
 	check_equal(person.health.last_cause, &"window", "oorzaak")
 	await steps(2 * 60)
-	check(person.look.global_position.z < -4.6, "hangt buiten")
-	check(person.global_position.distance_to(PLACE) < 0.3, "de persoon zelf is nog bij het raam, voor camera en getuigen")
-	check(await until(_gone(person), 5.0), "valt uit beeld")
-	check(not person.visible and is_instance_valid(person), "onzichtbaar maar niet verwijderd")
-	check(note.global_position.y < 0.05, "briefje ligt op de vloer")
-	check(not frame.visible, "raam is weg")
-	check(not colleague.health.is_dead, "collega ernaast leeft nog")
-	check(not _spot.is_in_group("spots"), "de plek bij het raam vervalt")
+	check(person.look.global_position.z < -4.6, "hangs outside")
+	check(person.global_position.distance_to(PLACE) < 0.3, "the person himself is still at the window, for camera and witnesses")
+	check(await until(_gone(person), 5.0), "falls out of view")
+	check(not person.visible and is_instance_valid(person), "invisible but not removed")
+	check(note.global_position.y < 0.05, "note lies on the floor")
+	check(not frame.visible, "window is gone")
+	check(not colleague.health.is_dead, "colleague beside him still alive")
+	check(not _spot.is_in_group("spots"), "the spot at the window lapses")
 	await steps(200)
-	check((_accident.get_node("Draft") as WindowDraft).flying() > 0, "er waaien papieren")
+	check((_accident.get_node("Draft") as WindowDraft).flying() > 0, "papers are blowing")
 
 
-func test_niet_saboteren_als_er_iemand_staat() -> void:
+func test_no_sabotage_while_someone_stands_there() -> void:
 	await _setup()
 	var player: Consultant = preload("res://people/consultant.tscn").instantiate()
 	player.position = PLACE + Vector3(1.0, 0, 2.0)
 	stage.add_child(player)
 	await steps(2)
-	check(not _sabotage.can_be_done_by(player), "zonder schroevendraaier lukt het niet")
-	check(_sabotage.blocked_reason(player).contains(Texts.one("METHOD_SCREWDRIVER")), "en dat staat bij de prompt")
+	check(not _sabotage.can_be_done_by(player), "without a screwdriver it fails")
+	check(_sabotage.blocked_reason(player).contains(Texts.one("METHOD_SCREWDRIVER")), "and the prompt says so")
 	player.fight.take_weapon(ThrownItem.make(stage, ThrownItem.Kind.SCISSORS, Vector3.UP))
-	check(not _sabotage.can_be_done_by(player), "met een schaar ook niet")
+	check(not _sabotage.can_be_done_by(player), "not with scissors either")
 	player.fight.take_weapon(ThrownItem.make(stage, ThrownItem.Kind.SCREWDRIVER, Vector3.UP))
-	check(_sabotage.can_be_done_by(player), "met een schroevendraaier wel")
+	check(_sabotage.can_be_done_by(player), "with a screwdriver it works")
 	player.fight.toggle_hidden()
-	check(_sabotage.can_be_done_by(player), "ook uit zijn jas")
+	check(_sabotage.can_be_done_by(player), "also from his coat")
 	var person := _visitor()
-	check_equal(_sabotage.blocked_reason(player), Texts.one("BLOCKED_AT_WINDOW"), "er staat iemand voor")
+	check_equal(_sabotage.blocked_reason(player), Texts.one("BLOCKED_AT_WINDOW"), "someone stands in front")
 	person.global_position += Vector3(0, 0, 3)
-	check(_sabotage.can_be_done_by(player), "nu wel")
-	check(_sabotage.perform(player), "sponning los")
-	check(player.fight.weapon != null, "de schroevendraaier blijft heel")
+	check(_sabotage.can_be_done_by(player), "now it works")
+	check(_sabotage.perform(player), "frame loose")
+	check(player.fight.weapon != null, "the screwdriver stays intact")
 
 
-func test_wie_wordt_weggeroepen_overleeft_het() -> void:
+func test_who_is_called_away_survives() -> void:
 	await _setup(0)
 	_sabotage.perform(null)
 	var person := _visitor()
-	check(await until(func() -> bool: return _is_leaning(person), 5.0), "gaat leunen")
+	check(await until(func() -> bool: return _is_leaning(person), 5.0), "starts leaning")
 	person.take_control(self, 20)
 	await steps(200)
-	check(not person.health.is_dead, "leeft nog")
-	check(not _is_leaning(person), "staat weer recht")
-	check_equal(_accident.phase, Accident.Phase.ARMED, "wacht op de volgende")
+	check(not person.health.is_dead, "still alive")
+	check(not _is_leaning(person), "stands upright again")
+	check_equal(_accident.phase, Accident.Phase.ARMED, "waits for the next one")
 
 
-func test_herstellen_maakt_het_raam_weer_veilig() -> void:
+func test_restoring_makes_the_window_safe_again() -> void:
 	await _setup(0)
 	var note: Node3D = _shell.get_node("LooseWindow/Note")
 	var frame: Node3D = _shell.get_node("LooseWindow/FrameTop")
@@ -162,58 +162,58 @@ func test_herstellen_maakt_het_raam_weer_veilig() -> void:
 	var paper := note.transform
 	_sabotage.perform(null)
 	var person := _visitor()
-	check(await until(func() -> bool: return note.transform != paper, 6.0), "briefje laat los")
+	check(await until(func() -> bool: return note.transform != paper, 6.0), "note comes loose")
 	_sabotage.restore()
-	check(person.controller != _accident, "besturing is terug")
+	check(person.controller != _accident, "control is back")
 	await steps(240)
-	check(not person.health.is_dead, "leeft nog")
+	check(not person.health.is_dead, "still alive")
 	check_equal(_accident.phase, Accident.Phase.IDLE, "onschadelijk")
-	check(frame.transform.is_equal_approx(straight), "raam staat recht")
-	check(note.transform.is_equal_approx(paper), "briefje hangt weer")
+	check(frame.transform.is_equal_approx(straight), "window is straight")
+	check(note.transform.is_equal_approx(paper), "note hangs again")
 	person.global_position += Vector3(0, 0, 3)
-	check(_sabotage.can_perform(), "kan opnieuw")
+	check(_sabotage.can_perform(), "can be done again")
 
 
-func test_uitglijden_bij_het_raam() -> void:
+func test_slipping_at_the_window() -> void:
 	await _setup()
 	var lucky := _slide(PLACE + Vector3(0, 0, 0.8))
 	await steps(80)
-	check(not lucky.health.is_dead, "een heel raam houdt hem tegen")
+	check(not lucky.health.is_dead, "an intact window stops him")
 	lucky.free()
 	_sabotage.perform(null)
 	var leaner := _visitor()
-	check(await until(func() -> bool: return _is_leaning(leaner), 5.0), "er leunt iemand")
+	check(await until(func() -> bool: return _is_leaning(leaner), 5.0), "someone is leaning")
 	var first := _slide(PLACE + Vector3(0.5, 0, 1.4))
-	check(await until(_dead(first), 1.5), "uitglijder gaat er meteen doorheen")
-	check(not leaner.health.is_dead, "wie er alleen stond niet")
-	check(await until(_gone(first), 5.0), "en is weg")
+	check(await until(_dead(first), 1.5), "slider goes straight through")
+	check(not leaner.health.is_dead, "whoever just stood there does not")
+	check(await until(_gone(first), 5.0), "and is gone")
 	leaner.free()
-	# Daarna is het een gat, voor zoveel uitglijders als er komen.
+	# Then it is a gap, for as many sliders as come.
 	for i in 2:
 		var next := _slide(PLACE + Vector3(0.2, 0, 1.4))
-		check(await until(_dead(next), 1.5), "ook door het gat (%d)" % i)
+		check(await until(_dead(next), 1.5), "also through the gap (%d)" % i)
 		check_equal(next.health.last_cause, &"window", "oorzaak")
-		check(await until(_gone(next), 5.0), "weg (%d)" % i)
+		check(await until(_gone(next), 5.0), "gone (%d)" % i)
 	var far := _slide(PLACE + Vector3(4.0, 0, 1.4))
 	await steps(80)
-	check(not far.health.is_dead, "verderop uitglijden is onschuldig")
+	check(not far.health.is_dead, "slipping further on is harmless")
 
 
-func test_niemand_loopt_door_het_gat() -> void:
+func test_nobody_walks_through_the_gap() -> void:
 	await _load_level()
 	_accident.near_misses = 0
 	_accident.arm()
 	var victim: Person = get_tree().get_nodes_in_group("staff")[0]
 	_accident.strike_now(victim)
-	check(victim.health.is_dead, "raam is eruit")
+	check(victim.health.is_dead, "window is out")
 	await steps(300)
 	var region: NavigationRegion3D = _accident.get_tree().get_first_node_in_group("rooms").get_node("../../Navigation")
 	region.props.add_child(Node3D.new())
-	region.props.get_child(-1).free() # laat de looproutes opnieuw berekenen
+	region.props.get_child(-1).free() # makes the walk routes recompute
 	await steps(120)
 	var outside := _spot.global_position + Vector3(0, 0, -3)
 	var path := NavigationServer3D.map_get_path(region.get_navigation_map(), _spot.global_position + Vector3(0, 0, 1), outside, true)
-	check(path.is_empty() or path[-1].z > _spot.global_position.z - 0.8, "geen route naar buiten")
+	check(path.is_empty() or path[-1].z > _spot.global_position.z - 0.8, "no route outside")
 	var person := _person(_spot.global_position)
 	person.walk_to(outside)
 	var player: Consultant = get_tree().get_first_node_in_group("player")
@@ -225,11 +225,11 @@ func test_niemand_loopt_door_het_gat() -> void:
 		person.move_and_slide()
 		await get_tree().physics_frame
 	for body: Node3D in [person, player]:
-		check(body.global_position.z > _spot.global_position.z - 0.9 and absf(body.global_position.y) < 0.3, "%s blijft binnen" % body.name)
-		check(not Health.of(body).is_dead, "%s leeft" % body.name)
+		check(body.global_position.z > _spot.global_position.z - 0.9 and absf(body.global_position.y) < 0.3, "%s stays inside" % body.name)
+		check(not Health.of(body).is_dead, "%s lives" % body.name)
 
 
-func test_bereikbaar_voor_de_speler() -> void:
+func test_reachable_for_the_player() -> void:
 	await _load_level()
 	var player: Consultant = get_tree().get_first_node_in_group("player")
 	for x: float in [-0.5, 0.0, 0.6]:
@@ -238,23 +238,23 @@ func test_bereikbaar_voor_de_speler() -> void:
 		check(player.pencil._can_reach(_sabotage) or _sabotage._is_watched(), "bereikbaar vanaf x = %s" % x)
 
 
-## Met echt personeel: het gebeurt vanzelf en iedereen gaat daarna gewoon door.
-func test_in_het_echte_level() -> void:
+## With real staff: it happens by itself and everyone just carries on afterwards.
+func test_in_the_real_level() -> void:
 	await _load_level()
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		Watcher.attach_to(person)
 	var victims: Array[Person] = []
 	var listener := func(person: Person, _cause: StringName) -> void: victims.append(person)
 	Events.person_died.connect(listener)
-	check(await until(_sabotage.can_perform, 60.0), "kan gesaboteerd worden")
+	check(await until(_sabotage.can_perform, 60.0), "can be sabotaged")
 	_sabotage.perform(null)
-	check(await until(func() -> bool: return not victims.is_empty(), 300.0), "binnen 5 minuten raak")
+	check(await until(func() -> bool: return not victims.is_empty(), 300.0), "hit within 5 minutes")
 	Events.person_died.disconnect(listener)
 	if victims.is_empty():
 		return
-	check_equal(victims[0].health.last_cause, &"window", "door het raam")
-	check(await until(_gone(victims[0]), 8.0), "lichaam is uit beeld")
-	# Een minuut later: iedereen leeft, niemand komt bij het gat en niemand zit vast.
+	check_equal(victims[0].health.last_cause, &"window", "through the window")
+	check(await until(_gone(victims[0]), 8.0), "body is out of view")
+	# A minute later: everyone lives, nobody comes to the gap and nobody is stuck.
 	var visited: Dictionary[Person, Dictionary] = {}
 	var second := [0]
 	while second[0] < 70:
@@ -264,19 +264,19 @@ func test_in_het_echte_level() -> void:
 			if person.health.is_dead:
 				continue
 			visited.get_or_add(person, {})[Routine.of(person).activity] = true
-			check(Routine.of(person)._stop == null or Routine.of(person)._stop.spot != _spot, "niemand gaat nog naar het gat")
-	check_equal(visited.size(), 12, "de rest leeft nog")
+			check(Routine.of(person)._stop == null or Routine.of(person)._stop.spot != _spot, "nobody goes to the gap anymore")
+	check_equal(visited.size(), 12, "the rest still lives")
 	for person in visited:
-		check(visited[person].size() > 1, "%s doet nog verschillende dingen" % person.name)
+		check(visited[person].size() > 1, "%s still does different things" % person.name)
 
 
-func test_geen_lichaam_om_van_te_schrikken() -> void:
+func test_no_body_to_be_startled_by() -> void:
 	await _setup(0)
 	_sabotage.perform(null)
 	var person := _visitor()
-	check(await until(_dead(person), 10.0), "raak")
-	check(await until(_gone(person), 6.0), "weg")
+	check(await until(_dead(person), 10.0), "hit")
+	check(await until(_gone(person), 6.0), "gone")
 	var colleague := _person(PLACE + Vector3(0, 0, 2))
 	var watcher := Watcher.attach_to(colleague)
 	await steps(90)
-	check(not watcher.nervous, "wie later komt, ziet niets")
+	check(not watcher.nervous, "whoever comes later sees nothing")
