@@ -23,7 +23,7 @@ func _ready() -> void:
 	await _visit(first)
 	await Events.person_died
 	await _wait(9.0)
-	var spill: Spill = preload("res://accidents/spill.tscn").instantiate()
+	var spill: Spill = preload("res://accidents/shared/spill.tscn").instantiate()
 	spill.position = PUDDLE
 	spill.radius = 0.35
 	add_child(spill)

@@ -3,7 +3,7 @@ extends TestCase
 const PERSON := preload("res://people/person.tscn")
 const WORKSTATION := preload("res://world/furniture/workstation.tscn")
 const ACCIDENT := preload("res://accidents/computer/computer_accident.tscn")
-const SPILL := preload("res://accidents/spill.tscn")
+const SPILL := preload("res://accidents/shared/spill.tscn")
 
 var _desk: Workstation
 var _accident: ComputerAccident

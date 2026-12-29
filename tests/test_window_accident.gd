@@ -5,7 +5,7 @@ const PERSON := preload("res://people/person.tscn")
 const SHELL := preload("res://world/look/open_office_shell.tscn")
 const ACCIDENT := preload("res://accidents/window/window_accident.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
-const SPILL := preload("res://accidents/spill.tscn")
+const SPILL := preload("res://accidents/shared/spill.tscn")
 const PLACE := Vector3(-6.5, 0, -3.1)
 
 var _shell: Node3D

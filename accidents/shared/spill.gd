@@ -10,7 +10,7 @@ signal person_slipped(person: Person)
 const CAUSE := &"electrocution"
 const PEOPLE_LAYERS := 10 # player and staff
 const WALL_LAYER := 1
-const SHADER := preload("res://accidents/spill.gdshader")
+const SHADER := preload("res://accidents/shared/spill.gdshader")
 const SEGMENTS := 64
 
 @export var radius: float = 1.0

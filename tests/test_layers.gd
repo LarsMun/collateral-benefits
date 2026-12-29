@@ -34,8 +34,12 @@ const LAYER_OF := {
 	"res://ui/": RULES,
 	"res://office/": LEVELS,
 }
-## Demo scenes put a small level together; they belong to the level layer.
-const LEVEL_FILES := ["_demo.gd", "_demo.tscn", "look_test.tscn"]
+## Demo scenes put a small level together; they belong to the level layer,
+## but only in the folders that may hold one.
+const LEVEL_FILES := ["_demo.gd", "_demo.tscn"]
+const DEMO_FOLDERS := ["res://accidents/", "res://office/"]
+## Single test scenes outside those folders that are a small level too.
+const LEVEL_SCENES := ["res://world/look/look_test.tscn"]
 ## The top nodes of a level under which its places hang.
 const LEVEL_ROOTS := ["Floor", "Rooms", "Corridor"]
 const SKIPPED := ["res://tests"]
@@ -94,11 +98,22 @@ func test_detects_a_fixed_level_path() -> void:
 	check(_level_paths_in("res://office/play_demo.gd", source).is_empty(), "a level may use its own paths")
 
 
+func test_demos_only_count_as_level_where_allowed() -> void:
+	check_equal(layer_of("res://accidents/cake/cake_demo.gd"), LEVELS, "a demo among the accidents is a level")
+	check_equal(layer_of("res://office/open_office_demo.tscn"), LEVELS, "a demo in the office is a level")
+	check_equal(layer_of("res://core/sneaky_demo.gd"), BASE, "a demo in core stays in core")
+	check_equal(layer_of("res://world/look/look_test.tscn"), LEVELS, "the look test scene is a level")
+
+
 ## Layer of a res:// path, or 0 when it has none.
 static func layer_of(path: String) -> int:
-	for ending: String in LEVEL_FILES:
-		if path.ends_with(ending):
-			return LEVELS
+	if path in LEVEL_SCENES:
+		return LEVELS
+	for folder: String in DEMO_FOLDERS:
+		if path.begins_with(folder):
+			for ending: String in LEVEL_FILES:
+				if path.ends_with(ending):
+					return LEVELS
 	var best := ""
 	for prefix: String in LAYER_OF:
 		if path.begins_with(prefix) and prefix.length() > best.length():

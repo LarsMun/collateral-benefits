@@ -16,7 +16,7 @@ func _ready() -> void:
 	var typist := _add_person(looks[0])
 	typist.sit_at(_desk.occupy(), CharacterLook.Action.TYPE)
 	if with_puddle:
-		var spill: Spill = preload("res://accidents/spill.tscn").instantiate()
+		var spill: Spill = preload("res://accidents/shared/spill.tscn").instantiate()
 		spill.radius = 0.6
 		spill.color = Color(Gore.COFFEE, 0.85)
 		spill.position = Vector3(1.4, 0, 0.7)

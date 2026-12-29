@@ -172,7 +172,7 @@ func test_landing_in_a_live_puddle() -> void:
 	_setup(0)
 	_workstation.occupy()
 	await steps(2)
-	var spill: Spill = load("res://accidents/spill.tscn").instantiate()
+	var spill: Spill = load("res://accidents/shared/spill.tscn").instantiate()
 	spill.position = _accident.landing_point()
 	spill.radius = 0.5 # not reaching under the chair
 	stage.add_child(spill)

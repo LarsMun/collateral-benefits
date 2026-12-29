@@ -65,7 +65,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 ## Interfaces
 
 - **Reactive** (`core/reactive.gd`): gives an object properties (`Traits.Type`). Use `add_trait`, `remove_trait`, `has_trait` and the signal `traits_changed`. Power flows by itself through everything that is wet or conducts.
-- **Spill** (`accidents/spill.tscn`): puddle on the floor. Always wet, optionally slippery, lethal when live.
+- **Spill** (`accidents/shared/spill.tscn`): puddle on the floor. Always wet, optionally slippery, lethal when live.
 - **Sabotage** (`core/sabotage.gd`): what the player can do. `perform(actor)` and `restore()`.
 - **Accident** (`core/accident.gd`): base for every accident. `arm()`, `trigger(victim)`, `disarm()`. In a subclass, fill in the `_on_` functions, `_in_reach` and `_find_victims`.
 - **Person** (`people/person.tscn`): staff. `walk_to(point)`, `stop()`, `slip()`, signals `arrived` and `slipped`.
@@ -140,7 +140,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 ## Office: details
 
 - **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. New room with a different floor: a line in `FLOORS`.
-- **PatchPanel**, **NetworkLabel** (`accidents/network/`): disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (`ComputerAccident.is_powered`).
+- **PatchPanel**, **NetworkLabel** (`accidents/shared/network/`): disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (`ComputerAccident.is_powered`).
 - `Fight.drawn()` is what he has in his hand; `weapon` can also be in his jacket (`is_hidden`). A visible knife counts as a violation for Watcher.
 - **FloorMap** draws from collision shapes; a new wall or cupboard therefore appears on it by itself.
 - Never put surfaces of different materials exactly on top of each other, that flickers: 3 to 5 mm apart is enough.

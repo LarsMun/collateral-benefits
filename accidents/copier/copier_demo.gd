@@ -20,7 +20,7 @@ func _ready() -> void:
 	victim.add_child(routine)
 	routine.plan([&"copier"])
 	if with_puddle:
-		var spill: Spill = preload("res://accidents/spill.tscn").instantiate()
+		var spill: Spill = preload("res://accidents/shared/spill.tscn").instantiate()
 		spill.radius = 0.6
 		spill.color = Color(Gore.COFFEE, 0.85)
 		spill.position = Vector3(-1.6, 0, -1.9)

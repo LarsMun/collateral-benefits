@@ -4,7 +4,7 @@ extends TestCase
 const PERSON := preload("res://people/person.tscn")
 const COPIER := preload("res://world/furniture/copier.tscn")
 const ACCIDENT := preload("res://accidents/copier/copier_accident.tscn")
-const SPILL := preload("res://accidents/spill.tscn")
+const SPILL := preload("res://accidents/shared/spill.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
 
 var _copier: Node3D

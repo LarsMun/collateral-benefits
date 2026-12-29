@@ -345,7 +345,7 @@ func _head_on_floor() -> Vector3:
 
 ## Wet, so current from a broken computer simply runs through it.
 func _add_spill() -> void:
-	spill = preload("res://accidents/spill.tscn").instantiate()
+	spill = preload("res://accidents/shared/spill.tscn").instantiate()
 	spill.radius = 0.85
 	spill.color = Color(Gore.COFFEE, 0.8)
 	add_child(spill)
