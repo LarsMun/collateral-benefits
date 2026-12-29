@@ -42,6 +42,10 @@ Casual puzzelgame met actie, realtime en isometrisch. Een mengeling van Hitman, 
 - Bedragen nu: doelwit €1.000, toeslag €250 bij een ongeval of €500 via het complete plan, extra slachtoffer €250.
 - Met het geld koop je hints of sla je puzzelstappen over.
 
+### Techniek
+- Strikte scheiding tussen alle onderdelen, zodat ze herbruikbaar zijn in elk level. Uitgewerkt in `architectuur.md`.
+- Elke NPC is dezelfde persoon met een rol, een persoonlijkheid, een toestand en wat hij weet. Nieuwe rollen zijn een invulblad.
+
 ## Open vragen voor Lars
 1. Telt een gekochte stap mee voor de toeslag op een compleet plan?
 2. Krijg je extra geld voor de doodsoorzaak die het dossier vraagt, of is dat alleen een suggestie?

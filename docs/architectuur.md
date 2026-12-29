@@ -1,0 +1,35 @@
+# Architectuur
+
+Besloten door Lars op 29 december 2026: een strikte scheiding tussen alle onderdelen, zodat alles herbruikbaar is in nieuwe levels.
+
+## Zes lagen
+
+| Laag | Wat erin zit |
+|---|---|
+| 6. Levels | Alleen inrichting en keuzes: plattegrond, personeel, ongevallen, opdracht |
+| 5. Spelregels en schermen | Ronde, opdracht, dossier, betaling, klembord |
+| 4. Ongevallen | Elk ongeval op zichzelf, met zijn puzzel en voorwerpen |
+| 3. Mensen en speler | Personeel, getuigen, vechten, gereedschap |
+| 2. Wereld | Ruimtes, plekken, meubels, looproutes, camera |
+| 1. Basis | Eigenschappen, sabotage, teksten, geluid, effecten |
+
+**De regel:** een onderdeel kent alleen zijn eigen laag en de lagen eronder. Naar boven praten kan alleen via signalen. Binnen laag 4 kennen ongevallen elkaar niet. Binnen laag 3 kennen personeel en speler elkaar alleen via een gedeelde basis, niet rechtstreeks.
+
+Een test bewaakt dit. Een uitzondering moet in de lijst bij die test staan, met de reden. Die lijst mag alleen korter worden.
+
+**De grens:** iets dat maar op één plek wordt gebruikt, maken we niet alvast algemeen.
+
+## Een NPC
+
+Iedereen is dezelfde persoon met vier dingen die los van elkaar staan.
+
+| | Voorbeeld | Verandert tijdens een ronde? |
+|---|---|---|
+| Rol | bewaker, schoonmaker, klusjesman, chef | nee |
+| Persoonlijkheid | roker, prater, paniekzaaier | nee |
+| Toestand | rustig, ongerust, in alarm, vechtend, bewusteloos, dood | ja |
+| Wat hij weet | heeft de speler gezien, heeft een lichaam gevonden | ja |
+
+- Er is precies één toestand per persoon, op één plek. Iedereen mag hem lezen en krijgt een signaal als hij verandert.
+- Getuige zijn is geen toestand maar iets wat hij weet: een bewusteloze getuige blijft getuige.
+- Een rol is een invulblad, geen code: kleding, werkplek en dagindeling, wat hij bij zich heeft, hoe hij reageert, hoe sterk hij is, waar hij mag komen. Alleen echt nieuw gedrag wordt gebouwd, en is daarna voor elke rol te gebruiken.
