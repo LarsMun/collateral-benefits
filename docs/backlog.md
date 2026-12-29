@@ -9,7 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 014 | Ongevallen zoeken zelf hun meubels | klaar om te bouwen |
+| 014 | Ongevallen zoeken zelf hun meubels | bezig |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
@@ -124,7 +124,7 @@ Ondertekenen, Steam zelf, een installatieprogramma.
 - Een meubel of voorwerp zegt zelf wat het is; een ongeval en zijn puzzel zoeken op wat ze nodig hebben.
 - Ontbreekt er iets in een level, zoals een klusjesman of een serverruimte, dan doet dat ongeval niet mee. Geen foutmelding, geen onoplosbare puzzel op het klembord.
 - Staan er twee koffieautomaten, dan werken ze allebei.
-- Ongevallen kennen elkaar niet.
+- Ongevallen kennen elkaar niet. De lagentest keurt af dat een ongeval naar een ander ongeval verwijst; `accidents/shared/` mag iedereen gebruiken.
 
 **Hoort er niet bij**
 
