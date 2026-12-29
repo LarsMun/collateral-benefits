@@ -1,5 +1,5 @@
 extends TestCase
-## De klusjesman: ronde, kist, storingen, en de sleutel die altijd te bereiken is.
+## The handyman: round, box, faults, and the wrench that is always within reach.
 
 const FLOOR := preload("res://office/office_floor.tscn")
 const PERSON := preload("res://people/person.tscn")
@@ -47,38 +47,38 @@ func _is_working() -> bool:
 	return _routine.task == HandymanRoutine.Task.JOB and _routine.state == Routine.State.BUSY
 
 
-## Kan de speler vanaf de lift bij de kist, en de sleutel eruit pakken?
+## Can the player reach the box from the lift, and take the wrench out?
 func _check_wrench_within_reach(when: String) -> void:
 	await steps(30)
-	check(not _box().is_carried(), "%s: kist staat neer" % when)
-	check(_box().has_wrench, "%s: sleutel zit erin" % when)
+	check(not _box().is_carried(), "%s: box is put down" % when)
+	check(_box().has_wrench, "%s: wrench is inside" % when)
 	var tool: StealTool = _box().get_node("StealTool")
 	var map := _level.get_world_3d().navigation_map
 	# The routes are baked in the background; on a fast run they may not be there yet.
 	var reaches := func() -> bool:
 		var route := NavigationServer3D.map_get_path(map, _player.global_position, _box().global_position, true)
 		return not route.is_empty() and Reach.flat_distance(route[-1], _box().global_position) < 1.0
-	check(await until(reaches, 2.0), "%s: speler kan bij de kist op %s" % [when, _box().global_position])
-	check(absf(_box().global_position.y) < 0.1, "%s: kist staat op de vloer" % when)
-	check(tool.can_be_done_by(_player), "%s: te pakken" % when)
+	check(await until(reaches, 2.0), "%s: player can reach the box at %s" % [when, _box().global_position])
+	check(absf(_box().global_position.y) < 0.1, "%s: box is on the floor" % when)
+	check(tool.can_be_done_by(_player), "%s: can be taken" % when)
 	check(tool.perform(_player), "%s: gepakt" % when)
-	check(Items.of(_player).has(&"wrench"), "%s: speler heeft de sleutel" % when)
+	check(Items.of(_player).has(&"wrench"), "%s: player has the wrench" % when)
 
 
-func test_hij_hoort_bij_het_personeel_en_is_nooit_doelwit() -> void:
+func test_he_belongs_to_the_staff_and_is_never_a_target() -> void:
 	await _load_floor(3)
-	check(_routine != null, "eigen dagritme")
-	check(_person.appearance.has_tool_gear, "gordel en pet")
-	check(_person.appearance.has_tool_gear, "met gereedschapsgordel")
+	check(_routine != null, "own routine")
+	check(_person.appearance.has_tool_gear, "belt and cap")
+	check(_person.appearance.has_tool_gear, "with tool belt")
 	for i in 40:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = i
 		var dossier := Dossier.create(_staff.profiles, rng, get_tree().get_nodes_in_group("spots"))
-		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "doelwit is een medewerker")
-		check_equal(Dossier.matching(dossier.clues, _staff.profiles), [dossier.target], "aanwijzingen wijzen één persoon aan")
+		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "target is an employee")
+		check_equal(Dossier.matching(dossier.clues, _staff.profiles), [dossier.target], "clues point to one person")
 
 
-func test_ronde_en_kist() -> void:
+func test_round_and_box() -> void:
 	await _load_floor(1, true)
 	var done: Array[StringName] = [_routine.activity]
 	_routine.activity_changed.connect(func(id: StringName) -> void: done.append(id))
@@ -90,20 +90,20 @@ func test_ronde_en_kist() -> void:
 		if _is_working() and _routine._left < 10.0:
 			jobs_seen[_routine.activity] = true
 			var offset := _box().global_position - _person.global_position
-			check(not _box().is_carried(), "%s: kist staat neer" % _routine.activity)
+			check(not _box().is_carried(), "%s: box is put down" % _routine.activity)
 			check(offset.length() < 1.3, "%s: kist dichtbij (%.1f)" % [_routine.activity, offset.length()])
-			check(offset.normalized().dot(-_person.global_basis.z) < 0.1, "%s: met zijn rug ernaartoe" % _routine.activity)
-			check(not Items.of(_person).has(&"wrench"), "sleutel zit in de kist, niet bij hem")
+			check(offset.normalized().dot(-_person.global_basis.z) < 0.1, "%s: with his back to it" % _routine.activity)
+			check(not Items.of(_person).has(&"wrench"), "wrench is in the box, not on him")
 		if _routine.activity == &"coffee":
-			check(not _box().is_carried(), "koffie zonder kist")
-	print("Ronde: %d s, %s" % [seconds, done])
+			check(not _box().is_carried(), "coffee without box")
+	print("Round: %d s, %s" % [seconds, done])
 	var order := done.filter(func(id: StringName) -> bool: return id not in [&"fetch", &""])
 	check_equal(order, [&"lamp", &"grate", &"server", &"fridge", &"workshop", &"toilets", &"coffee", &"lamp"] as Array[StringName], "vaste volgorde")
-	check_equal(jobs_seen.size(), 6, "alle klussen gezien")
-	check(seconds > 130 and seconds < 195, "ronde duurt %d s" % seconds)
+	check_equal(jobs_seen.size(), 6, "all jobs seen")
+	check(seconds > 130 and seconds < 195, "round takes %d s" % seconds)
 
 
-func test_vaak_genoeg_alleen() -> void:
+func test_alone_often_enough() -> void:
 	var good := 0
 	for staff_seed in [1, 2, 3, 4]:
 		# Three good seeds are enough, and a seed is good once it reaches ten seconds.
@@ -124,32 +124,32 @@ func test_vaak_genoeg_alleen() -> void:
 			if alone > longest:
 				longest = alone
 				room_name = room.name
-		print("Seed %d: %d s alleen, %s" % [staff_seed, longest, room_name])
+		print("Seed %d: %d s alone, %s" % [staff_seed, longest, room_name])
 		good += 1 if longest >= 10 else 0
 		_level.free()
 		await steps(2)
-	check(good >= 3, "in %d van 4 seeds tien seconden alleen" % good)
+	check(good >= 3, "in %d of 4 seeds ten seconds alone" % good)
 
 
-func test_stelen_en_later_merken() -> void:
+func test_steal_and_notice_later() -> void:
 	await _load_floor(1, true)
 	var missed := [0]
 	_routine.wrench_missed.connect(func() -> void: missed[0] += 1)
-	check(await until(_is_working, 10.0), "aan het werk")
+	check(await until(_is_working, 10.0), "at work")
 	var tool: StealTool = _box().get_node("StealTool")
 	check(tool.perform(_player), "gepakt")
-	check(Items.of(_player).has(&"wrench"), "speler heeft hem")
-	check(not tool.can_perform(), "één keer")
-	check(await until(func() -> bool: return _box().is_carried(), 30.0), "hij pakt de kist weer op")
-	check_equal(missed[0], 0, "hij merkt nog niets")
-	check(not tool.can_perform(), "uit een gedragen kist valt niets te pakken")
-	check(await until(func() -> bool: return missed[0] == 1, 60.0), "bij de volgende klus wel")
-	check_equal(_routine.activity, &"grate", "dat is de volgende klus")
-	check(await until(func() -> bool: return _routine.activity == &"fridge" and _is_working(), 90.0), "hij gaat verder")
-	check_equal(missed[0], 1, "en zeurt er één keer over")
+	check(Items.of(_player).has(&"wrench"), "player has it")
+	check(not tool.can_perform(), "once")
+	check(await until(func() -> bool: return _box().is_carried(), 30.0), "he picks up the box again")
+	check_equal(missed[0], 0, "he notices nothing yet")
+	check(not tool.can_perform(), "nothing can be taken from a carried box")
+	check(await until(func() -> bool: return missed[0] == 1, 60.0), "at the next job he does")
+	check_equal(_routine.activity, &"grate", "that is the next job")
+	check(await until(func() -> bool: return _routine.activity == &"fridge" and _is_working(), 90.0), "he carries on")
+	check_equal(missed[0], 1, "and complains about it once")
 
 
-func test_storing_melden() -> void:
+func test_report_a_fault() -> void:
 	await _load_floor(2)
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		Watcher.attach_to(person)
@@ -162,8 +162,8 @@ func test_storing_melden() -> void:
 	var reports := get_tree().get_nodes_in_group("fault_reports")
 	check(reports.size() >= 3, "%d plekken" % reports.size())
 	for report: FaultReport in reports:
-		check(_routine._place_near(report).is_finite(), "hij kan staan bij %s" % report.where)
-	# In het volle kantoor, met de echte toets, met iemand die er recht op kijkt.
+		check(_routine._place_near(report).is_finite(), "he can stand at %s" % report.where)
+	# In the full office, with the real key, with someone looking straight at it.
 	var report: FaultReport
 	for each: FaultReport in reports:
 		if each.where == "FAULT_AT_PRINTER":
@@ -175,7 +175,7 @@ func test_storing_melden() -> void:
 	witness.take_control(report, 15)
 	witness.sit_at(Transform3D(Basis.looking_at(front - (front + Vector3(-2, 0, 0))), Vector3(front.x - 2, 0, front.z)))
 	await steps(10)
-	check(Watcher.of(witness).can_see(_player), "de getuige kijkt ernaar")
+	check(Watcher.of(witness).can_see(_player), "the witness looks at it")
 	check_equal(_player.pencil.prompt, Texts.one("ACTION_REPORT_FAULT"), "prompt")
 	var highest := 0.0
 	Input.action_press("interact")
@@ -186,52 +186,52 @@ func test_storing_melden() -> void:
 	Events.person_alarmed.disconnect(on_alarm)
 	Events.sabotage_performed.disconnect(on_performed)
 	check(report.is_in_group(FaultReport.GROUP), "gemeld")
-	check(highest < 0.2, "geen verdenking van betekenis (%.2f)" % highest)
-	check(alarmed.is_empty() and performed.is_empty(), "niemand slaat alarm")
+	check(highest < 0.2, "no suspicion to speak of (%.2f)" % highest)
+	check(alarmed.is_empty() and performed.is_empty(), "nobody raises the alarm")
 	for each: FaultReport in reports:
 		check(not each.can_perform(), "afkoeltijd geldt overal")
 	witness.release_control(report)
 	var dismissed := []
 	_routine.fault_dismissed.connect(func(node: Node3D) -> void: dismissed.append(node))
 	check(await until(func() -> bool:
-		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "hij komt")
+		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "he comes")
 	check(Reach.flat_distance(_person.global_position, report.global_position) < 1.7, "FAULT_AT_PRINTER")
 	await steps(30)
-	check(not _box().is_carried(), "kist staat neer")
-	check(await until(func() -> bool: return dismissed == [report], 30.0), "en geeft het op")
-	check(await until(_is_working, 60.0), "daarna weer zijn ronde")
-	check_equal(_routine.activity, &"lamp", "de onderbroken klus eerst")
+	check(not _box().is_carried(), "box is put down")
+	check(await until(func() -> bool: return dismissed == [report], 30.0), "and gives up")
+	check(await until(_is_working, 60.0), "then his round again")
+	check_equal(_routine.activity, &"lamp", "the interrupted job first")
 
 
-func test_kapot_apparaat_gaat_voor() -> void:
+func test_broken_machine_comes_first() -> void:
 	await _load_floor(1, true)
 	var copier: Node3D = _level.get_node("Rooms/CopyRoom/Furniture/Copier")
 	copier.add_to_group("broken")
 	check(await until(func() -> bool:
-		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "gaat erheen")
-	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"CopyRoom", "juiste ruimte")
-	check(await until(func() -> bool: return _routine.activity == &"grate", 90.0), "één poging, dan verder")
-	check(copier.is_in_group("broken"), "nog steeds kapot")
+		return _routine.task == HandymanRoutine.Task.FAULT and _routine.state == Routine.State.BUSY, 60.0), "goes there")
+	check_equal(OfficeRoom.at(get_tree(), _person.global_position).name, &"CopyRoom", "right room")
+	check(await until(func() -> bool: return _routine.activity == &"grate", 90.0), "one attempt, then on")
+	check(copier.is_in_group("broken"), "still broken")
 
 
-func test_bewusteloos_onderweg_en_weer_bij() -> void:
+func test_unconscious_on_the_way_and_back() -> void:
 	await _load_floor(1, true)
-	check(await until(func() -> bool: return _routine.activity == &"grate" and _box().is_carried(), 40.0), "onderweg met kist")
+	check(await until(func() -> bool: return _routine.activity == &"grate" and _box().is_carried(), 40.0), "on the way with box")
 	await steps(60)
-	check(Items.of(_person).has(&"wrench"), "sleutel op zak")
+	check(Items.of(_person).has(&"wrench"), "wrench in pocket")
 	check(_person.knock_out(4.0), "neer")
-	check(not Items.of(_person).has(&"wrench"), "niet meer bij hem")
+	check(not Items.of(_person).has(&"wrench"), "no longer on him")
 	var missed := [0]
 	_routine.wrench_missed.connect(func() -> void: missed[0] += 1)
-	await _check_wrench_within_reach("bewusteloos")
-	check(await until(func() -> bool: return not _person.is_helpless(), 6.0), "komt bij")
-	check(await until(func() -> bool: return _box().is_carried(), 15.0), "pakt zijn kist")
-	check_equal(missed[0], 1, "moppert over de sleutel")
-	check(await until(_is_working, 60.0), "en gaat verder")
+	await _check_wrench_within_reach("unconscious")
+	check(await until(func() -> bool: return not _person.is_helpless(), 6.0), "comes round")
+	check(await until(func() -> bool: return _box().is_carried(), 15.0), "takes his box")
+	check_equal(missed[0], 1, "grumbles about the wrench")
+	check(await until(_is_working, 60.0), "and carries on")
 
 
-func test_dood_door_wat_dan_ook() -> void:
-	for cause: StringName in [&"office_chair", &"electrocution", &"iets_nieuws"]:
+func test_death_by_whatever() -> void:
+	for cause: StringName in [&"office_chair", &"electrocution", &"something_new"]:
 		await _load_floor(1, true)
 		await until(func() -> bool: return _box().is_carried() and _person.is_walking, 40.0)
 		await steps(randi_range(30, 300))
@@ -243,11 +243,11 @@ func test_dood_door_wat_dan_ook() -> void:
 		await steps(2)
 
 
-func test_dood_tijdens_een_klus_en_lichaam_verwijderd() -> void:
+func test_death_during_a_job_and_body_removed() -> void:
 	await _load_floor(1, true)
-	check(await until(_is_working, 10.0), "aan het werk")
+	check(await until(_is_working, 10.0), "at work")
 	_person.health.take_damage(INF, &"cake")
-	await _check_wrench_within_reach("tijdens een klus")
+	await _check_wrench_within_reach("during a job")
 	_level.free()
 	await steps(2)
 	await _load_floor(1, true)
@@ -256,26 +256,26 @@ func test_dood_tijdens_een_klus_en_lichaam_verwijderd() -> void:
 	var box := _box()
 	_person.free()
 	await steps(30)
-	check(is_instance_valid(box) and box.has_wrench and not box.is_carried(), "kist blijft als hij weg is")
+	check(is_instance_valid(box) and box.has_wrench and not box.is_carried(), "box stays when he is gone")
 
 
-func test_verstopt_laat_de_kist_achter() -> void:
+func test_hidden_leaves_the_box_behind() -> void:
 	await _load_floor(1, true)
 	await until(func() -> bool: return _box().is_carried() and _person.is_walking, 40.0)
 	await steps(60)
 	_person.is_hidden = true
-	await _check_wrench_within_reach("verstopt")
+	await _check_wrench_within_reach("hidden")
 
 
-func test_door_het_raam() -> void:
+func test_through_the_window() -> void:
 	await _slide_into(^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow", "WindowAccident", Spot.Kind.WINDOW)
 
 
-func test_in_het_kopieerapparaat() -> void:
+func test_in_the_copier() -> void:
 	await _slide_into(^"Floor/Rooms/CopyRoom/Furniture/Copier", "CopierAccident", Spot.Kind.COPIER)
 
 
-## Hij glijdt met de kist in zijn hand in een scherp ongeval.
+## He slips with the box in his hand into an armed accident.
 func _slide_into(furniture: NodePath, accident_name: String, kind: Spot.Kind) -> void:
 	var play := LEVEL.instantiate()
 	without_cutaway(play)
@@ -297,5 +297,5 @@ func _slide_into(furniture: NodePath, accident_name: String, kind: Spot.Kind) ->
 	_person.walk_to(spot.global_position)
 	check(await until(func() -> bool: return _person.health.is_dead, 12.0), "belandt erin")
 	check_equal(_person.health.last_cause, accident.cause, "juiste oorzaak")
-	await steps(300) # tot er van hem niets meer over is
+	await steps(300) # until nothing is left of him
 	await _check_wrench_within_reach(accident_name)
