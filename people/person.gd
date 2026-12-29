@@ -48,9 +48,9 @@ const BESIDE_SEAT: Array[Array] = [
 ## alarmed is fighting, someone unconscious is unconscious whatever he felt.
 ## What he knows (saw the player, found a body) is not a state; see Watcher.
 ## FRIGHTENED: an accident nearby, he runs for shelter. ALARMED: busy raising the
-## alarm, or listening to an excuse. ON_DUTY: a guard hunting. FIGHTING: a colleague
+## alarm, or listening to an excuse. HUNTING: a guard hunting. FIGHTING: a colleague
 ## reacting to violence (fleeing, cowering, fighting back).
-enum State { CALM, UNEASY, FRIGHTENED, ALARMED, ON_DUTY, FIGHTING, UNCONSCIOUS, DEAD }
+enum State { CALM, UNEASY, FRIGHTENED, ALARMED, HUNTING, FIGHTING, UNCONSCIOUS, DEAD }
 ## How wide he sees, in degrees.
 const SIGHT_ANGLE := 110.0
 

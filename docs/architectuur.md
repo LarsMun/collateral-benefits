@@ -27,9 +27,10 @@ Iedereen is dezelfde persoon met vier dingen die los van elkaar staan.
 |---|---|---|
 | Rol | bewaker, schoonmaker, klusjesman, chef | nee |
 | Persoonlijkheid | roker, prater, paniekzaaier | nee |
-| Toestand | rustig, ongerust, in alarm, vechtend, bewusteloos, dood | ja |
+| Toestand | rustig, ongerust, geschrokken, in alarm, jagend, vechtend, bewusteloos, dood | ja |
 | Wat hij weet | heeft de speler gezien, heeft een lichaam gevonden | ja |
 
+- De toestanden (`Person.State`): rustig (`CALM`); ongerust (`UNEASY`), argwaan boven nul; geschrokken (`FRIGHTENED`), rent na een ongeval naar een schuilplek; in alarm (`ALARMED`), slaat alarm of luistert naar een excuus; jagend (`HUNTING`), een bewaker in dienst; vechtend (`FIGHTING`), een collega die op geweld reageert; bewusteloos (`UNCONSCIOUS`); dood (`DEAD`). Voelt iemand meer tegelijk, dan telt de sterkste.
 - Er is precies één toestand per persoon, op één plek. Iedereen mag hem lezen en krijgt een signaal als hij verandert.
 - Getuige zijn is geen toestand maar iets wat hij weet: een bewusteloze getuige blijft getuige.
 - Een rol is een invulblad, geen code: kleding, werkplek en dagindeling, wat hij bij zich heeft, hoe hij reageert, hoe sterk hij is, waar hij mag komen. Alleen echt nieuw gedrag wordt gebouwd, en is daarna voor elke rol te gebruiken.

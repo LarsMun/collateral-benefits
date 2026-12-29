@@ -47,7 +47,7 @@ var state := State.OFF:
 	set(value):
 		state = value
 		if is_instance_valid(person):
-			person.feel(self, Person.State.CALM if value == State.OFF else Person.State.ON_DUTY)
+			person.feel(self, Person.State.CALM if value == State.OFF else Person.State.HUNTING)
 
 var _last_seen: Vector3
 var _unseen: float = 0.0

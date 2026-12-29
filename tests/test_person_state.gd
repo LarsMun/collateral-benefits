@@ -139,7 +139,27 @@ func test_seen_attack_makes_fighting_and_guard_on_duty_too() -> void:
 	Events.sabotage_performed.emit(attack, _player)
 	attack.free()
 	check_equal(person.state, Person.State.FIGHTING, "the colleague reacts to violence")
-	check_equal(guard.state, Person.State.ON_DUTY, "the guard is on duty")
+	check_equal(guard.state, Person.State.HUNTING, "the guard is on duty")
+
+
+func test_fighter_leaves_an_alarmed_colleague_alone() -> void:
+	await _setup(Vector3.ZERO)
+	var person := _person(Vector3(0, 0, 4))
+	var other := _person(Vector3(3, 0, 4))
+	await steps(3)
+	var fighter := Fighter.of(person)
+	check(fighter._should_warn(), "nobody is on the way to security yet")
+	var alarm := RefCounted.new()
+	other.feel(alarm, Person.State.ALARMED)
+	check(not fighter._should_warn(), "an alarmed witness already warns security")
+	other.calm_down(alarm)
+	person.feel(alarm, Person.State.ALARMED)
+	check(not fighter.see_attack(_player), "busy raising the alarm, he does not react to the attack")
+	check_equal(fighter.state, Fighter.State.CALM, "and his fighter stays calm")
+	fighter._flee()
+	check_equal(fighter.state, Fighter.State.KEEP_AWAY, "already alarmed: he keeps away instead of running to security")
+	check((Watcher.of(person) as Witness).state != Witness.State.RUNNING, "the witness was not sent running")
+	person.calm_down(alarm)
 
 
 func test_guard_calm_again_when_duty_ends() -> void:
@@ -149,7 +169,7 @@ func test_guard_calm_again_when_duty_ends() -> void:
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
 	attack.free()
-	check_equal(guard.state, Person.State.ON_DUTY, "on duty")
+	check_equal(guard.state, Person.State.HUNTING, "on duty")
 	(Watcher.of(guard) as GuardDuty)._abort()
 	check_equal(guard.state, Person.State.CALM, "duty over, calm again")
 	check(_cleared > 0, "and the alarm stops")
@@ -269,7 +289,7 @@ func test_knocked_out_during_a_fight_and_waking_up() -> void:
 	check_equal(person.state, Person.State.UNCONSCIOUS, "unconscious goes over fighting")
 	check(not Fighter.of(person).is_active(), "the fighter reads it and stops")
 	check(await until(func() -> bool: return not person.is_unconscious(), 4.0), "comes round")
-	check(person.state < Person.State.ON_DUTY, "awake again, and the fight he was knocked out of is over")
+	check(person.state < Person.State.HUNTING, "awake again, and the fight he was knocked out of is over")
 	check(states.has(Person.State.UNCONSCIOUS), "the change was signalled")
 
 

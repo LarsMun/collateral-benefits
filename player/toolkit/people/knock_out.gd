@@ -36,7 +36,7 @@ func can_perform() -> bool:
 	if person.is_helpless() or person.is_hidden or person.is_seated or person.is_changing_seat() \
 			or person.is_slipping():
 		return false
-	if person.state == Person.State.ON_DUTY:
+	if person.state == Person.State.HUNTING:
 		return false
 	# Only fright (a witness, or fleeing) may hold him with high priority.
 	return not is_instance_valid(person.controller) or person._control_priority < ACCIDENT_PRIORITY \
