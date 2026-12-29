@@ -19,11 +19,8 @@ const BIG: Array[Kind] = [Kind.KEYBOARD, Kind.PLANT, Kind.BIN]
 const KEYBOARD_MESH := preload("res://world/furniture/meshes/computer_keyboard.res")
 const BIN_MESH := preload("res://world/furniture/meshes/trash_bin.res")
 const DESK_THINGS: Array[Kind] = [Kind.STAPLER, Kind.MUG, Kind.BINDER, Kind.KEYBOARD, Kind.PLANT]
-const ROOM_THINGS: Dictionary[StringName, Array] = {
-	&"Canteen": [Kind.MUG, Kind.MUG, Kind.PLANT, Kind.BIN],
-	&"CopyRoom": [Kind.BINDER, Kind.STAPLER, Kind.BIN],
-	&"MeetingRoom": [Kind.MUG, Kind.BINDER, Kind.PLANT],
-}
+## Whatever lies around where the room does not say.
+const ANY_THINGS: Array[Kind] = [Kind.PLANT, Kind.BIN, Kind.BINDER]
 
 static var _meshes: Dictionary[Kind, Mesh] = {}
 
@@ -63,7 +60,9 @@ static func kind_near(tree: SceneTree, at: Vector3) -> Kind:
 		if desk.global_position.distance_to(at) < 3.0:
 			return DESK_THINGS.pick_random()
 	var room := Room.at(tree, at)
-	return ROOM_THINGS.get(room.name if room != null else &"", [Kind.PLANT, Kind.BIN, Kind.BINDER]).pick_random()
+	if room == null or room.loose_things.is_empty():
+		return ANY_THINGS.pick_random()
+	return Kind[room.loose_things.pick_random()]
 
 
 func _init() -> void:

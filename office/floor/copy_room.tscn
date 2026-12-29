@@ -59,6 +59,8 @@ size = Vector2(0.95, 1.2667)
 script = ExtResource("1")
 display_name = "ROOM_COPY"
 size = Vector2(7.25, 8.25)
+floor_sound = &"vinyl"
+loose_things = Array[StringName]([&"BINDER", &"STAPLER", &"BIN"])
 
 [node name="Copier1" type="Marker3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.35, 0, -0.1)

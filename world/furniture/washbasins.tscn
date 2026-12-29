@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="box0"]
 size = Vector3(2.1, 0.95, 0.56)
 
-[node name="Washbasins" type="Node3D"]
+[node name="Washbasins" type="Node3D" groups=["washbasins"]]
 
 [node name="Basins" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

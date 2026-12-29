@@ -193,6 +193,6 @@ func test_handyman_works_or_rests_in_the_workshop() -> void:
 	for i in 300:
 		var stop := routine._job_stop(job)
 		check(stop != null and stop.seconds == 20.0, "he can go there")
-		if stop != null and stop.spot.name == HandymanRoutine.REST_SPOT:
+		if stop != null and stop.spot.kind == Spot.Kind.WORKSHOP_BREAK:
 			rests += 1
 	check(rests > 80 and rests < 160, "about 40%% with his back to it (%d of 300)" % rests)

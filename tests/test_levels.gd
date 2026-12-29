@@ -58,7 +58,7 @@ func test_lift_only_when_everyone_on_the_list_is_gone() -> void:
 	var exit: LiftExit = _level.get_node("LiftExit")
 	check(not exit.can_be_done_by(_player), "closed")
 	check_equal(exit.blocked_reason(_player), Texts.one("BLOCKED_TARGETS", {"count": 3}), "with the reason")
-	_player.global_position = LiftExit.PLACE * Vector3(1, 0, 1) + Vector3(0, 0.05, 0.7)
+	_player.global_position = exit.global_position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0.7)
 	await steps(5)
 	check(_player.pencil.prompt.contains(Texts.one("ACTION_LEAVE")), "prompt at the lift: " + _player.pencil.prompt)
 	for target in _round.assignment.targets:

@@ -1,9 +1,7 @@
 class_name LiftExit
 extends Sabotage
 ## The lift as the exit. Only works once all targets are gone; the round decides
-## what happens next.
-
-const PLACE := Vector3(0, 1.1, 0.95)
+## what happens next. Stands at the lift's ExitPoint.
 
 var assignment: Assignment
 
@@ -12,7 +10,15 @@ func _ready() -> void:
 	super()
 	label = "ACTION_LEAVE"
 	work_time = 0.7
-	position = PLACE
+	var lift := get_tree().get_first_node_in_group("lifts") as Node3D
+	if lift != null:
+		global_position = (lift.get_node("ExitPoint") as Node3D).global_position
+
+
+## Where the player stands once he is in the lift; null without a lift.
+static func inside(tree: SceneTree) -> Variant:
+	var lift := tree.get_first_node_in_group("lifts") as Node3D
+	return null if lift == null else (lift.get_node("InsidePoint") as Node3D).global_position
 
 
 func is_innocent() -> bool:

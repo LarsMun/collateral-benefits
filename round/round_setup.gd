@@ -23,7 +23,13 @@ const ON_FURNITURE: Dictionary[StringName, Array] = {
 	&"cleaning_buckets": [&"suds", preload("res://accidents/suds/suds_bucket.tscn")],
 }
 
+## Every accident the game has, by the cause of its plan, in the order of the plans.
+const ALL_ACCIDENTS: Array[StringName] = [&"office_chair", &"computer", &"window", &"copier", &"suds", &"cake", &"coffee"]
+
 var assignment: Assignment
+## Which accidents take part, by cause; the level chooses. One whose furniture is
+## missing does not take part either.
+var accidents: Array[StringName] = ALL_ACCIDENTS.duplicate()
 ## The level the round is played in.
 var level: Node
 ## Off for tests that set up one accident themselves.
@@ -52,9 +58,12 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	var hung: Dictionary[StringName, Array] = {}
 	for desk: Workstation in get_tree().get_nodes_in_group("workstations"):
 		for cause in ON_DESKS:
-			hung.get_or_add(cause, []).append(_hang(ON_DESKS[cause], desk))
+			if cause in accidents:
+				hung.get_or_add(cause, []).append(_hang(ON_DESKS[cause], desk))
 	if with_furniture_accidents:
 		for group in ON_FURNITURE:
+			if not ON_FURNITURE[group][0] in accidents:
+				continue
 			for furniture in get_tree().get_nodes_in_group(group):
 				hung.get_or_add(ON_FURNITURE[group][0], []).append(_hang(ON_FURNITURE[group][1], furniture))
 		get_parent().add_child(TreatBreak.new())
@@ -106,10 +115,20 @@ func _on_backup_arrived(guard: Person) -> void:
 
 func _start_plans() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Consultant
-	var made: Array[AccidentPlan] = [ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
-			ComputerPlan.create(player, level), WindowPlan.create(player, level),
-			CopierPlan.create(player, level), SudsPlan.create(player, level),
-			CakePlan.create(player, level), CoffeePlan.create(player, level)]
+	var makers: Dictionary[StringName, Callable] = {
+		&"office_chair": func() -> AccidentPlan:
+			return ChairPlan.create(player, get_tree().get_first_node_in_group("workstations")),
+		&"computer": ComputerPlan.create.bind(player, level),
+		&"window": WindowPlan.create.bind(player, level),
+		&"copier": CopierPlan.create.bind(player, level),
+		&"suds": SudsPlan.create.bind(player, level),
+		&"cake": CakePlan.create.bind(player, level),
+		&"coffee": CoffeePlan.create.bind(player, level),
+	}
+	var made: Array[AccidentPlan] = []
+	for cause in ALL_ACCIDENTS:
+		if cause in accidents:
+			made.append(makers[cause].call())
 	# A plan is null when its accident cannot happen in this level.
 	plans.assign(made.filter(func(each: AccidentPlan) -> bool: return each != null))
 	for each in plans:

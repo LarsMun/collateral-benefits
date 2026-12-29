@@ -13,28 +13,29 @@ enum Task { NONE, JOB, FAULT, FETCH, BREAK }
 
 const FAULT := &"fault"
 const FETCH := &"fetch"
-## In walking order, so that the round takes about 2.5 minutes. `node` goes from
-## the room; `stand` is where he stands relative to it.
+## In walking order, so that the round takes about 2.5 minutes. `group` is what
+## he works on (the first one in the level); `stand` is where he stands relative
+## to it. A job whose thing is not in the level is skipped.
 const JOBS: Array[Dictionary] = [
-	{"id": &"lamp", "room": "OpenOffice", "node": ^"Interior/Shell/Lights/FlickerFixture",
+	{"id": &"lamp", "group": &"flicker_lights",
 		"stand": Vector3(-1.3, 0, 0.3), "seconds": 15.0, "action": CharacterLook.Action.REPAIR_HIGH,
 		"line": "HANDYMAN_LAMP"},
-	{"id": &"grate", "room": "SmokingBalcony", "node": ^"Furniture/LooseGrate",
+	{"id": &"grate", "group": &"loose_grates",
 		"stand": Vector3(0, 0, 1.05), "seconds": 18.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_GRATE"},
 	{"id": &"server", "kind": Spot.Kind.SERVER, "seconds": 16.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_SERVER"},
-	{"id": &"fridge", "room": "Canteen", "node": ^"Furniture/Fridge",
+	{"id": &"fridge", "group": &"fridges",
 		"stand": Vector3(0, 0, 1.3), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_FRIDGE"},
 	{"id": &"workshop", "kind": Spot.Kind.WORKSHOP, "seconds": 20.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_WORKSHOP"},
-	{"id": &"toilets", "room": "Toilets", "node": ^"Furniture/Washbasins",
+	{"id": &"toilets", "group": &"washbasins",
 		"stand": Vector3(0, 0, 1.0), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_TOILETS"},
 ]
-## In the workshop he sometimes takes a break, with his back to the workbench.
-const REST_SPOT := &"WorkshopBreak"
+## In the workshop he sometimes takes a break, with his back to the workbench
+## (a Spot of kind WORKSHOP_BREAK).
 const REST_CHANCE := 0.4
 
 const FAULT_SECONDS := 12.0
@@ -155,25 +156,23 @@ func _open_fault() -> Node3D:
 
 func _job_stop(job: Dictionary) -> Stop:
 	if job.has("kind"):
-		var spots := Spot.of_kind(get_tree(), job["kind"])
-		if job["kind"] == Spot.Kind.WORKSHOP:
-			var wants_rest := randf() < REST_CHANCE
-			spots = spots.filter(func(place: Spot) -> bool: return (place.name == REST_SPOT) == wants_rest)
-		var spot := _free_spot(spots)
+		var kind: Spot.Kind = job["kind"]
+		if kind == Spot.Kind.WORKSHOP and randf() < REST_CHANCE:
+			kind = Spot.Kind.WORKSHOP_BREAK
+		var spot := _free_spot(Spot.of_kind(get_tree(), kind))
 		return null if spot == null or _has_body(spot.global_position, 0.8) \
 				else _spot_stop(job["id"], spot, job["seconds"],
-						CharacterLook.Action.IDLE if spot.name == REST_SPOT else job["action"])
-	for room: Room in get_tree().get_nodes_in_group("rooms"):
-		var node := room.get_node_or_null(job["node"]) as Node3D if room.name == job["room"] else null
-		if node == null:
-			continue
-		var point: Vector3 = node.global_position + job["stand"]
-		point.y = room.global_position.y
-		if NavigationServer3D.map_get_iteration_id(_person.agent.get_navigation_map()) > 0:
-			point = _person.nearest_walkable(point)
-		return null if _has_body(point, 0.8) \
-				else _work_stop(job["id"], point, node.global_position, job["seconds"], job["action"])
-	return null
+						CharacterLook.Action.IDLE if spot.kind == Spot.Kind.WORKSHOP_BREAK else job["action"])
+	var node := get_tree().get_first_node_in_group(job["group"]) as Node3D
+	if node == null:
+		return null
+	var point: Vector3 = node.global_position + job["stand"]
+	var room := Room.at(get_tree(), node.global_position)
+	point.y = room.global_position.y if room != null else _person.global_position.y
+	if NavigationServer3D.map_get_iteration_id(_person.agent.get_navigation_map()) > 0:
+		point = _person.nearest_walkable(point)
+	return null if _has_body(point, 0.8) \
+			else _work_stop(job["id"], point, node.global_position, job["seconds"], job["action"])
 
 
 func _fault_stop(node: Node3D) -> Stop:
@@ -259,7 +258,7 @@ func _line_for_job() -> String:
 
 
 func _is_resting() -> bool:
-	return _stop != null and _stop.spot != null and _stop.spot.name == REST_SPOT
+	return _stop != null and _stop.spot != null and _stop.spot.kind == Spot.Kind.WORKSHOP_BREAK
 
 
 ## He suspects nobody; he is used to it.

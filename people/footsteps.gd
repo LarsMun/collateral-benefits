@@ -8,15 +8,6 @@ extends Node
 
 const FOLDER := "res://audio/steps/%s_%d.wav"
 const VARIANTS := 8
-## Kind of floor per room. Whatever is not listed (including the corridor) is carpet.
-const FLOORS: Dictionary[StringName, StringName] = {
-	&"Canteen": &"tile",
-	&"Toilets": &"tile",
-	&"CopyRoom": &"vinyl",
-	&"ServerRoom": &"metal",
-	&"SmokingBalcony": &"concrete",
-	&"Workshop": &"concrete",
-}
 ## Carpet swallows a lot, tiles echo.
 const VOLUME: Dictionary[StringName, float] = {
 	&"carpet": -3.0, &"tile": -2.0, &"vinyl": -1.0, &"metal": 0.0, &"concrete": -1.0, &"wet": 0.0,
@@ -86,7 +77,7 @@ static func floor_at(tree: SceneTree, point: Vector3) -> StringName:
 		if stain.is_wet and stain.size > 0.2 and stain.global_position.distance_to(point) < stain.size + 0.1:
 			return &"wet"
 	var room := Room.at(tree, point)
-	return FLOORS.get(room.name, &"carpet") if room != null else &"carpet"
+	return room.floor_sound if room != null else &"carpet"
 
 
 ## Never the same one twice in a row.

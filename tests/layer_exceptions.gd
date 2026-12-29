@@ -29,28 +29,6 @@ const UPWARD := {
 
 const LEVEL_PATHS := {}
 
-const FLOOR_BY_ROOM := "the floor sound per room is looked up by the room's name (FLOORS)"
-const CHORES_BY_ROOM := "the handyman's chores are found by room name and node path into the room"
-const LOOT_BY_ROOM := "what lies loose per room is looked up by the room's name"
-
 ## Names of rooms and places from a level scene, used below the level layer
 ## (found in the last round of task 014).
-const FOREIGN_NAMES := {
-	"res://people/footsteps.gd: Canteen": FLOOR_BY_ROOM,
-	"res://people/footsteps.gd: CopyRoom": FLOOR_BY_ROOM,
-	"res://people/footsteps.gd: ServerRoom": FLOOR_BY_ROOM,
-	"res://people/footsteps.gd: SmokingBalcony": FLOOR_BY_ROOM,
-	"res://people/footsteps.gd: Toilets": FLOOR_BY_ROOM,
-	"res://people/footsteps.gd: Workshop": FLOOR_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: Canteen": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: Furniture": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: Interior": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: OpenOffice": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: Shell": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: SmokingBalcony": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: Toilets": CHORES_BY_ROOM,
-	"res://people/handyman/handyman_routine.gd: WorkshopBreak": CHORES_BY_ROOM,
-	"res://people/weapons/thrown_item.gd: Canteen": LOOT_BY_ROOM,
-	"res://people/weapons/thrown_item.gd: CopyRoom": LOOT_BY_ROOM,
-	"res://people/weapons/thrown_item.gd: MeetingRoom": LOOT_BY_ROOM,
-}
+const FOREIGN_NAMES := {}

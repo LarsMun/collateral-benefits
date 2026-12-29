@@ -1090,7 +1090,7 @@ omni_range = 4.5
 script = ExtResource("8")
 min_level = 0.1
 
-[node name="FlickerFixture" type="Node3D" parent="Lights"]
+[node name="FlickerFixture" type="Node3D" parent="Lights" groups=["flicker_lights"]]
 transform = Transform3D(0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 0, 0, 1, -4.4, 2.72, 2.6)
 
 [node name="Housing" type="MeshInstance3D" parent="Lights/FlickerFixture"]

@@ -10,6 +10,11 @@ const PLAN_BONUS := RoundPay.PLAN_BONUS
 const EXTRA_FEE := RoundPay.EXTRA_FEE
 
 @export var assignment: Assignment
+## Which accidents take part, by the cause of their plan. The office has all of them.
+@export var accidents: Array[StringName] = RoundSetup.ALL_ACCIDENTS.duplicate():
+	set(value):
+		accidents = value
+		setup.accidents = value
 ## Off for tests that set up one accident themselves.
 @export var with_furniture_accidents: bool = true:
 	set(value):

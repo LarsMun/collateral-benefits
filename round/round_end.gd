@@ -44,7 +44,10 @@ func leave() -> void:
 	player.look.play(CharacterLook.Action.WALK)
 	player.rotation.y = 0.0
 	var walk := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	walk.tween_property(player, "global_position", Vector3(0, player.global_position.y, 0.72), 1.0).set_delay(0.3)
+	var inside: Variant = LiftExit.inside(get_tree())
+	var target: Vector3 = player.global_position if inside == null else inside
+	target.y = player.global_position.y
+	walk.tween_property(player, "global_position", target, 1.0).set_delay(0.3)
 	walk.tween_callback(player.look.hide)
 	walk.tween_interval(0.7)
 	await walk.finished

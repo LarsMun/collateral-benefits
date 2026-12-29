@@ -3,7 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/loose_grate_pit.res" id="1"]
 [ext_resource type="ArrayMesh" path="res://world/furniture/meshes/loose_grate.res" id="2"]
 
-[node name="LooseGrate" type="Node3D"]
+[node name="LooseGrate" type="Node3D" groups=["loose_grates"]]
 
 [node name="Pit" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")

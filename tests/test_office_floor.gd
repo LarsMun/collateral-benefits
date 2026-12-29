@@ -10,7 +10,7 @@ const COUNTS := {
 	Spot.Kind.DESK: 10, Spot.Kind.WINDOW: 3, Spot.Kind.MEETING: 4, Spot.Kind.SMOKE: 3,
 	Spot.Kind.SERVER: 2, Spot.Kind.GUARD: 2, Spot.Kind.COPIER: 1, Spot.Kind.TOILET: 3,
 	Spot.Kind.COFFEE: 1, Spot.Kind.LUNCH: 4, Spot.Kind.CAKE: 2, Spot.Kind.CLEANING: 1,
-	Spot.Kind.LIFT: 1, Spot.Kind.WORKSHOP: 2,
+	Spot.Kind.LIFT: 1, Spot.Kind.WORKSHOP: 1, Spot.Kind.WORKSHOP_BREAK: 1,
 }
 const MAX_LIGHTS := 24
 const MAX_SHADOWS := 4

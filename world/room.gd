@@ -5,6 +5,11 @@ extends Node3D
 ## Code from text/office.csv; whoever shows it translates it with Texts.one.
 @export var display_name: String = "ROOM_OTHER"
 @export var size: Vector2 = Vector2(8, 8)
+## What you hear underfoot: a sound folder name in audio/steps/ (carpet, tile, ...).
+@export var floor_sound: StringName = &"carpet"
+## What lies around here for the taking, by the names of ThrownItem.Kind.
+## Empty: whatever lies around anywhere.
+@export var loose_things: Array[StringName] = []
 
 
 func _ready() -> void:

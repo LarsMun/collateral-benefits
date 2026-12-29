@@ -2,7 +2,7 @@ class_name Spot
 extends Marker3D
 ## Spot where staff do something. Facing is the -Z axis of the point.
 
-enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT, WORKSHOP }
+enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT, WORKSHOP, WORKSHOP_BREAK }
 
 @export var kind: Kind = Kind.DESK
 
