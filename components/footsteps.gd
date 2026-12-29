@@ -1,14 +1,14 @@
 class_name Footsteps
 extends Node
-## Voetstappen van een CharacterBody3D, op het moment dat een voet neerkomt en
-## met het geluid van de vloer eronder. Hang dit eronder.
+## Footsteps of a CharacterBody3D, at the moment a foot comes down and
+## with the sound of the floor underneath. Hang this under it.
 ##
-## Eigen opnames? Zet ze in audio/steps/ als tile_1.wav enzovoort, met VARIANTS
-## stuks per soort vloer.
+## Your own recordings? Put them in audio/steps/ as tile_1.wav and so on, VARIANTS
+## of them per kind of floor.
 
 const FOLDER := "res://audio/steps/%s_%d.wav"
 const VARIANTS := 8
-## Soort vloer per ruimte. Wat er niet staat (ook de gang) is tapijt.
+## Kind of floor per room. Whatever is not listed (including the corridor) is carpet.
 const FLOORS: Dictionary[StringName, StringName] = {
 	&"Canteen": &"tile",
 	&"Toilets": &"tile",
@@ -17,14 +17,14 @@ const FLOORS: Dictionary[StringName, StringName] = {
 	&"SmokingBalcony": &"concrete",
 	&"Workshop": &"concrete",
 }
-## Tapijt slikt veel, tegels galmen.
+## Carpet swallows a lot, tiles echo.
 const VOLUME: Dictionary[StringName, float] = {
 	&"carpet": -3.0, &"tile": -2.0, &"vinyl": -1.0, &"metal": 0.0, &"concrete": -1.0, &"wet": 0.0,
 }
-## Sneller na elkaar kan een voet niet neerkomen.
+## A foot cannot come down faster than this.
 const MIN_TIME := 0.17
 
-## Alleen voor wie geen benen heeft: een stap per afgelegde afstand.
+## Only for those without legs: one step per distance covered.
 @export var stride: float = 1.5
 @export var volume_db: float = -8.0
 @export var pitch: float = 1.0
@@ -33,7 +33,7 @@ static var _streams: Dictionary[StringName, Array] = {}
 
 var _walked: float = 0.0
 var _since: float = 1.0
-## Voorste voet: hoe ver links voor rechts is, en of dat toenam.
+## Front foot: how far left is ahead of right, and whether that increased.
 var _spread: float = 0.0
 var _was_growing: bool = false
 var _last: int = -1
@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 		step(speed)
 
 
-## De voorste voet komt neer op het moment dat de voeten het verst uit elkaar zijn.
+## The front foot comes down at the moment the feet are furthest apart.
 func _has_landed(look: CharacterLook) -> bool:
 	var way := Vector3(_body.velocity.x, 0.0, _body.velocity.z).normalized()
 	var spread := (look.bone_position("Foot.L") - look.bone_position("Foot.R")).dot(way)
@@ -77,7 +77,7 @@ func step(speed: float) -> void:
 			volume_db + VOLUME[kind] + haste * 4.0 + randf_range(-1.5, 1.0), pitch * (1.0 + haste * 0.05))
 
 
-## Waar iemand op loopt: nat gaat voor de vloer van de ruimte.
+## What someone walks on: wet goes before the floor of the room.
 static func floor_at(tree: SceneTree, point: Vector3) -> StringName:
 	for puddle: Node3D in tree.get_nodes_in_group("suds_puddles"):
 		if Vector2(puddle.global_position.x - point.x, puddle.global_position.z - point.z).length() < 1.0:
@@ -89,7 +89,7 @@ static func floor_at(tree: SceneTree, point: Vector3) -> StringName:
 	return FLOORS.get(room.name, &"carpet") if room != null else &"carpet"
 
 
-## Nooit twee keer hetzelfde na elkaar.
+## Never the same one twice in a row.
 func _pick(kind: StringName) -> AudioStream:
 	if not _streams.has(kind):
 		var all: Array[AudioStream] = []

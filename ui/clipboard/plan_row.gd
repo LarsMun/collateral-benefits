@@ -1,6 +1,6 @@
 class_name PlanRow
 extends MarginContainer
-## Eén stap op het plan: zwartgelakt met een hint, of een notitie met een vinkje.
+## One step on the plan: blacked out with a hint, or a note with a tick.
 
 const LEFT := 40
 const RIGHT := 34
@@ -34,7 +34,7 @@ func text() -> String:
 	return _text.text
 
 
-## Uit de losse hand: schuin, met blauwe pen.
+## Freehand: slanted, in blue pen.
 func _write_note() -> void:
 	_text.text = Texts.one(step.note)
 	_text.add_theme_font_size_override("font_size", 18)
@@ -64,7 +64,7 @@ func _draw() -> void:
 	Stationery.line(self, Vector2(4, size.y - 1), Vector2(size.x - 4, size.y - 1), Stationery.FAINT, 1.0)
 
 
-## Zwarte stift: twee halen die net niet even lang zijn.
+## Black marker: two strokes of not quite equal length.
 func _draw_bars() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _number

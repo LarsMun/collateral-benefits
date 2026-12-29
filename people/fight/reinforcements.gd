@@ -1,8 +1,8 @@
 class_name Reinforcements
 extends Node
-## Na een alarm komt er na 20 tot 30 seconden een extra bewaker uit de lift, tot
-## er drie rondlopen. Is het alarm dan al voorbij, dan blijft hij beneden, tenzij
-## er helemaal geen bewaking meer is. Hij weet niet meer dan zijn collega's. Hij is geen personeel (groep "backup").
+## After an alarm an extra guard comes out of the lift after 20 to 30 seconds, until
+## there are three walking around. If the alarm is already over by then, he stays downstairs, unless
+## there is no security left at all. He knows no more than his colleagues. He is not staff (group "backup").
 
 signal arrived(guard: Person)
 
@@ -10,7 +10,7 @@ const MAX_GUARDS := 3
 const DELAY := Vector2(20.0, 30.0)
 
 var _left: float = 0.0
-## Waar het om gaat, en of iemand weet wie het deed.
+## What it is about, and whether anyone knows who did it.
 var _last_seen: Vector3
 var _knows: bool = false
 
@@ -35,7 +35,7 @@ func _on_alarm_raised(reporter: Person) -> void:
 		_left = randf_range(DELAY.x, DELAY.y)
 
 
-## Alle bewakers die nog kunnen lopen.
+## All guards who can still walk.
 func guards() -> Array[Person]:
 	var result: Array[Person] = []
 	for duty: GuardDuty in get_tree().get_nodes_in_group("guard_duties"):

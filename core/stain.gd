@@ -1,15 +1,15 @@
 class_name Stain
 extends Node3D
-## Een spoor: bloed dat iemand kan vinden. Groep "stains".
-## Bloed van een ongeval is niet verdacht, bloed van een aanval wel.
+## A trace: blood that someone can find. Group "stains".
+## Blood from an accident is not suspicious, blood from an attack is.
 
 const MAX_STAINS := 40
 const MAX_SIZE := 1.3
 
-## Ruwe straal in meters; bepaalt hoe snel het opvalt.
+## Rough radius in metres; determines how quickly it is noticed.
 var size: float = 0.5
 var is_suspicious: bool = true
-## Genoeg bloed om in te stappen; een voetafdruk is dat nooit.
+## Enough blood to step in; a footprint never is.
 var is_wet: bool = true
 
 
@@ -23,8 +23,8 @@ static func add(parent: Node, at: Vector3, radius: float, suspicious: bool = tru
 	return stain
 
 
-## Als add, maar voegt samen met een spoor dat er al ligt en houdt het aantal
-## beperkt: het kleinste spoor maakt plaats. `at` is ten opzichte van `parent`.
+## Like add, but merges with a trace that is already there and keeps the number
+## limited: the smallest trace makes way. `at` is relative to `parent`.
 static func leave(parent: Node, at: Vector3, radius: float, suspicious: bool = true, wet: bool = true) -> Stain:
 	var place := (parent as Node3D).global_transform * at if parent is Node3D else at
 	var smallest: Stain = null

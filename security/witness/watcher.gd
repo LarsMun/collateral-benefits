@@ -1,14 +1,14 @@
 class_name Watcher
 extends Node3D
-## Basis voor wie de speler kan betrappen: kijken, verdenking en schrikken van
-## een dode. Hang een Witness of GuardDuty als child onder een Person.
+## Base for whoever can catch the player: looking, suspicion and being startled by
+## a body. Hang a Witness or GuardDuty as child under a Person.
 
 const SIGHT_RANGE := 9.0
 const SIGHT_ANGLE := 110.0
-## Net onder de muren van 1,3 m en net boven de bureauschotten van 1,2 m.
+## Just below the 1.3 m walls and just above the 1.2 m desk partitions.
 const EYE_HEIGHT := 1.25
 const SIGHT_BLOCKERS := 1 | 4 # world, props
-## Tijd tot volle verdenking, vlakbij en op de grootste afstand.
+## Time to full suspicion, close by and at the greatest distance.
 const NOTICE_NEAR := 0.3
 const NOTICE_FAR := 0.6
 const FORGET_TIME := 1.0
@@ -16,48 +16,48 @@ const NERVOUS_FACTOR := 0.65
 const FRIGHT_PRIORITY := 20
 const SHOCK_TIME := 1.2
 const LOOK_INTERVAL := 0.25
-## Een collega wakker maken.
+## Waking a colleague.
 const HELP_DISTANCE := 1.3
 const HELP_TIME := 1.1
-## Komt hij er dan nog niet, dan laat hij hem liggen.
+## If he still has not got there by then, he leaves him lying.
 const HELP_PATIENCE := 20.0
-## Verboden gebied: zo lang kijkt hij het aan, en zo lang mag de speler nog weg.
+## Restricted area: this long he watches it, and this long the player may still leave.
 const TRESPASS_TIME := 1.5
 const LEAVE_TIME := 5.0
-## Zo dichtbij valt een mes in de hand van de speler op.
+## This close a knife in the player's hand stands out.
 const BLADE_RANGE := 6.0
 
-## 0 is niets aan de hand, 1 is zeker weten.
+## 0 is nothing wrong, 1 is certain.
 var suspicion: float = 0.0
-## Heeft al een dode gezien en let daarom beter op.
+## Has already seen a body and so pays closer attention.
 var nervous: bool = false
-## Waar hij de speler zag saboteren.
+## Where he saw the player sabotage.
 var seen_at: Vector3
-## Hij heeft de speler al eens uit verboden gebied gestuurd. Dat doet hij één keer.
+## He has already sent the player out of a restricted area once. He does that once.
 var has_warned: bool = false
-## Hetzelfde voor een mes, schaar of schroevendraaier in zijn hand.
+## The same for a knife, scissors or screwdriver in his hand.
 var has_warned_blade: bool = false
 
-## Weet hij wie het deed? Wie alleen een lichaam of bloed vond, weet dat niet.
+## Does he know who did it? Whoever only found a body or blood does not.
 var knows_culprit: bool = false
-## Heeft de speler zelf iets zien doen. Blijft zo tot hij sterft of zich laat
-## geruststellen; zolang hij leeft, telt hij als getuige.
+## Saw the player do something himself. Stays so until he dies or lets himself
+## be reassured; as long as he lives, he counts as a witness.
 var saw_player: bool = false
 
 var _saboteur: Node3D
-## Wat de speler doet is geweld, geen sabotage. Dan reageert zijn Fighter.
+## What the player does is violence, not sabotage. Then his Fighter reacts.
 var _is_attack: bool = false
-## Zo lang mag de speler na de waarschuwing nog weg. Boven nul blijft hij kijken.
+## This long the player may still leave after the warning. Above zero he keeps watching.
 var _leave_left: float = 0.0
 var _shock_left: float = 0.0
 var _look_left: float = randf() * LOOK_INTERVAL
-## Bewusteloze collega waar hij heen loopt, of null.
+## Unconscious colleague he is walking to, or null.
 var _sleeper: Person
 var _help_time: float = 0.0
 var _help_left: float = 0.0
-## Bloed dat hij heeft gevonden en nu bekijkt, of null.
+## Blood he has found and is now examining, or null.
 var _blood: BloodInquiry
-## Daar kon hij niet bij komen.
+## He could not get there.
 var _given_up: Dictionary[Person, bool] = {}
 var _dead_seen: Dictionary[Person, bool] = {}
 var _normal_speed: float = NAN
@@ -66,7 +66,7 @@ var _normal_speed: float = NAN
 @onready var mark := SuspicionMark.new()
 
 
-## Geeft iemand het onderdeel dat bij zijn functie past.
+## Gives someone the component that fits his job.
 static func attach_to(someone: Person) -> Watcher:
 	var is_guard := someone.profile != null and someone.profile.job == StaffProfile.Job.GUARD
 	var watcher: Watcher = GuardDuty.new() if is_guard else Witness.new()
@@ -93,7 +93,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if person.is_staggering():
-		return # hij krijgt de besturing zo terug
+		return # he gets control back shortly
 	if person.is_helpless():
 		_sleeper = null
 		_blood = null
@@ -132,9 +132,9 @@ func _physics_process(delta: float) -> void:
 	mark.display(suspicion, _is_alert() or _is_fighting(), saw_player)
 
 
-# --- Voor de subklassen ---
+# --- For the subclasses ---
 
-## Is hij bezig met alarm slaan of jagen? Dan let hij niet op iets nieuws.
+## Is he busy raising the alarm or hunting? Then he does not notice anything new.
 func _is_busy() -> bool:
 	return false
 
@@ -143,27 +143,27 @@ func _is_alert() -> bool:
 	return false
 
 
-## Elke stap zolang hij bezig is.
+## Every step while he is busy.
 func _act(_delta: float) -> void:
 	pass
 
 
-## Volle verdenking. Geeft false als hij er nu niets mee kan.
+## Full suspicion. Returns false if he cannot do anything with it now.
 func _on_noticed(_player: Node3D) -> bool:
 	return true
 
 
-## Hij heeft bloed bekeken en gaat er iets mee doen. seen_at is die plek.
+## He has examined blood and is going to do something about it. seen_at is that place.
 func _on_blood_found() -> void:
 	pass
 
 
-## Iets anders bestuurt hem nu, of hij is dood: stop waar je mee bezig was.
+## Something else controls him now, or he is dead: stop what you were doing.
 func _abort() -> void:
 	pass
 
 
-# --- Kijken ---
+# --- Looking ---
 
 func can_see(body: Node3D, reach: float = SIGHT_RANGE, angle: float = SIGHT_ANGLE) -> bool:
 	var offset := _flat(body.global_position - global_position)
@@ -175,7 +175,7 @@ func can_see(body: Node3D, reach: float = SIGHT_RANGE, angle: float = SIGHT_ANGL
 	return _is_clear(body)
 
 
-## Vrije zichtlijn op ooghoogte. Lage meubels zitten daaronder.
+## Clear line of sight at eye height. Low furniture is below it.
 func _is_clear(body: Node3D) -> bool:
 	var eye := Vector3.UP * EYE_HEIGHT
 	var ray := PhysicsRayQueryParameters3D.create(
@@ -192,7 +192,7 @@ func _distance_to(body: Node3D) -> float:
 	return _flat(body.global_position - person.global_position).length()
 
 
-## De levende speler, of null.
+## The living player, or null.
 func _player() -> Node3D:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	if player == null:
@@ -211,15 +211,15 @@ func remember_player() -> void:
 		Events.player_recognised.emit(person)
 
 
-# --- Verdenking ---
+# --- Suspicion ---
 
-## Reageert hij al op geweld? Dan valt er niets meer te ontdekken.
+## Is he already reacting to violence? Then there is nothing left to discover.
 func _is_fighting() -> bool:
 	var fighter := Fighter.of(person)
 	return fighter != null and fighter.is_active()
 
 
-## Ziet hij de speler nu mikken of uithalen?
+## Does he see the player aiming or winding up now?
 func sees_threat() -> bool:
 	return _is_attack and is_instance_valid(_saboteur) and _sees_sabotage(_saboteur)
 
@@ -256,12 +256,12 @@ func _sees_sabotage(actor: Node3D) -> bool:
 	return (_in_same_room(actor) or _is_trespassing(actor)) and can_see(actor)
 
 
-## In verboden gebied telt ook wie door het deurgat kijkt.
+## In a restricted area, looking through the doorway counts too.
 func _sees_trespassing(player: Node3D) -> bool:
 	return _is_trespassing(player) and can_see(player)
 
 
-## Een mes open en bloot. Wie het wegstopt, was er alleen maar even mee aan het werk.
+## A knife out in the open. Whoever puts it away was only briefly working with it.
 func _shows_blade(player: Node3D) -> bool:
 	return player is Consultant and (player as Consultant).fight.shows_blade()
 
@@ -279,8 +279,8 @@ func _is_trespassing(body: Node3D) -> bool:
 	return RestrictedArea.at(get_tree(), body.global_position) != null
 
 
-## De eerste keer blijft het bij een waarschuwing. Hij blijft staan kijken of de
-## speler ook echt gaat.
+## The first time it stays at a warning. He stands watching whether the
+## player really leaves.
 func _warn(player: Node3D) -> void:
 	if person.is_changing_seat() or not person.take_control(self, FRIGHT_PRIORITY):
 		return
@@ -302,7 +302,7 @@ func _warn(player: Node3D) -> void:
 
 func _wait_for_leaving(delta: float) -> void:
 	if _leave_left <= 0.0 or _shock_left > 0.0 or _is_busy():
-		return # net iets ergers gezien
+		return # just saw something worse
 	_leave_left -= delta
 	var player := _player()
 	if player == null or not _is_offending(player):
@@ -317,7 +317,7 @@ func _wait_for_leaving(delta: float) -> void:
 		if can_see(player):
 			_notice(player)
 		else:
-			_let_go() # komt hij hem weer tegen, dan slaat hij alarm
+			_let_go() # if he meets him again, he raises the alarm
 
 
 func _notice(actor: Node3D) -> void:
@@ -344,7 +344,7 @@ func _on_sabotage_stopped(_sabotage: Sabotage, actor: Node3D) -> void:
 		_saboteur = null
 
 
-## Wie de laatste handeling ziet, weet genoeg.
+## Whoever sees the last action knows enough.
 func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 	_saboteur = null
 	_is_attack = Fighter.is_attack(sabotage)
@@ -357,9 +357,9 @@ func _on_sabotage_performed(sabotage: Sabotage, actor: Node3D) -> void:
 		_notice(actor)
 
 
-# --- Doden ---
+# --- Bodies ---
 
-## Een dode is een ongeval: even schrikken en weer door, maar wel op zijn hoede.
+## A body is an accident: a brief fright and carry on, but on his guard.
 func _look_for_dead(delta: float) -> void:
 	_look_left -= delta
 	if _look_left > 0.0:
@@ -380,7 +380,7 @@ func _look_for_dead(delta: float) -> void:
 			else:
 				Nerves.raise(get_tree(), 0.25, Nerves.ACCIDENT_LIMIT)
 		if _is_murder(other):
-			# Geen ongeval. Zolang hij iets anders doet, onthoudt hij het nog niet.
+			# No accident. As long as he is doing something else, he does not remember it yet.
 			if _shock_left > 0.0 or _is_busy():
 				continue
 			seen_at = other.global_position
@@ -391,33 +391,33 @@ func _look_for_dead(delta: float) -> void:
 		if _shock_left <= 0.0 and not _is_busy() and person.take_control(self, FRIGHT_PRIORITY):
 			_startle(other.global_position)
 			_shock_left = SHOCK_TIME
-			# Alleen de eerste gilt, anders gilt de hele afdeling tegelijk.
+			# Only the first one screams, otherwise the whole department screams at once.
 			if not other.has_meta(&"found"):
 				other.set_meta(&"found", true)
 				Sfx.play(self, &"scream", global_position, -10.0)
 	_look_for_blood()
 
 
-## Door een aanval, en nog niemand heeft het de bewaking verteld.
+## By an attack, and nobody has told security yet.
 static func _is_murder(body: Person) -> bool:
 	return body.was_attacked() and not body.has_meta(&"reported")
 
 
-## Hij vindt iemand die niet door een ongeval is gevallen. seen_at is die plek.
-## Onwaar als hij er nu niets mee kan.
+## He finds someone who did not fall in an accident. seen_at is that place.
+## False if he cannot do anything with it now.
 func _on_murder_found(_body: Person) -> bool:
 	return true
 
 
-# --- Bloed ---
+# --- Blood ---
 
 func _look_for_blood() -> void:
 	if _blood != null or _sleeper != null or _shock_left > 0.0 or _leave_left > 0.0 or _is_busy():
 		return
 	if person.profile != null and person.profile.job == StaffProfile.Job.CLEANER:
-		return # zie BloodDuty
+		return # see BloodDuty
 	for stain: Stain in get_tree().get_nodes_in_group("stains"):
-		# Een spetter valt pas van dichtbij op, een plas van ver.
+		# A spatter only stands out close up, a pool from far away.
 		var reach := clampf(2.5 + stain.size * 6.0, 2.5, SIGHT_RANGE)
 		if not stain.is_suspicious or stain.has_meta(&"found") \
 				or not _in_same_room(stain) or not can_see(stain, reach):
@@ -444,7 +444,7 @@ func _study_blood(delta: float) -> void:
 			_let_go()
 
 
-# --- Wakker maken ---
+# --- Waking up ---
 
 func _consider_helping(other: Person) -> void:
 	if _sleeper != null or _blood != null or _leave_left > 0.0 or other == person or other.is_hidden or _shock_left > 0.0 or _is_busy() \
@@ -468,7 +468,7 @@ func _help(delta: float) -> void:
 	if _sleeper == null:
 		return
 	if person.controller != self:
-		_sleeper = null # iets anders heeft hem: niets meer aanraken
+		_sleeper = null # something else has him: touch nothing more
 		return
 	if not is_instance_valid(_sleeper) or not _sleeper.is_unconscious() or _sleeper.is_hidden:
 		_stop_helping()
@@ -499,13 +499,13 @@ func _stop_helping() -> void:
 	_let_go()
 
 
-## Het midden van iemand die ligt.
+## The centre of someone lying down.
 func _lying_place(other: Person) -> Vector3:
 	var hips := other.look.bone_position("Hips")
 	return Vector3(hips.x, other.global_position.y, hips.z)
 
 
-# --- Besturing ---
+# --- Control ---
 
 func _startle(at: Vector3) -> void:
 	person.is_seated = false

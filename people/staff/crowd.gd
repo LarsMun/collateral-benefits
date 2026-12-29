@@ -1,19 +1,19 @@
 class_name Crowd
 extends Gathering
-## Samenloop. Een ongeval maakt kabaal: wie in de buurt vrij is, snelt erheen,
-## kijkt even en gaat weer. Hooguit één tegelijk. Zet er één in het level.
+## Crowd. An accident makes a racket: whoever is nearby and free hurries there,
+## looks for a while and leaves again. At most one at a time. Put one in the level.
 
 signal started(place: Vector3)
 
 const HEARING := 20.0
-## Hier komt niemand op af.
+## Nobody comes to look at this.
 const SILENT: Array[StringName] = [&"pencil"]
 const INNER_RADIUS := 1.5
-## Als de kring vol is, staan ze er in rijen achter.
+## When the circle is full, they stand in rows behind it.
 const OUTER_RADIUS := 5.0
-## Zo lang blijven ze vanaf dat de eerste er is.
+## They stay this long from when the first one is there.
 const STAY_SECONDS := 18.0
-## En nooit langer dan dit na de klap.
+## And never longer than this after the strike.
 const MAX_SECONDS := 36.0
 
 var _age: float = 0.0
@@ -51,8 +51,8 @@ func _on_accident_struck(accident: Accident, victims: Array[Node3D]) -> void:
 		started.emit(center)
 
 
-## Wie het hoort, en wie dan bij hem in de ruimte is: als er één gaat kijken,
-## gaan ze allemaal. De dichtstbijzijnde eerst, die staat vooraan.
+## Whoever hears it, and whoever is in the room with him then: if one goes to look,
+## they all go. The nearest first, he stands in front.
 func _who_comes(center: Vector3) -> Array[Person]:
 	var able: Array[Person] = []
 	var rooms: Array[OfficeRoom] = []
@@ -71,7 +71,7 @@ func _who_comes(center: Vector3) -> Array[Person]:
 	return able
 
 
-## Een traktatie wordt niet onderbroken.
+## A treat is not interrupted.
 func _may_take(person: Person) -> bool:
 	var routine := Routine.of(person)
 	return routine == null or routine.activity != Routine.TREAT

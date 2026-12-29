@@ -1,16 +1,16 @@
 class_name KnockOut
 extends PersonSabotage
-## Van achteren neerslaan met het klembord.
+## Knocking someone out from behind with the clipboard.
 
 const SECONDS := 75.0
 const DISTANCE := 1.15
-## Halve hoek achter zijn rug, en hoe ruim die is als de klap al onderweg is.
+## Half angle behind his back, and how wide it is when the blow is already on its way.
 const HALF_ANGLE := 50.0
 const SWING_ANGLE := 75.0
-## Zo lang moet de speler hem echt besluipen. Wie langsloopt, ziet niets.
+## This long the player really has to sneak up on him. Whoever walks past sees nothing.
 const SNEAK_TIME := 0.25
 const STILL := 0.3
-## Voorrang van een ongeval dat hem al vast heeft: daar blijft de speler buiten.
+## Priority of an accident that already has him: the player stays out of that.
 const ACCIDENT_PRIORITY := 10
 
 var _sneaked: float = 0.0
@@ -39,7 +39,7 @@ func can_perform() -> bool:
 	var watcher := Watcher.of(person)
 	if watcher is GuardDuty and (watcher as GuardDuty).is_active():
 		return false
-	# Alleen een getuige of bewaker mag hem met hoge voorrang vasthebben.
+	# Only a witness or guard may hold him with high priority.
 	return not is_instance_valid(person.controller) or person.controller == watcher \
 			or person._control_priority < ACCIDENT_PRIORITY or person.controller is Routine
 
@@ -59,7 +59,7 @@ func _is_behind(actor: Node3D, half_angle: float) -> bool:
 	return offset.length() < 0.05 or offset.angle_to(person.global_basis.z) <= deg_to_rad(half_angle)
 
 
-## Stilstaan achter hem, achter hem aan lopen of recht op zijn rug af. Niet snel.
+## Standing still behind him, following him or heading straight for his back. Not fast.
 func _is_sneaking(player: Consultant) -> bool:
 	var toward := person.global_position - player.global_position
 	toward.y = 0.0

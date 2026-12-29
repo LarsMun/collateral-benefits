@@ -1,13 +1,13 @@
 class_name Appearance
 extends Resource
-## Beschrijving van iemands uiterlijk. Alleen gegevens: CharacterLook toont het.
+## Description of someone's appearance. Data only: CharacterLook shows it.
 
 enum Role { OFFICE, BOSS, CLEANER, GUARD, HANDYMAN }
 
-## Kleuren met de code van hun naam; daarachter _INFLECTED voor de verbogen vorm,
-## die alleen in het Nederlands anders is. Een code bevat zijn hoofdkleur
-## (LIGHT_GREEN is ook GREEN), daar rekent het dossier mee.
-## Fel rood is gereserveerd voor bloed.
+## Colours with the code of their name; append _INFLECTED for the inflected form,
+## which only differs in Dutch. A code contains its main colour
+## (LIGHT_GREEN is also GREEN), the dossier relies on that.
+## Bright red is reserved for blood.
 const SUIT_COLORS: Dictionary[String, String] = {
 	"1d2a40": "COLOR_DARK_BLUE",
 	"26282b": "COLOR_BLACK",
@@ -67,12 +67,12 @@ const SKIN_TONES: Array[String] = [
 ]
 const SHOE_COLORS: Array[String] = ["1c1c1d", "2c211a", "3a3c40"]
 
-## Vanaf deze score zijn twee mensen op speelafstand uit elkaar te houden.
+## From this score on two people can be told apart at playing distance.
 const DISTINCT_SCORE := 4
 
 @export var model: StringName = &"men"
 @export_group("Onderdelen")
-## Namen uit CharacterParts.MODELS[model].
+## Names from CharacterParts.MODELS[model].
 @export var head: StringName = &"parted"
 @export var top: StringName = &"suit"
 @export var legs: StringName = &"slacks"
@@ -90,11 +90,11 @@ const DISTINCT_SCORE := 4
 @export var has_glasses: bool = false
 @export var has_lanyard: bool = false
 @export var has_headset: bool = false
-## Pet, insigne en portofoon van de bewaking.
+## Cap, badge and walkie-talkie of security.
 @export var has_guard_gear: bool = false
-## Pet en gereedschapsgordel van de klusjesman.
+## Cap and tool belt of the handyman.
 @export var has_tool_gear: bool = false
-## Klembord en potlood van de consultant.
+## Clipboard and pencil of the consultant.
 @export var has_clipboard: bool = false
 @export_group("Postuur")
 @export_range(0.92, 1.08) var height_factor: float = 1.0
@@ -122,9 +122,9 @@ static func random(rng: RandomNumberGenerator, role: Role = Role.OFFICE) -> Appe
 	return look
 
 
-## Groep mensen die onderling uit elkaar te houden zijn. Gebruik dit voor een
-## afdeling; losse aanroepen van random kunnen op elkaar lijken. `others` zijn
-## mensen die er al rondlopen.
+## Group of people who can be told apart from each other. Use this for a
+## department; separate calls to random may look alike. `others` are
+## people already walking around.
 static func random_group(rng: RandomNumberGenerator, role: Role, count: int,
 		others: Array[Appearance] = []) -> Array[Appearance]:
 	var result: Array[Appearance] = []
@@ -145,7 +145,7 @@ static func random_group(rng: RandomNumberGenerator, role: Role, count: int,
 	return result
 
 
-## De speler: zo gewoon dat niemand hem onthoudt.
+## The player: so ordinary that nobody remembers him.
 static func consultant() -> Appearance:
 	var look := Appearance.new()
 	look.tie_color = Color("8b8d8e")
@@ -155,7 +155,7 @@ static func consultant() -> Appearance:
 	return look
 
 
-## Kleur van een vak uit CharacterParts.
+## Colour of a slot from CharacterParts.
 func color_of(slot: StringName) -> Color:
 	match slot:
 		&"skin": return skin_color
@@ -192,9 +192,9 @@ func can_have_moustache() -> bool:
 	return CharacterParts.MODELS[model].has("moustache") and not has_beard()
 
 
-## Omschrijving in de taal van de speler. Altijd aanwezig: "person", "hair" en
-## "clothes". Als het van toepassing is: "face", "tie" en "trousers" (kan ook een
-## rok zijn).
+## Description in the player's language. Always present: "person", "hair" and
+## "clothes". When applicable: "face", "tie" and "trousers" (can also be a
+## skirt).
 func describe() -> Dictionary[String, String]:
 	var result: Dictionary[String, String] = {
 		"person": Texts.one(CharacterParts.MODELS[model]["person"]),
@@ -223,7 +223,7 @@ func describe() -> Dictionary[String, String]:
 	return result
 
 
-## Codes van de kleuren, bijvoorbeeld "COLOR_SEA_GREEN".
+## Codes of the colours, for example "COLOR_SEA_GREEN".
 func top_color_code() -> String:
 	return _code_of(top_color, _top_palette())
 
@@ -237,13 +237,13 @@ func trouser_color_code() -> String:
 	return _code_of(trouser_color, _top_palette() if is_matching else TROUSER_COLORS)
 
 
-## Kleuren die op speelafstand door elkaar te halen zijn, zoals zwart en donkerblauw.
+## Colours that can be confused at playing distance, such as black and dark blue.
 static func colors_alike(a: Color, b: Color) -> bool:
 	return _contrast(a, b) <= 0.16
 
 
-## Hoe verschillend twee mensen ogen. Telt alleen kenmerken die ook in het
-## dossier staan, dus huidskleur telt niet mee.
+## How different two people look. Only counts features that are also in the
+## dossier, so skin colour does not count.
 func difference(other: Appearance) -> int:
 	var score := 0
 	if model != other.model:
@@ -300,7 +300,7 @@ func _dress_boss(rng: RandomNumberGenerator) -> void:
 	top = &"suit"
 	top_color = Color(_pick(rng, ["26282b", "1d2a40", "4a3049"]))
 	trouser_color = top_color
-	# Goudgeel als vast kenmerk: stropdas bij hem, blouse bij haar.
+	# Golden yellow as a fixed feature: a tie for him, a blouse for her.
 	tie_color = Color("8f7430")
 	shirt_color = Color("c4c5c0") if wears_tie() else Color("a58638")
 	shoe_color = Color("1c1c1d")
@@ -341,7 +341,7 @@ func _dress_handyman(rng: RandomNumberGenerator) -> void:
 	top = &"work"
 	legs = &"work"
 	shoes = &"boots"
-	# Nergens anders op de verdieping loopt iemand in het oranje.
+	# Nobody else on the floor walks around in orange.
 	top_color = Color("c07a2c")
 	trouser_color = top_color
 	shirt_color = Color("c4c5c0")
@@ -350,7 +350,7 @@ func _dress_handyman(rng: RandomNumberGenerator) -> void:
 	build_factor = rng.randf_range(1.02, 1.18)
 
 
-## Alleen kapsels die onder een pet passen.
+## Only hairstyles that fit under a cap.
 func _heads_for_cap() -> Array:
 	var heads: Dictionary = CharacterParts.MODELS[model]["heads"]
 	return heads.keys().filter(func(id: StringName) -> bool: return heads[id].get("cap", false))
@@ -367,7 +367,7 @@ func _top_palette() -> Dictionary[String, String]:
 
 
 static func _random_hair(rng: RandomNumberGenerator, skin: Color) -> Color:
-	# Grijs en wit komen bij iedereen voor, blond en ros vooral bij een lichte huid.
+	# Grey and white occur with everyone, blond and red mainly with light skin.
 	var options: Array = ["15120f", "15120f", "33231a", "33231a", "77797a", "bcbbb5"]
 	if skin.get_luminance() > 0.35:
 		options.append_array(["5c402a", "5c402a", "86532e", "a88b55", "a88b55"])
@@ -382,7 +382,7 @@ static func _colored(key: String, color: String, inflected: bool = true) -> Stri
 	return Texts.one(key, {"color": Texts.one(color + "_INFLECTED" if inflected else color)})
 
 
-## Code van de dichtstbijzijnde kleur in het palet.
+## Code of the nearest colour in the palette.
 static func _code_of(color: Color, palette: Dictionary[String, String]) -> String:
 	var best := ""
 	var best_distance := INF

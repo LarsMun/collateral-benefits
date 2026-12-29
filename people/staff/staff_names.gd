@@ -1,7 +1,7 @@
 class_name StaffNames
-## Namen en functies voor het personeel, als nummers in text/people.csv. Zo is
-## iemand met dezelfde seed in elke taal dezelfde persoon, met zijn eigen naam.
-## Voornamen passen bij het model.
+## Names and jobs for the staff, as numbers in text/people.csv. That way
+## someone with the same seed is the same person in every language, with his own name.
+## First names match the model.
 
 const FIRST_NAMES: Dictionary[StringName, String] = {&"men": "NAME_MEN", &"women": "NAME_WOMEN"}
 const LAST_NAMES := "NAME_LAST"

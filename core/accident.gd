@@ -1,15 +1,15 @@
 class_name Accident
 extends Node3D
-## Basis voor elk ongeval. Regelt de opbouw: op scherp, aanloop, bijna-moment,
-## klap. Maak per ongeval een subklasse en vul de _on_-functies in.
+## Base for every accident. Handles the build-up: armed, run-up, near miss,
+## strike. Make a subclass per accident and fill in the _on_ functions.
 
 enum Phase { IDLE, ARMED, BUILDUP, NEAR_MISS, STRIKE, DONE }
 
-## Oorzaak voor de ongevallenmelding.
+## Cause for the accident report.
 @export var cause: StringName = &"accident"
-## Tijd tussen de aanleiding en de klap. Hierin ziet de speler het aankomen.
+## Time between the trigger and the strike. This is when the player sees it coming.
 @export var buildup_time: float = 1.2
-## Zo vaak gaat het eerst nog net goed.
+## This many times it still just goes well first.
 @export var near_misses: int = 1
 
 var phase: Phase = Phase.IDLE
@@ -27,7 +27,7 @@ func disarm() -> void:
 		_set_phase(Phase.IDLE)
 
 
-## Het slachtoffer zet het ongeval zelf in gang.
+## The victim sets the accident in motion himself.
 func trigger(victim: Node3D) -> void:
 	if phase != Phase.ARMED:
 		return
@@ -35,7 +35,7 @@ func trigger(victim: Node3D) -> void:
 	_on_buildup(victim)
 	await get_tree().create_timer(buildup_time, false, true).timeout
 	if phase != Phase.BUILDUP:
-		return # intussen onschadelijk gemaakt
+		return # made harmless in the meantime
 	if not _is_alive(victim) or not _in_reach(victim):
 		_set_phase(Phase.ARMED)
 		return
@@ -48,14 +48,14 @@ func trigger(victim: Node3D) -> void:
 	_strike(victim)
 
 
-## Meteen raak, zonder aanloop of bijna-moment. Voor wie er uitglijdend in
-## belandt, of als een ander ongeval dit in gang zet.
+## Strikes at once, without run-up or near miss. For someone who slides into it,
+## or when another accident sets this one off.
 func strike_now(victim: Node3D) -> void:
 	if phase in [Phase.ARMED, Phase.BUILDUP] and _is_alive(victim):
 		_strike(victim)
 
 
-# --- In te vullen per ongeval ---
+# --- To fill in per accident ---
 
 func _on_buildup(_victim: Node3D) -> void:
 	pass
@@ -69,17 +69,17 @@ func _on_strike(_victims: Array[Node3D]) -> void:
 	pass
 
 
-## Onwaar als het slachtoffer op tijd is weggelopen.
+## False if the victim walked away in time.
 func _in_reach(_victim: Node3D) -> bool:
 	return true
 
 
-## Iedereen die geraakt wordt. Standaard alleen wie het in gang zette.
+## Everyone who gets hit. By default only whoever set it off.
 func _find_victims(victim: Node3D) -> Array[Node3D]:
 	return [victim]
 
 
-# --- Intern ---
+# --- Internal ---
 
 func _strike(victim: Node3D) -> void:
 	_set_phase(Phase.STRIKE)
@@ -100,6 +100,6 @@ func _set_phase(new_phase: Phase) -> void:
 		Events.accident_phase_changed.emit(self, phase)
 
 
-## Zonder type, want het slachtoffer kan al opgeruimd zijn.
+## Untyped, because the victim may already have been freed.
 func _is_alive(body: Variant) -> bool:
 	return is_instance_valid(body) and Health.of(body) != null and not Health.of(body).is_dead

@@ -1,23 +1,23 @@
 class_name PlanStep
 extends RefCounted
-## Eén stap van een AccidentPlan. Een doel, nooit een voorgeschreven handeling.
-## Alle teksten zijn codes; wie ze toont, vertaalt.
+## One step of an AccidentPlan. A goal, never a prescribed action.
+## All texts are codes; whoever shows them translates them.
 
 var id: StringName
-## Komt op het klembord zodra de stap is voltooid.
+## Goes on the clipboard as soon as the step is completed.
 var note: String
-## Droge richting, niet de oplossing.
+## Dry direction, not the solution.
 var hint: String
-## Wat de AI zegt als de stap is voltooid.
+## What the AI says when the step is completed.
 var comment: String
-## Geeft een bool: is het doel nu bereikt?
+## Returns a bool: has the goal been reached now?
 var condition: Callable
 
 var is_done: bool = false
 var is_hinted: bool = false
 
 
-## Van de hints geldt er per ronde één.
+## One of the hints applies per round.
 func _init(new_id: StringName, new_note: String, hints: Array[String], new_comment: String,
 		new_condition: Callable) -> void:
 	id = new_id

@@ -1,30 +1,30 @@
 class_name Pencil
 extends Node
-## Het potlood: E ingedrukt houden saboteert, één druk stelt een getuige gerust.
-## Kiest zelf het dichtstbijzijnde doel; de HUD leest prompt, progress en focus.
+## The pencil: holding E sabotages, one press reassures a witness.
+## Picks the nearest target itself; the HUD reads prompt, progress and focus.
 
 const REACH := 1.4
 const CALM_TEXT := "ACTION_CALM"
 const TICK_TIME := 0.4
-## Zo lang na een voltooide handeling mag de beweging nog uitlopen.
+## This long after a completed action the movement may still play out.
 const FOLLOW_TIME := 0.38
 
-## Wat E nu doet, in de taal van de speler, of leeg.
+## What E does now, in the player's language, or empty.
 var prompt: String = ""
-## 0 tot 1 tijdens het werk.
+## 0 to 1 during the work.
 var progress: float = 0.0
-## Waar de prompt bij hoort, en waar de speler tijdens het werk naar kijkt.
+## What the prompt belongs to, and what the player looks at during the work.
 var focus: Vector3
-## Waar hij nu mee bezig is, of null.
+## What he is busy with now, or null.
 var current: Sabotage
 
-## Wat er bij hetzelfde lichaam nog meer kan, voor de tekentjes in de HUD.
+## What else can be done at the same body, for the marks in the HUD.
 var alternatives: Array[Sabotage] = []
 
 var _worked: float = 0.0
 var _follow_left: float = 0.0
 var _tick_left: float = 0.0
-## Elke druk op E telt één keer: na afbreken of voltooien moet hij opnieuw.
+## Every press of E counts once: after breaking off or completing he has to press again.
 var _is_fresh_press: bool = false
 
 @onready var _player: Consultant = get_parent()
@@ -38,7 +38,7 @@ func is_working() -> bool:
 	return current != null
 
 
-## Is er net iets gelukt?
+## Did something just succeed?
 func has_just_finished() -> bool:
 	return _follow_left > 0.0
 
@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		_is_fresh_press = false
 
 	_follow_left -= delta
-	if _player.fight.is_busy(): # zijn handen zitten vol
+	if _player.fight.is_busy(): # his hands are full
 		_is_fresh_press = false
 		cancel()
 		return
@@ -94,12 +94,12 @@ func _choose() -> void:
 		return
 	if sabotage is PersonSabotage:
 		alternatives = _others_like(sabotage)
-	# Wie nog loopt, begint zodra hij stilstaat en E nog vasthoudt.
+	# Whoever is still walking starts as soon as he stands still and still holds E.
 	if _is_fresh_press and (not _player.is_steering or _can_walk_during(sabotage)):
 		_start(sabotage)
 
 
-## Met een lichaam aan de hand kan hij alleen loslaten, of het opbergen.
+## With a body in hand he can only let go, or stash it.
 func _choose_while_dragging() -> void:
 	var place := _nearest_sabotage()
 	if place is StashBody:
@@ -115,7 +115,7 @@ func _choose_while_dragging() -> void:
 		_player.grip.let_go()
 
 
-## Ook net buiten bereik: zo zie je waar je heen moet.
+## Also just out of reach: that way you see where you need to go.
 func _others_like(chosen: Sabotage) -> Array[Sabotage]:
 	var result: Array[Sabotage] = []
 	for other in chosen.get_parent().get_children():
@@ -158,7 +158,7 @@ func _work(delta: float) -> void:
 		_stop()
 
 
-## Het enige punt waar het werk eindigt, dus precies één melding.
+## The only point where the work ends, so exactly one report.
 func _stop() -> void:
 	if current == null:
 		return
@@ -175,7 +175,7 @@ func _can_reach(sabotage: Sabotage) -> bool:
 			and not Reach.is_blocked(_player, sabotage.global_position)
 
 
-## Dan laat de prompt zien wat er nog in de weg staat, zoals gereedschap.
+## Then the prompt shows what is still in the way, such as tools.
 func _is_only_blocked(sabotage: Sabotage) -> bool:
 	return sabotage.can_perform() and not sabotage.blocked_reason(_player).is_empty()
 
@@ -186,18 +186,18 @@ func _nearest_sabotage() -> Sabotage:
 	for sabotage: Sabotage in get_tree().get_nodes_in_group("sabotages"):
 		var distance := Reach.flat_distance(_player.global_position, sabotage.global_position)
 		if sabotage is PickUp or sabotage is NetworkLabel:
-			distance += 0.3 # rommel gaat niet voor werk
+			distance += 0.3 # clutter does not go before work
 		elif sabotage is ComputerSabotage and sabotage.can_be_done_by(_player):
-			distance -= REACH # kan maar even, dus gaat voor de stoel en de spullen
+			distance -= REACH # only possible briefly, so goes before the chair and the things
 		elif sabotage is DeskCup and sabotage.is_delivery() and sabotage.can_be_done_by(_player):
-			distance -= REACH # met koffie in de hand is dat waar hij voor komt
+			distance -= REACH # with coffee in hand that is what he comes for
 		if distance < best_distance and _can_reach(sabotage):
 			best = sabotage
 			best_distance = distance
 	return best
 
 
-## De getuige bepaalt zelf of hij dichtbij genoeg is.
+## The witness decides himself whether he is close enough.
 func _nearest_witness() -> Node:
 	var best: Node = null
 	var best_distance := INF
@@ -211,7 +211,7 @@ func _nearest_witness() -> Node:
 	return best
 
 
-## Een getuige kan de persoon zelf zijn, of een onderdeel dat eronder hangt.
+## A witness can be the person himself, or a component hanging under him.
 func _place_of(witness: Node) -> Vector3:
 	var body := witness
 	while body != null and body is not Person:

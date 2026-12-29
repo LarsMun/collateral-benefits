@@ -1,6 +1,6 @@
 class_name Clue
 extends RefCounted
-## Eén aanwijzing: een tekst en een test of iemand eraan voldoet.
+## One clue: a text and a test whether someone matches it.
 
 enum Kind {
 	TOP_COLOR, TOP_KIND, HAIR, GLASSES, FACIAL_HAIR, TROUSERS, HEADSET, TIE, LANYARD, NO_GLASSES,
@@ -9,8 +9,8 @@ enum Kind {
 
 var kind: Kind
 var text: String
-## Hoe graag het dossier deze gebruikt: 3 valt direct op, onder nul
-## is van een afstand nauwelijks te zien.
+## How much the dossier likes to use this one: 3 stands out at once, below zero
+## is barely visible from a distance.
 var weight: float
 
 var _test: Callable
@@ -23,6 +23,6 @@ func _init(new_kind: Kind, new_text: String, new_weight: float, test: Callable) 
 	_test = test
 
 
-## Ruim opgevat: wie op speelafstand op de omschrijving lijkt, telt mee.
+## Taken broadly: whoever resembles the description at playing distance counts.
 func matches(profile: StaffProfile) -> bool:
 	return _test.call(profile)

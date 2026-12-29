@@ -1,15 +1,15 @@
 class_name OfficeClips
 extends RefCounted
-## Maakt de animaties voor CharacterLook: een deel komt uit het modelbestand, de
-## rest wordt hier uit sleutelhoudingen berekend. Eén bibliotheek per model.
+## Makes the animations for CharacterLook: part comes from the model file, the
+## rest is computed here from key poses. One library per model.
 ##
-## Houdingen staan in meters voor iemand met lengtefactor 1 (zie PoseRig).
-## Een sleutel erft alles wat hij niet noemt van de vorige. Handen staan in de
-## ruimte van de borst (in rusthouding), tenzij de clip "room": true heeft.
+## Poses are in metres for someone with height factor 1 (see PoseRig).
+## A key inherits everything it does not mention from the previous one. Hands are in the
+## space of the chest (in the rest pose), unless the clip has "room": true.
 
 const FRAME := 1.0 / 20.0
 
-## Uit het bestand: naam in de bibliotheek -> [naam in het bestand, herhalen].
+## From the file: name in the library -> [name in the file, loop].
 const IMPORTED: Dictionary = {
 	&"idle": ["Idle_Neutral", true],
 	&"walk": ["Walk", true],
@@ -17,7 +17,7 @@ const IMPORTED: Dictionary = {
 	&"interact": ["Interact", false],
 }
 
-## Klembord op de onderarm, potlood in de aanslag.
+## Clipboard on the forearm, pencil at the ready.
 const HOLD_BOARD: Dictionary = {
 	"hand_l": Vector3(-0.12, 1.08, -0.31), "elbow_l": Vector3(-0.5, -1, 0.5),
 	"fingers_l": Vector3(0.35, 0.15, -1), "palm_l": Vector3(0, 1, 0.55), "curl_l": 0.15, "arm_l": 1.0,
@@ -61,7 +61,7 @@ static func library(model: StringName) -> AnimationLibrary:
 	return _libraries[model]
 
 
-## Waar heupen, hoofd en voeten liggen aan het eind van DEAD, voor lengtefactor 1.
+## Where hips, head and feet lie at the end of DEAD, for height factor 1.
 static func lying(model: StringName) -> Dictionary:
 	if not _lying.has(model):
 		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
@@ -105,7 +105,7 @@ static func _clips() -> Dictionary:
 		&"repair_high": {"base": "Idle_Neutral", "loops": true, "length": 4.0, "keys": _repairing(true)},
 		&"startle": {"base": "Idle_Neutral", "length": 1.1, "keys": _startling()},
 		&"slip": {"length": 3.2, "keys": _slipping()},
-		# Hoofd iets op, anders zakt het door de vloer.
+		# Head slightly up, otherwise it sinks through the floor.
 		&"dead": {"base": "Death", "length": 1.0667, "keys": [
 			[0.0, {"head": Vector3.ZERO}], [0.55, {}], [0.8, {"head": Vector3(-16, 0, 0)}]]},
 		&"dead_seated": {"room": true, "length": 0.9, "keys": [
@@ -120,7 +120,7 @@ static func _clips() -> Dictionary:
 	}
 
 
-## Snelwandelen: iets voorover, ellebogen gebogen, armen pompen, heupen draaien mee.
+## Brisk walking: slightly forward, elbows bent, arms pumping, hips turning along.
 static func _hurrying(has_board: bool) -> Array:
 	var bent := {"curl_l": 0.7, "curl_r": 0.7, "arm_l": 1.0, "arm_r": 1.0,
 		"palm_l": Vector3(1, 0, 0), "palm_r": Vector3(-1, 0, 0),
@@ -145,7 +145,7 @@ static func _writing() -> Array:
 	var start := HOLD_BOARD.merged(HOLD_PENCIL)
 	start["head"] = Vector3(-14, 6, 0)
 	var keys: Array = [[0.0, start]]
-	# Een paar krabbels, dan opkijken.
+	# A few scribbles, then look up.
 	for i in 6:
 		keys.append([0.3 + i * 0.3, {"hand_r": Vector3(0.13 + 0.025 * (i % 2), 1.165 + 0.012 * (i % 2), -0.33 - 0.01 * i)}])
 	keys.append([2.6, {"head": Vector3(0, -12, 0), "hand_r": Vector3(0.17, 1.12, -0.31)}])
@@ -230,7 +230,7 @@ static func _drinking() -> Array:
 	]
 
 
-## Links houdt vast, rechts draait een paar slagen. Dan even kijken en verder.
+## Left holds on, right turns a few times. Then a quick look and on.
 static func _repairing(high: bool) -> Array:
 	var lift := Vector3(0, 0.62, 0.12) if high else Vector3.ZERO
 	var up := 1.0 if high else 0.15
@@ -276,7 +276,7 @@ static func _startling() -> Array:
 	]
 
 
-## Voeten schieten weg, plat op de rug, even liggen, overeind krabbelen.
+## Feet shoot away, flat on the back, lie for a moment, scramble up.
 static func _slipping() -> Array:
 	var flat := {
 		"hips": Vector3(0, 0.12, 0.05), "lean": Vector3(88, 0, 0), "spine": Vector3(0, 0, 0), "head": Vector3(-4, 0, 0),
@@ -312,7 +312,7 @@ static func _slipping() -> Array:
 		[0.62, {"hips": Vector3(0, 0.16, 0.05), "foot_l": Vector3(-0.17, 0.24, -0.76), "foot_r": Vector3(0.19, 0.16, -0.75)}],
 		[0.74, flat],
 		[1.4, flat.merged({"head": Vector3(-14, 8, 0)}, true)],
-		# Overeind komen, steunend op de handen.
+		# Getting up, leaning on the hands.
 		[1.85, {
 			"hips": Vector3(0, 0.115, 0.05), "lean": Vector3(30, 0, 0), "spine": Vector3(-28, 0, 0), "head": Vector3(-10, -6, 0),
 			"foot_l": Vector3(-0.15, 0.022, -0.42), "foot_r": Vector3(0.16, 0.022, -0.36),
@@ -345,7 +345,7 @@ static func _bake(rig: PoseRig, model: StringName, clip: Dictionary) -> Animatio
 	var count := ceili(length / FRAME)
 	for i in count + 1:
 		var time := length * i / count
-		# Bij een herhaling is het laatste beeld het eerste van de volgende ronde.
+		# In a loop the last frame is the first of the next round.
 		var base_time := minf(time, base.length)
 		if loops:
 			base_time = 0.0 if i == count else fmod(time, base.length)
@@ -381,7 +381,7 @@ static func _apply(rig: PoseRig, pose: Dictionary, room: bool) -> void:
 			rig.curl_fingers(side, pose["curl" + end])
 
 
-## Vult weggelaten waarden aan vanuit de vorige sleutel.
+## Fills in omitted values from the previous key.
 static func _filled(keys: Array) -> Array:
 	var result: Array = []
 	var current: Dictionary = {}

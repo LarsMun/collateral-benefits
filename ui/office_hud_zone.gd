@@ -1,5 +1,5 @@
 extends Control
-## Klein rond tekentje op een lichaam: zoeken, slepen of potlood.
+## Small round mark on a body: search, drag or pencil.
 
 const RADIUS := 12.0
 
@@ -18,10 +18,10 @@ func _draw() -> void:
 	draw_circle(middle, RADIUS, Color(Stationery.PAPER, 0.92), true, -1.0, true)
 	draw_set_transform(middle)
 	match _icon:
-		&"frisk": # vergrootglas
+		&"frisk": # magnifying glass
 			draw_arc(Vector2(-1.5, -1.5), 4.2, 0, TAU, 20, Stationery.INK, 1.8, true)
 			draw_line(Vector2(1.8, 1.8), Vector2(6, 6), Stationery.INK, 2.6, true)
-		&"drag": # pijl met een sleepspoor
+		&"drag": # arrow with a drag trail
 			draw_line(Vector2(-6, 0), Vector2(3, 0), Stationery.INK, 2.0, true)
 			draw_polyline([Vector2(0, -4.5), Vector2(5.5, 0), Vector2(0, 4.5)], Stationery.INK, 2.0, true)
 		&"pencil":

@@ -1,7 +1,7 @@
 class_name RestrictedNotice
 extends CanvasLayer
-## Rustige regel bovenin beeld zolang de speler in verboden gebied is.
-## Hangt onder een RestrictedArea, die hem zelf aanmaakt.
+## Quiet line at the top of the screen while the player is in a restricted area.
+## Hangs under a RestrictedArea, which creates it itself.
 
 const TOP := 18.0
 const FADE_TIME := 0.25
@@ -12,7 +12,7 @@ var _tag := PanelContainer.new()
 
 
 func _ready() -> void:
-	layer = 5 # onder de meldingen en het eindscherm
+	layer = 5 # below the announcements and the end screen
 	var card := StyleBoxFlat.new()
 	card.bg_color = Color(0.05, 0.06, 0.065, 0.78)
 	card.border_color = Color("d9a93b")

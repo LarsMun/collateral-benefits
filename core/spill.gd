@@ -1,47 +1,47 @@
 class_name Spill
 extends Reactive
-## Plas op de vloer. Nat is altijd waar; met SLIPPERY glijd je erop uit, en als
-## hij onder stroom komt te staan, is iedereen erin geweest. Een muur houdt hem
-## tegen. Zonder verdere instellingen ligt hij er meteen en blijft hij liggen.
+## Puddle on the floor. Wet is always true; with SLIPPERY you slip on it, and if
+## it becomes live, everyone in it has had it. A wall stops it.
+## Without further settings it is there at once and stays.
 
-## Iemand is hierop uitgegleden.
+## Someone slipped on this.
 signal person_slipped(person: Person)
 
 const CAUSE := &"electrocution"
-const PEOPLE_LAYERS := 10 # speler en personeel
+const PEOPLE_LAYERS := 10 # player and staff
 const WALL_LAYER := 1
 const SHADER := preload("res://core/spill.gdshader")
 const SEGMENTS := 64
 
 @export var radius: float = 1.0
 @export var color: Color = Color(0.45, 0.6, 0.7, 0.55)
-## Hoeveel schuim erop staat.
+## How much foam is on it.
 @export_range(0.0, 1.0, 0.05) var foam: float = 0.0
 
 @export_group("Uitlopen en opdrogen")
-## Zo lang duurt het uitlopen. 0: hij ligt er meteen.
+## How long spreading takes. 0: it is there at once.
 @export var flow_time: float = 0.0
-## Punt op de vloer (lokaal) waar hij vandaan komt.
+## Point on the floor (local) where it comes from.
 @export var source: Vector3 = Vector3.ZERO
-## Daarna droogt hij op. 0: hij blijft liggen.
+## After this it dries up. 0: it stays.
 @export var lifetime: float = 0.0
 @export var dry_time: float = 7.0
 
 @export_group("Uitglijden")
-## Zo vaak glijdt dezelfde persoon uit; daarna kijkt hij waar hij loopt. 0: altijd.
+## This many times the same person slips; after that he watches his step. 0: always.
 @export var max_slips: int = 0
 
-## Wie hier nooit over uitglijdt.
+## Who never slips on this.
 var immune: Array[Person] = []
 var age: float = 0.0
-## 0 is nat, 1 is weg.
+## 0 is wet, 1 is gone.
 var dryness: float = 0.0
 
 var _material := ShaderMaterial.new()
 var _shape := CylinderShape3D.new()
 var _collision := CollisionShape3D.new()
 var _visual := MeshInstance3D.new()
-## Wie er nu in staat en al is uitgegleden (of er glijdend in kwam).
+## Who is in it now and has already slipped (or came in sliding).
 var _had_turn: Dictionary[Node3D, bool] = {}
 var _slips: Dictionary[Person, int] = {}
 
@@ -55,7 +55,7 @@ func _ready() -> void:
 	body_entered.connect(_affect)
 	body_exited.connect(func(body: Node3D) -> void: _had_turn.erase(body))
 	traits_changed.connect(_on_traits_changed)
-	# Muren die tegelijk met de plas verschijnen, zijn nu nog niet te vinden.
+	# Walls that appear at the same time as the puddle cannot be found yet.
 	_fit_to_walls.call_deferred()
 
 
@@ -73,22 +73,22 @@ func _physics_process(delta: float) -> void:
 			_affect(body)
 
 
-## Een stukje opdweilen: 1 is de hele plas.
+## Mop up a bit: 1 is the whole puddle.
 func wipe(amount: float) -> void:
 	dryness = minf(dryness + amount, 1.0)
 
 
-## Midden van wat er nu ligt, in de wereld.
+## Centre of what is there now, in the world.
 func center() -> Vector3:
 	return to_global(source * (1.0 - _flowed()))
 
 
-## Straal van wat er nu ligt.
+## Radius of what is there now.
 func current_radius() -> float:
 	return maxf(radius * _flowed() * (1.0 - 0.6 * dryness), 0.05)
 
 
-## Eerst snel, dan steeds trager.
+## Fast at first, then slower and slower.
 func _flowed() -> float:
 	if flow_time <= 0.0 or age >= flow_time:
 		return 1.0
@@ -122,7 +122,7 @@ func _resize() -> void:
 	_material.set_shader_parameter("dryness", dryness)
 
 
-## Water loopt niet door een muur: knip de plas daar af.
+## Water does not run through a wall: cut the puddle off there.
 func _fit_to_walls() -> void:
 	await get_tree().physics_frame
 	if not is_inside_tree():
@@ -158,7 +158,7 @@ func _fan(reaches: PackedFloat32Array) -> ArrayMesh:
 	return mesh
 
 
-## De muur tussen het midden van de plas en een punt, of leeg.
+## The wall between the centre of the puddle and a point, or empty.
 func _wall_before(point: Vector3) -> Dictionary:
 	var from := global_position + Vector3.UP * 0.25
 	var to := Vector3(point.x, from.y, point.z)
@@ -185,8 +185,8 @@ func _affect(body: Node3D) -> void:
 		_trip(body)
 
 
-## Eén keer per bezoek. Wie zit, blijft zitten; die is aan de beurt zodra hij
-## opstaat.
+## Once per visit. Whoever sits stays seated; he is next as soon as he
+## gets up.
 func _trip(person: Person) -> void:
 	if _had_turn.has(person) or person in immune or person.is_seated or person.is_changing_seat():
 		return

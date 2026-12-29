@@ -1,10 +1,10 @@
 class_name BloodFountain
 extends Node
-## Bloed in stootjes uit een bot, elke hartslag zwakker. Gaat door terwijl hij valt.
+## Blood in spurts from a bone, weaker with every heartbeat. Continues while he falls.
 
 var look: CharacterLook
 var bone: String
-## Richting in de assen van de rusthouding.
+## Direction in the axes of the rest pose.
 var out: Vector3
 var beats: int = 6
 var amount: float = 0.2

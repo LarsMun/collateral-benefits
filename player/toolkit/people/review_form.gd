@@ -1,6 +1,6 @@
 class_name ReviewForm
 extends Node3D
-## Het ingevulde formulier op zijn borst, met het potlood er rechtop doorheen.
+## The filled-in form on his chest, with the pencil stuck upright through it.
 
 const SHEET := Vector3(0.24, 0.006, 0.32)
 const PENCIL_LENGTH := 0.2
@@ -12,7 +12,7 @@ static func pin_to(person: Person) -> ReviewForm:
 	person.add_child(form)
 	var chest := person.look.bone_position("Torso")
 	form.global_position = chest + Vector3.UP * 0.17
-	# Leesbaar vanaf zijn voeten, een beetje scheef: het moest snel.
+	# Readable from his feet, a little crooked: it had to be quick.
 	form.rotation.y = PI + 0.2
 	return form
 

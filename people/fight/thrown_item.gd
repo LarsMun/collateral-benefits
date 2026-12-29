@@ -1,7 +1,7 @@
 class_name ThrownItem
 extends RigidBody3D
-## Kantoorartikel dat iemand vasthoudt, gooit of laat vallen. Het blijft liggen en
-## kan weer opgepakt worden (groep "throwables", hold_by), ook door de speler (Weapon).
+## Office item that someone holds, throws or drops. It stays on the ground and
+## can be picked up again (group "throwables", hold_by), also by the player (Weapon).
 
 enum Kind { STAPLER, MUG, BINDER, KEYBOARD, PLANT, BIN, SCREWDRIVER, CAKE_KNIFE, SCISSORS }
 
@@ -10,9 +10,9 @@ const LAYER := 32
 const SURROUNDINGS := 1 | 4
 const DAMAGE := 34.0
 const HIT_RADIUS := 0.42
-## Meer dan dit ligt er niet; het oudste verdwijnt.
+## No more than this lie around; the oldest disappears.
 const MAX_LYING := 24
-## Deze gaan met twee handen.
+## These take two hands.
 const BIG: Array[Kind] = [Kind.KEYBOARD, Kind.PLANT, Kind.BIN]
 const KEYBOARD_MESH := preload("res://office/furniture/meshes/computer_keyboard.res")
 const BIN_MESH := preload("res://office/furniture/meshes/trash_bin.res")
@@ -27,12 +27,12 @@ static var _meshes: Dictionary[Kind, Mesh] = {}
 
 var kind := Kind.STAPLER
 var holder: Node3D
-## Wie gooide.
+## Who threw.
 var source: Node3D
 var is_flying: bool = false
-## Zo vaak heeft de speler ermee geslagen, zie Weapon.
+## This many times the player has hit with it, see Weapon.
 var blows: int = 0
-## Hoort bij het kantoor en ruimt zichzelf niet op.
+## Belongs to the office and does not clean itself up.
 var is_placed: bool = false
 
 var _missed: Array[Node3D] = []
@@ -55,7 +55,7 @@ static func make(parent: Node, item_kind: Kind, at: Vector3) -> ThrownItem:
 	return item
 
 
-## Wat hier voor het grijpen ligt.
+## What is lying here for the taking.
 static func kind_near(tree: SceneTree, at: Vector3) -> Kind:
 	for desk: Node3D in tree.get_nodes_in_group("workstations"):
 		if desk.global_position.distance_to(at) < 3.0:
@@ -101,7 +101,7 @@ func is_big() -> bool:
 	return kind in BIG
 
 
-## Iemand met een CharacterLook als `look` neemt het in de hand.
+## Someone with a CharacterLook as `look` takes it in hand.
 func hold_by(someone: Node3D) -> void:
 	holder = someone
 	is_flying = false
@@ -109,7 +109,7 @@ func hold_by(someone: Node3D) -> void:
 	is_placed = false
 
 
-## Netjes op een blad of plank, tot iemand het pakt.
+## Neatly on a top or shelf, until someone takes it.
 func lie_still(at: Vector3, yaw: float) -> void:
 	is_placed = true
 	freeze = true
@@ -122,7 +122,7 @@ func let_go() -> void:
 	freeze = false
 
 
-## Met een boog naar een punt. Hoe verder, hoe langer hij onderweg is.
+## In an arc to a point. The further, the longer it is on its way.
 func throw_at(point: Vector3, by: Node3D, spread: float = 0.12) -> void:
 	let_go()
 	source = by
@@ -137,7 +137,7 @@ func throw_at(point: Vector3, by: Node3D, spread: float = 0.12) -> void:
 	Sfx.play(self, &"step", global_position, -2.0, 0.7)
 
 
-## De speler gooit: strakker, en een mes met de punt naar voren.
+## The player throws: tighter, and a knife with the tip forward.
 func throw_by_player(point: Vector3, by: Consultant) -> void:
 	throw_at(point, by, 0.0)
 	var offset := point - global_position
@@ -168,7 +168,7 @@ func _follow_hand() -> void:
 		return
 	var palm := StaffFightClips.grip_of(holder.look).global_transform.orthonormalized()
 	if kind in [Kind.SCREWDRIVER, Kind.CAKE_KNIFE, Kind.SCISSORS]:
-		# Het handvat in de hand, het lemmet steekt uit.
+		# The handle in the hand, the blade sticks out.
 		global_transform = palm * Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.0, _length / 2.0 - 0.055))
 	else:
 		global_transform = palm.translated_local(Vector3(0.0, -0.05, 0.0))
@@ -192,7 +192,7 @@ func _look_for_hit() -> void:
 			return
 
 
-## Door de speler gegooid. De muren in beeld zijn laag, maar in het echt niet.
+## Thrown by the player. The walls on screen are low, but not in reality.
 func _look_for_people() -> void:
 	var low := source.global_position.y + ThrownPencil.WALL_CHECK
 	var way := PhysicsRayQueryParameters3D.create(Vector3(_last_position.x, low, _last_position.z),
@@ -226,7 +226,7 @@ func _hit(body: Node3D, at: Vector3) -> void:
 		Blow.Result.BLOCKED:
 			is_flying = false
 			if blow.source != by:
-				queue_free() # teruggeslagen: de speler stuurt hem zelf terug
+				queue_free() # knocked back: the player sends it back himself
 			linear_velocity = linear_velocity.bounce(-blow.direction) * 0.35 + Vector3.UP
 		_:
 			_missed.append(body)
@@ -245,7 +245,7 @@ static func mesh_of(item_kind: Kind) -> Mesh:
 		return KEYBOARD_MESH
 	if item_kind == Kind.BIN:
 		return BIN_MESH
-	# Scherpe dingen liggen langs Z, met de punt naar -Z.
+	# Sharp things lie along Z, with the tip towards -Z.
 	if not _meshes.has(item_kind):
 		var builder := FurnitureBuilder.new()
 		match item_kind:

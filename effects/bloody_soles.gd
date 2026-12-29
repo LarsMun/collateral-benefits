@@ -1,14 +1,14 @@
 class_name BloodySoles
 extends Node
-## Wie door bloed loopt, laat een stap of acht afdrukken achter die vervagen.
-## Hangt onder elke CharacterLook, dus ook onder die van de speler.
+## Whoever walks through blood leaves some eight prints behind that fade.
+## Hangs under every CharacterLook, so also under the player's.
 
 const STEPS := 8
 const STRIDE := 0.5
 const FOOT_SIDE := 0.1
 const CHECK_TIME := 0.1
 
-## Hoeveel afdrukken er nog komen.
+## How many prints are still to come.
 var left: int = 0
 
 var _is_left_foot: bool = false
@@ -45,7 +45,7 @@ func _check() -> void:
 	var place := _look.global_position
 	for stain: Stain in get_tree().get_nodes_in_group("stains"):
 		var offset := stain.global_position - place
-		# Een druppel is te klein om in te stappen.
+		# A drop is too small to step in.
 		if stain.is_wet and stain.size >= 0.2 and absf(offset.y) < 0.2 and Vector2(offset.x, offset.z).length() < stain.size * 0.9 + 0.1:
 			if left < STEPS:
 				_last = place

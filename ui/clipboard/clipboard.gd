@@ -1,15 +1,15 @@
 class_name Clipboard
 extends CanvasLayer
-## Het klembord van de speler. Tab opent en sluit; het spel loopt gewoon door.
+## The player's clipboard. Tab opens and closes it; the game just keeps running.
 
 enum Tab { DOSSIER, MAP, NOTES, PLAN }
 
 const SLIDE_TIME := 0.28
-## Zoveel schuift de camera op, zodat de speler in het vrije deel blijft.
+## The camera shifts this much, so that the player stays in the free part.
 const CAMERA_OFFSET := 0.5
 const TAB_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
 
-## Losse scène met een functie show_dossier(dossier). Mag nog ontbreken.
+## Separate scene with a function show_dossier(dossier). May still be missing.
 @export_file("*.tscn") var dossier_page_path: String = "res://dossier/dossier_page.tscn"
 
 var is_open: bool = false
@@ -17,7 +17,7 @@ var tab: Tab = Tab.DOSSIER
 
 var _dossier_page: Control
 var _shown_dossier: Variant
-## Welk dossier voor ligt, als er meer zijn. -1: het eerste dat nog open is.
+## Which dossier is on top, if there are more. -1: the first one still open.
 var _dossier_index: int = -1
 var _pager: HBoxContainer
 var _slide: Tween
@@ -43,7 +43,7 @@ func _ready() -> void:
 		(_tabs[i] as Button).pressed.connect(show_tab.bind(i))
 	_place(0.0)
 	_board.visible = false
-	# Pas na de opdracht zelf, die op hetzelfde signaal bijwerkt.
+	# Only after the assignment itself, which updates on the same signal.
 	Events.person_died.connect(_refresh_dossier.unbind(2), CONNECT_DEFERRED)
 
 
@@ -99,7 +99,7 @@ func show_tab(index: Tab) -> void:
 		Tab.PLAN: _fill_plan()
 
 
-## Tot hier (vanaf links) is het beeld vrij.
+## Up to here (from the left) the view is free.
 func free_width() -> float:
 	return _board.position.x if _board.visible else _board.get_viewport_rect().size.x
 
@@ -114,10 +114,10 @@ func _slide_to(goal: float) -> void:
 		_slide.tween_callback(_board.hide)
 
 
-## 0 is buiten beeld, 1 is op zijn plek.
+## 0 is off screen, 1 is in place.
 func _place(shown: float) -> void:
 	_shown = shown
-	var hidden_left := 20.0 # ruimte voor de schaduw
+	var hidden_left := 20.0 # room for the shadow
 	_board.offset_left = lerpf(hidden_left, _open_left, shown)
 	_board.offset_right = _board.offset_left + _width
 
@@ -135,7 +135,7 @@ func _fill_dossier() -> void:
 			(_no_dossier as Label).text = Texts.one("CLIPBOARD_EVERYONE", {"count": (assignment as Assignment).remaining()})
 	if _dossier_page == null and dossier != null and ResourceLoader.exists(dossier_page_path):
 		_dossier_page = (load(dossier_page_path) as PackedScene).instantiate()
-		_dossier_page.custom_minimum_size = Vector2.ZERO # schaalt mee met het vel
+		_dossier_page.custom_minimum_size = Vector2.ZERO # scales with the sheet
 		_dossier.add_child(_dossier_page)
 		_dossier_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if assignment is Assignment:
@@ -151,8 +151,8 @@ func _fill_dossier() -> void:
 		(_dossier_page as DossierPage).set_closed(is_closed)
 
 
-## Er is iemand dood terwijl het dossier voor ligt. Het blad blijft liggen, zodat
-## je het stempel ziet; openen toont daarna gewoon het volgende.
+## Someone died while the dossier is on top. The sheet stays there, so that
+## you see the stamp; opening then just shows the next one.
 func _refresh_dossier() -> void:
 	if not is_open or tab != Tab.DOSSIER:
 		return
@@ -166,7 +166,7 @@ func _refresh_dossier() -> void:
 	_dossier_index = chosen
 
 
-## Bladert door de dossiers, rond.
+## Pages through the dossiers, wrapping around.
 func turn_dossier(step: int) -> void:
 	var assignment := get_tree().get_first_node_in_group("assignment") as Assignment
 	if assignment == null or assignment.dossiers.size() < 2:
@@ -177,7 +177,7 @@ func turn_dossier(step: int) -> void:
 	_fill_dossier()
 
 
-## Onder het vel, alleen als er meer dan één dossier is.
+## Under the sheet, only if there is more than one dossier.
 func _show_pager(several: Array[Dossier], shown: Variant) -> void:
 	if several.size() < 2:
 		return
@@ -217,14 +217,14 @@ func _fill_plan() -> void:
 		_plan_sheet.add_child(_make_pager(turn_plan))
 
 
-## Bladert door de plannen, rond.
+## Pages through the plans, wrapping around.
 func turn_plan(step: int) -> void:
 	_plan_index += step
 	Sfx.play_ui(self, &"pickup", -24.0)
 	_fill_plan.call_deferred()
 
 
-## Een pijltje terug en een vooruit.
+## A small arrow back and one forward.
 func _make_pager(turn: Callable) -> HBoxContainer:
 	var pager := HBoxContainer.new()
 	pager.alignment = BoxContainer.ALIGNMENT_CENTER

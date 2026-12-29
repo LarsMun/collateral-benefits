@@ -1,7 +1,7 @@
 class_name BloodInquiry
 extends RefCounted
-## Iemand heeft bloed gevonden: schrikken, om zich heen kijken en soms het spoor
-## volgen. Daarna beslist zijn Watcher wat hij ermee doet.
+## Someone found blood: startle, look around and sometimes follow the
+## trail. Then his Watcher decides what he does with it.
 
 enum Step { SHOCK, LOOK, FOLLOW }
 
@@ -10,7 +10,7 @@ const MOST := 6
 const FOLLOW_CHANCE := 0.55
 const LOOK_TIME := 1.4
 
-## Van het gevonden bloed naar het eind van het spoor.
+## From the blood found to the end of the trail.
 var points: Array[Vector3] = []
 var follows: bool = randf() < FOLLOW_CHANCE
 
@@ -21,7 +21,7 @@ var _look_from: float
 var _patience: float = 25.0
 
 
-## Verzamelt het spoor en merkt het als gevonden, zodat niet iedereen het meldt.
+## Collects the trail and marks it as found, so that not everyone reports it.
 static func find(tree: SceneTree, person: Person, first: Stain) -> BloodInquiry:
 	var trail := BloodInquiry.new()
 	trail._person = person
@@ -44,7 +44,7 @@ func last_point() -> Vector3:
 	return points[-1]
 
 
-## Waar als hij klaar is met kijken.
+## True when he has finished looking.
 func update(delta: float) -> bool:
 	_timer -= delta
 	match _step:

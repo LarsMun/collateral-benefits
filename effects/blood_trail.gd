@@ -1,7 +1,7 @@
 class_name BloodTrail
 extends Node
-## Wie gewond is, laat druppels achter: lopend om de halve meter, stilstaand af en
-## toe op dezelfde plek. Zie Gore.trail.
+## Whoever is wounded leaves drops behind: every half metre while walking, now and
+## then on the same spot while standing still. See Gore.trail.
 
 var amount: float = 1.0
 var seconds: float = 0.0

@@ -1,6 +1,6 @@
 class_name Frisk
 extends PersonSabotage
-## De zakken van iemand die uitgeschakeld is.
+## The pockets of someone who has been taken out.
 
 
 func _init() -> void:

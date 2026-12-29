@@ -1,17 +1,17 @@
 class_name BloodLayer
 extends Node3D
-## Alle druppels, spatten en voetstappen van een level, in een paar MultiMeshes met
-## een vast maximum: de oudste maakt plaats. Gebruik Gore.spray en Gore.trail.
+## All drops, splatters and footprints of a level, in a few MultiMeshes with
+## a fixed maximum: the oldest makes way. Use Gore.spray and Gore.trail.
 
 const MAX_DROPS := 160
 const MAX_SPLATS := 320
 const MAX_WALL := 60
 const MAX_PRINTS := 120
 const SHAPES := 4
-## Wereld en meubels.
+## World and furniture.
 const MASK := 1 | 4
 const DROPS_PER_SPRAY := 26
-## Zoveel druppels samen maken één spoor.
+## This many drops together make one trace.
 const STAIN_SIZE := 0.09
 
 class Drop:
@@ -27,13 +27,13 @@ static var _print_mesh: Mesh
 var _drops: Array[Drop] = []
 var _air: MultiMesh
 var _splats: Array[MultiMesh] = []
-## Waar elke vlek en afdruk ligt; INF is weggedweild. Zelf bijgehouden, want
-## teruglezen uit een MultiMesh kan niet op elke renderer.
+## Where every stain and print lies; INF is mopped up. Tracked here, because
+## reading back from a MultiMesh does not work on every renderer.
 var _places: Dictionary[MultiMesh, PackedVector3Array] = {}
 var _splat_count: int = 0
 var _prints: MultiMesh
 var _print_count: int = 0
-## [vlek, muur]; een muur die voor de camera zakt, neemt zijn vlekken mee.
+## [stain, wall]; a wall that lowers in front of the camera takes its stains along.
 var _on_walls: Array[Array] = []
 
 
@@ -88,7 +88,7 @@ func drip(at: Vector3, speed: Vector3, size: float) -> void:
 	_drops.append(drop)
 
 
-## Zet een vlek op een oppervlak. Op de vloer en op meubels hoort daar een spoor bij.
+## Puts a stain on a surface. On the floor and on furniture a trace goes with it.
 func splat(at: Vector3, normal: Vector3, radius: float, wall: Node = null) -> void:
 	var side := normal.cross(Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT).normalized()
 	var frame := Basis(side, normal, side.cross(normal)).rotated(normal, randf() * TAU)
@@ -106,7 +106,7 @@ func splat(at: Vector3, normal: Vector3, radius: float, wall: Node = null) -> vo
 	var visual := MeshInstance3D.new()
 	visual.mesh = _shapes.pick_random()
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Langgerekt naar beneden: op een muur loopt het uit.
+	# Stretched downwards: on a wall it runs.
 	var down := Vector3.DOWN.slide(normal).normalized()
 	if normal.y > -0.5:
 		place.basis = Basis(normal.cross(down) * radius, normal, down * radius * randf_range(1.2, 2.6))
@@ -118,7 +118,7 @@ func splat(at: Vector3, normal: Vector3, radius: float, wall: Node = null) -> vo
 		_on_walls.remove_at(0)
 
 
-## Opgedweild: vlekken op vloer en meubels en voetstappen rond `center` zijn weg.
+## Mopped up: stains on floor and furniture and footprints around `center` are gone.
 func wipe(center: Vector3, radius: float) -> void:
 	for shapes in _places:
 		for i in _places[shapes].size():
@@ -127,7 +127,7 @@ func wipe(center: Vector3, radius: float) -> void:
 				_places[shapes][i] = Vector3.INF
 
 
-## Hoeveel vlekken en afdrukken er rond `center` op de vloer liggen.
+## How many stains and prints lie on the floor around `center`.
 func count_near(center: Vector3, radius: float) -> int:
 	var result := 0
 	for places: PackedVector3Array in _places.values():
@@ -136,7 +136,7 @@ func count_near(center: Vector3, radius: float) -> int:
 	return result
 
 
-## Voetafdruk; `strength` loopt af van 1 naar 0.
+## Footprint; `strength` runs down from 1 to 0.
 func footprint(at: Vector3, angle: float, left: bool, strength: float) -> void:
 	var index := _print_count % MAX_PRINTS
 	_print_count += 1
@@ -203,7 +203,7 @@ func _follow_walls() -> void:
 			(pair[0] as Node3D).visible = view.cutaway.cut_of(wall) < 0.3
 
 
-## Het zichtbare deel dat bij een botsing hoort.
+## The visible part that belongs to a collision.
 static func _geometry_of(wall: Node) -> GeometryInstance3D:
 	if wall == null or wall is GeometryInstance3D:
 		return wall as GeometryInstance3D
@@ -216,7 +216,7 @@ static func _geometry_of(wall: Node) -> GeometryInstance3D:
 	return null
 
 
-# --- Vormen ---
+# --- Shapes ---
 
 func _add_multimesh(mesh: Mesh, count: int, has_colors: bool = false) -> MultiMesh:
 	var result := MultiMesh.new()
@@ -233,12 +233,12 @@ func _add_multimesh(mesh: Mesh, count: int, has_colors: bool = false) -> MultiMe
 	return result
 
 
-## Spat met straal 1 in het vlak y = 0, met uitlopers.
+## Splatter with radius 1 in the plane y = 0, with spikes.
 static func _splat_mesh(index: int) -> Mesh:
 	const POINTS := 40
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 40 + index
-	# Een golvende rand met een paar ronde uitlopers.
+	# A wavy edge with a few round spikes.
 	var lobes: Array[Vector3] = []
 	for i in 5:
 		lobes.append(Vector3(rng.randf() * TAU, rng.randf_range(0.2, 0.75), rng.randf_range(0.16, 0.3)))
@@ -262,7 +262,7 @@ static func _make_drop_mesh() -> Mesh:
 	return mesh
 
 
-## Zool en hak van een rechterschoen, tenen naar -Z.
+## Sole and heel of a right shoe, toes towards -Z.
 static func _make_print_mesh() -> Mesh:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true

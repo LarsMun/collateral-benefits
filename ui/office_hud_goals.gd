@@ -1,6 +1,6 @@
 extends Control
-## Rechtsboven: hoeveel doelwitten er nog zijn, wie de speler gezien heeft en wat
-## de extra slachtoffers waard zijn. Schuift opzij voor het klembord.
+## Top right: how many targets are left, who has seen the player and what
+## the extra victims are worth. Moves aside for the clipboard.
 
 const WIDTH := 212.0
 const LINE := 19.0
@@ -20,7 +20,7 @@ func _ready() -> void:
 	_card.shadow_offset = Vector2(0, 1)
 
 
-## `free_width` is het deel van het beeld dat niet onder het klembord ligt.
+## `free_width` is the part of the screen not covered by the clipboard.
 func follow(office_round: OfficeRound, free_width: float) -> void:
 	_round = office_round
 	visible = _round != null and not _round.is_over and not _round.assignment.targets.is_empty()
@@ -34,7 +34,7 @@ func follow(office_round: OfficeRound, free_width: float) -> void:
 		queue_redraw()
 
 
-## [tekst, kleur, doorgestreept]
+## [text, colour, struck through]
 func _describe() -> Array[Array]:
 	var assignment := _round.assignment
 	var total := assignment.targets.size()

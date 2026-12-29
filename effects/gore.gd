@@ -1,8 +1,8 @@
 class_name Gore
 extends RefCounted
-## Bloed en resten. Alles blijft liggen tot het level opnieuw begint. Van een
-## ongeval: pool en chunks. Van een aanval: spray en trail, en die laten een
-## verdacht spoor (Stain) na.
+## Blood and remains. Everything stays until the level restarts. From an
+## accident: pool and chunks. From an attack: spray and trail, and those leave a
+## suspicious trace (Stain).
 
 const BLOOD := Color(0.36, 0.012, 0.012)
 const COFFEE := Color(0.16, 0.07, 0.025)
@@ -11,7 +11,7 @@ const FLESH := Color(0.5, 0.05, 0.05)
 static var _materials: Dictionary[Color, StandardMaterial3D] = {}
 
 
-## Plas op de vloer die langzaam groter wordt, met losse druppels eromheen.
+## Puddle on the floor that slowly grows, with loose drops around it.
 static func pool(parent: Node, at: Vector3, radius: float, droplets: int = 14,
 		color: Color = BLOOD, suspicious: bool = false) -> void:
 	_blob(parent, at, radius, 1.6, color)
@@ -24,14 +24,14 @@ static func pool(parent: Node, at: Vector3, radius: float, droplets: int = 14,
 		_blob(parent, spot, radius * randf_range(0.05, 0.2), 0.15, color)
 
 
-## Druppels die in een boog wegvliegen en vlekken maken op vloer, meubels en muren.
-## `at` is in de wereld, amount 1 is een flinke steek. Geeft het aantal druppels.
+## Drops that fly off in an arc and stain floor, furniture and walls.
+## `at` is in the world, amount 1 is a good stab. Returns the number of drops.
 static func spray(parent: Node, at: Vector3, direction: Vector3, amount: float = 1.0) -> int:
 	return BloodLayer.of(parent).spray(at, direction, amount)
 
 
-## Laat een lopend iemand druppels verliezen, `seconds` lang. Nog eens aanroepen
-## maakt het erger. Geeft het spoor; met stop() houdt het op.
+## Makes someone walking lose drops, for `seconds`. Calling it again
+## makes it worse. Returns the trail; stop() ends it.
 static func trail(walker: Node3D, amount: float = 1.0, seconds: float = 25.0) -> BloodTrail:
 	var found := walker.get_node_or_null("BloodTrail") as BloodTrail
 	if found == null:
@@ -44,8 +44,8 @@ static func trail(walker: Node3D, amount: float = 1.0, seconds: float = 25.0) ->
 	return found
 
 
-## Iemand dweilt: al het bloed op de vloer rond `center` verdwijnt. Sporen (Stain)
-## haalt hij zelf weg.
+## Someone mops: all blood on the floor around `center` disappears. Traces (Stain)
+## he removes himself.
 static func wipe(tree: SceneTree, center: Vector3, radius: float) -> void:
 	for pool_: Node3D in tree.get_nodes_in_group("blood_pools"):
 		if pool_.global_position.distance_to(center) <= radius:
@@ -54,7 +54,7 @@ static func wipe(tree: SceneTree, center: Vector3, radius: float) -> void:
 		layer.wipe(center, radius)
 
 
-## Waar iets kan blijven liggen: naast de mensen, niet onder iemand die loopt.
+## Where something can stay: next to the people, not under someone who walks.
 static func ground_of(node: Node) -> Node:
 	var result := node
 	var step := node
@@ -65,7 +65,7 @@ static func ground_of(node: Node) -> Node:
 	return result
 
 
-## Brokstukken die rondvliegen en blijven liggen.
+## Debris that flies around and stays down.
 static func chunks(parent: Node, at: Vector3, count: int) -> void:
 	Debris.burst(parent, at, FLESH, count, true)
 
@@ -84,7 +84,7 @@ static func _blob(parent: Node, at: Vector3, radius: float, grow_time: float,
 		color: Color) -> void:
 	material_of(color)
 
-	# Onregelmatige vorm: een waaier van driehoeken met wisselende straal.
+	# Irregular shape: a fan of triangles with varying radius.
 	const POINTS := 28
 	var phase := randf() * TAU
 	var rim: Array[Vector3] = []
@@ -105,7 +105,7 @@ static func _blob(parent: Node, at: Vector3, radius: float, grow_time: float,
 	visual.mesh = mesh
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	# Klein hoogteverschil, zodat overlappende plassen niet flikkeren.
+	# Small height difference, so overlapping pools do not flicker.
 	visual.position = at + Vector3.UP * randf_range(0.012, 0.03)
 	visual.scale = Vector3(0.15, 1.0, 0.15)
 	if color == BLOOD:

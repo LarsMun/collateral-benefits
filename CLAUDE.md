@@ -1,148 +1,148 @@
 # Collateral Benefits
 
-Isometrische puzzelgame in Godot 4.8 (GDScript). Je bent een consultant die
-medewerkers een bedrijfsongeval bezorgt. Het ontwerp staat in `docs/ontwerp.md`,
-de taken in `docs/backlog.md`. Antwoord Lars in het Nederlands, kort en direct.
+Isometric puzzle game in Godot 4.8 (GDScript). You are a consultant who
+arranges workplace accidents for employees. The design is in `docs/ontwerp.md`,
+the tasks in `docs/backlog.md`. Answer Lars in Dutch, short and direct.
 
-## Werkwijze: snelheid eerst
+## Way of working: speed first
 
-Kies de lichtste vorm die past. Lars speelt zelf en ziet meer dan een test.
+Choose the lightest form that fits. Lars plays himself and sees more than a test does.
 
-| Wijziging | Controle |
+| Change | Check |
 |---|---|
-| Getal, tekst, geluid, kleur | Alleen importeren. Meteen opleveren. |
-| Gedrag in één onderdeel | De tests van dat onderdeel: `tests/run.sh suds_plan suds_accident` |
-| Gedeelde code (`core/`, `people/`, `player/`, `office_round.gd`) | De snelle reeks: `tests/run.sh` |
-| Mijlpaal: groot onderdeel af, of voor een release | Alles: `tests/run.sh alles` |
+| Number, text, sound, colour | Import only. Deliver at once. |
+| Behaviour in one component | The tests of that component: `tests/run.sh suds_plan suds_accident` |
+| Shared code (`core/`, `people/`, `player/`, `office_round.gd`) | The quick suite: `tests/run.sh` |
+| Milestone: large component done, or before a release | Everything: `tests/run.sh alles` |
 
-- Eerst opleveren, dan pas uitgebreider testen als dat nog nodig is.
-- Alleen beeld renderen als het uiterlijk verandert, en dan één keer.
-- Documenten bijwerken bij een besluit of mijlpaal, niet bij elke wijziging.
-- Niet ongevraagd uitbreiden. Iets gezien? Meld het in één regel.
+- Deliver first, and only then test more extensively if that is still needed.
+- Only render images when the appearance changes, and then once.
+- Update documents on a decision or milestone, not on every change.
+- Do not expand unasked. Noticed something? Report it in one line.
 
-## Werkwijze: backlog en agents
+## Way of working: backlog and agents
 
-Taken bedenken Lars en Claude in het gesprek op claude.ai. Hier worden ze uitgevoerd.
+Lars and Claude come up with tasks in the conversation on claude.ai. They are carried out here.
 
-1. Vraagt Lars om iets kleins, doe het dan zelf en direct. Geen taak, geen agent.
-2. Voor een taak uit de backlog: zet de status op `bezig` in de tabel van `docs/backlog.md` en commit dat. Een agent begint namelijk bij de laatste commit. Alleen jij werkt de status bij, agents niet.
-3. Start de agent die in de taak staat (`.claude/agents/`), met het nummer van de taak. Hooguit drie bouwers tegelijk, en nooit twee taken die dezelfde bestanden raken.
-4. Voeg de branch van de agent samen met `kantoor`. Botsen `text/*.csv`, houd dan beide blokken; `.translation` maak je opnieuw door te importeren.
-5. Laat bij een grote taak of gedeelde code de `nakijker` kijken en draai de controle uit de taak.
-6. Zet de status op `te spelen` en vertel Lars in een paar regels hoe hij het uitprobeert. Alleen Lars bepaalt dat iets af is; haal de taak dan uit de backlog.
+1. If Lars asks for something small, do it yourself and directly. No task, no agent.
+2. For a task from the backlog: set the status to `bezig` in the table of `docs/backlog.md` and commit that. An agent starts from the latest commit. Only you update the status, agents do not.
+3. Start the agent named in the task (`.claude/agents/`), with the number of the task. At most three builders at once, and never two tasks that touch the same files.
+4. Merge the agent's branch into `kantoor`. If `text/*.csv` conflicts, keep both blocks; recreate `.translation` by importing.
+5. For a large task or shared code, have the `nakijker` review it and run the check from the task.
+6. Set the status to `te spelen` and tell Lars in a few lines how to try it out. Only Lars decides that something is done; then remove the task from the backlog.
 
-- Een agent werkt hooguit 20 minuten aan een taak. Is hij dan niet klaar, dan commit hij wat werkt en meldt hij wat er overblijft.
-- Een taak met status `wacht op besluit` wordt niet gebouwd.
-- Een nieuw idee of een ontwerpkeuze is van Lars. Stel de vraag, besluit niet zelf.
-- Pushen alleen als Lars het vraagt.
+- An agent works on a task for at most 20 minutes. If it is not done by then, it commits what works and reports what is left.
+- A task with status `wacht op besluit` is not built.
+- A new idea or a design choice belongs to Lars. Ask the question, do not decide yourself.
+- Push only when Lars asks.
 
 ## Tests
 
 ```bash
-godot --headless --path . --import   # eerst, na nieuwe bestanden
+godot --headless --path . --import   # first, after new files
 godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn
 godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn -- test_accident
 ```
 
-Op de Mac is `godot` meestal `/Applications/Godot.app/Contents/MacOS/Godot`.
-Nieuwe test: `tests/test_<naam>.gd`, `extends TestCase`, functies met `test_`.
-Nieuw gedrag krijgt een test. Hoeveel je draait, staat onder Werkwijze.
+On the Mac, `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
+New test: `tests/test_<name>.gd`, `extends TestCase`, functions starting with `test_`.
+New behaviour gets a test. How much you run is listed under Way of working.
 
-## Mappen
+## Folders
 
-- `core/`, `components/`: gedeelde bouwstenen. `effects/`, `audio/`, `materials/`: beeld en geluid.
-- `people/`, `player/`: personeel en de consultant. `security/witness/`: betrapt worden.
-- `office/`: het kantoorlevel, meubels en ongevallen. `dossier/`, `ui/`, `text/`: opdracht, schermen en teksten.
-- Het eerste prototype (kamers met pers, kraan en lopende band) is op 29 december 2026 verwijderd; het staat nog in de git-historie tot en met commit `9deb00f`.
+- `core/`, `components/`: shared building blocks. `effects/`, `audio/`, `materials/`: visuals and sound.
+- `people/`, `player/`: staff and the consultant. `security/witness/`: getting caught.
+- `office/`: the office level, furniture and accidents. `dossier/`, `ui/`, `text/`: assignment, screens and texts.
+- The first prototype (rooms with press, crane and conveyor belt) was removed on 29 December 2026; it is still in the git history up to and including commit `9deb00f`.
 
 ## Interfaces
 
-- **Reactive** (`core/reactive.gd`): geeft een voorwerp eigenschappen (`Traits.Type`). Gebruik `add_trait`, `remove_trait`, `has_trait` en het signal `traits_changed`. Stroom loopt vanzelf door alles wat nat is of geleidt.
-- **Spill** (`core/spill.tscn`): plas op de vloer. Altijd nat, optioneel glad, dodelijk onder stroom.
-- **Sabotage** (`core/sabotage.gd`): wat de speler kan doen. `perform(actor)` en `restore()`.
-- **Accident** (`core/accident.gd`): basis voor elk ongeval. `arm()`, `trigger(victim)`, `disarm()`. Vul in een subklasse de `_on_`-functies, `_in_reach` en `_find_victims` in.
-- **Person** (`people/person.tscn`): personeel. `walk_to(punt)`, `stop()`, `slip()`, signals `arrived` en `slipped`.
-- **CharacterLook** en **Appearance** (`people/look/`): uiterlijk en bewegingen. Gebruik voor een afdeling `Appearance.random_group`, dan lijkt niemand op een ander. Personen doen iets met `person.act(actie)`, `person.face(hoek)` en `person.sit_at(plek, actie)`.
-- **Consultant** (`people/consultant.tscn`): de speler.
-- **Meubels** (`office/furniture/`): `workstation.tscn` is een complete werkplek; `occupy()` geeft de zitplek. Meshes zijn vooraf gebakken; pas `furniture_meshes.gd` aan en draai `bake_meshes.gd`.
-- **Spot** en **OfficeRoom** (`office/`): plekken en ruimtes. `Spot.of_kind(tree, soort)`, `claim`, `release`, `OfficeRoom.at(tree, punt)`.
-- **Besturing van personeel**: wie een Person iets laat doen, vraagt eerst `person.take_control(self, voorrang)` (dagritme 0, ongeval 10, schrik 20) en geeft hem terug met `release_control(self)`. Luister naar `control_changed`: ben jij het niet meer, stop dan direct.
-- **StaffProfile** (`people/staff_profile.gd`): naam, functie, persoonlijkheid en uiterlijk. `person.profile` en `profile.person` verwijzen naar elkaar.
-- **Toetsen**: WASD lopen, `hurry` (Shift) snelwandelen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
-- **Personeel** (`people/staff/`): `StaffSpawner` zet iedereen neer en stuurt `Events.staff_ready`; `Routine` is het dagritme. `sit_down(plek, actie)` loopt naar een stoel, `sit_at` plaatst direct. Groepen: `staff`, `workstations`, `broken` (kapotte stoel of computer).
-- **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `text/people.csv` (DOSSIER_).
-- **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`.
-- **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) en **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
-- **RoomView** en **AccidentView** (`office/view/`): zet er van elk één in een level. Muren in `nav_static` zakken als ze in de weg staan. OfficeRoom-maten lopen tot het midden van de muren.
-- **OfficeRound** (`office/office_round.gd`): voegt alles samen tot een ronde. Speelbaar level: `office/play_office.tscn`.
-- **Ongevallen** (`office/accidents/`): losse scène als kind van het meubel waar het gebeurt (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), met `cause` en `REPORT_<OORZAAK>_n` en `METHOD_<OORZAAK>` voor de melding. `OfficeRound` hangt ze op hun plek. `Spot.user()` geeft wie ergens echt iets doet. Wie uitglijdend (`person.is_slipping()`) in een scherp ongeval belandt, is meteen raak via `strike_now`.
-- **Voorwerpen** (`core/items.gd`): `Items.of(iemand)` met `has`, `add`, `remove`. Een Sabotage kan met `needs` een voorwerp eisen.
-- **Alles wat de speler stiekem doet is een Sabotage** (subklasse): neerslaan, stelen, wegslepen. Eigen eisen in `can_be_done_by(actor)`, het gevolg in `perform`. Getuigen reageren daar vanzelf op.
-- **Uitgeschakeld**: `person.knock_out(seconden)`, `wake()`, `is_unconscious()`, `is_helpless()` (dood of bewusteloos), `is_hidden` (weg, niemand ziet hem). Signals `knocked_out`, `woke_up`.
-- **Vrije aanpak**: het spel schrijft het doel voor (kom aan het gereedschap), nooit de methode.
-- **AccidentPlan** (`core/accident_plan.gd`, groep `accident_plan`): de drie stappen voor een ongeval, als gegevens (`PlanStep`). Elk ongeval maakt zijn eigen plan, zie `ChairPlan`.
-- **Sabotage.blocked_reason(actor)**: wat er nog in de weg staat, komt achter de prompt. Ontbrekende voorwerpen gaan vanzelf.
-- **Gathering** (`people/staff/`): mensen ergens laten verzamelen en weer laten gaan. Gebruikt door `Crowd` (samenloop na een ongeval, voorrang 6) en `FireAlarm` (`office/alarm/`, voorrang 7).
-- **Teksten** staan nooit in code of scènes maar in `text/*.csv` (codes, Engels, Nederlands). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` voor een willekeurige variant (CODE_1, CODE_2). In een Label of Label3D zet je de code zelf als tekst; Godot vertaalt die. Engels is de standaard. Een nieuwe tekst krijgt altijd beide talen. Vergelijk in code nooit met een zichtbare tekst.
-- **Settings** (autoload): taal van de speler. `PauseMenu` (Escape) wisselt hem.
-- **Klappen** (`core/blow.gd`): wie raakt maakt een `Blow`; Person en Consultant hebben `receive_blow(blow) -> Blow.Result`. Schade van 100; een gewone klap is 34. `is_heavy` is alleen te ontwijken, niet af te weren.
-- **Sporen** (`core/stain.gd`): `Stain` in groep `stains`; `is_suspicious` is waar bij een aanval en onwaar bij een ongeval.
-- **Ragdoll**: `look.go_limp(duw, punt)` laat een lichaam met physics vallen, laag 6.
-- **Muis**: links tikken is steken, links vasthouden en loslaten is een potlood gooien, rechts is afweren, spatie is wegduiken.
-- **Events** (autoload): meldingen voor het hele spel. Getuigen luisteren naar `sabotage_performed`.
-- Doodgaan gaat altijd via `Health.take_damage(INF, oorzaak)`.
+- **Reactive** (`core/reactive.gd`): gives an object properties (`Traits.Type`). Use `add_trait`, `remove_trait`, `has_trait` and the signal `traits_changed`. Power flows by itself through everything that is wet or conducts.
+- **Spill** (`core/spill.tscn`): puddle on the floor. Always wet, optionally slippery, lethal when live.
+- **Sabotage** (`core/sabotage.gd`): what the player can do. `perform(actor)` and `restore()`.
+- **Accident** (`core/accident.gd`): base for every accident. `arm()`, `trigger(victim)`, `disarm()`. In a subclass, fill in the `_on_` functions, `_in_reach` and `_find_victims`.
+- **Person** (`people/person.tscn`): staff. `walk_to(point)`, `stop()`, `slip()`, signals `arrived` and `slipped`.
+- **CharacterLook** and **Appearance** (`people/look/`): appearance and movements. For a department use `Appearance.random_group`, then nobody looks like anyone else. People do something with `person.act(action)`, `person.face(angle)` and `person.sit_at(place, action)`.
+- **Consultant** (`people/consultant.tscn`): the player.
+- **Furniture** (`office/furniture/`): `workstation.tscn` is a complete workplace; `occupy()` returns the seat. Meshes are baked in advance; edit `furniture_meshes.gd` and run `bake_meshes.gd`.
+- **Spot** and **OfficeRoom** (`office/`): places and rooms. `Spot.of_kind(tree, kind)`, `claim`, `release`, `OfficeRoom.at(tree, point)`.
+- **Controlling staff**: whoever makes a Person do something first asks `person.take_control(self, priority)` (daily routine 0, accident 10, fright 20) and gives him back with `release_control(self)`. Listen to `control_changed`: if it is no longer you, stop at once.
+- **StaffProfile** (`people/staff_profile.gd`): name, job, personality and appearance. `person.profile` and `profile.person` refer to each other.
+- **Keys**: WASD walk, `hurry` (Shift) walk briskly, `interact` (E) sabotage or stop someone, `clipboard` (Tab) clipboard, `call_out` (Q) call out to someone, `restart` (R).
+- **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `Events.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer).
+- **Assignment**, **Dossier** and **DossierPage** (`dossier/`): the assignment of the round, group `assignment`. Texts are in `text/people.csv` (DOSSIER_).
+- **Watcher** (`security/witness/`): getting caught. `Watcher.attach_to(person)` picks `Witness` or `GuardDuty` itself.
+- **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) and **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
+- **RoomView** and **AccidentView** (`office/view/`): put one of each in a level. Walls in `nav_static` lower when they are in the way. OfficeRoom sizes run to the middle of the walls.
+- **OfficeRound** (`office/office_round.gd`): combines everything into a round. Playable level: `office/play_office.tscn`.
+- **Accidents** (`office/accidents/`): separate scene as a child of the furniture where it happens (Workstation, CoffeeMachine, Cake, Copier, LooseWindow, Bucket), with `cause` and `REPORT_<CAUSE>_n` and `METHOD_<CAUSE>` for the report. `OfficeRound` hangs them in place. `Spot.user()` returns who is really doing something somewhere. Whoever ends up in a sharp accident while slipping (`person.is_slipping()`) is hit at once via `strike_now`.
+- **Items** (`core/items.gd`): `Items.of(someone)` with `has`, `add`, `remove`. A Sabotage can require an item with `needs`.
+- **Everything the player does covertly is a Sabotage** (subclass): knocking out, stealing, dragging away. Own requirements in `can_be_done_by(actor)`, the effect in `perform`. Witnesses react to that by themselves.
+- **Taken out**: `person.knock_out(seconds)`, `wake()`, `is_unconscious()`, `is_helpless()` (dead or unconscious), `is_hidden` (gone, nobody sees him). Signals `knocked_out`, `woke_up`.
+- **Free approach**: the game prescribes the goal (get to the tool), never the method.
+- **AccidentPlan** (`core/accident_plan.gd`, group `accident_plan`): the three steps for an accident, as data (`PlanStep`). Every accident makes its own plan, see `ChairPlan`.
+- **Sabotage.blocked_reason(actor)**: whatever is still in the way goes after the prompt. Missing items are handled automatically.
+- **Gathering** (`people/staff/`): making people gather somewhere and letting them go again. Used by `Crowd` (gathering after an accident, priority 6) and `FireAlarm` (`office/alarm/`, priority 7).
+- **Texts** are never in code or scenes but in `text/*.csv` (codes, English, Dutch). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` for a random variant (CODE_1, CODE_2). In a Label or Label3D you set the code itself as the text; Godot translates it. English is the default. A new text always gets both languages. Never compare with a visible text in code.
+- **Settings** (autoload): the player's language. `PauseMenu` (Escape) switches it.
+- **Blows** (`core/blow.gd`): whoever hits makes a `Blow`; Person and Consultant have `receive_blow(blow) -> Blow.Result`. Damage out of 100; an ordinary blow is 34. `is_heavy` can only be dodged, not parried.
+- **Traces** (`core/stain.gd`): `Stain` in group `stains`; `is_suspicious` is true for an attack and false for an accident.
+- **Ragdoll**: `look.go_limp(push, point)` makes a body fall with physics, layer 6.
+- **Mouse**: tapping left is stabbing, holding and releasing left is throwing a pencil, right is parrying, space is dodging.
+- **Events** (autoload): notifications for the whole game. Witnesses listen to `sabotage_performed`.
+- Dying always goes through `Health.take_damage(INF, cause)`.
 
-## Afspraken
+## Agreements
 
-- Alles in de code is Engels: namen, commentaar, namen van nodes en bestanden, tests en hun meldingen, en commitberichten. Bestaand Nederlands wordt vertaald met taak 009; vertaal het niet tussendoor. Altijd types. Alleen `docs/` en je antwoorden aan Lars zijn Nederlands.
-- Systemen praten via signals en deze interfaces, niet rechtstreeks met elkaar.
-- Eén taak per branch. Een `.tscn` heeft één eigenaar tegelijk.
-- `office/office_floor.tscn` hoort bij wie het level samenvoegt. Lever een ongeval aan als losse scène.
+- Everything in the code is English: names, comments, names of nodes and files, tests and their messages, and commit messages. Always types. Only `docs/` and your answers to Lars are Dutch.
+- Systems talk through signals and these interfaces, not directly to each other.
+- One task per branch. A `.tscn` has one owner at a time.
+- `office/office_floor.tscn` belongs to whoever merges the level. Deliver an accident as a separate scene.
 
 ## Look
 
-- `office/open_office_demo.tscn` is het voorbeeld voor de stijl. Buiten het gebouw is alles zwart, achter ramen alleen een egale gloed.
-- Fel rood is voor bloed. Gebruik het nergens anders.
+- `office/open_office_demo.tscn` is the example for the style. Outside the building everything is black, behind windows only an even glow.
+- Bright red is for blood. Do not use it anywhere else.
 
-## Valkuilen
+## Pitfalls
 
-- Deeltjes met billboard_mode 3 hebben `billboard_keep_scale` nodig.
-- Muren zijn CSG-blokken. Zet ze in de groep `nav_static`, meubilair in `nav_dynamic`, anders lopen mensen er dwars doorheen of helemaal niet.
-- Navigatiepunten liggen 0,5 m boven de vloer; `path_height_offset` op de agent vangt dat op.
-- Deuropeningen minstens 1,5 m breed.
+- Particles with billboard_mode 3 need `billboard_keep_scale`.
+- Walls are CSG blocks. Put them in the group `nav_static`, furniture in `nav_dynamic`, otherwise people walk straight through them or not at all.
+- Navigation points lie 0.5 m above the floor; `path_height_offset` on the agent compensates for that.
+- Doorways at least 1.5 m wide.
 
-## Vechten en vallen (actieproef)
+## Fighting and falling (action prototype)
 
-- **Fight**, **Fitness**, **Assault** (`player/toolkit/fight/`): vechten van de speler. Andere code vraagt `player.fight.is_busy()`.
-- **Fighter**, **Nerves**, **Reinforcements** (`people/fight/`): personeel dat terugvecht, zenuwachtig wordt en versterking haalt.
-- Elke klap is een **Blow** en gaat via `receive_blow`. Een lichaam valt met `look.go_limp`; `settled` meldt waar het ligt.
-- **Gore** voor zichtbaar bloed, **Stain** voor het spoor dat iemand kan vinden. `Gore.wipe` dweilt.
-- **Weapon**, **PickUp** (`player/toolkit/fight/`) en **LooseWeapons** (`office/`): losse voorwerpen als wapen. Een nieuw wapen is een `ThrownItem.Kind` met een mesh, een regel in `Weapon.STATS` en de teksten `METHOD_`, `ACTION_TAKE_` en `REPORT_`.
-- `Watcher.knows_culprit`: alleen wie de speler het zag doen, mag hem aanwijzen. Een lichaam of bloed vinden is niet genoeg.
+- **Fight**, **Fitness**, **Assault** (`player/toolkit/fight/`): the player's fighting. Other code asks `player.fight.is_busy()`.
+- **Fighter**, **Nerves**, **Reinforcements** (`people/fight/`): staff who fight back, get nervous and fetch reinforcements.
+- Every blow is a **Blow** and goes through `receive_blow`. A body falls with `look.go_limp`; `settled` reports where it lies.
+- **Gore** for visible blood, **Stain** for the trace someone can find. `Gore.wipe` mops.
+- **Weapon**, **PickUp** (`player/toolkit/fight/`) and **LooseWeapons** (`office/`): loose objects as weapons. A new weapon is a `ThrownItem.Kind` with a mesh, a line in `Weapon.STATS` and the texts `METHOD_`, `ACTION_TAKE_` and `REPORT_`.
+- `Watcher.knows_culprit`: only whoever saw the player do it may point him out. Finding a body or blood is not enough.
 
-## Opdrachten en geld
+## Assignments and money
 
-- **Career** (`core/career.gd`): welke opdracht het is, hoeveel doelwitten en het saldo. Alleen zolang het spel aanstaat.
-- **Assignment**: `targets`, `dossiers`, `remaining()`. Bij `Career.EVERYONE` zijn er geen dossiers en is `dossier` null.
-- **OfficeRound**: `earnings()`, `witnesses()`. `is_won` is alle doelwitten weg, `is_over` is vertrokken of dood. **LiftExit** is de uitgang.
-- `Watcher.saw_player`: getuige zolang hij leeft; geruststellen wist het.
-- `Sabotage.is_innocent()`: handelingen waar niemand op let.
+- **Career** (`core/career.gd`): which assignment it is, how many targets and the balance. Only while the game is running.
+- **Assignment**: `targets`, `dossiers`, `remaining()`. With `Career.EVERYONE` there are no dossiers and `dossier` is null.
+- **OfficeRound**: `earnings()`, `witnesses()`. `is_won` is all targets gone, `is_over` is left or dead. **LiftExit** is the exit.
+- `Watcher.saw_player`: a witness as long as he lives; reassuring erases it.
+- `Sabotage.is_innocent()`: actions nobody pays attention to.
 
-## Kantoor: details
+## Office: details
 
-- **Footsteps** (`components/`): stap als een voet neerkomt, geluid per vloer uit `audio/steps/<vloer>_<n>.wav`. Nieuwe ruimte met een andere vloer: regel in `FLOORS`.
-- **PatchPanel**, **NetworkLabel** (`office/network/`): werkplek loskoppelen, de eigenaar komt naar de serverruimte. `offline` is de losgekoppelde werkplek; **DeskReturn** brengt hem rechtstreeks terug en laat hem zichzelf inpluggen. Pas dan staat er weer stroom op (`ComputerAccident.is_powered`).
-- `Fight.drawn()` is wat hij in zijn hand heeft; `weapon` kan ook in zijn jas zitten (`is_hidden`). Een zichtbaar mes telt voor Watcher als overtreding.
-- **FloorMap** tekent uit botsvormen; een nieuwe muur of kast staat er dus vanzelf op.
-- Vlakken van verschillend materiaal nooit precies op elkaar leggen, dat flikkert: 3 tot 5 mm verschil is genoeg.
+- **Footsteps** (`components/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. New room with a different floor: a line in `FLOORS`.
+- **PatchPanel**, **NetworkLabel** (`office/network/`): disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (`ComputerAccident.is_powered`).
+- `Fight.drawn()` is what he has in his hand; `weapon` can also be in his jacket (`is_hidden`). A visible knife counts as a violation for Watcher.
+- **FloorMap** draws from collision shapes; a new wall or cupboard therefore appears on it by itself.
+- Never put surfaces of different materials exactly on top of each other, that flickers: 3 to 5 mm apart is enough.
 
-## Puzzels: gedeelde onderdelen
-- Alle zeven ongevallen hebben een plan van drie stappen. `PatchPanel.noted` (serverruimte) kiest het slachtoffer bij computer, kopieerapparaat en taart.
-- `TakeSupply` (`office/furniture/take_supply.gd`): voorwerp pakken dat vanzelf terugkomt als de speler weg is.
-- Wat de speler zichtbaar draagt, hoort in de groep `Cutaway.CARRIED_GROUP`, anders wordt het doorschijnend.
-- `SudsPuddle`: rennen zonder bord is dodelijk, met hooguit één dode per plas.
+## Puzzles: shared parts
+- All seven accidents have a plan of three steps. `PatchPanel.noted` (ServerRoom) picks the victim for the computer, copier and cake.
+- `TakeSupply` (`office/furniture/take_supply.gd`): taking an item that comes back by itself once the player is gone.
+- Whatever the player visibly carries belongs in the group `Cutaway.CARRIED_GROUP`, otherwise it becomes transparent.
+- `SudsPuddle`: running without a sign is lethal, with at most one death per puddle.
 
-## Testrunner
-- Een test faalt ook op een foutmelding van de engine, als hij niets controleert, of als hij losse nodes achterlaat. Bewust losse, gedeelde nodes krijgen `set_meta(&"shared", true)`.
-- Laad je een scène zonder hem in het spel te zetten, ruim hem dan op met `free_unused(scene, before)`.
-- Vergelijk het aantal geslaagde tests altijd met het aantal functies `test_`.
+## Test runner
+- A test also fails on an engine error, if it checks nothing, or if it leaves loose nodes behind. Deliberately loose, shared nodes get `set_meta(&"shared", true)`.
+- If you load a scene without putting it in the game, clean it up with `free_unused(scene, before)`.
+- Always compare the number of passed tests with the number of `test_` functions.

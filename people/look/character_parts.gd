@@ -1,14 +1,14 @@
 class_name CharacterParts
 extends RefCounted
-## Catalogus van modelonderdelen. Eén ingang in MODELS per modelbestand.
+## Catalogue of model parts. One entry in MODELS per model file.
 ##
-## Nieuw pakket erbij (zelfde skelet en opbouw)? Voeg een ingang toe. Animaties
-## worden per model gemaakt en Appearance.random kiest uit alle modellen waarvan
-## het bestand bestaat.
+## New pack (same skeleton and structure)? Add an entry. Animations
+## are made per model and Appearance.random chooses from all models whose
+## file exists.
 ##
-## Een onderdeel: "mesh" is de naam in het bestand, "slots" koppelt materiaalnaam
-## aan een kleurvak van Appearance (zie Appearance.color_of), "drop" noemt
-## materialen waarvan het vlak wordt weggelaten.
+## A part: "mesh" is the name in the file, "slots" links a material name
+## to a colour slot of Appearance (see Appearance.color_of), "drop" names
+## materials whose faces are left out.
 
 const MODELS: Dictionary = {
 	&"men": {
@@ -45,7 +45,7 @@ const MODELS: Dictionary = {
 			&"casual": {"mesh": "Casual2_Feet", "slots": {"White": &"soles", "Red_Dark": &"shoes"}},
 			&"boots": {"mesh": "Worker_Feet", "slots": {"Grey": &"shoes", "Black": &"soles"}},
 		},
-		# Losse snor, past op elk hoofd zonder baard.
+		# Separate moustache, fits on any head without a beard.
 		"moustache": {"mesh": "Worker_Head", "keep": ["Moustache"], "slots": {"Moustache": &"brows"}},
 	},
 	&"women": {
@@ -83,10 +83,10 @@ const MODELS: Dictionary = {
 	},
 }
 
-## Vakken die in elk onderdeel hetzelfde zijn. "Brown" zijn de ogen in women.fbx.
+## Slots that are the same in every part. "Brown" are the eyes in women.fbx.
 const COMMON_SLOTS: Dictionary = {"Skin": &"skin", "Eye": &"eyes", "Brown": &"eyes"}
 
-## Ruimt de gedeelde skeletten op bij het afsluiten; nodes doen dat niet zelf.
+## Frees the shared skeletons on exit; nodes do not do that themselves.
 class SkeletonKeeper extends RefCounted:
 	var skeletons: Array[Skeleton3D] = []
 
@@ -102,7 +102,7 @@ static var _meshes: Dictionary = {}
 static var _materials: Dictionary = {}
 
 
-## Modellen waarvan het bestand in het project staat.
+## Models whose file is in the project.
 static func available_models() -> Array[StringName]:
 	var result: Array[StringName] = []
 	for id: StringName in MODELS:
@@ -119,7 +119,7 @@ static func has_entry(model: StringName, group: String, id: StringName) -> bool:
 	return MODELS[model][group].has(id)
 
 
-## Nieuw, kaal skelet voor een personage.
+## New, bare skeleton for a character.
 static func new_skeleton(model: StringName) -> Skeleton3D:
 	var source := skeleton_of(model)
 	var result := Skeleton3D.new()
@@ -133,17 +133,17 @@ static func new_skeleton(model: StringName) -> Skeleton3D:
 	return result
 
 
-## Gedeeld skelet, alleen om uit te lezen.
+## Shared skeleton, for reading only.
 static func skeleton_of(model: StringName) -> Skeleton3D:
 	return _source(model)["skeleton"]
 
 
-## Van het skelet naar CharacterLook: op schaal, voeten op 0, kijkend naar -Z.
+## From the skeleton to CharacterLook: to scale, feet at 0, facing -Z.
 static func placement(model: StringName) -> Transform3D:
 	return _source(model)["placement"]
 
 
-## Animatie uit het bestand op korte naam, bijvoorbeeld "Walk".
+## Animation from the file by short name, for example "Walk".
 static func animation(model: StringName, short_name: String) -> Animation:
 	return _source(model)["animations"].get(short_name)
 
@@ -152,7 +152,7 @@ static func skin_of(model: StringName, part: Dictionary) -> Skin:
 	return _source(model)["parts"][part["mesh"]]["skin"]
 
 
-## Mesh van een onderdeel zonder de weggelaten vlakken. Gedeeld tussen personages.
+## Mesh of a part without the left-out faces. Shared between characters.
 static func mesh_of(model: StringName, part: Dictionary) -> ArrayMesh:
 	var key := "%s|%s|%s|%s" % [model, part["mesh"], part.get("drop", []), part.get("keep", [])]
 	if not _meshes.has(key):
@@ -164,7 +164,7 @@ static func slot_of(part: Dictionary, material_name: String) -> StringName:
 	return part["slots"].get(material_name, COMMON_SLOTS.get(material_name, &""))
 
 
-## Eén materiaal per kleur, gedeeld door iedereen.
+## One material per colour, shared by everyone.
 static func material(color: Color) -> StandardMaterial3D:
 	var key := color.to_html()
 	if not _materials.has(key):
@@ -211,7 +211,7 @@ static func _source(model: StringName) -> Dictionary:
 		node = node.get_parent() as Node3D
 	var crown := (in_file * skeleton.get_bone_global_rest(skeleton.find_bone("Head_end"))).origin.y
 	var size: float = MODELS[model]["height"] / crown
-	# De modellen kijken naar +Z, het spel naar -Z.
+	# The models face +Z, the game -Z.
 	var turned := Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * size), Vector3.ZERO)
 
 	skeleton.get_parent().remove_child(skeleton)
@@ -220,7 +220,7 @@ static func _source(model: StringName) -> Dictionary:
 	skeleton.reset_bone_poses()
 	scene.free()
 	_keeper.skeletons.append(skeleton)
-	skeleton.set_meta(&"shared", true) # hoort los te blijven
+	skeleton.set_meta(&"shared", true) # should stay separate
 
 	_sources[model] = {
 		"skeleton": skeleton,

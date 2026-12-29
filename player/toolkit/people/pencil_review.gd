@@ -1,7 +1,7 @@
 class_name PencilReview
 extends PersonSabotage
-## De beoordeling met één punt afronden. Dit is geen ongeval: wie het lichaam
-## vindt, belt de bewaking.
+## Concluding the review with a full stop. This is no accident: whoever finds the body
+## calls security.
 
 const CAUSE := &"pencil"
 

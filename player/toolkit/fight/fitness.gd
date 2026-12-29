@@ -1,9 +1,9 @@
 class_name Fitness
 extends Node
-## Inzetbaarheid: drie klappen, even onkwetsbaar na elke klap, en na een tijd
-## rust komt er hooguit één klap terug. Op zijn laatste been laat hij een spoor na.
+## Fitness for work: three blows, briefly invulnerable after each blow, and after a while
+## of rest at most one blow comes back. On his last legs he leaves a trail.
 
-## De speler incasseerde iets. Voor het scherm.
+## The player took something. For the screen.
 signal hurt
 
 const STROKES := 3
@@ -24,7 +24,7 @@ func _ready() -> void:
 	Health.of(_player).damaged.connect(_on_damaged)
 
 
-## Hoeveel gewone klappen hij nog kan hebben; 1,5 is een halve terug.
+## How many ordinary blows he can still take; 1.5 is half a one back.
 func strokes() -> float:
 	var health := _player.health
 	return clampf(STROKES - (health.max_health - health.current) / STROKE, 0.0, STROKES) if not health.is_dead else 0.0

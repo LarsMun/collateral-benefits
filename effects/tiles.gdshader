@@ -1,5 +1,5 @@
 shader_type spatial;
-// Vloer of wand met tegels, op basis van de wereldpositie. Vuil via ruis.
+// Tiled floor or wall, based on the world position. Dirt via noise.
 
 uniform vec3 tile_color : source_color = vec3(0.42, 0.46, 0.42);
 uniform vec3 alt_color : source_color = vec3(0.3, 0.35, 0.32);

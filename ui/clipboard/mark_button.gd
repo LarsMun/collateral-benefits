@@ -1,6 +1,6 @@
 class_name MarkButton
 extends Button
-## Vakje op het papier met een getekend vinkje of kruisje.
+## Box on the paper with a drawn tick or cross.
 
 var mark: Notebook.Mark
 var is_marked: bool = false

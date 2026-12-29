@@ -1,5 +1,5 @@
 extends Control
-## Prompt bij een voorwerp: toets, voortgangsring en wat je gaat doen.
+## Prompt at an object: key, progress ring and what you are about to do.
 
 const RING := 13.0
 const PADDING := 7.0

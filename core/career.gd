@@ -1,18 +1,18 @@
 class_name Career
 extends RefCounted
-## Hoe ver de speler is en wat hij verdiend heeft. Na elke voltooide ronde
-## bewaard, zodat hij de volgende keer verder gaat waar hij was.
+## How far the player is and what he has earned. Saved after every completed
+## round, so that next time he continues where he left off.
 
-## Aantal doelwitten per opdracht. EVERYONE is het hele personeel.
+## Number of targets per assignment. EVERYONE is the whole staff.
 const EVERYONE := 0
 const TARGETS: Array[int] = [1, 3, EVERYONE]
 const SAVE_PATH := "user://career.json"
 
-## Telt vanaf 1.
+## Counts from 1.
 static var level: int = 1
 static var money: int = 0
-## Waar de voortgang staat. Leeg is niet bewaren: zonder venster draaien de
-## tests, en die mogen nooit aan het echte bestand komen.
+## Where the progress is stored. Empty means do not save: tests run without a
+## window, and they must never touch the real file.
 static var path: String = "" if DisplayServer.get_name() == "headless" else SAVE_PATH
 
 
@@ -28,14 +28,14 @@ static func is_last() -> bool:
 	return level >= TARGETS.size()
 
 
-## Uitbetaald en door. Na de laatste opdracht begint het weer bij de eerste.
+## Paid out and on to the next. After the last assignment it starts again at the first.
 static func complete(earned: int) -> void:
 	money += earned
 	level = 1 if is_last() else level + 1
 	save()
 
 
-## Helemaal opnieuw: eerste opdracht, geen geld.
+## Start over completely: first assignment, no money.
 static func reset() -> void:
 	level = 1
 	money = 0
@@ -45,8 +45,8 @@ static func reset() -> void:
 static func save() -> void:
 	if path.is_empty():
 		return
-	# Eerst een tijdelijk bestand, dan hernoemen: valt het spel midden in het
-	# schrijven uit, dan blijft de vorige stand heel.
+	# First a temporary file, then rename: if the game crashes in the middle of
+	# writing, the previous state stays intact.
 	var temp := path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
@@ -56,8 +56,8 @@ static func save() -> void:
 	DirAccess.rename_absolute(temp, path)
 
 
-## Leest de bewaarde voortgang. Ontbreekt het bestand of klopt het niet, dan
-## begint de speler gewoon opnieuw, zonder foutmelding.
+## Reads the saved progress. If the file is missing or invalid, the player
+## simply starts over, without an error.
 static func load_saved() -> void:
 	level = 1
 	money = 0
@@ -81,7 +81,7 @@ static func _is_whole(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value))
 
 
-## Bedrag in de taal van de speler: €1,500 of €1.500.
+## Amount in the player's language: €1,500 or €1.500.
 static func euros(amount: int) -> String:
 	var digits := str(absi(amount))
 	var result := ""

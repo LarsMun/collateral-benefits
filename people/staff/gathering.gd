@@ -1,23 +1,23 @@
 class_name Gathering
 extends Node
-## Laat mensen naar een punt komen, daar mopperend blijven staan en weer gaan.
-## Wie tussendoor door iets belangrijkers wordt bestuurd, haakt vanzelf weer aan
-## als hij vrijkomt. Zie Crowd (samenloop) en FireAlarm.
+## Makes people come to a point, stand there grumbling and leave again.
+## Whoever is controlled by something more important in the meantime joins in again by himself
+## when he is free. See Crowd and FireAlarm.
 
-## De laatste is weer vertrokken.
+## The last one has left again.
 signal dispersed
 
 const NEAR := 0.6
 const STUCK_SECONDS := 2.5
 const TRIES := 3
 const RETRY_SECONDS := 0.3
-## Niet allemaal in dezelfde tel weer weg.
+## Not all gone again in the same second.
 const LEAVE_SPREAD := 2.5
-## Alleen wie erbij staat, hoort ze praten.
+## Only whoever stands next to them hears them talk.
 const EARSHOT := 11.0
 const TALK_SECONDS := 2.4
 const SPACING := 0.72
-## Zo ver van een deuropening gaat niemand staan.
+## Nobody stands this close to a doorway.
 const DOOR_CLEARANCE := 1.2
 
 class Guest:
@@ -34,7 +34,7 @@ class Guest:
 	var on_control: Callable
 
 
-## Tussen dagritme (0) en ongeval (10).
+## Between daily routine (0) and accident (10).
 var priority: int = 6
 var speed: float = 2.3
 var lines: Array[String] = []
@@ -53,13 +53,13 @@ func guests() -> Array[Person]:
 	return _guests.keys()
 
 
-## Hoeveel er op hun plek staan.
+## How many are in their place.
 func arrived_count() -> int:
 	return _guests.values().filter(func(guest: Guest) -> bool:
 		return guest.is_held and guest.has_arrived).size()
 
 
-## Vraagt iemand om te komen en naar `focus` te kijken.
+## Asks someone to come and look at `focus`.
 func call_person(person: Person, place: Vector3, focus: Vector3) -> void:
 	if _guests.has(person):
 		return
@@ -72,7 +72,7 @@ func call_person(person: Person, place: Vector3, focus: Vector3) -> void:
 	_guests[person] = guest
 
 
-## Het is voorbij. Iedereen pakt zijn dagritme weer op.
+## It is over. Everyone picks up his daily routine again.
 func dismiss() -> void:
 	if _is_leaving:
 		return
@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		dispersed.emit()
 
 
-## In te vullen: mag hij nu weg bij wat hij doet? Voorrang wordt al bekeken.
+## To fill in: may he leave what he is doing now? Priority is already checked.
 func _may_take(_person: Person) -> bool:
 	return true
 
@@ -129,7 +129,7 @@ func _guide(person: Person, guest: Guest, delta: float) -> void:
 			guest.talk_left -= delta
 			if guest.talk_left <= 0.0:
 				person.act(CharacterLook.Action.IDLE)
-		if _flat(person.global_position - guest.place) > 1.2: # uitgegleden of weggeduwd
+		if _flat(person.global_position - guest.place) > 1.2: # slipped or pushed away
 			guest.has_arrived = false
 		return
 	if not person.is_walking:
@@ -145,7 +145,7 @@ func _guide(person: Person, guest: Guest, delta: float) -> void:
 		_help_along(person, guest)
 
 
-## Hij staat klem: eerst losschuiven, en anders is hier ook goed.
+## He is stuck: first slide loose, otherwise here is fine too.
 func _help_along(person: Person, guest: Guest) -> void:
 	guest.still = 0.0
 	guest.tries += 1
@@ -183,14 +183,14 @@ func _grumble(delta: float) -> void:
 		Speech.say(speaker, lines[_last_line], TALK_SECONDS)
 
 
-## Laat iemand los, als hij nog van ons is.
+## Releases someone, if he is still ours.
 func _forget(person: Variant) -> void:
 	var guest: Guest = _guests[person]
 	if is_instance_valid(person):
 		if guest.is_held and not person.health.is_dead:
 			person.stop()
 			person.act(CharacterLook.Action.IDLE)
-			person.release_control(self) # geeft via _on_control_changed zijn tempo terug
+			person.release_control(self) # gives his pace back via _on_control_changed
 		person.control_changed.disconnect(guest.on_control)
 	_guests.erase(person)
 
@@ -204,16 +204,16 @@ func _on_control_changed(holder: Object, person: Person) -> void:
 		person.walk_speed = guest.normal_speed
 
 
-# --- Plekken ---
+# --- Places ---
 
-## Vrije plekken rond een punt, de dichtstbijzijnde kring eerst. Blijft in
-## dezelfde ruimte en aan dezelfde kant van de muur.
+## Free places around a point, the nearest circle first. Stays in
+## the same room and on the same side of the wall.
 static func places_around(tree: SceneTree, center: Vector3, count: int,
 		from_radius: float = 0.0, to_radius: float = 7.0) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	var map := tree.root.find_world_3d().navigation_map
 	var has_paths := not NavigationServer3D.map_get_regions(map).is_empty()
-	# Een raam zit in de muur; de vloer ervoor hoort bij de ruimte.
+	# A window is in the wall; the floor in front of it belongs to the room.
 	var anchor := NavigationServer3D.map_get_closest_point(map, center) if has_paths else center
 	var room := OfficeRoom.at(tree, anchor)
 	var radius := from_radius
@@ -244,7 +244,7 @@ static func _is_near_by_foot(map: RID, from: Vector3, point: Vector3, radius: fl
 	return not path.is_empty() and _flat(path[-1] - point) < 0.3 and length < radius * 1.6 + 1.5
 
 
-## Kun je hiervandaan zo een andere ruimte in lopen? Dan sta je in de weg.
+## Can you walk straight into another room from here? Then you are in the way.
 static func _is_in_doorway(tree: SceneTree, map: RID, point: Vector3, room: OfficeRoom) -> bool:
 	for i in 16:
 		var beyond := point + Vector3.BACK.rotated(Vector3.UP, i * TAU / 16.0) * DOOR_CLEARANCE

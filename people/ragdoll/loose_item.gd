@@ -1,7 +1,7 @@
 class_name LooseItem
 extends RigidBody3D
-## Iets wat iemand verliest als hij valt: klembord, mok, bril, of zijn hoofd.
-## Valt, rolt uit en blijft liggen.
+## Something someone loses when he falls: clipboard, mug, glasses, or his head.
+## Falls, rolls out and stays down.
 
 const MAX_ITEMS := 30
 const MAX_TIME := 8.0
@@ -13,8 +13,8 @@ var _time: float = 0.0
 var _still: float = 0.0
 
 
-## Maakt van zichtbare onderdelen één los lichaam. Ze staan al op hun plek in de
-## wereld: [mesh, plek, materialen]. `ball` groter dan 0: rolt als een bal.
+## Makes one loose body out of visible parts. They are already in place in the
+## world: [mesh, transform, materials]. `ball` greater than 0: rolls like a ball.
 static func drop(parent: Node, parts: Array[Array], velocity: Vector3, spin: Vector3, weight: float = 0.3,
 		ball: float = 0.0) -> LooseItem:
 	var item := LooseItem.new()

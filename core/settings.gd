@@ -1,5 +1,5 @@
 extends Node
-## Instellingen van de speler, bewaard buiten het project. Autoload "Settings".
+## Player settings, stored outside the project. Autoload "Settings".
 
 const PATH := "user://settings.cfg"
 const LANGUAGES: Dictionary[String, String] = {"en": "English", "nl": "Nederlands"}
@@ -10,7 +10,7 @@ var language: String = DEFAULT
 
 func _enter_tree() -> void:
 	var file := ConfigFile.new()
-	# Zonder venster draaien de tests: die horen niet van een instelling af te hangen.
+	# Tests run without a window: they must not depend on a setting.
 	if DisplayServer.get_name() != "headless" and file.load(PATH) == OK:
 		language = file.get_value("game", "language", DEFAULT)
 	if not LANGUAGES.has(language):

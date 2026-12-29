@@ -1,16 +1,16 @@
 class_name Fighter
 extends Node3D
-## Wat iemand doet als hij geweld ziet of zelf geraakt wordt: de bewaking halen,
-## gooien, slaan, verstijven of wegkruipen. Toeval, met een voorkeur per
-## persoonlijkheid. Hooguit twee vechten van dichtbij en twee gooien; bewakers
-## tellen mee en gaan voor. Hang hem aan een Person met attach_to.
+## What someone does when he sees violence or is hit himself: fetch security,
+## throw, hit, freeze or hide. Chance, with a preference per
+## personality. At most two fight close up and two throw; guards
+## count too and go first. Hang it on a Person with attach_to.
 
 enum State { CALM, SHOCKED, FETCH, LINE_UP, AIM, CLOSE_IN, STRIKE, RECOVER, KEEP_AWAY, HIDE, COWER, FREEZE }
 enum Reaction { FLEE, THROW, HIT, FREEZE, HIDE }
 
-## Boven schrik (20), onder wankelen (22).
+## Above fright (20), below staggering (22).
 const PRIORITY := 21
-## Groepen van wie nu dichtbij vecht of gooit.
+## Groups of who is now fighting close up or throwing.
 const CLOSE := &"close_attackers"
 const THROWERS := &"throwers"
 const MAX_CLOSE := 2
@@ -24,14 +24,14 @@ const THROW_FAR := 8.0
 const CHEST := 1.15
 const RUN_SPEED := 2.7
 const REACH := 1.15
-## Zo ver zoekt hij naar iets dat al op de grond ligt.
+## This far he looks for something already lying on the ground.
 const PICK_UP_RANGE := 3.0
 const SHOUT_TIME := 2.8
-## Zo ver blijft hij weg, gewoon en zolang de speler staat te mikken.
+## This far he stays away, normally and while the player is aiming.
 const SAFE := 3.5
 const SAFE_FROM_AIM := 8.0
 
-## Kansen op FLEE, THROW, HIT, FREEZE, HIDE.
+## Chances of FLEE, THROW, HIT, FREEZE, HIDE.
 const USUAL: Array[float] = [0.28, 0.27, 0.2, 0.1, 0.15]
 const ODDS: Dictionary[StaffProfile.Personality, Array] = {
 	StaffProfile.Personality.PANICKER: [0.9, 0.0, 0.0, 0.04, 0.06],
@@ -43,9 +43,9 @@ const HANDYMAN_ODDS: Array[float] = [0.1, 0.3, 0.5, 0.05, 0.05]
 const CLEANER_ODDS: Array[float] = [0.2, 0.25, 0.3, 0.05, 0.2]
 
 var state := State.CALM
-## Wat hij het laatst koos.
+## What he chose last.
 var reaction := Reaction.FLEE
-## Voor iedereen anders: hoe graag hij terugvecht.
+## For everyone else: how eager he is to fight back.
 var nerve: float = randf_range(0.6, 1.4)
 var item: ThrownItem
 
@@ -57,7 +57,7 @@ var _turns_left: int = 0
 var _goal: Vector3
 var _swing: Swing
 var _was_hit: bool = false
-## De klap kwam net aan: hij wankelt nog.
+## The blow just landed: he is still staggering.
 var _pending: bool = false
 var _normal_speed: float
 
@@ -75,7 +75,7 @@ static func of(someone: Person) -> Fighter:
 	return someone.get_node_or_null("Fighter") as Fighter
 
 
-## Tegen wie er gevochten wordt: de speler, zolang die nog meedoet.
+## Who is being fought: the player, as long as he is still in the game.
 static func threat(tree: SceneTree) -> Node3D:
 	var player := tree.get_first_node_in_group("player") as Node3D
 	if player == null:
@@ -88,7 +88,7 @@ static func threat(tree: SceneTree) -> Node3D:
 	return player
 
 
-## Neemt een plaats in als aanvaller of werper. Onwaar als het vol is.
+## Takes a place as attacker or thrower. False if it is full.
 static func claim(someone: Person, role: StringName, is_guard: bool = false) -> bool:
 	if someone.is_in_group(role):
 		return true
@@ -117,7 +117,7 @@ static func unclaim(someone: Person) -> void:
 func _ready() -> void:
 	add_to_group("fighters")
 	_normal_speed = person.walk_speed
-	StaffFightClips.library(person.look.appearance.model) # nu maken, niet midden in een gevecht
+	StaffFightClips.library(person.look.appearance.model) # make now, not in the middle of a fight
 	person.health.died.connect(_stop_everything)
 	person.knocked_out.connect(_stop_everything)
 
@@ -126,13 +126,13 @@ func is_active() -> bool:
 	return state != State.CALM
 
 
-## Is deze handeling geweld? Naast neerslaan en afronden ook de `Assault` van de
-## speler, te herkennen aan waarmee hij slaat.
+## Is this action violence? Besides knocking out and finishing also the player's `Assault`,
+## recognisable by what he hits with.
 static func is_attack(sabotage: Sabotage) -> bool:
 	return sabotage is KnockOut or sabotage is PencilReview or (sabotage != null and &"tool" in sabotage)
 
 
-## Aangeroepen via de groep "fighters" bij elke klap die iemand raakt.
+## Called through the group "fighters" on every blow that hits someone.
 func see_blow(victim: Person, blow: Blow) -> void:
 	if not is_instance_valid(blow.source) or not blow.source.is_in_group("player"):
 		return
@@ -153,7 +153,7 @@ func see_blow(victim: Person, blow: Blow) -> void:
 	_enter(State.SHOCKED, randf_range(0.05, 0.35))
 
 
-## Hij ziet de speler aanvallen, raak of mis. Onwaar als hij er nu niets mee kan.
+## He sees the player attack, hit or miss. False if he cannot do anything with it now.
 func see_attack(player: Node3D) -> bool:
 	var watcher := Watcher.of(person)
 	if threat(get_tree()) == null or person.is_helpless() or person.is_in_accident():
@@ -186,13 +186,13 @@ func _alert() -> void:
 		Watcher.of(person).remember_player()
 
 
-## Er komt een bewaker: hij mag zijn plaats hebben.
+## A guard is coming: he may have his place.
 func give_way() -> void:
 	_end_action()
 	_enter(State.KEEP_AWAY, randf_range(3.0, 5.0))
 
 
-## Kiest wat hij doet. Wat vol zit of geen zin meer heeft, valt af.
+## Chooses what he does. Whatever is full or no longer makes sense drops out.
 func choose() -> Reaction:
 	var odds := _odds()
 	var total := 0.0
@@ -230,7 +230,7 @@ func _is_panicker() -> bool:
 	return person.profile != null and person.profile.personality == StaffProfile.Personality.PANICKER
 
 
-## Is er nog niemand onderweg naar de bewaking?
+## Is nobody on the way to security yet?
 func _should_warn() -> bool:
 	return not GuardDuty.any_active(get_tree()) and not get_tree().get_nodes_in_group("witnesses").any(
 			func(witness: Witness) -> bool: return witness._is_busy())
@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.CALM or person.is_staggering():
 		return
 	if person.controller != self and not (_pending and person.take_control(self, PRIORITY)):
-		_stop_everything() # iets anders heeft hem
+		_stop_everything() # something else has him
 		return
 	_pending = false
 	var player := threat(get_tree())
@@ -307,7 +307,7 @@ func _react(chosen: Reaction) -> void:
 			_enter(State.HIDE, 6.0)
 
 
-## Naar de bewaking. De Witness kan dat al.
+## To security. The Witness can already do that.
 func _flee() -> void:
 	var player := threat(get_tree())
 	var witness := Watcher.of(person) as Witness
@@ -318,7 +318,7 @@ func _flee() -> void:
 			_enter(State.KEEP_AWAY, randf_range(3.0, 6.0))
 
 
-# --- Gooien ---
+# --- Throwing ---
 
 func _start_throw() -> void:
 	if not claim(person, THROWERS):
@@ -337,7 +337,7 @@ func _start_throw() -> void:
 		person.pose(StaffFightClips.GRAB, randf_range(0.9, 1.2))
 
 
-## Oprapen, of pakken wat hier staat.
+## Pick up, or grab what is here.
 func _fetch() -> void:
 	if not is_instance_valid(item):
 		item = null
@@ -374,14 +374,14 @@ func _lying_item() -> ThrownItem:
 	return null
 
 
-## Zoekt een plek van waaruit hij hem kan raken.
+## Looks for a place from which he can hit him.
 func _line_up(player: Node3D, delta: float) -> void:
 	_patience -= delta
 	var distance := _distance(player)
 	if _patience <= 0.0 or _unseen > 3.0:
 		_wind_down()
 	elif distance < THROW_NEAR - 1.2 and claim(person, CLOSE):
-		# Te dichtbij om te gooien: dan maar slaan met wat hij vastheeft.
+		# Too close to throw: then hit with what he is holding.
 		person.remove_from_group(THROWERS)
 		reaction = Reaction.HIT
 		_patience = 5.0
@@ -389,7 +389,7 @@ func _line_up(player: Node3D, delta: float) -> void:
 	elif distance < THROW_NEAR:
 		_run_to(_away_from(player, THROW_NEAR + 1.5))
 		if person.nearest_walkable(_goal).distance_to(person.global_position) < 0.5:
-			_wind_down() # klem
+			_wind_down() # stuck
 	elif distance > THROW_FAR or _unseen > 0.0:
 		_run_to(player.global_position)
 	else:
@@ -414,7 +414,7 @@ func _aim(player: Node3D) -> void:
 	_enter(State.RECOVER, randf_range(0.5, 1.1))
 
 
-# --- Slaan ---
+# --- Hitting ---
 
 func _start_attack() -> void:
 	if not claim(person, CLOSE):
@@ -452,7 +452,7 @@ func _strike(delta: float) -> void:
 	_enter(State.RECOVER, randf_range(0.6, 1.0) + (0.6 if outcome == Swing.Outcome.BLOCKED else 0.0))
 
 
-## Na een worp of klap: nog eens, of is het genoeg geweest?
+## After a throw or blow: again, or has it been enough?
 func _go_on() -> void:
 	person.end_pose()
 	if _turns_left <= 0:
@@ -463,7 +463,7 @@ func _go_on() -> void:
 		_enter(State.CLOSE_IN)
 
 
-# --- Afstand houden ---
+# --- Keeping distance ---
 
 func _keep_away(player: Node3D) -> void:
 	if _timer <= 0.0:
@@ -474,7 +474,7 @@ func _keep_away(player: Node3D) -> void:
 			if place.distance_to(person.global_position) > 0.6:
 				_run_to(place)
 			elif _is_threatened():
-				_corner(player) # geen kant meer op
+				_corner(player) # nowhere left to go
 			else:
 				_face(player.global_position)
 	elif not person.is_walking:
@@ -483,13 +483,13 @@ func _keep_away(player: Node3D) -> void:
 			_shout("FIGHT_SHOUT")
 
 
-## Staat de speler nog steeds te mikken of te slaan waar hij bij is?
+## Is the player still aiming or hitting within his reach?
 func _is_threatened() -> bool:
 	var watcher := Watcher.of(person)
 	return watcher != null and watcher.sees_threat()
 
 
-## In het nauw: terugvechten als daar plaats voor is, en anders wegduiken.
+## Cornered: fight back if there is room for it, otherwise duck away.
 func _corner(player: Node3D) -> void:
 	if get_tree().get_nodes_in_group(CLOSE).size() < MAX_CLOSE and randf() < 0.6:
 		_react(Reaction.HIT)
@@ -500,7 +500,7 @@ func _corner(player: Node3D) -> void:
 	_enter(State.COWER, randf_range(4.0, 8.0))
 
 
-## Een punt van de speler af, zo recht mogelijk en waar gelopen kan worden.
+## A point away from the player, as straight as possible and walkable.
 func _away_from(player: Node3D, distance: float) -> Vector3:
 	var out := person.global_position - player.global_position
 	out.y = 0.0
@@ -513,7 +513,7 @@ func _away_from(player: Node3D, distance: float) -> Vector3:
 	return best
 
 
-## Achter het dichtstbijzijnde bureau, met het bureau tussen hem en de speler.
+## Behind the nearest desk, with the desk between him and the player.
 func _hiding_place() -> Vector3:
 	var player := threat(get_tree())
 	var best := Vector3.INF
@@ -528,9 +528,9 @@ func _hiding_place() -> Vector3:
 	return best if best.is_finite() else _away_from(player, 7.0)
 
 
-# --- Afronden ---
+# --- Wrapping up ---
 
-## Het gevecht zit erop. Als de bewaking nog niets weet, gaat hij die halen.
+## The fight is over. If security does not know anything yet, he goes to fetch them.
 func _wind_down() -> void:
 	if _is_threatened() and threat(get_tree()) != null:
 		_stay_alert()
@@ -544,7 +544,7 @@ func _wind_down() -> void:
 		_finish()
 
 
-## Zolang de speler dreigt, kalmeert niemand: hij kiest opnieuw wat hij doet.
+## As long as the player is a threat, nobody calms down: he chooses again what he does.
 func _stay_alert() -> void:
 	var was := state
 	_end_action()
@@ -575,7 +575,7 @@ func _enter(new_state: State, seconds: float = 0.0) -> void:
 	_unseen = 0.0
 
 
-## Laat vallen wat hij heeft en geeft zijn plaats op.
+## Drops what he has and gives up his place.
 func _end_action() -> void:
 	unclaim(person)
 	_swing = null
@@ -595,7 +595,7 @@ func _stop_everything() -> void:
 	state = State.CALM
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _sees(player: Node3D) -> bool:
 	var watcher := Watcher.of(person)

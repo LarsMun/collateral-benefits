@@ -1,6 +1,6 @@
 class_name DragBody
 extends PersonSabotage
-## Iemand bij de voeten pakken. Het slepen zelf doet BodyGrip.
+## Grabbing someone by the feet. BodyGrip does the dragging itself.
 
 
 func _init() -> void:

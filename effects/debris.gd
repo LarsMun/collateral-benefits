@@ -1,10 +1,10 @@
 class_name Debris
 extends RigidBody3D
-## Brokstuk dat wegvliegt, blijft liggen en daarna krimpt en verdwijnt.
+## Piece of debris that flies off, stays down, then shrinks and disappears.
 
 const LIFETIME := 2.5
 
-## Blijft liggen in plaats van te verdwijnen.
+## Stays down instead of disappearing.
 var permanent: bool = false
 
 
@@ -32,7 +32,7 @@ static func burst(parent: Node, origin: Vector3, color: Color, count: int,
 		piece.add_child(collision)
 
 		piece.collision_layer = 0
-		piece.collision_mask = 1 # alleen world
+		piece.collision_mask = 1 # world only
 		piece.position = origin + Vector3(
 				randf_range(-0.3, 0.3), randf_range(-0.2, 0.3), randf_range(-0.3, 0.3))
 		piece.linear_velocity = Vector3(

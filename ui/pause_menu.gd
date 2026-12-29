@@ -1,18 +1,18 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pauze met Escape: verder, opnieuw, taal, helemaal opnieuw beginnen en stoppen.
+## Pause with Escape: resume, restart, language, start over completely and quit.
 
 const PAPER := Color("e8e4d5")
 const INK := Color("2b2929")
 const BLUE := Color("2f4f73")
 
-## Uit in tests: daar is de huidige scène de testrunner.
+## Off in tests: there the current scene is the test runner.
 var reloads_scene: bool = true
 
 var _root: Control
 var _continue: Button
 var _start_over: Button
-## Vraagt of de speler echt opnieuw wil beginnen.
+## Asks whether the player really wants to start over.
 var _confirm: Control
 var _no: Button
 
@@ -61,7 +61,7 @@ func choose_level(number: int) -> void:
 	restart()
 
 
-## Vraagt eerst om bevestiging; opdracht en saldo blijven tot de speler ja zegt.
+## Asks for confirmation first; assignment and balance stay until the player says yes.
 func ask_start_over() -> void:
 	_start_over.hide()
 	_confirm.show()

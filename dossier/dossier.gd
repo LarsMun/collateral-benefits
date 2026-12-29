@@ -1,9 +1,9 @@
 class_name Dossier
 extends RefCounted
-## De opdracht: wie het doelwit is en de aanwijzingen die samen precies één
-## persoon op de verdieping aanwijzen.
+## The assignment: who the target is and the clues that together point to exactly one
+## person on the floor.
 
-## Zo ver mag een bureau van een raamplek staan om "bij het raam" te heten.
+## A desk may be this far from a window spot to count as "by the window".
 const WINDOW_DISTANCE := 3.0
 const REDACTED := "█"
 const BEHAVIOUR: Dictionary[StaffProfile.Personality, String] = {
@@ -15,33 +15,33 @@ const BEHAVIOUR: Dictionary[StaffProfile.Personality, String] = {
 
 var target: StaffProfile
 var clues: Array[Clue] = []
-## Dossiernummer, bijvoorbeeld "PO-4417-B".
+## Dossier number, for example "PO-4417-B".
 var number: String
 var department: String
-## Functietitel met zwarte balken (REDACTED).
+## Job title with black bars (REDACTED).
 var redacted_title: String
 var reason: String
 var outcome: String = Texts.one("DOSSIER_OUTCOME_CHOSEN")
-## Vage omschrijving van de oorzaak die het plan voorschrijft, zie ChairPlan.
+## Vague description of the cause the plan prescribes, see ChairPlan.
 var wanted_cause: String = Texts.one("DOSSIER_CAUSE_SEATED")
 var closing: String
 var stamp: String
 
 
-## Kiest een doelwit onder de medewerkers. `spots` zijn de plekken op de
-## verdieping; zonder is er geen aanwijzing over de werkplek. Wie in `taken` staat,
-## heeft al een dossier. Geeft null als er niemand over is.
+## Picks a target among the employees. `spots` are the places on the
+## floor; without them there is no clue about the workplace. Whoever is in `taken`
+## already has a dossier. Returns null if nobody is left.
 static func create(profiles: Array[StaffProfile], rng: RandomNumberGenerator,
 		spots: Array = [], taken: Array[StaffProfile] = []) -> Dossier:
 	var candidates: Array[StaffProfile] = profiles.filter(func(profile: StaffProfile) -> bool:
 		return profile.job == StaffProfile.Job.EMPLOYEE and not taken.has(profile))
 	if candidates.is_empty():
-		push_warning("Geen medewerkers om een dossier over te maken.")
+		push_warning("No employees to make a dossier about.")
 		return null
 	_shuffle(candidates, rng)
 
 	var result := Dossier.new()
-	# Eerst iemand bij wie geen enkele aanwijzing hem al verraadt.
+	# First someone not given away by any single clue.
 	for candidate in candidates:
 		result.clues = _choose(_candidate_clues(candidate, rng, spots), candidate, profiles, rng, true)
 		if not result.clues.is_empty():
@@ -60,13 +60,13 @@ static func create(profiles: Array[StaffProfile], rng: RandomNumberGenerator,
 	return result
 
 
-## Wie aan alle aanwijzingen voldoet.
+## Who matches all clues.
 static func matching(with_clues: Array[Clue], profiles: Array[StaffProfile]) -> Array[StaffProfile]:
 	return profiles.filter(func(profile: StaffProfile) -> bool:
 		return with_clues.all(func(clue: Clue) -> bool: return clue.matches(profile)))
 
 
-## Lakt het grootste deel van het langste woord zwart.
+## Blacks out most of the longest word.
 static func redact(title: String) -> String:
 	if title.strip_edges().is_empty():
 		return REDACTED.repeat(12)
@@ -80,8 +80,8 @@ static func redact(title: String) -> String:
 	return " ".join(words)
 
 
-## Beste drie of vier aanwijzingen die samen alleen het doelwit aanwijzen, of
-## leeg. Streng: geen enkele aanwijzing wijst hem in zijn eentje al aan.
+## Best three or four clues that together point only to the target, or
+## empty. Strict: no single clue points to him on its own.
 static func _choose(options: Array[Clue], who: StaffProfile, profiles: Array[StaffProfile],
 		rng: RandomNumberGenerator, strict: bool) -> Array[Clue]:
 	var usable: Array[Clue] = options
@@ -109,8 +109,8 @@ static func _choose(options: Array[Clue], who: StaffProfile, profiles: Array[Sta
 	return best
 
 
-## Er valt altijd iets te verzinnen: eerst minder streng, dan alles wat we
-## weten, dan de functie en pas als laatste de naam.
+## There is always something to come up with: first less strict, then everything we
+## know, then the job and only last the name.
 static func _fallback(who: StaffProfile, profiles: Array[StaffProfile],
 		rng: RandomNumberGenerator, spots: Array) -> Array[Clue]:
 	var options := _candidate_clues(who, rng, spots)
@@ -124,7 +124,7 @@ static func _fallback(who: StaffProfile, profiles: Array[StaffProfile],
 				func(profile: StaffProfile) -> bool: return profile.title == who.title))
 	options.append(_clue(Clue.Kind.NAME, -5, "DOSSIER_NAME", {"name": who.display_name}, rng,
 			func(profile: StaffProfile) -> bool: return profile == who))
-	# Drie gewone, aangevuld met alleen wat de groep nog kleiner maakt.
+	# Three ordinary ones, topped up with only what makes the group smaller still.
 	var kinds: Dictionary[Clue.Kind, bool] = {}
 	for clue in options:
 		var left := matching(result, profiles).size()
@@ -139,7 +139,7 @@ static func _fallback(who: StaffProfile, profiles: Array[StaffProfile],
 	return result
 
 
-## Alles wat er over iemand te melden valt.
+## Everything there is to say about someone.
 static func _candidate_clues(who: StaffProfile, rng: RandomNumberGenerator, spots: Array) -> Array[Clue]:
 	var result: Array[Clue] = []
 	if who.appearance != null:
@@ -173,7 +173,7 @@ static func _look_clues(look: Appearance, rng: RandomNumberGenerator) -> Array[C
 							or Appearance.colors_alike(look.hair_color, other.hair_color))))
 
 	if look.has_beard() or look.has_moustache:
-		# Van een afstand is een snor niet van een baard te onderscheiden.
+		# From a distance a moustache cannot be told from a beard.
 		result.append(_look_clue(Clue.Kind.FACIAL_HAIR, 2,
 				"DOSSIER_BEARD" if look.has_beard() else "DOSSIER_MOUSTACHE", {}, rng,
 				func(other: Appearance) -> bool: return other.has_beard() or other.has_moustache))
@@ -202,7 +202,7 @@ static func _look_clues(look: Appearance, rng: RandomNumberGenerator) -> Array[C
 	return result
 
 
-## Een duidelijke aanwijzing en een vage, voor als de duidelijke te veel zegt.
+## A clear clue and a vague one, for when the clear one says too much.
 static func _behaviour_clues(personality: StaffProfile.Personality, rng: RandomNumberGenerator) -> Array[Clue]:
 	if personality == StaffProfile.Personality.NONE:
 		return []
@@ -231,12 +231,12 @@ static func _workplace_clues(desk: StringName, rng: RandomNumberGenerator, spots
 			func(profile: StaffProfile) -> bool: return near.get(profile.desk) == by_window)]
 
 
-## "Groen" slaat ook op lichtgroen en zeegroen. Andersom niet.
+## "Green" also covers light green and sea green. Not the other way round.
 static func _same_color(said: String, seen: String) -> bool:
 	return seen.contains(said.trim_prefix("COLOR_"))
 
 
-## Code van de bovenkleding, voor zover van een afstand te zien. Leeg voor werkkleding.
+## Code of the top, as far as visible from a distance. Empty for work clothes.
 static func _garment(look: Appearance) -> String:
 	match look.top:
 		&"suit": return "DOSSIER_GARMENT_SUIT"
@@ -262,7 +262,7 @@ static func _pick(rng: RandomNumberGenerator, options: Array) -> Variant:
 	return options[rng.randi_range(0, options.size() - 1)]
 
 
-## Array.shuffle luistert niet naar onze rng.
+## Array.shuffle does not listen to our rng.
 static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 	for i in range(items.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)

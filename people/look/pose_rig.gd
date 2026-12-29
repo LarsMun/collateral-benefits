@@ -1,16 +1,16 @@
 class_name PoseRig
 extends RefCounted
-## Rekent houdingen uit voor het skelet en schrijft ze als Animation weg.
+## Computes poses for the skeleton and writes them out as an Animation.
 ##
-## Werkt in meters in de ruimte van CharacterLook: vloer op y = 0, kijkrichting
-## -Z, rechts is +X. Kanteling om X: positief is achterover, negatief voorover.
+## Works in metres in the space of CharacterLook: floor at y = 0, facing
+## -Z, right is +X. Tilt around X: positive is backwards, negative forwards.
 
 const SPINE: PackedStringArray = ["Abdomen", "Torso", "Chest"]
 const TORSO: PackedStringArray = [
 	"Hips", "Abdomen", "Torso", "Chest", "Neck", "Head", "Shoulder.L", "Shoulder.R",
 ]
 
-## Rusthouding (T-pose) per bot.
+## Rest pose (T-pose) per bone.
 var rest: Array[Transform3D] = []
 
 var _names: Dictionary = {}
@@ -19,11 +19,11 @@ var _rest_local: Array[Transform3D] = []
 var _local: Array[Transform3D] = []
 var _to_model: Basis
 var _tracks: Dictionary = {}
-## Meters per eenheid van het skelet.
+## Metres per unit of the skeleton.
 var _unit: float
 
 
-## `placement` brengt het skelet naar de ruimte van CharacterLook.
+## `placement` brings the skeleton into the space of CharacterLook.
 func _init(skeleton: Skeleton3D, placement: Transform3D) -> void:
 	_unit = placement.basis.get_scale().x
 	_to_model = placement.basis.orthonormalized()
@@ -41,7 +41,7 @@ func bone(bone_name: String) -> int:
 	return _names[bone_name]
 
 
-## Neemt de houding van een bestaande animatie over.
+## Takes over the pose of an existing animation.
 func sample(animation: Animation, time: float) -> void:
 	_local = _rest_local.duplicate()
 	for track in animation.get_track_count():
@@ -74,19 +74,19 @@ func set_pose(index: int, pose: Transform3D) -> void:
 	_local[index] = pose if parent < 0 else pose_of(parent).affine_inverse() * pose
 
 
-## Hoe het bot ten opzichte van de rusthouding is verplaatst.
+## How the bone has moved relative to the rest pose.
 func moved(bone_name: String) -> Transform3D:
 	return pose_of(bone(bone_name)) * rest[bone(bone_name)].affine_inverse()
 
 
-## Draait een bot om de assen van het model, met behoud van zijn plek.
+## Rotates a bone around the axes of the model, keeping its position.
 func turn(bone_name: String, degrees: Vector3) -> void:
 	var pose := pose_of(bone(bone_name))
 	pose.basis = _euler(degrees) * pose.basis
 	set_pose(bone(bone_name), pose)
 
 
-## Zet de romp in rusthouding, met het midden van de heupgewrichten op `hips`.
+## Puts the torso in the rest pose, with the centre of the hip joints at `hips`.
 func place_body(hips: Vector3, degrees: Vector3) -> void:
 	var index := bone("Body")
 	var tilt := _euler(degrees)
@@ -101,7 +101,7 @@ func bend_spine(degrees: Vector3) -> void:
 		turn(bone_name, degrees / SPINE.size())
 
 
-## Zet de enkel op een punt. De voet zit in het skelet los van het been.
+## Puts the ankle at a point. In the skeleton the foot is separate from the leg.
 func place_foot(side: String, ankle: Vector3, knee_direction: Vector3, degrees: Vector3) -> void:
 	_local[bone("UpperLeg." + side)] = _rest_local[bone("UpperLeg." + side)]
 	var end := _reach("UpperLeg." + side, "LowerLeg." + side, "LowerLeg.%s_end" % side,
@@ -110,8 +110,8 @@ func place_foot(side: String, ankle: Vector3, knee_direction: Vector3, degrees: 
 	set_pose(foot, Transform3D(_euler(degrees) * rest[foot].basis, end))
 
 
-## Zet de pols op een punt. `fingers` is waar de vingers heen wijzen, `palm` waar
-## de handpalm heen kijkt. `weight` mengt met de houding die er al was.
+## Puts the wrist at a point. `fingers` is where the fingers point, `palm` where
+## the palm faces. `weight` blends with the pose that was already there.
 func place_hand(side: String, wrist: Vector3, elbow_direction: Vector3,
 		fingers: Vector3, palm: Vector3, weight: float = 1.0) -> void:
 	var chain: Array[int] = [bone("UpperArm." + side), bone("LowerArm." + side), bone("Wrist." + side)]
@@ -129,7 +129,7 @@ func place_hand(side: String, wrist: Vector3, elbow_direction: Vector3,
 		_local[chain[i]] = before[i].interpolate_with(_local[chain[i]], weight)
 
 
-## Buigt de vingers; 0 is gestrekt, 1 is een vuist.
+## Bends the fingers; 0 is straight, 1 is a fist.
 func curl_fingers(side: String, amount: float) -> void:
 	for finger: String in ["Index", "Middle", "Ring", "Pinky"]:
 		for joint in range(2, 5):
@@ -138,7 +138,7 @@ func curl_fingers(side: String, amount: float) -> void:
 		_curl("Thumb%d.%s" % [joint, side], 0.5 * amount)
 
 
-## Maakt sporen aan voor dezelfde botten als `template`, zodat overgangen kloppen.
+## Creates tracks for the same bones as `template`, so that transitions match.
 func start_animation(template: Animation, length: float, loops: bool) -> Animation:
 	var result := Animation.new()
 	result.length = length
@@ -149,7 +149,7 @@ func start_animation(template: Animation, length: float, loops: bool) -> Animati
 	return result
 
 
-## Legt de huidige houding vast op een tijdstip.
+## Records the current pose at a point in time.
 func write_key(animation: Animation, time: float) -> void:
 	for track in animation.get_track_count():
 		var index := _bone_of(animation, track)
@@ -166,8 +166,8 @@ func write_key(animation: Animation, time: float) -> void:
 				animation.scale_track_insert_key(track, time, pose.basis.get_scale())
 
 
-## Buigt twee botten zo dat het uiteinde op het doel komt. Geeft het echte
-## eindpunt terug: te ver weg wordt een gestrekt been of gestrekte arm.
+## Bends two bones so that the end lands on the target. Returns the real
+## end point: too far away becomes a straight leg or straight arm.
 func _reach(upper_name: String, lower_name: String, end_name: String, target: Vector3,
 		bend: Vector3, rest_bend: Vector3) -> Vector3:
 	var upper := bone(upper_name)
@@ -186,8 +186,8 @@ func _reach(upper_name: String, lower_name: String, end_name: String, target: Ve
 	var joint := start + direction * along + side * sqrt(maxf(a * a - along * along, 0.0))
 	var end := start + direction * distance
 
-	# De scharnieras blijft gelijk voor beide botten; zo klapt een been niet om
-	# als het dijbeen precies de kant van de knie op wijst.
+	# The hinge axis stays the same for both bones; that way a leg does not flip
+	# when the thigh points exactly towards the knee.
 	var hinge := side.cross(direction)
 	var rest_hinge := rest_bend.cross(rest_upper + rest_lower)
 	var upper_basis := _hinged(joint - start, hinge) * _hinged(rest_upper, rest_hinge).inverse() * rest[upper].basis
@@ -202,7 +202,7 @@ func _curl(bone_name: String, angle: float) -> void:
 	_local[index] = _rest_local[index] * Transform3D(Basis(Vector3.RIGHT, -angle), Vector3.ZERO)
 
 
-## Bot van een spoor, of -1. Onthouden per animatie, want dit wordt vaak gevraagd.
+## Bone of a track, or -1. Remembered per animation, because this is asked often.
 func _bone_of(animation: Animation, track: int) -> int:
 	if not _tracks.has(animation):
 		var bones: PackedInt32Array = []
@@ -212,12 +212,12 @@ func _bone_of(animation: Animation, track: int) -> int:
 	return _tracks[animation][track]
 
 
-## Alleen een bot zonder ouder staat in de assen van het skelet zelf.
+## Only a bone without a parent is in the axes of the skeleton itself.
 func _axes(index: int) -> Basis:
 	return Basis.IDENTITY if _parents[index] >= 0 else _to_model
 
 
-## Assenstelsel met X langs `along` en Z zo veel mogelijk naar `toward`.
+## Basis with X along `along` and Z as far as possible towards `toward`.
 static func _frame(along: Vector3, toward: Vector3) -> Basis:
 	var x := along.normalized()
 	var z := toward - x * toward.dot(x)
@@ -227,7 +227,7 @@ static func _frame(along: Vector3, toward: Vector3) -> Basis:
 	return Basis(x, z.cross(x), z)
 
 
-## Assenstelsel met X langs `along` en Y zo veel mogelijk langs de scharnieras.
+## Basis with X along `along` and Y as far as possible along the hinge axis.
 static func _hinged(along: Vector3, hinge: Vector3) -> Basis:
 	var x := along.normalized()
 	var y := (hinge - x * hinge.dot(x)).normalized()

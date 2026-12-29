@@ -1,18 +1,18 @@
 class_name FloorMap
 extends Control
-## Plattegrond met de plek en kijkrichting van de speler. Muren, deuropeningen en
-## meubels komen uit de botsvormen van het level zelf, dus de kaart klopt altijd.
-## Personeel staat er niet op: dat moet hij zelf vinden.
+## Floor plan with the player's position and facing. Walls, doorways and
+## furniture come from the collision shapes of the level itself, so the map is always right.
+## Staff are not on it: he has to find them himself.
 
 const MAX_PIXELS_PER_METER := 22.0
 const FONT_SIZE := 14
-## Kleiner dan dit liever niet: dan staat de naam rechtop.
+## Preferably not smaller than this: then the name stands upright.
 const READABLE_SIZE := 12
 const MIN_FONT_SIZE := 9
 
-## Een brede verdieping staat een kwartslag gedraaid, zodat hij het vel vult.
+## A wide floor is turned a quarter, so that it fills the sheet.
 var _is_turned: bool = false
-## Hoekpunten in de wereld, vier per stuk.
+## Corner points in the world, four each.
 var _walls: Array[PackedVector3Array] = []
 var _furniture: Array[PackedVector3Array] = []
 var _is_measured: bool = false
@@ -25,7 +25,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-## Elke ruimte met zijn vlak op het papier.
+## Every room with its area on the paper.
 func room_rects() -> Dictionary[OfficeRoom, Rect2]:
 	_fit()
 	var result: Dictionary[OfficeRoom, Rect2] = {}
@@ -67,8 +67,8 @@ func _bounds(turned: bool) -> Rect2:
 	return Rect2(low, high - low) if low.is_finite() else Rect2()
 
 
-## Leest het level één keer in. Muren zijn hoog en horen bij het gebouw; wat lager
-## is of op laag "props" staat, is een meubel.
+## Reads the level once. Walls are tall and belong to the building; whatever is lower
+## or on layer "props" is furniture.
 func _measure() -> void:
 	_is_measured = true
 	var level := (get_tree().get_first_node_in_group("rooms") as Node).get_parent().get_parent()
@@ -80,7 +80,7 @@ func _measure() -> void:
 		var place := shape.global_transform
 		var box := place * AABB(-half, half * 2.0)
 		if box.end.y < 0.25 or box.position.y > 1.2:
-			continue # vloer, of iets aan het plafond
+			continue # floor, or something on the ceiling
 		var corners: PackedVector3Array = [place * Vector3(-half.x, 0, -half.z), place * Vector3(half.x, 0, -half.z),
 				place * Vector3(half.x, 0, half.z), place * Vector3(-half.x, 0, half.z)]
 		if body.collision_layer & 1 and Reach._is_wall(body):
@@ -119,7 +119,7 @@ func _draw() -> void:
 		draw_colored_polygon(_paper_shape(corners), Color(Stationery.INK, 0.82))
 	for lift in Spot.of_kind(get_tree(), Spot.Kind.LIFT):
 		_draw_lift(to_paper(lift.global_position + Vector3.BACK * 0.2))
-	# Namen als laatste, zodat er geen lijn doorheen loopt. De pijl duwt ze opzij.
+	# Names last, so that no line runs through them. The arrow pushes them aside.
 	for room in rects:
 		var rect := rects[room]
 		if player != null and room.contains(player.global_position):
@@ -129,7 +129,7 @@ func _draw() -> void:
 		_draw_player(player)
 
 
-## De uitgang: een hokje met een pijl op en neer.
+## The exit: a little box with an arrow up and down.
 func _draw_lift(at: Vector2) -> void:
 	draw_rect(Rect2(at - Vector2(9, 9), Vector2(18, 18)), Stationery.PAPER)
 	draw_rect(Rect2(at - Vector2(9, 9), Vector2(18, 18)), Stationery.BLUE, false, 1.4)
@@ -137,7 +137,7 @@ func _draw_lift(at: Vector2) -> void:
 		draw_colored_polygon([at + Vector2(0, 6.5 * way), at + Vector2(-4, 1.5 * way), at + Vector2(4, 1.5 * way)], Stationery.BLUE)
 
 
-## De helft van een ruimte waar de speler niet staat.
+## The half of a room where the player is not.
 func _half_without(rect: Rect2, point: Vector2) -> Rect2:
 	var half := Rect2(rect.position, rect.size * Vector2(1.0, 0.5))
 	if point.y < rect.get_center().y:
@@ -145,7 +145,7 @@ func _half_without(rect: Rect2, point: Vector2) -> Rect2:
 	return half
 
 
-## Schrijft midden in een vlak; past het niet, dan kleiner of een kwartslag gedraaid.
+## Writes in the middle of an area; if it does not fit, smaller or turned a quarter.
 func _write(rect: Rect2, text: String, color: Color) -> void:
 	var font := get_theme_default_font()
 	var middle := rect.get_center()

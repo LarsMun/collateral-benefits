@@ -1,18 +1,18 @@
 class_name Nerves
 extends Node
-## Hoe gespannen de verdieping is, van 0 tot 3 (groep "nerves"). Stijgt met elk
-## gevonden slachtoffer en spoor en zakt heel langzaam. Eén per level.
-## 1: men kijkt vaker om. 2: men zoekt elkaar op en verdenkt sneller.
-## 3: paniek, sommigen willen naar huis en de bewaker blijft lopen.
+## How tense the floor is, from 0 to 3 (group "nerves"). Rises with every
+## victim and trace found and drops very slowly. One per level.
+## 1: people look round more often. 2: people seek each other out and suspect sooner.
+## 3: panic, some want to go home and the guard keeps patrolling.
 
 signal level_changed(level: int)
 
 const MOST := 3.0
-## Van een niveau naar het vorige in ruim twee minuten.
+## From one level to the previous in just over two minutes.
 const CALMING := 0.0065
-## Meer dan dit wordt het niet van gewone ongevallen.
+## Ordinary accidents do not raise it higher than this.
 const ACCIDENT_LIMIT := 1.0
-## Tijd tot volle verdenking, per niveau.
+## Time to full suspicion, per level.
 const NOTICE_FACTORS: Array[float] = [1.0, 0.9, 0.7, 0.55]
 const LEAVE_CHANCE := 0.35
 
@@ -45,7 +45,7 @@ func _ready() -> void:
 	add_child(_leavers)
 
 
-## Een niveau blijft tot de waarde er duidelijk onder zakt.
+## A level stays until the value drops clearly below it.
 func level() -> int:
 	return _level
 
@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		_leavers.dismiss()
 
 
-## Een deel van het kantoor wil weg. De lift komt niet.
+## Part of the office wants to leave. The lift does not come.
 func _send_home() -> void:
 	var lifts := Spot.of_kind(get_tree(), Spot.Kind.LIFT)
 	if lifts.is_empty():
@@ -87,6 +87,6 @@ func _send_home() -> void:
 		_leavers.call_person(people[i], places[i], lift + Vector3.FORWARD * 2.0)
 
 
-## Wie er bij de lift staan of erheen onderweg zijn.
+## Who are standing at the lift or on their way there.
 func leavers() -> Array[Person]:
 	return _leavers.guests()

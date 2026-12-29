@@ -1,21 +1,21 @@
 class_name PeopleClips
 extends RefCounted
-## Bewegingen voor alles wat de speler met mensen doet, in de notatie van
-## OfficeClips. Ze gaan over de gewone animatie van CharacterLook heen.
+## Movements for everything the player does with people, in the notation of
+## OfficeClips. They go over the ordinary animation of CharacterLook.
 
 const LIBRARY := &"people"
-## Klap met het klembord. Raak op 0,4 s.
+## Blow with the clipboard. Hits at 0.4 s.
 const BONK := &"bonk"
 const SEARCH := &"search"
 const REVIEW := &"review"
-## Achterom iemand meetrekken, lopend en stil.
+## Pulling someone along behind, walking and standing still.
 const HAUL := &"haul"
 const HAUL_REST := &"haul_rest"
-## Het slachtoffer: voeten omhoog, even schoppen, en staand in de kast.
+## The victim: feet up, a bit of kicking, and standing in the cupboard.
 const DRAGGED := &"dragged"
 const KICK := &"kick"
 const STOWED := &"stowed"
-## Hiervoor zijn beide handen nodig.
+## These need both hands.
 const EMPTY_HANDS: Array[StringName] = [SEARCH, HAUL, HAUL_REST]
 
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
@@ -54,14 +54,14 @@ static func play(look: CharacterLook, clip: StringName, blend: float = 0.15, spe
 		item.visible = clip not in EMPTY_HANDS
 
 
-## Terug naar wat hij aan het doen was, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook) -> void:
 	var player := _player_of(look)
 	if not player.assigned_animation.begins_with(LIBRARY + "/"):
 		return
 	look._start(look.action, 1.0, 0.25)
 	if look.action == CharacterLook.Action.DEAD:
-		player.seek(player.current_animation_length - 0.02) # hij ligt al
+		player.seek(player.current_animation_length - 0.02) # he is already lying down
 
 
 static func _path(clip: StringName) -> String:
@@ -72,7 +72,7 @@ static func _player_of(look: CharacterLook) -> AnimationPlayer:
 	return look.get_node("Rig/AnimationPlayer")
 
 
-## Uithalen met twee handen boven het hoofd, en dan plat naar beneden.
+## Swinging with two hands above the head, and then flat down.
 static func _bonking() -> Array:
 	var hold := OfficeClips.HOLD_BOARD.merged(OfficeClips.HOLD_PENCIL).merged({"spine": Vector3.ZERO, "head": Vector3.ZERO, "hop": Vector3.ZERO})
 	return [
@@ -90,7 +90,7 @@ static func _bonking() -> Array:
 	]
 
 
-## Door de knieën, romp voorover.
+## Knees bent, torso forward.
 static func _crouching() -> Dictionary:
 	return {
 		"hips": Vector3(0, 0.42, 0.16), "lean": Vector3(-22, 0, 0), "spine": Vector3(-24, 0, 0), "head": Vector3(-6, 0, 0),
@@ -114,7 +114,7 @@ static func _searching() -> Array:
 	]
 
 
-## Drie krabbels, het potlood hoog, en dan de punt achter de zin. Raak op 1,2 s.
+## Three scribbles, the pencil high, and then the full stop. Hits at 1.2 s.
 static func _reviewing() -> Array:
 	var writing := _crouching().merged(OfficeClips.HOLD_BOARD).merged(OfficeClips.HOLD_PENCIL).merged({"head": Vector3(-14, 6, 0)}, true)
 	var keys: Array = [[0.0, writing]]
@@ -140,7 +140,7 @@ static func _hauling() -> Dictionary:
 	}
 
 
-## Rechtop tegen de bezems, hoofd op de borst.
+## Upright against the brooms, head on the chest.
 static func _slumping() -> Array:
 	var slack := OfficeClips.STANDING.merged({
 		"hips": Vector3(0.03, 0.80, 0.08), "lean": Vector3(5, 0, 7), "spine": Vector3(-12, 0, -8), "head": Vector3(-42, 8, 14),
@@ -151,7 +151,7 @@ static func _slumping() -> Array:
 	return [[0.0, slack], [0.4, slack]]
 
 
-## Op de rug zoals na het vallen. Elke sleutel: tijd, hoogte van de voeten, spreiding.
+## On the back as after falling. Every key: time, height of the feet, spread.
 static func _lying(rig: PoseRig, model: StringName, keys: Array) -> Animation:
 	var fall: Animation = OfficeClips.library(model).get_animation(&"dead")
 	var result := rig.start_animation(CharacterParts.animation(model, "Idle"), keys[-1][0], false)

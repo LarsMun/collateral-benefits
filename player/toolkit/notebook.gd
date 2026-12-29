@@ -1,7 +1,7 @@
 class_name Notebook
 extends Node
-## Houdt bij wie de speler heeft gezien of aangesproken, en wat hij van ze vindt.
-## Alleen het uiterlijk: de rest moet hij zelf uitzoeken.
+## Keeps track of whom the player has seen or spoken to, and what he thinks of them.
+## Appearance only: he has to find out the rest himself.
 
 signal changed
 
@@ -16,7 +16,7 @@ class Entry:
 	var appearance: Appearance
 	var mark: Mark = Mark.NONE
 	var was_spoken: bool = false
-	## Code van de ruimte waar hij het laatst gezien is, of leeg op de gang.
+	## Code of the room where he was last seen, or empty in the corridor.
 	var last_room: String = ""
 
 
@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 			note(person)
 
 
-## Schrijft iemand op, of werkt zijn regel bij.
+## Writes someone down, or updates his line.
 func note(person: Person, was_spoken: bool = false) -> void:
 	if person.profile == null:
 		return
@@ -64,7 +64,7 @@ func entry_of(profile: StaffProfile) -> Entry:
 	return null
 
 
-## Nog een keer hetzelfde teken haalt het weg.
+## The same mark once more removes it.
 func toggle_mark(entry: Entry, mark: Mark) -> void:
 	entry.mark = Mark.NONE if entry.mark == mark else mark
 	changed.emit()

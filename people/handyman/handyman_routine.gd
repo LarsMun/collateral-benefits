@@ -1,20 +1,20 @@
 class_name HandymanRoutine
 extends Routine
-## De klusjesman: een vaste ronde van klussen, met daarna koffie. Bij elke klus
-## zet hij zijn kist achter zich neer. Bij de koffie laat hij hem bij de laatste
-## klus staan. Kapotte of gemelde dingen gaan voor, en lukken nooit.
+## The handyman: a fixed round of jobs, followed by coffee. At every job
+## he puts his toolbox down behind him. For coffee he leaves it at the last
+## job. Broken or reported things go first, and never succeed.
 
-## Hij ontdekt dat de steeksleutel weg is.
+## He discovers that the wrench is gone.
 signal wrench_missed
-## Hij heeft ergens naar gekeken en laat het verder zo.
+## He has looked at something and leaves it as it is.
 signal fault_dismissed(node: Node3D)
 
 enum Task { NONE, JOB, FAULT, FETCH, BREAK }
 
 const FAULT := &"fault"
 const FETCH := &"fetch"
-## In looprichting, zodat de ronde ongeveer 2,5 minuut duurt. `node` gaat vanaf
-## de ruimte; `stand` is waar hij staat ten opzichte daarvan.
+## In walking order, so that the round takes about 2.5 minutes. `node` goes from
+## the room; `stand` is where he stands relative to it.
 const JOBS: Array[Dictionary] = [
 	{"id": &"lamp", "room": "OpenOffice", "node": ^"OpenOffice/Shell/Lights/FlickerFixture",
 		"stand": Vector3(-1.3, 0, 0.3), "seconds": 15.0, "action": CharacterLook.Action.REPAIR_HIGH,
@@ -33,7 +33,7 @@ const JOBS: Array[Dictionary] = [
 		"stand": Vector3(0, 0, 1.0), "seconds": 14.0, "action": CharacterLook.Action.REPAIR,
 		"line": "HANDYMAN_TOILETS"},
 ]
-## In de werkplaats houdt hij soms pauze, met zijn rug naar de werkbank.
+## In the workshop he sometimes takes a break, with his back to the workbench.
 const REST_SPOT := &"WorkshopBreak"
 const REST_CHANCE := 0.4
 
@@ -43,12 +43,12 @@ const SEARCH_SECONDS := 4.0
 const WAKE_SECONDS := 3.0
 const BOX_DISTANCE := 0.85
 const CHECK_INTERVAL := 0.3
-## Alleen wie erbij staat hoort hem mompelen.
+## Only whoever stands next to him hears him mutter.
 const EARSHOT := 9.0
 
 var toolbox: Toolbox
 var task := Task.NONE
-## Waar hij bij een storing naartoe gaat of mee bezig is.
+## Where he goes for a fault or what he is busy with.
 var fault: Node3D
 
 var _next_job: int = 0
@@ -58,7 +58,7 @@ var _woke: bool = false
 var _search_left: float = 0.0
 var _check_left: float = 0.0
 var _tries: int = 0
-## Hier heeft hij al naar gekeken.
+## He has already looked at this.
 var _dismissed: Dictionary[Node, bool] = {}
 
 
@@ -78,15 +78,15 @@ func _physics_process(delta: float) -> void:
 		_check_left = CHECK_INTERVAL
 		if task in [Task.JOB, Task.BREAK] and _search_left <= 0.0 and _open_fault() != null:
 			_mutter("HANDYMAN_CALLED")
-			_drop_task() # de klus zelf doet hij straks opnieuw
+			_drop_task() # he will redo the job itself later
 
 
-## Aan het werk praat hij niet, anders is zijn ronde niet te volgen.
+## At work he does not talk, otherwise his round cannot be followed.
 func can_chat() -> bool:
 	return task == Task.BREAK and super()
 
 
-## Begint meteen aan de eerste klus.
+## Starts on the first job at once.
 func start_at_base(part: float = 1.0) -> void:
 	var stop := _job_stop(JOBS[_next_job])
 	if stop == null or not _person.take_control(self, 0):
@@ -101,7 +101,7 @@ func start_at_base(part: float = 1.0) -> void:
 	_settle()
 
 
-# --- Kiezen ---
+# --- Choosing ---
 
 func _choose() -> void:
 	task = Task.NONE
@@ -124,7 +124,7 @@ func _choose() -> void:
 		return
 	else:
 		_advance()
-	_left = 0.5 # niet gelukt: zo meteen het volgende proberen
+	_left = 0.5 # failed: try the next one shortly
 
 
 func _start(new_task: Task, stop: Stop) -> bool:
@@ -140,7 +140,7 @@ func _advance() -> void:
 		_break_due = true
 
 
-## Iets kapots of een melding, de dichtstbijzijnde eerst.
+## Something broken or a report, the nearest first.
 func _open_fault() -> Node3D:
 	var best: Node3D = null
 	for group: StringName in [FaultReport.GROUP, &"broken"]:
@@ -191,7 +191,7 @@ func _fetch_stop() -> Stop:
 		point = _person.nearest_walkable(box + toward.normalized() * 0.5)
 	var stop := _work_stop(FETCH, point, box, PICK_UP_SECONDS, CharacterLook.Action.INTERACT)
 	if _stop != null and _stop.spot != null and _distance(_stop.point) < 1.0:
-		stop.spot = _stop.spot # hij staat er nog
+		stop.spot = _stop.spot # it is still standing there
 	return stop
 
 
@@ -206,7 +206,7 @@ func _work_stop(id: StringName, point: Vector3, target: Vector3, seconds: float,
 	return stop
 
 
-## Plek om bij een ding te staan, liefst ervoor en in dezelfde ruimte.
+## Place to stand at a thing, preferably in front of it and in the same room.
 func _place_near(node: Node3D) -> Vector3:
 	var center := node.global_position
 	center.y = _person.global_position.y
@@ -227,7 +227,7 @@ func _place_near(node: Node3D) -> Vector3:
 	return best
 
 
-# --- Bezig zijn ---
+# --- Being busy ---
 
 func _settle() -> void:
 	super()
@@ -243,7 +243,7 @@ func _settle() -> void:
 				_person.face(atan2(-offset.x, -offset.z))
 
 
-## Achter zich, met zijn rug ernaartoe. Alleen als dat niet kan ernaast.
+## Behind him, with his back to it. Only beside him if that is not possible.
 func _put_box_down() -> void:
 	var turn := Basis(Vector3.UP, _stop.angle)
 	var directions: Array[Vector3] = []
@@ -262,7 +262,7 @@ func _is_resting() -> bool:
 	return _stop != null and _stop.spot != null and _stop.spot.name == REST_SPOT
 
 
-## Hij verdenkt niemand; hij is het gewend.
+## He suspects nobody; he is used to it.
 func _miss_wrench() -> void:
 	if _knows_missing:
 		return
@@ -278,7 +278,7 @@ func _be_busy(delta: float) -> void:
 	if _search_left <= 0.0:
 		super(delta)
 		return
-	_left += delta * time_scale # zoeken gaat van zijn eigen tijd af
+	_left += delta * time_scale # searching comes out of his own time
 	_search_left -= delta
 	_fidget_left -= delta
 	if _fidget_left <= 0.0:
@@ -307,7 +307,7 @@ func _finish() -> void:
 
 func _take_box() -> void:
 	toolbox.pick_up(_person)
-	# Wie net is bijgekomen, kijkt eerst of hij alles nog heeft.
+	# Whoever has just come round first checks whether he still has everything.
 	if _woke and not toolbox.still_has_wrench() and not _knows_missing:
 		_miss_wrench()
 		_search_left = 0.0
@@ -339,7 +339,7 @@ func _fail() -> void:
 	task = Task.NONE
 
 
-## Laat los waar hij mee bezig is, zonder dat het af is.
+## Lets go of what he is busy with, without it being finished.
 func _drop_task() -> void:
 	_person.stop()
 	_drop()
@@ -357,7 +357,7 @@ func _on_woke_up() -> void:
 	Speech.say(_person, Texts.one("HANDYMAN_WAKE"))
 
 
-## Mompelen is alleen te horen als je erbij staat. `line` is een code.
+## Muttering is only audible if you stand next to him. `line` is a code.
 func _mutter(line: String, seconds: float = 2.8) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and _distance(player.global_position) < EARSHOT \

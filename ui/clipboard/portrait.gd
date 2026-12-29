@@ -1,13 +1,13 @@
 class_name Portrait
 extends Control
-## Schetsje van iemand in zijn eigen kleuren, om hem snel terug te vinden.
+## Sketch of someone in his own colours, to find him again quickly.
 
-## Kapsels uit CharacterParts die er anders uitzien dan gewoon kort.
+## Hairstyles from CharacterParts that look different from plain short.
 const LONG_HAIR: Array[StringName] = [&"bob", &"long", &"tucked"]
 const BUN: Array[StringName] = [&"updo", &"tied"]
 const SHAVED: Array[StringName] = [&"buzz", &"crop"]
 
-## Vaag getekend: deze persoon valt af.
+## Drawn faintly: this person is ruled out.
 var is_faded: bool = false
 var appearance: Appearance:
 	set(value):

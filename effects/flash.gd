@@ -1,6 +1,6 @@
 class_name Flash
 extends OmniLight3D
-## Korte lichtflits, voor mondingsvuur en inslagen.
+## Short flash of light, for muzzle flashes and impacts.
 
 
 static func burst(from: Node, at: Vector3, color: Color, energy: float, reach: float) -> void:

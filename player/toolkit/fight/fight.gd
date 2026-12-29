@@ -1,37 +1,37 @@
 class_name Fight
 extends Node
-## Alles wat de speler met de muis doet: steken, gooien, afweren en wegduiken.
-## Consultant vraagt elke stap `motion`, `facing` en `animate`, en geeft klappen
-## door aan `receive`.
+## Everything the player does with the mouse: stabbing, throwing, parrying and dodging.
+## Consultant asks for `motion`, `facing` and `animate` every step, and passes blows
+## on to `receive`.
 
-## Er is een klap van de speler aangekomen, met wat het slachtoffer ervan vond.
+## A blow from the player has landed, with what the victim made of it.
 signal struck(victim: Person, result: Blow.Result)
-## Een klap is op het klembord geland. `is_returned`: teruggekaatst.
+## A blow landed on the clipboard. `is_returned`: bounced back.
 signal parried(blow: Blow, is_returned: bool)
 
 enum State { IDLE, STRIKE, AIM, THROW, BLOCK, DODGE, STAGGER }
 
 const PENCILS := 3
-## Zo lang vasthouden is mikken in plaats van steken.
+## Holding this long is aiming instead of stabbing.
 const HOLD_TIME := 0.25
 const REACH := 1.3
 const HALF_ANGLE := 30.0
-## Verder dan dit stapt hij niet uit zichzelf naar voren, en zo dicht komt hij.
+## He does not step forward by himself further than this, and he comes this close.
 const LUNGE := 0.4
 const ARM := 0.92
 const STAB_DAMAGE := 55.0
 const SWAT_DAMAGE := 34.0
 const SWAT_SURPRISE := 60.0
-## Wie in de rug gestoken wordt of een potlood in zijn hoofd krijgt, is dood.
+## Whoever is stabbed in the back or gets a pencil in his head is dead.
 const DEADLY := 1000.0
-## Een bewaker die al op zoek is, moet je echt van achteren hebben.
+## A guard who is already searching really has to be taken from behind.
 const BACK_ANGLE := 100.0
 const THROW_DELAY := 0.05
 const THROW_ANGLE := 9.0
 const PERFECT_TIME := 0.2
 const BLOCK_ANGLE := 60.0
 const BLOCK_LIMIT := 5
-## Zo snel na elkaar tellen klappen op het klembord bij elkaar op.
+## Blows on the clipboard this quickly after each other add up.
 const BLOCK_MEMORY := 2.5
 const TIRED_TIME := 1.3
 const DODGE_DISTANCE := 2.2
@@ -41,7 +41,7 @@ const DODGE_COOLDOWN := 0.7
 const FLINCH_TIME := 0.28
 const STUMBLE_TIME := 0.75
 const TURN_SPEED := 26.0
-## Zo lang na de laatste actie is het nog een gevecht, voor de HUD.
+## This long after the last action it is still a fight, for the HUD.
 const CALM_TIME := 4.0
 const SUSPICIOUS_TIME := 0.35
 const FINISHER := "res://people/ragdoll/finisher.gd"
@@ -49,11 +49,11 @@ const FINISHER := "res://people/ragdoll/finisher.gd"
 var state := State.IDLE
 var pencils: int = PENCILS
 var aim := Aim.new()
-## Een los voorwerp in zijn hand, in plaats van het potlood. Of null.
+## A loose object in his hand, instead of the pencil. Or null.
 var weapon: ThrownItem
-## Het zit in zijn jas: niemand ziet het, en hij vecht met zijn potlood.
+## It is in his jacket: nobody sees it, and he fights with his pencil.
 var is_hidden: bool = false
-## Wat hij nu uithaalt; voor de HUD en tests.
+## What he is swinging now; for the HUD and tests.
 var tool: StringName = &"pencil"
 
 var _time: float = 0.0
@@ -66,11 +66,11 @@ var _direction := Vector3.FORWARD
 var _lunge: float = 0.0
 var _has_hit: bool = false
 var _wants_more: bool = false
-## De muisknop is binnen het spel ingedrukt en nog niet losgelaten.
+## The mouse button was pressed inside the game and not yet released.
 var _is_pressed: bool = false
 var _press_time: float = 0.0
 var _wants_block: bool = false
-## Tijd sinds het indrukken, voor het terugkaatsen.
+## Time since pressing, for bouncing back.
 var _block_age: float = 0.0
 var _block_hits: int = 0
 var _block_memory: float = 0.0
@@ -95,7 +95,7 @@ func _ready() -> void:
 	add_child(_assault)
 	add_child(_swoosh)
 	await _player.ready
-	# Meteen uitrekenen, anders hapert de eerste klap.
+	# Compute at once, otherwise the first blow stutters.
 	FightClips.library(_player.look.appearance.model)
 
 
@@ -103,14 +103,14 @@ func _exit_tree() -> void:
 	_stop_announcing()
 
 
-# --- Voor de speler zelf ---
+# --- For the player himself ---
 
-## Is hij met zijn handen bezig? Dan kan hij niet saboteren.
+## Are his hands busy? Then he cannot sabotage.
 func is_busy() -> bool:
 	return state != State.IDLE
 
 
-## Wordt er gevochten, of net nog?
+## Is there fighting, or was there just now?
 func is_engaged() -> bool:
 	return is_busy() or _calm_left > 0.0
 
@@ -123,7 +123,7 @@ func can_fight() -> bool:
 	return _player.is_active() and not _player.grip.is_dragging()
 
 
-## Stopt met alles, bijvoorbeeld als hij is opgepakt.
+## Stops everything, for example when he has been arrested.
 func cancel() -> void:
 	_is_pressed = false
 	_wants_block = false
@@ -134,8 +134,8 @@ func cancel() -> void:
 	aim.is_shown = false
 
 
-## Vlakke snelheid voor deze stap. `current` is wat hij had, `wish` wat de
-## speler met de toetsen vraagt, al in m/s.
+## Flat velocity for this step. `current` is what he had, `wish` what the
+## player asks with the keys, already in m/s.
 func motion(current: Vector3, wish: Vector3, delta: float) -> Vector3:
 	match state:
 		State.STRIKE:
@@ -156,7 +156,7 @@ func motion(current: Vector3, wish: Vector3, delta: float) -> Vector3:
 	return current.move_toward(wish, _player.acceleration * delta)
 
 
-## Waar hij heen moet kijken, of nul: gewoon in de looprichting.
+## Where he should look, or zero: just in the walking direction.
 func facing() -> Vector3:
 	match state:
 		State.STRIKE, State.THROW:
@@ -166,12 +166,12 @@ func facing() -> Vector3:
 	return Vector3.ZERO
 
 
-## In deze standen bepaalt lopen de kijkrichting niet.
+## In these states walking does not determine the facing.
 func holds_facing() -> bool:
 	return state in [State.DODGE, State.STAGGER]
 
 
-## Zet de beweging van het lichaam. Onwaar: gewoon lopen of staan.
+## Sets the body's movement. False: just walking or standing.
 func animate(pace: float) -> bool:
 	var walk := maxf(pace / CharacterLook.WALK_PACE, 0.6)
 	match state:
@@ -192,9 +192,9 @@ func animate(pace: float) -> bool:
 	return true
 
 
-# --- Invoer ---
+# --- Input ---
 
-## Alleen wat het klembord en de menu's niet zelf opvangen komt hier aan.
+## Only what the clipboard and the menus do not catch themselves arrives here.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		press_attack()
@@ -218,7 +218,7 @@ func press_block() -> void:
 	_block_age = 0.0
 
 
-## Loslaten: kort is steken, lang is gooien.
+## Release: short is stabbing, long is throwing.
 func release_attack() -> void:
 	if not _is_pressed:
 		return
@@ -310,13 +310,13 @@ func _enter(next: State) -> void:
 		_player.pencil.cancel()
 
 
-# --- Steken ---
+# --- Stabbing ---
 
-## Een uithaal met wat hij vastheeft: een los voorwerp, het potlood, of het
-## klembord als de potloden op zijn.
+## A swing with what he is holding: a loose object, the pencil, or the
+## clipboard when the pencils have run out.
 func strike() -> void:
 	if state in [State.STRIKE, State.THROW]:
-		_wants_more = _time > _end_time * 0.35 # tikt hij door, dan volgt de volgende vanzelf
+		_wants_more = _time > _end_time * 0.35 # if he keeps tapping, the next one follows by itself
 		return
 	if not can_fight() or state in [State.DODGE, State.STAGGER]:
 		return
@@ -333,7 +333,7 @@ func strike() -> void:
 		if offset.length() > 0.1:
 			_direction = offset.normalized()
 		_lunge = clampf(offset.length() - ARM, 0.0, LUNGE)
-	# Nooit twee keer precies dezelfde klap.
+	# Never exactly the same blow twice.
 	_tempo = randf_range(0.9, 1.18) if is_stab else randf_range(0.92, 1.08)
 	if is_blunt:
 		_tempo *= 0.8
@@ -372,14 +372,14 @@ func _land_strike() -> void:
 			_break_weapon(at)
 	elif result == Blow.Result.BLOCKED:
 		Sfx.play(self, &"clang", at, -8.0, 1.4)
-		_end_time += 0.15 # hij ketst af
+		_end_time += 0.15 # it glances off
 	_report_assault(victim)
 
 
-## Geeft iemand een klap, met de hand of met een worp, en alles wat daarbij hoort.
-## `stuck` blijft in het slachtoffer zitten als hij eraan sterft.
+## Deals someone a blow, by hand or with a throw, and everything that goes with it.
+## `stuck` stays in the victim if he dies of it.
 func deliver(victim: Person, blow: Blow, stuck: Mesh = null) -> Blow.Result:
-	# De afwerking moet klaarstaan voordat het lichaam valt.
+	# The finisher has to be ready before the body falls.
 	if has_finisher() and _is_deadly(victim, blow):
 		load(FINISHER).play(victim, _player, blow.kind, stuck)
 	var result := victim.receive_blow(blow)
@@ -400,7 +400,7 @@ static func has_finisher() -> bool:
 	return ResourceLoader.exists(FINISHER)
 
 
-## Ziet hij het niet aankomen? Een bewaker die al jaagt, let ook opzij op.
+## Does he not see it coming? A guard who is already hunting watches to the side too.
 func _is_surprised(victim: Person) -> bool:
 	if not Assault.is_unaware(victim, _player.global_position):
 		return false
@@ -411,13 +411,13 @@ func _is_surprised(victim: Person) -> bool:
 	return rad_to_deg((-victim.global_basis.z).angle_to(offset)) > BACK_ANGLE
 
 
-## Wie uit balans is, krijgt van Person de dubbele klap.
+## Whoever is off balance gets the double blow from Person.
 static func _is_deadly(victim: Person, blow: Blow) -> bool:
 	var factor := 2.0 if victim.get(&"is_off_balance") else 1.0
 	return blow.damage * factor >= victim.health.current
 
 
-## Wie het meest recht voor hem staat, binnen bereik en niet achter een muur.
+## Whoever stands most directly in front of him, within reach and not behind a wall.
 func _nearest_in(reach: float, half_angle: float, toward: Vector3 = aim.direction()) -> Person:
 	var best: Person = null
 	var best_score := INF
@@ -427,7 +427,7 @@ func _nearest_in(reach: float, half_angle: float, toward: Vector3 = aim.directio
 			continue
 		var offset := _flat(someone.global_position - _player.global_position)
 		var angle := rad_to_deg(toward.angle_to(offset)) if offset.length() > 0.1 else 0.0
-		# Van heel dichtbij telt de hoek minder streng: dan staat hij tegen hem aan.
+		# From very close the angle counts less strictly: then he stands right against him.
 		var allowed := half_angle * (1.6 if offset.length() < 0.6 else 1.0)
 		var score := offset.length() + angle / 45.0
 		if offset.length() <= reach and angle <= allowed and score < best_score \
@@ -443,9 +443,9 @@ func _pick(clips: Array[StringName]) -> StringName:
 	return _last_clip
 
 
-# --- Losse voorwerpen ---
+# --- Loose objects ---
 
-## Pakt iets op. Wat hij al vasthad, valt.
+## Picks something up. Whatever he was already holding falls.
 func take_weapon(item: ThrownItem) -> void:
 	drop_weapon()
 	weapon = item
@@ -453,17 +453,17 @@ func take_weapon(item: ThrownItem) -> void:
 	item.tree_exiting.connect(_forget_weapon.bind(item))
 
 
-## Het voorwerp in zijn hand, of null als het in zijn jas zit.
+## The object in his hand, or null if it is in his jacket.
 func drawn() -> ThrownItem:
 	return null if is_hidden else weapon
 
 
-## Loopt hij zichtbaar rond met iets waar mensen van schrikken?
+## Is he visibly walking around with something that frightens people?
 func shows_blade() -> bool:
 	return drawn() != null and Weapon.is_blade(weapon)
 
 
-## Stopt het voorwerp weg of haalt het weer tevoorschijn.
+## Puts the object away or takes it out again.
 func toggle_hidden() -> void:
 	if weapon == null or is_busy() or not _player.is_active():
 		return
@@ -499,7 +499,7 @@ func _break_weapon(at: Vector3) -> void:
 	_forget_weapon(weapon)
 
 
-## Een gegooid voorwerp raakt iemand. Een mes blijft zitten, de rest valt op de grond.
+## A thrown object hits someone. A knife sticks, the rest falls to the ground.
 func land_item(item: ThrownItem, victim: Person, at: Vector3) -> void:
 	var is_blade := Weapon.is_blade(item)
 	var way := item.linear_velocity.normalized()
@@ -517,7 +517,7 @@ func land_item(item: ThrownItem, victim: Person, at: Vector3) -> void:
 		item.queue_free()
 
 
-# --- Gooien ---
+# --- Throwing ---
 
 func _has_throw() -> bool:
 	return drawn() != null or pencils > 0
@@ -527,7 +527,7 @@ func _throw_tool() -> StringName:
 	return Weapon.id_of(weapon) if drawn() != null else &"thrown"
 
 
-## Gooit wat hij vastheeft, en anders een potlood.
+## Throws what he is holding, otherwise a pencil.
 func throw_pencil() -> void:
 	if not _has_throw() or not can_fight():
 		return
@@ -558,7 +558,7 @@ func _let_fly() -> void:
 	_report_assault(null)
 
 
-## Voor zijn borst, en nooit aan de andere kant van een muur.
+## In front of his chest, and never on the other side of a wall.
 func _throw_start() -> Vector3:
 	return _player.global_position + Vector3.UP * 1.45
 
@@ -567,14 +567,14 @@ func _throw_velocity(start: Vector3, direction: Vector3) -> Vector3:
 	var target := _throw_target(direction)
 	if target != null:
 		var goal := target.look.bone_position("Head") + Vector3.UP * 0.1
-		# Wie hem ziet aankomen, beweegt: dan is het hoofd geluk.
+		# Whoever sees it coming moves: then the head is luck.
 		if not Assault.is_unaware(target, _player.global_position):
 			goal = goal.lerp(target.look.bone_position("Torso"), 0.75)
 		return ThrownPencil.velocity_to(start, goal)
 	return direction * ThrownPencil.SPEED + Vector3.UP * 0.8
 
 
-## Wie hij aanwijst, of wie bijna precies in de lijn staat.
+## Whoever he points at, or whoever stands almost exactly in line.
 func _throw_target(direction: Vector3) -> Person:
 	var pointed := aim.person()
 	if pointed != null and _flat(pointed.global_position - _player.global_position).length() < ThrownPencil.RANGE:
@@ -588,9 +588,9 @@ func _show_line() -> void:
 	aim.show_line(start + direction * 0.45, ThrownPencil.landing(_player, start, _throw_velocity(start, direction)))
 
 
-# --- Afweren en klappen krijgen ---
+# --- Parrying and taking blows ---
 
-## Wat een klap met de speler doet. Zie Consultant.receive_blow.
+## What a blow does to the player. See Consultant.receive_blow.
 func receive(blow: Blow) -> Blow.Result:
 	_calm_left = CALM_TIME
 	if state == State.DODGE and _time < DODGE_SAFE:
@@ -635,8 +635,8 @@ func _catch_on_clipboard(blow: Blow) -> void:
 	parried.emit(blow, is_returned)
 
 
-## De gooier krijgt hem terug. `blow.source` wordt de speler: daaraan ziet wie
-## gooide dat zijn voorwerp weg is.
+## The thrower gets it back. `blow.source` becomes the player: that is how whoever
+## threw sees that his object is gone.
 func _return_to_sender(blow: Blow, at: Vector3) -> void:
 	var thrower := blow.source
 	blow.source = _player
@@ -664,7 +664,7 @@ func _take(blow: Blow, share: float) -> void:
 	_player.health.take_damage(blow.damage * share, blow.kind)
 
 
-## Duw van een klap, die snel uitdooft.
+## Push from a blow, which dies out quickly.
 func _slide(delta: float) -> Vector3:
 	_knock = _knock.move_toward(Vector3.ZERO, 11.0 * delta)
 	return _knock
@@ -694,7 +694,7 @@ func _spark(at: Vector3) -> void:
 	sparks.emitting = true
 
 
-## De deuken blijven staan, tot het bord vol is.
+## The dents stay, until the board is full.
 func _dent_clipboard() -> void:
 	var board := _prop("Clipboard")
 	if board == null or board.get_child_count() >= 12:
@@ -715,9 +715,9 @@ func _dent_clipboard() -> void:
 	board.add_child(dent)
 
 
-# --- Wegduiken ---
+# --- Dodging ---
 
-## Een rol of een zijsprong in de looprichting; stilstaand naar achteren.
+## A roll or a side jump in the walking direction; backwards when standing still.
 func dodge() -> bool:
 	if not can_fight() or state in [State.DODGE, State.STAGGER] or _cooldown_left > 0.0:
 		return false
@@ -729,7 +729,7 @@ func dodge() -> bool:
 	_enter(State.DODGE)
 	var local := _player.global_basis.inverse() * _direction
 	_roll_axis = Vector3.UP.cross(local).normalized()
-	# Rechtdoor rolt hij meestal, opzij springt hij meestal.
+	# Straight ahead he usually rolls, sideways he usually jumps.
 	_is_rolling = randf() < (0.8 if absf(local.x) < 0.7 else 0.35)
 	_clip = FightClips.TUCK if _is_rolling else FightClips.HOP
 	_tempo = 1.0
@@ -737,7 +737,7 @@ func dodge() -> bool:
 	return true
 
 
-## Draait of kantelt het hele lichaam, `share` van 0 tot 1.
+## Turns or tilts the whole body, `share` from 0 to 1.
 func _tumble(share: float) -> void:
 	var angle := smoothstep(0.0, 1.0, share) * TAU if _is_rolling else sin(share * PI) * 0.4
 	var center := Vector3.UP * (0.55 if _is_rolling else 0.0)
@@ -745,9 +745,9 @@ func _tumble(share: float) -> void:
 	_player.look.transform = Transform3D(turned, center - turned * center)
 
 
-# --- Getuigen ---
+# --- Witnesses ---
 
-## Wie kijkt, begint hem nu te verdenken.
+## Whoever is watching starts to suspect him now.
 func _begin_announcing(with: StringName) -> void:
 	_assault.tool = with
 	_assault.victim = null
@@ -758,7 +758,7 @@ func _begin_announcing(with: StringName) -> void:
 		Events.sabotage_started.emit(_assault, _player)
 
 
-## De klap zelf: wie dit ziet, weet meteen genoeg.
+## The blow itself: whoever sees this knows enough at once.
 func _report_assault(victim: Person) -> void:
 	_assault.victim = victim
 	_assault.global_position = _player.global_position
@@ -779,9 +779,9 @@ func _stop_announcing() -> void:
 		Events.sabotage_stopped.emit(_assault, _player)
 
 
-# --- Klein spul ---
+# --- Small stuff ---
 
-## Geen potlood in zijn hand als ze op zijn, of als hij er net een gooide.
+## No pencil in his hand when they have run out, or when he just threw one.
 func _show_pencil() -> void:
 	var prop := _prop("Pencil")
 	if prop != null and (drawn() != null or pencils == 0 or (state == State.THROW and _has_hit)):
