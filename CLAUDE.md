@@ -74,7 +74,8 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Furniture** (`world/furniture/`): `workstation.tscn` is a complete workplace; `occupy()` returns the seat. Meshes are baked in advance; edit `furniture_meshes.gd` and run `bake_meshes.gd`.
 - **Spot** and **Room** (`world/`): places and rooms. `Spot.of_kind(tree, kind)`, `claim`, `release`, `Room.at(tree, point)`.
 - **Controlling staff**: whoever makes a Person do something first asks `person.take_control(self, priority)` (daily routine 0, accident 10, fright 20) and gives him back with `release_control(self)`. Listen to `control_changed`: if it is no longer you, stop at once.
-- **StaffProfile** (`people/staff_profile.gd`): name, job, personality and appearance. `person.profile` and `profile.person` refer to each other.
+- **StaffProfile** (`people/staff_profile.gd`): name, role, personality and appearance. `person.profile` and `profile.person` refer to each other.
+- **StaffRole** (`people/roles/`): a role is a data file (`employee`, `cleaner`, `guard`, `handyman.tres`, constants in `Roles`): clothing, workplace, outings, routine and watcher script, fight odds, strength. Code asks `profile.role.<property>`, never which role it is. `StaffSpawner.extra_roles` places one person per extra role.
 - **Keys**: WASD walk, `hurry` (Shift) walk briskly, `interact` (E) sabotage or stop someone, `clipboard` (Tab) clipboard, `call_out` (Q) call out to someone, `restart` (R).
 - **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `PeopleEvents.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer).
 - **Assignment**, **Dossier** and **DossierPage** (`dossier/`): the assignment of the round, group `assignment`. Texts are in `text/people.csv` (DOSSIER_).

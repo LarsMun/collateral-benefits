@@ -77,7 +77,7 @@ func _send_home() -> void:
 		return
 	var people: Array[Person] = []
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if person.is_helpless() or person.profile == null or person.profile.job != StaffProfile.Job.EMPLOYEE:
+		if person.is_helpless() or person.profile == null or not person.profile.role.feels_tension:
 			continue
 		if person.profile.personality == StaffProfile.Personality.PANICKER or randf() < LEAVE_CHANCE:
 			people.append(person)

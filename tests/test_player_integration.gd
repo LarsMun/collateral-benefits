@@ -64,7 +64,7 @@ func test_routine_continues_after_call_out() -> void:
 	var player: Consultant = level.get_node("Player")
 	var person: Person = null
 	for profile in spawner.profiles:
-		if person == null and profile.job == StaffProfile.Job.EMPLOYEE:
+		if person == null and profile.role == Roles.EMPLOYEE:
 			person = profile.person
 	var routine := person.controller
 	check(routine is Routine, "routine has him")

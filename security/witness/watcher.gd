@@ -68,11 +68,11 @@ var _senses := RefCounted.new()
 @onready var mark := SuspicionMark.new()
 
 
-## Gives someone the component that fits his job.
+## Gives someone the component his role names.
 static func attach_to(someone: Person) -> Watcher:
-	var is_guard := someone.profile != null and someone.profile.job == StaffProfile.Job.GUARD
-	var watcher: Watcher = GuardDuty.new() if is_guard else Witness.new()
-	watcher.name = "GuardDuty" if is_guard else "Witness"
+	var script: Script = someone.profile.role.watcher if someone.profile != null else null
+	var watcher: Watcher = script.new() if script != null else Witness.new()
+	watcher.name = (script.get_global_name() if script != null else &"Witness")
 	someone.add_child(watcher)
 	return watcher
 
@@ -416,7 +416,7 @@ func _on_murder_found(_body: Person) -> bool:
 func _look_for_blood() -> void:
 	if _blood != null or _sleeper != null or _shock_left > 0.0 or _leave_left > 0.0 or _is_busy():
 		return
-	if person.profile != null and person.profile.job == StaffProfile.Job.CLEANER:
+	if person.profile != null and person.profile.role.mops_blood:
 		return # see BloodDuty
 	for stain: Stain in get_tree().get_nodes_in_group("stains"):
 		# A spatter only stands out close up, a pool from far away.

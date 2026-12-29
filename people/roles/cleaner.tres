@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StaffRole" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://people/roles/staff_role.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "JOB_CLEANER"
+look = 2
+base = 1
+work_before_break = 4
+errands = Array[StringName]([&"window", &"lunch"])
+random_errands = false
+fight_odds = Array[float]([0.2, 0.25, 0.3, 0.05, 0.2])
+mops_blood = true
+feels_tension = false
+can_be_target = false

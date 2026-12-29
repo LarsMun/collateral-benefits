@@ -25,7 +25,7 @@ func _group(rng: RandomNumberGenerator, count: int = 10) -> Array[StaffProfile]:
 			profile.personality = rng.randi_range(0, 4) as StaffProfile.Personality
 			profile.desk = "Desk%d" % (i + 1)
 		else:
-			profile.job = StaffProfile.Job.CLEANER if i == count else StaffProfile.Job.GUARD
+			profile.role = Roles.CLEANER if i == count else Roles.GUARD
 		result.append(profile)
 	return result
 
@@ -66,7 +66,7 @@ func _check_groups(language: String) -> Array:
 		# Half without information about workstations.
 		var dossier := Dossier.create(profiles, rng, spots if i % 2 else [])
 		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "group %d: not exactly the target" % i)
-		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "group %d: target is not an employee" % i)
+		check(dossier.target.role.can_be_target, "group %d: target is not an employee" % i)
 		check(dossier.clues.size() in [3, 4], "group %d: %d clues" % [i, dossier.clues.size()])
 		var kinds: Array = dossier.clues.map(func(clue: Clue) -> int: return clue.kind)
 		if dossier.target.personality != StaffProfile.Personality.NONE:

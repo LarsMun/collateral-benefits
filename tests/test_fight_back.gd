@@ -36,14 +36,14 @@ func _setup(player_at := Vector3.ZERO) -> void:
 
 
 ## Someone looking at the player.
-func _person(at: Vector3, job := StaffProfile.Job.EMPLOYEE,
+func _person(at: Vector3, role: StaffRole = Roles.EMPLOYEE,
 		personality := StaffProfile.Personality.NONE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
 	var offset := _player.position - at
 	person.rotation.y = atan2(-offset.x, -offset.z)
 	person.profile = StaffProfile.new()
-	person.profile.job = job
+	person.profile.role = role
 	person.profile.personality = personality
 	stage.add_child(person)
 	Watcher.attach_to(person)
@@ -76,7 +76,7 @@ func _force(person: Person, reaction: Fighter.Reaction, turns: int = 1) -> void:
 func test_every_reaction_occurs() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, 4))
-	var worrier := _person(Vector3(2, 0, 4), StaffProfile.Job.EMPLOYEE, StaffProfile.Personality.PANICKER)
+	var worrier := _person(Vector3(2, 0, 4), Roles.EMPLOYEE, StaffProfile.Personality.PANICKER)
 	var seen := {}
 	var fled := 0
 	for i in 60:
@@ -130,7 +130,7 @@ func test_never_a_swarm() -> void:
 			people.append(_person(Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 9.0) * (3.0 + i % 3)))
 			Fighter.of(people[i]).nerve = 5.0
 		for i in 2:
-			_person(Vector3(8 + i, 0, 8), StaffProfile.Job.GUARD)
+			_person(Vector3(8 + i, 0, 8), Roles.GUARD)
 		await steps(3)
 		_player.health.max_health = 1e6
 		_player.health.current = 1e6
@@ -220,7 +220,7 @@ func test_colleague_hits_up_close() -> void:
 
 func _heavy_swing(steps_aside: bool) -> Person:
 	await _setup()
-	var guard := _person(Vector3(0, 0, 1.1), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(0, 0, 1.1), Roles.GUARD)
 	var duty := Watcher.of(guard) as GuardDuty
 	duty._until_heavy = 0
 	duty.send_to(_player.global_position)
@@ -254,7 +254,7 @@ func test_heavy_blow_can_be_dodged() -> void:
 
 func test_guard_takes_four_stabs() -> void:
 	await _setup()
-	var guard := _person(Vector3(0, 0, 1.1), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(0, 0, 1.1), Roles.GUARD)
 	for i in 4:
 		check(not guard.health.is_dead, "still alive after %d" % i)
 		guard.is_off_balance = false
@@ -269,7 +269,7 @@ func test_guard_takes_four_stabs() -> void:
 func test_who_sees_an_attack_fights_not_only_reports() -> void:
 	await _setup()
 	var person := _person(Vector3(0, 0, 4))
-	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(3, 0, 4), Roles.GUARD)
 	await steps(3)
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
@@ -281,7 +281,7 @@ func test_who_sees_an_attack_fights_not_only_reports() -> void:
 func test_guard_strikes_and_stops_when_done() -> void:
 	seed(2)
 	await _setup()
-	var guard := _person(Vector3(0, 0, 9), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(0, 0, 9), Roles.GUARD)
 	PeopleEvents.alarm_raised.emit(null)
 	check(await until(func() -> bool: return _player.health.is_dead, 25.0), "the player goes down")
 	check(await until(func() -> bool: return guard.controller == null, 3.0), "guard free again")
@@ -302,7 +302,7 @@ func test_blood_is_found_reported_and_cleaned() -> void:
 	finder.rotation.y = PI
 	check(await until(func() -> bool: return Watcher.of(finder)._blood != null, 2.0), "is startled")
 	check(nerves.value > 0.3, "tension rises")
-	var cleaner := _person(Vector3(-6, 0, 0), StaffProfile.Job.CLEANER)
+	var cleaner := _person(Vector3(-6, 0, 0), Roles.CLEANER)
 	BloodDuty.attach_to(cleaner)
 	# Now and then someone shrugs it off; then he will find fresh blood soon.
 	var extra := 0
@@ -468,7 +468,7 @@ func _found_body() -> Person:
 	var body := _person(Vector3(0, 0, 6))
 	await steps(2)
 	_stab(body, 200.0)
-	var guard := _person(Vector3(4, 0, 6), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(4, 0, 6), Roles.GUARD)
 	guard.rotation.y = PI / 2.0
 	check(await until(func() -> bool: return Watcher.of(guard)._is_busy(), 4.0), "he finds the body")
 	return guard

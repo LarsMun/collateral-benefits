@@ -39,8 +39,6 @@ const ODDS: Dictionary[StaffProfile.Personality, Array] = {
 	StaffProfile.Personality.SMOKER: [0.15, 0.25, 0.25, 0.25, 0.1],
 	StaffProfile.Personality.TALKER: [0.42, 0.2, 0.13, 0.1, 0.15],
 }
-const HANDYMAN_ODDS: Array[float] = [0.1, 0.3, 0.5, 0.05, 0.05]
-const CLEANER_ODDS: Array[float] = [0.2, 0.25, 0.3, 0.05, 0.2]
 
 ## His own step; the Person's state follows: anything but calm is fighting.
 var state := State.CALM:
@@ -214,10 +212,9 @@ func _odds() -> Array[float]:
 	var odds: Array[float] = []
 	odds.assign(USUAL)
 	if person.profile != null:
-		match person.profile.job:
-			StaffProfile.Job.HANDYMAN: odds.assign(HANDYMAN_ODDS)
-			StaffProfile.Job.CLEANER: odds.assign(CLEANER_ODDS)
-			_: odds.assign(ODDS.get(person.profile.personality, USUAL))
+		# Odds in his role go before those of his personality.
+		var own := person.profile.role.fight_odds
+		odds.assign(own if own.size() == USUAL.size() else ODDS.get(person.profile.personality, USUAL))
 	var fury := nerve * (1.5 if _was_hit else 1.0)
 	odds[Reaction.THROW] *= fury
 	odds[Reaction.HIT] *= fury

@@ -34,7 +34,7 @@ var stamp: String
 static func create(profiles: Array[StaffProfile], rng: RandomNumberGenerator,
 		spots: Array = [], taken: Array[StaffProfile] = []) -> Dossier:
 	var candidates: Array[StaffProfile] = profiles.filter(func(profile: StaffProfile) -> bool:
-		return profile.job == StaffProfile.Job.EMPLOYEE and not taken.has(profile))
+		return profile.role.can_be_target and not taken.has(profile))
 	if candidates.is_empty():
 		push_warning("No employees to make a dossier about.")
 		return null

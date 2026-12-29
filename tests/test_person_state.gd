@@ -38,13 +38,13 @@ func _setup(player_at: Vector3) -> void:
 
 
 ## Someone looking at the player, with senses and a fighter.
-func _person(at: Vector3, job := StaffProfile.Job.EMPLOYEE) -> Person:
+func _person(at: Vector3, role: StaffRole = Roles.EMPLOYEE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
 	var offset := _player.position - at
 	person.rotation.y = atan2(-offset.x, -offset.z)
 	person.profile = StaffProfile.new()
-	person.profile.job = job
+	person.profile.role = role
 	stage.add_child(person)
 	Watcher.attach_to(person)
 	Fighter.attach_to(person)
@@ -133,7 +133,7 @@ func test_alarm_that_stops() -> void:
 func test_seen_attack_makes_fighting_and_guard_on_duty_too() -> void:
 	await _setup(Vector3.ZERO)
 	var person := _person(Vector3(0, 0, 4))
-	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(3, 0, 4), Roles.GUARD)
 	await steps(3)
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
@@ -164,7 +164,7 @@ func test_fighter_leaves_an_alarmed_colleague_alone() -> void:
 
 func test_guard_calm_again_when_duty_ends() -> void:
 	await _setup(Vector3.ZERO)
-	var guard := _person(Vector3(0, 0, 4), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(0, 0, 4), Roles.GUARD)
 	await steps(3)
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
@@ -204,7 +204,7 @@ func _turn_away(person: Person, degrees: float) -> void:
 func test_stab_from_the_side_surprises_a_colleague_but_not_a_guard_on_duty() -> void:
 	await _setup(Vector3.ZERO)
 	var person := _person(Vector3(0, 0, 4))
-	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(3, 0, 4), Roles.GUARD)
 	await steps(3)
 	var attack := KnockOut.new()
 	Events.sabotage_performed.emit(attack, _player)
@@ -224,7 +224,7 @@ func test_stab_from_the_side_surprises_a_colleague_but_not_a_guard_on_duty() -> 
 
 func test_guard_shows_the_alarm_sign_only_when_hunting() -> void:
 	await _setup(Vector3(0, 0, -30))
-	var guard := _person(Vector3.ZERO, StaffProfile.Job.GUARD)
+	var guard := _person(Vector3.ZERO, Roles.GUARD)
 	guard.rotation.y = PI
 	await steps(3)
 	var duty := Watcher.of(guard) as GuardDuty
@@ -249,7 +249,7 @@ func test_knock_out_allowed_and_refused_as_before() -> void:
 	await _setup(Vector3.ZERO)
 	var free := _person(Vector3(-3, 0, 4))
 	var person := _person(Vector3(0, 0, 4))
-	var guard := _person(Vector3(3, 0, 4), StaffProfile.Job.GUARD)
+	var guard := _person(Vector3(3, 0, 4), Roles.GUARD)
 	var victim := _person(Vector3(6, 0, 4))
 	for someone: Person in [free, person, guard, victim]:
 		PersonActions.attach_to(someone)

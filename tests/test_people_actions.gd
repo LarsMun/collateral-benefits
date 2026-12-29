@@ -40,21 +40,21 @@ func _release() -> void:
 
 
 ## Looks towards -Z, unless stated otherwise.
-func _person(at: Vector3, angle: float = 0.0, job := StaffProfile.Job.EMPLOYEE) -> Person:
+func _person(at: Vector3, angle: float = 0.0, role: StaffRole = Roles.EMPLOYEE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
 	person.rotation.y = angle
 	person.profile = StaffProfile.new()
-	person.profile.job = job
+	person.profile.role = role
 	stage.add_child(person)
 	person.add_to_group("staff")
 	PersonActions.attach_to(person)
 	return person
 
 
-func _witness(at: Vector3, looks_at: Vector3, job := StaffProfile.Job.EMPLOYEE) -> Person:
+func _witness(at: Vector3, looks_at: Vector3, role: StaffRole = Roles.EMPLOYEE) -> Person:
 	var offset := looks_at - at
-	var person := _person(at, atan2(-offset.x, -offset.z), job)
+	var person := _person(at, atan2(-offset.x, -offset.z), role)
 	Watcher.attach_to(person)
 	return person
 
@@ -150,7 +150,7 @@ func test_walking_past_gives_no_prompt_following_does() -> void:
 
 func test_not_seated_and_not_with_a_hunting_guard() -> void:
 	_setup(Vector3(0, 0, 0.9))
-	var person := _person(Vector3.ZERO, 0.0, StaffProfile.Job.GUARD)
+	var person := _person(Vector3.ZERO, 0.0, Roles.GUARD)
 	person.sit_at(Transform3D.IDENTITY)
 	await steps(30)
 	check_equal(_player.pencil.prompt, "", "not while seated")
@@ -235,7 +235,7 @@ func test_pencil_raises_alarm_an_accident_does_not() -> void:
 		_player.global_position = Vector3(25, 0, 25)
 		_guard_spot(Vector3(8, 0, 0))
 		_witness(Vector3(4, 0, 0), Vector3.ZERO)
-		var guard := _witness(Vector3(9, 0, 1), Vector3(20, 0, 1), StaffProfile.Job.GUARD)
+		var guard := _witness(Vector3(9, 0, 1), Vector3(20, 0, 1), Roles.GUARD)
 		_log.clear()
 		if cause == PencilReview.CAUSE:
 			check(await until(func() -> bool: return _log.has(&"raised"), 12.0), "security called")

@@ -32,7 +32,7 @@ func _load_floor(staff_seed: int, alone := false) -> void:
 
 func _find() -> void:
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if person.profile.job == StaffProfile.Job.HANDYMAN:
+		if person.profile.role == Roles.HANDYMAN:
 			_person = person
 	_routine = Routine.of(_person) as HandymanRoutine
 	_player = get_tree().get_first_node_in_group("player")
@@ -74,7 +74,7 @@ func test_he_belongs_to_the_staff_and_is_never_a_target() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = i
 		var dossier := Dossier.create(_staff.profiles, rng, get_tree().get_nodes_in_group("spots"))
-		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "target is an employee")
+		check(dossier.target.role == Roles.EMPLOYEE, "target is an employee")
 		check_equal(Dossier.matching(dossier.clues, _staff.profiles), [dossier.target], "clues point to one person")
 
 

@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 ## The handyman, if he can still come.
 func _handyman() -> Person:
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if person.profile != null and person.profile.job == StaffProfile.Job.HANDYMAN \
+		if person.profile != null and person.profile.role.repairs_faults \
 				and not person.is_helpless() and not person.is_hidden:
 			return person
 	return null

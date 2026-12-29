@@ -144,7 +144,7 @@ func _on_staff_ready(_profiles: Array[StaffProfile]) -> void:
 func _find_cleaner() -> void:
 	cleaner = null
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if person.profile != null and person.profile.job == StaffProfile.Job.CLEANER \
+		if person.profile != null and person.profile.role.base == StaffRole.Base.CLEANING \
 				and not person.health.is_dead:
 			cleaner = person
 			break

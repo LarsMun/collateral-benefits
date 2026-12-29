@@ -69,7 +69,7 @@ func test_innocent_moment_ends_well() -> void:
 	var guests := _treat.attending()
 	check(guests.size() >= 4 and guests.size() <= 5, "%d guests" % guests.size())
 	for person in guests:
-		check(person.profile.job != StaffProfile.Job.GUARD, "the guard stays at his post")
+		check(person.profile.role != Roles.GUARD, "the guard stays at his post")
 		check(CakeClips.is_playing(person.look, CakeClips.CLAP), "%s claps" % person.name)
 		var offset := _treat.center() - person.global_position
 		check(absf(offset.length() - TreatBreak.RING_RADIUS) < 0.5, "in the circle, at %.2f m" % offset.length())

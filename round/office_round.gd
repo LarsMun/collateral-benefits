@@ -115,7 +115,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	add_child(nerves)
 	for profile in profiles:
 		_equip(profile.person)
-		if profile.job == StaffProfile.Job.CLEANER:
+		if profile.role.mops_blood:
 			BloodDuty.attach_to(profile.person)
 	var backup := Reinforcements.new()
 	backup.name = "Reinforcements"

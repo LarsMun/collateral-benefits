@@ -56,13 +56,13 @@ func _add_player(at: Vector3) -> void:
 
 
 ## Someone at a spot, looking at a point.
-func _add_person(at: Vector3, looks_at: Vector3, job := StaffProfile.Job.EMPLOYEE) -> Person:
+func _add_person(at: Vector3, looks_at: Vector3, role: StaffRole = Roles.EMPLOYEE) -> Person:
 	var person: Person = PERSON.instantiate()
 	person.position = at
 	var offset := looks_at - at
 	person.rotation.y = atan2(-offset.x, -offset.z)
 	person.profile = StaffProfile.new()
-	person.profile.job = job
+	person.profile.role = role
 	stage.add_child(person)
 	Watcher.attach_to(person)
 	return person
@@ -192,7 +192,7 @@ func test_witness_runs_to_security_and_raises_alarm() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(30, 0, 30))
 	_add_guard_spot(Vector3(0, 0, 8))
-	_add_person(Vector3(2, 0, 9), Vector3(2, 0, 20), StaffProfile.Job.GUARD)
+	_add_person(Vector3(2, 0, 9), Vector3(2, 0, 20), Roles.GUARD)
 	var person := _add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
 	await _sabotage_for(1.0)
@@ -243,7 +243,7 @@ func test_death_on_the_way_gives_no_alarm() -> void:
 func test_without_living_guard_the_alarm_lapses() -> void:
 	_setup(Vector3(0, 0, -4))
 	_add_guard_spot(Vector3(0, 0, 4))
-	var guard := _add_person(Vector3(2, 0, 30), Vector3(2, 0, 40), StaffProfile.Job.GUARD)
+	var guard := _add_person(Vector3(2, 0, 30), Vector3(2, 0, 40), Roles.GUARD)
 	guard.health.take_damage(INF, &"test")
 	_add_person(Vector3.ZERO, Vector3(0, 0, -4))
 	await steps(5)
@@ -269,7 +269,7 @@ func test_dead_person_makes_nervous_but_player_not_suspicious() -> void:
 
 func test_guard_hits_standing_player() -> void:
 	_setup(Vector3(0, 0, -4))
-	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
+	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), Roles.GUARD)
 	PeopleEvents.alarm_raised.emit(null)
 	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "faster than walking, slower than the player")
 	check(await until(_logged(&"hit"), 15.0), "hit")
@@ -279,7 +279,7 @@ func test_guard_hits_standing_player() -> void:
 
 func test_guard_who_sees_it_himself_goes_at_once() -> void:
 	_setup(Vector3(0, 0, -7))
-	_add_person(Vector3.ZERO, Vector3(0, 0, -4), StaffProfile.Job.GUARD)
+	_add_person(Vector3.ZERO, Vector3(0, 0, -4), Roles.GUARD)
 	await steps(5)
 	await _sabotage_for(1.0)
 	check_equal(_log, [&"raised"] as Array[StringName], "alarm without intermediary")
@@ -288,7 +288,7 @@ func test_guard_who_sees_it_himself_goes_at_once() -> void:
 
 func test_dead_guard_ends_alarm() -> void:
 	_setup(Vector3(0, 0, -20))
-	var guard := _add_person(Vector3.ZERO, Vector3(0, 0, 20), StaffProfile.Job.GUARD)
+	var guard := _add_person(Vector3.ZERO, Vector3(0, 0, 20), Roles.GUARD)
 	PeopleEvents.alarm_raised.emit(null)
 	await steps(30)
 	guard.health.take_damage(INF, &"test")
@@ -297,7 +297,7 @@ func test_dead_guard_ends_alarm() -> void:
 
 func test_loss_of_sight_ends_with_alarm_cleared() -> void:
 	_setup(Vector3(0, 0, -4))
-	var guard := _add_person(Vector3(0, 0, 4), Vector3(0, 0, -4), StaffProfile.Job.GUARD)
+	var guard := _add_person(Vector3(0, 0, 4), Vector3(0, 0, -4), Roles.GUARD)
 	PeopleEvents.alarm_raised.emit(null)
 	await steps(20)
 	check_equal((Watcher.of(guard) as GuardDuty).state, GuardDuty.State.CHASE, "sees him")
@@ -333,7 +333,7 @@ func test_office_from_witness_to_guard() -> void:
 	_add_player(Vector3(-8, 0, -10.6))
 	_begin()
 	var guard_at := Spot.of_kind(get_tree(), Spot.Kind.GUARD)[0].global_position
-	_add_person(guard_at, guard_at + Vector3.FORWARD, StaffProfile.Job.GUARD)
+	_add_person(guard_at, guard_at + Vector3.FORWARD, Roles.GUARD)
 	var person := _add_person(Vector3(-3, 0, -10.6), _player.position)
 	_add_person(Vector3(-8, 0, -5), _player.position) # corridor, behind the wall
 	await steps(5)
@@ -349,7 +349,7 @@ func test_office_escaping_is_possible() -> void:
 	await _load_office()
 	_add_player(Vector3(-2, 0, 4.8))
 	_begin()
-	var guard := _add_person(Vector3(2, 0, 4.8), Vector3(-2, 0, 4.8), StaffProfile.Job.GUARD)
+	var guard := _add_person(Vector3(2, 0, 4.8), Vector3(-2, 0, 4.8), Roles.GUARD)
 	await steps(5)
 	await _sabotage_for(0.7)
 	check(_log.has(&"raised"), "guard saw it")
@@ -375,7 +375,7 @@ func test_office_staying_out_of_sight_clears_the_alarm() -> void:
 	var at := Vector3(8, 0, -8)
 	var witness := _add_person(at, Vector3(8, 0, -13))
 	Watcher.of(witness).seen_at = Vector3(7, 0, -8)
-	_add_person(Vector3(11, 0, -4.5), Vector3(11, 0, 5), StaffProfile.Job.GUARD)
+	_add_person(Vector3(11, 0, -4.5), Vector3(11, 0, 5), Roles.GUARD)
 	seed(4)
 	PeopleEvents.alarm_raised.emit(witness)
 	check(await until(_logged(&"cleared"), 30.0), "search ends")

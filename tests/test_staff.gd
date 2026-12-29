@@ -71,7 +71,7 @@ func _in_language(spawner: StaffSpawner, language: String) -> Array:
 
 func _describe(profiles: Array[StaffProfile]) -> Array:
 	return profiles.map(func(profile: StaffProfile) -> Array:
-		return [profile.display_name, profile.title, profile.job, profile.personality, profile.desk,
+		return [profile.display_name, profile.title, profile.role.resource_path, profile.personality, profile.desk,
 				profile.appearance.describe(), Routine.of(profile.person).rates])
 
 
@@ -87,7 +87,7 @@ func test_distribution_is_right_for_every_seed() -> void:
 		for profile in profiles:
 			names[profile.display_name] = true
 			found[profile.personality] = true
-			jobs[profile.job] = jobs.get(profile.job, 0) + 1
+			jobs[profile.role] = jobs.get(profile.role, 0) + 1
 			if profile.desk != &"":
 				desks[profile.desk] = true
 			check(profile.person.profile == profile, "profile and person refer to each other")
@@ -96,8 +96,8 @@ func test_distribution_is_right_for_every_seed() -> void:
 		check_equal(names.size(), 13, "unique names")
 		check_equal(desks.size(), 10, "own desks")
 		check_equal(found.size(), StaffProfile.Personality.size(), "all personalities")
-		check_equal(jobs, {StaffProfile.Job.EMPLOYEE: 10, StaffProfile.Job.CLEANER: 1,
-				StaffProfile.Job.GUARD: 1, StaffProfile.Job.HANDYMAN: 1}, "jobs")
+		check_equal(jobs, {Roles.EMPLOYEE: 10, Roles.CLEANER: 1,
+				Roles.GUARD: 1, Roles.HANDYMAN: 1}, "jobs")
 
 
 func test_few_minutes_in_office() -> void:
@@ -189,7 +189,7 @@ func test_skittish_flees_from_accident() -> void:
 	for profile in spawner.spawn():
 		if profile.personality == StaffProfile.Personality.PANICKER:
 			panicker = profile.person
-		elif profile.personality == StaffProfile.Personality.NONE and profile.job == StaffProfile.Job.EMPLOYEE:
+		elif profile.personality == StaffProfile.Personality.NONE and profile.role == Roles.EMPLOYEE:
 			calm = profile.person
 	await until(func() -> bool: return Routine.of(panicker)._has_paths(), 10.0)
 	var before := panicker.global_position
@@ -269,7 +269,7 @@ func test_unusable_workstation_is_skipped() -> void:
 	var spawner := _load_floor(21)
 	var workers: Array[Person] = []
 	for profile in spawner.spawn():
-		if profile.job == StaffProfile.Job.EMPLOYEE and profile.personality == StaffProfile.Personality.NONE:
+		if profile.role == Roles.EMPLOYEE and profile.personality == StaffProfile.Personality.NONE:
 			workers.append(profile.person)
 	# One loses his chair, the other finds a dead person in his spot.
 	var workstation := Routine.of(workers[0])._stop.seat
@@ -310,7 +310,7 @@ func test_guard_continues_after_alarm() -> void:
 	var spawner := _load_floor(4)
 	var guard: Person
 	for profile in spawner.spawn():
-		if profile.job == StaffProfile.Job.GUARD:
+		if profile.role == Roles.GUARD:
 			guard = profile.person
 	var duty := RefCounted.new()
 	check(guard.take_control(duty, 10), "alarm takes over the guard")

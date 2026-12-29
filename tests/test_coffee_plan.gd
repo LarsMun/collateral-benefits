@@ -76,7 +76,7 @@ func _use(target: Sabotage, from: Vector3) -> bool:
 
 func _handyman() -> Person:
 	for person: Person in get_tree().get_nodes_in_group("staff"):
-		if person.profile.job == StaffProfile.Job.HANDYMAN:
+		if person.profile.role == Roles.HANDYMAN:
 			return person
 	return null
 

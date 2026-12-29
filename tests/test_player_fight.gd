@@ -451,7 +451,7 @@ func test_card_only_when_needed() -> void:
 
 func _guard(at: Vector3, angle: float) -> Person:
 	var guard := _person(at, angle)
-	guard.profile.job = StaffProfile.Job.GUARD
+	guard.profile.role = Roles.GUARD
 	Watcher.attach_to(guard)
 	return guard
 

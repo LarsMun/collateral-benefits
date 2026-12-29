@@ -65,12 +65,12 @@ func _send() -> void:
 	if lifts.is_empty():
 		return
 	var profile := StaffProfile.new()
-	profile.job = StaffProfile.Job.GUARD
-	profile.title = Texts.one(StaffNames.GUARD_TITLE)
+	profile.role = Roles.GUARD
+	profile.title = Texts.one(profile.role.title)
 	profile.display_name = Texts.pick("BACKUP_NAME")
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	profile.appearance = Appearance.random(rng, Appearance.Role.GUARD)
+	profile.appearance = Appearance.random(rng, profile.role.look)
 	var guard: Person = StaffSpawner.PERSON.instantiate()
 	guard.profile = profile
 	guard.display_name = profile.display_name

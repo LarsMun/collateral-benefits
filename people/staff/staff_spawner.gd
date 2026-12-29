@@ -25,6 +25,8 @@ const ERRAND_POOL: Array[StringName] = [
 @export var cleaner_count: int = 1
 @export var guard_count: int = 1
 @export var handyman_count: int = 1
+## One person per role, after the usual staff. A new role needs only its data file.
+@export var extra_roles: Array[StaffRole] = []
 ## Off: the level calls spawn() itself.
 @export var autostart: bool = true
 ## Speeds up waiting in the daily routine, for tests.
@@ -72,33 +74,40 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 	var personalities := _personalities(count, rng)
 
 	var result: Array[StaffProfile] = []
-	var looks := Appearance.random_group(rng, Appearance.Role.OFFICE, count)
+	var looks := Appearance.random_group(rng, Roles.EMPLOYEE.look, count)
 	for i in count:
 		var profile := StaffProfile.new()
+		profile.role = Roles.EMPLOYEE
 		profile.title = titles[i % titles.size()]
 		profile.personality = personalities[i]
 		profile.appearance = looks[i]
 		profile.desk = desks[i]
 		result.append(profile)
-	var cleaners := Appearance.random_group(rng, Appearance.Role.CLEANER, cleaner_count, looks)
-	result.append_array(_service(StaffProfile.Job.CLEANER, StaffNames.CLEANER_TITLE, cleaners))
-	var guards := Appearance.random_group(rng, Appearance.Role.GUARD, guard_count, looks + cleaners)
-	result.append_array(_service(StaffProfile.Job.GUARD, StaffNames.GUARD_TITLE, guards))
+	var cleaners := Appearance.random_group(rng, Roles.CLEANER.look, cleaner_count, looks)
+	result.append_array(_service(Roles.CLEANER, cleaners))
+	var guards := Appearance.random_group(rng, Roles.GUARD.look, guard_count, looks + cleaners)
+	result.append_array(_service(Roles.GUARD, guards))
 	# Its own randomness, so that the rest of the staff does not change when he is added.
 	var own_rng := RandomNumberGenerator.new()
 	own_rng.seed = hash([used_seed, "klusjesman"])
-	var handymen := Appearance.random_group(own_rng, Appearance.Role.HANDYMAN, handyman_count, looks + cleaners + guards)
-	result.append_array(_service(StaffProfile.Job.HANDYMAN, StaffNames.HANDYMAN_TITLE, handymen))
+	var handymen := Appearance.random_group(own_rng, Roles.HANDYMAN.look, handyman_count, looks + cleaners + guards)
+	result.append_array(_service(Roles.HANDYMAN, handymen))
+	var taken := looks + cleaners + guards + handymen
+	for role in extra_roles:
+		var look := Appearance.random_group(own_rng, role.look, 1, taken)
+		taken.append_array(look)
+		result.append_array(_service(role, look))
 	_give_names(result, rng)
 	return result
 
 
-func _service(job: StaffProfile.Job, title: String, looks: Array[Appearance]) -> Array[StaffProfile]:
+## Profiles for a role without a desk, one per look.
+func _service(role: StaffRole, looks: Array[Appearance]) -> Array[StaffProfile]:
 	var result: Array[StaffProfile] = []
 	for look in looks:
 		var profile := StaffProfile.new()
-		profile.job = job
-		profile.title = Texts.one(title)
+		profile.role = role
+		profile.title = Texts.one(role.title) if role.title != "" else Texts.pick(StaffNames.TITLES)
 		profile.appearance = look
 		result.append(profile)
 	return result
@@ -130,10 +139,8 @@ func _give_names(staff: Array[StaffProfile], rng: RandomNumberGenerator) -> void
 ## Fixed outings, from a shared pile so that not everyone does the same.
 func _errands_for(profile: StaffProfile, deck: Array[StringName],
 		rng: RandomNumberGenerator) -> Array[StringName]:
-	match profile.job:
-		StaffProfile.Job.CLEANER: return [&"window", &"lunch"]
-		StaffProfile.Job.HANDYMAN: return [] # he has his own round
-		StaffProfile.Job.GUARD: return [Routine.PATROL, &"toilet", &"window"]
+	if not profile.role.random_errands:
+		return profile.role.errands.duplicate()
 	var favourite: StringName = Routine.FAVOURITES.get(profile.personality, &"")
 	var result: Array[StringName] = []
 	var wanted := 3 if favourite == &"" else 2
@@ -162,8 +169,10 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 		StaffProfile.Personality.PANICKER: person.walk_speed = 2.2
 		_: person.walk_speed = rng.randf_range(1.5, 1.7)
 	person.add_to_group("staff")
+	(person.get_node("Health") as Health).max_health = profile.role.max_health
 	add_child(person)
-	var routine: Routine = HandymanRoutine.new() if profile.job == StaffProfile.Job.HANDYMAN else Routine.new()
+	var script := profile.role.routine
+	var routine: Routine = script.new() if script != null else Routine.new()
 	routine.name = "Routine"
 	routine.time_scale = time_scale
 	person.add_child(routine)

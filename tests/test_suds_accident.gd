@@ -44,7 +44,7 @@ func _person(at: Vector3, angle: float = 0.0) -> Person:
 func _cleaner(at: Vector3) -> Person:
 	var person := _person(at)
 	person.profile = StaffProfile.new()
-	person.profile.job = StaffProfile.Job.CLEANER
+	person.profile.role = Roles.CLEANER
 	person.add_to_group("staff")
 	_suds._find_cleaner()
 	return person

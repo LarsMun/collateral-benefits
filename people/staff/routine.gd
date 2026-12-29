@@ -44,8 +44,6 @@ const CLEAN_SECONDS := 6.0
 const PATROL_SECONDS := 2.5
 const CHAT_SECONDS := 8.0
 const PATROL_STOPS := 4
-## The cleaner does this many places before he takes a break.
-const CLEAN_BEFORE_BREAK := 4
 
 const WORKSTATION_DISTANCE := 1.2
 const CHAT_DISTANCE := 1.25
@@ -147,15 +145,15 @@ func personality() -> StaffProfile.Personality:
 	return _person.profile.personality if _person.profile != null else StaffProfile.Personality.NONE
 
 
-func job() -> StaffProfile.Job:
-	return _person.profile.job if _person.profile != null else StaffProfile.Job.EMPLOYEE
+func role() -> StaffRole:
+	return _person.profile.role if _person.profile != null else StaffRole.new()
 
 
 ## Puts him to work at his fixed place at once, without walking there.
 ## `part` is the part of the working time he still has ahead of him.
 func start_at_base(part: float = 1.0) -> void:
 	var stop: Stop = null
-	if job() == StaffProfile.Job.CLEANER:
+	if role().base == StaffRole.Base.CLEANING:
 		var spot := _free_spot(Spot.of_kind(get_tree(), Spot.Kind.CLEANING))
 		if spot != null:
 			stop = _spot_stop(CLEAN, spot, CLEAN_SECONDS, CharacterLook.Action.INTERACT)
@@ -261,9 +259,9 @@ func _choose() -> void:
 			_left = 0.2
 		return
 	_feel_tension()
-	if job() == StaffProfile.Job.GUARD and Nerves.level_of(get_tree()) >= 3 and _begin(_errand_stop(PATROL)):
+	if role().patrols_in_panic and Nerves.level_of(get_tree()) >= 3 and _begin(_errand_stop(PATROL)):
 		return # in a panic he keeps walking
-	var base_wanted := CLEAN_BEFORE_BREAK if job() == StaffProfile.Job.CLEANER else 1
+	var base_wanted := role().work_before_break
 	if _base_done < base_wanted and _begin(_base_stop()):
 		return
 	var wishes := needs.keys()
@@ -285,7 +283,7 @@ func _choose() -> void:
 
 ## Under tension people seek each other out: talking becomes an outing for quiet types too.
 func _feel_tension() -> void:
-	var is_tense := Nerves.level_of(get_tree()) >= 2 and job() == StaffProfile.Job.EMPLOYEE
+	var is_tense := Nerves.level_of(get_tree()) >= 2 and role().feels_tension
 	if is_tense and not rates.has(CHAT):
 		_seeks_company = true
 		rates[CHAT] = COMPANY_RATE
@@ -305,10 +303,10 @@ func _base_stop() -> Stop:
 
 
 func _find_base() -> Stop:
-	match job():
-		StaffProfile.Job.CLEANER:
+	match role().base:
+		StaffRole.Base.CLEANING:
 			return _next_on_route(CLEAN, CLEAN_SECONDS, CharacterLook.Action.INTERACT)
-		StaffProfile.Job.GUARD:
+		StaffRole.Base.GUARD_POST:
 			var posts := Spot.of_kind(get_tree(), Spot.Kind.GUARD).filter(_is_usable)
 			var post := _free_spot(posts)
 			return null if post == null else _spot_stop(GUARD_POST, post, POST_SECONDS, CharacterLook.Action.IDLE)
@@ -417,7 +415,7 @@ func _next_on_route(id: StringName, seconds: float, action: CharacterLook.Action
 ## Round past all rooms, clockwise. In a room with a
 ## CLEANING spot the cleaner goes there, otherwise roughly to the centre.
 func _plan_route() -> void:
-	var cleaning := job() == StaffProfile.Job.CLEANER
+	var cleaning := role().base == StaffRole.Base.CLEANING
 	var center := Vector3.ZERO
 	var rooms := get_tree().get_nodes_in_group("rooms")
 	var done: Array[Room] = []

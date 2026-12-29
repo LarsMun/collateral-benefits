@@ -29,9 +29,9 @@ func _staff() -> Array[Person]:
 	return result
 
 
-func _with_job(job: StaffProfile.Job) -> Person:
+func _with_role(role: StaffRole) -> Person:
 	for person in _staff():
-		if person.profile.job == job:
+		if person.profile.role == role:
 			return person
 	return null
 
@@ -126,7 +126,7 @@ func test_nobody_stands_in_a_doorway() -> void:
 ## The handyman leaves his toolbox and picks it up again afterwards.
 func _run_handyman(call_away: Callable, is_over: Callable) -> void:
 	await _start(11)
-	var handyman := _with_job(StaffProfile.Job.HANDYMAN)
+	var handyman := _with_role(Roles.HANDYMAN)
 	var box: Toolbox = get_tree().get_first_node_in_group("toolboxes")
 	check(await until(func() -> bool: return not box.is_carried(), 60.0), "toolbox is put down")
 	await steps(30)
@@ -166,9 +166,9 @@ func test_who_is_doing_something_else_does_not_go_along() -> void:
 # --- Crowd ---
 
 func _strike(furniture: String, accident_name: String,
-		job := StaffProfile.Job.CLEANER) -> Node3D:
+		role: StaffRole = Roles.CLEANER) -> Node3D:
 	var accident: Accident = _level.get_node("Floor/Rooms/" + furniture + "/" + accident_name)
-	var victims: Array[Node3D] = [_with_job(job)]
+	var victims: Array[Node3D] = [_with_role(role)]
 	victims[0].global_position = accident.global_position + Vector3(0, 0, 1.0)
 	victims[0].health.take_damage(INF, accident.cause)
 	Events.accident_struck.emit(accident, victims)
@@ -212,5 +212,5 @@ func test_pencil_is_quiet_and_one_at_a_time() -> void:
 	check(not _crowd().is_active(), "pencil makes no noise")
 	_strike("CopyRoom/Furniture/Copier", "CopierAccident")
 	var before := _crowd().guests()
-	_strike("Canteen/Furniture/CoffeeMachine", "CoffeeAccident", StaffProfile.Job.GUARD)
+	_strike("Canteen/Furniture/CoffeeMachine", "CoffeeAccident", Roles.GUARD)
 	check_equal(_crowd().guests(), before, "no second crowd")

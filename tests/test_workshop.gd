@@ -27,12 +27,12 @@ func _load(player_at: Vector3) -> void:
 	_log.clear()
 
 
-func _add_person(at: Vector3, looks_at: Vector3, job := StaffProfile.Job.EMPLOYEE) -> Watcher:
+func _add_person(at: Vector3, looks_at: Vector3, role: StaffRole = Roles.EMPLOYEE) -> Watcher:
 	var person: Person = PERSON.instantiate()
 	person.position = at
 	person.rotation.y = atan2(at.x - looks_at.x, at.z - looks_at.z)
 	person.profile = StaffProfile.new()
-	person.profile.job = job
+	person.profile.role = role
 	stage.add_child(person)
 	return Watcher.attach_to(person)
 
@@ -103,7 +103,7 @@ func test_wall_blocks_the_view() -> void:
 
 func test_guard_also_warns_first() -> void:
 	await _load(INSIDE)
-	var guard := _add_person(LOBBY, INSIDE, StaffProfile.Job.GUARD)
+	var guard := _add_person(LOBBY, INSIDE, Roles.GUARD)
 	await _seconds(3.0)
 	check(guard.has_warned and _log.is_empty(), "first a warning")
 	await _seconds(4.5)
@@ -183,7 +183,7 @@ func test_handyman_works_or_rests_in_the_workshop() -> void:
 	var person: Person = PERSON.instantiate()
 	person.position = Vector3(0, 0, 4.7)
 	person.profile = StaffProfile.new()
-	person.profile.job = StaffProfile.Job.HANDYMAN
+	person.profile.role = Roles.HANDYMAN
 	stage.add_child(person)
 	var routine := HandymanRoutine.new()
 	person.add_child(routine)

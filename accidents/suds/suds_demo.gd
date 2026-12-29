@@ -15,7 +15,7 @@ func _ready() -> void:
 	var looks := Appearance.random_group(rng, Appearance.Role.OFFICE, 2)
 	var cleaner := _add_person(Appearance.random(rng, Appearance.Role.CLEANER), Vector3(-0.35, 0, -1.1))
 	cleaner.profile = StaffProfile.new()
-	cleaner.profile.job = StaffProfile.Job.CLEANER
+	cleaner.profile.role = Roles.CLEANER
 	cleaner.add_to_group("staff")
 	cleaner.rotation.y = 0.7
 	var routine := Routine.new()
