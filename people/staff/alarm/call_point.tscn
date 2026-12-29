@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/alarm/alarm_sabotage.gd" id="1"]
+[ext_resource type="Script" path="res://people/staff/alarm/alarm_sabotage.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="housing"]
 albedo_color = Color(0.86, 0.6, 0.12, 1)

@@ -6,8 +6,6 @@ extends RefCounted
 const WORLD_KNOWS_PEOPLE := "world building block talks to staff or player directly"
 
 const UPWARD := {
-	"res://world/alarm/fire_alarm.gd -> res://people/staff/gathering.gd": WORLD_KNOWS_PEOPLE,
-	"res://world/alarm/fire_alarm.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/spot.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
 }
 

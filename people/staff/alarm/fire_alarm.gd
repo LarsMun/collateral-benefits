@@ -9,7 +9,7 @@ signal stopped
 
 enum State { READY, RINGING, OUT_OF_ORDER }
 
-const CALL_POINT := preload("res://world/alarm/call_point.tscn")
+const CALL_POINT := preload("res://people/staff/alarm/call_point.tscn")
 const RING_SECONDS := 45.0
 const OUT_OF_ORDER_SECONDS := 90.0
 ## Higher than a crowd: people move away from a fire, not from a colleague.

@@ -92,7 +92,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Free approach**: the game prescribes the goal (get to the tool), never the method.
 - **AccidentPlan** (`core/accident_plan.gd`, group `accident_plan`): the three steps for an accident, as data (`PlanStep`, hint codes via `PlanStep.hints`). Every accident makes its own plan, see `ChairPlan`. One accident folder never refers to another; what more use goes in `accidents/shared/` (`EmptyRoom.is_deserted`, electrocution, `AiPopup`, `SmokePuffs`, network).
 - **Sabotage.blocked_reason(actor)**: whatever is still in the way goes after the prompt. Missing items are handled automatically.
-- **Gathering** (`people/staff/`): making people gather somewhere and letting them go again. Used by `Crowd` (gathering after an accident, priority 6) and `FireAlarm` (`world/alarm/`, priority 7).
+- **Gathering** (`people/staff/`): making people gather somewhere and letting them go again. Used by `Crowd` (gathering after an accident, priority 6) and `FireAlarm` (`people/staff/alarm/`, priority 7).
 - **Texts** are never in code or scenes but in `text/*.csv` (codes, English, Dutch). In code: `Texts.one("CODE", {"name": x})`, `Texts.pick("CODE")` for a random variant (CODE_1, CODE_2). In a Label or Label3D you set the code itself as the text; Godot translates it. English is the default. A new text always gets both languages. Never compare with a visible text in code.
 - **Settings** (autoload): the player's language. `PauseMenu` (Escape) switches it.
 - **Blows** (`core/blow.gd`): whoever hits makes a `Blow`; Person and Consultant have `receive_blow(blow) -> Blow.Result`. Damage out of 100; an ordinary blow is 34. `is_heavy` can only be dodged, not parried.
