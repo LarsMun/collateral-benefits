@@ -5,7 +5,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | Nr | Taak | Status |
 |---|---|---|
 | 001 | Puzzels beoordelen | te spelen |
-| 002 | Opdracht en saldo bewaren | klaar om te bouwen |
+| 002 | Opdracht en saldo bewaren | bezig |
 | 003 | Bestelformulier | wacht op besluit |
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
