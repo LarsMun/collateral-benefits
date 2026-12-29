@@ -11,6 +11,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 008 | Los te starten versie | te spelen |
 | 014 | Ongevallen zoeken zelf hun meubels | bezig |
 | 015 | Ronde splitsen, met proeflevel als bewijs | klaar om te bouwen |
+| 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
@@ -149,3 +150,22 @@ Nieuwe ongevallen, andere puzzelstappen.
 **Hoort er niet bij**
 
 Levelkeuze, een echt tweede level, andere opdrachten.
+
+## 016 Instabiele test: koffie vliegt door de muur
+
+- Agent: testbeheerder
+- Controle: eigen tests, en `tests/run.sh all` een paar keer achter elkaar
+- Raakt: tests/test_coffee_accident.gd, eventueel tests/run.sh
+
+**Waarom**
+
+`test_coffee_accident.test_does_not_fly_through_a_wall` faalde één keer tijdens `tests/run.sh all`, met de Jolt-melding "exceeded the maximum number of jobs". Los gedraaid slaagt hij.
+
+**Klaar als**
+
+- De oorzaak is gevonden: de test zelf, de belasting door parallel draaien, of het spel.
+- De test slaagt betrouwbaar in de volledige suite, zonder dat hij minder controleert.
+
+**Hoort er niet bij**
+
+Het koffieongeval zelf veranderen, tenzij de oorzaak daar ligt; meld dat dan eerst.
