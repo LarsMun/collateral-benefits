@@ -5,7 +5,6 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | Nr | Taak | Status |
 |---|---|---|
 | 001 | Puzzels beoordelen | te spelen |
-| 002 | Opdracht en saldo bewaren | te spelen |
 | 003 | Bestelformulier | wacht op besluit |
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
@@ -18,7 +17,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Tegelijk te bouwen:** 006 met één van de andere. 002, 003, 004, 005 en 007 raken allemaal de ronde of de opdracht: die na elkaar. 007 pas als er een tweede level komt.
+**Tegelijk te bouwen:** 006 met één van de andere. 003, 004, 005 en 007 raken allemaal de ronde of de opdracht: die na elkaar. 007 pas als er een tweede level komt.
 
 009 raakt bijna elk bestand: alleen uitvoeren als er verder niets loopt.
 
@@ -40,27 +39,6 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 
 Je bevindingen worden nieuwe taken.
 
-## 002 Opdracht en saldo bewaren
-
-- Agent: bouwer
-- Controle: eigen tests, plus levels
-- Raakt: core/career.gd, ui/pause_menu.gd, text/menu.csv
-
-**Wat de speler merkt**
-
-Sluit je het spel af, dan ga je de volgende keer verder met dezelfde opdracht en hetzelfde saldo.
-
-**Klaar als**
-
-- Opdrachtnummer en saldo staan na een herstart zoals ze na de laatste voltooide ronde waren.
-- Een ronde die je halverwege afbreekt, verandert niets aan het saldo.
-- Een kapot of ontbrekend bestand geeft gewoon een nieuw begin, zonder foutmelding.
-- In het pauzemenu kun je opnieuw beginnen, met een bevestiging.
-- Tests schrijven nooit in het echte bestand van Lars.
-
-**Hoort er niet bij**
-
-Midden in een ronde opslaan, meerdere spelers.
 
 ## 003 Bestelformulier
 
