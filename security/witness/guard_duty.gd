@@ -20,9 +20,6 @@ const SEARCH_SPEED := 1.8
 const ATTACK_DISTANCE := 1.2
 ## If there is no room left next to the player, he stays here.
 const WAIT_DISTANCE := 2.7
-## Good for about four stabs.
-const HEALTH := 200.0
-const POISE := 0.55
 const WIND_UP := 0.45
 const HEAVY_WIND_UP := 0.8
 const HEAVY_DAMAGE := 100.0
@@ -74,9 +71,6 @@ func _ready() -> void:
 	super()
 	add_to_group("guard_duties")
 	PeopleEvents.alarm_raised.connect(_on_alarm_raised)
-	person.health.max_health = HEALTH
-	person.health.current = HEALTH
-	person.poise = POISE
 	_baton.mesh = _baton_mesh()
 	_baton.visible = false
 	StaffFightClips.grip_of(person.look).add_child(_baton)

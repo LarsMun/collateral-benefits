@@ -169,7 +169,6 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 		StaffProfile.Personality.PANICKER: person.walk_speed = 2.2
 		_: person.walk_speed = rng.randf_range(1.5, 1.7)
 	person.add_to_group("staff")
-	(person.get_node("Health") as Health).max_health = profile.role.max_health
 	add_child(person)
 	var script := profile.role.routine
 	var routine: Routine = script.new() if script != null else Routine.new()

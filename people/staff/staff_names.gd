@@ -6,6 +6,3 @@ class_name StaffNames
 const FIRST_NAMES: Dictionary[StringName, String] = {&"men": "NAME_MEN", &"women": "NAME_WOMEN"}
 const LAST_NAMES := "NAME_LAST"
 const TITLES := "JOB"
-const CLEANER_TITLE := "JOB_CLEANER"
-const HANDYMAN_TITLE := "JOB_HANDYMAN"
-const GUARD_TITLE := "JOB_GUARD"

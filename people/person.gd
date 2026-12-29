@@ -111,6 +111,8 @@ var _seat_pending: bool = false
 
 func _ready() -> void:
 	health.died.connect(_on_died)
+	if profile != null:
+		take_strength_of(profile.role)
 	if appearance == null:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
@@ -118,6 +120,13 @@ func _ready() -> void:
 	look.apply(appearance)
 	if look.has_signal(&"settled"):
 		look.connect(&"settled", _on_settled)
+
+
+## Health and footing as his role's data file says.
+func take_strength_of(role: StaffRole) -> void:
+	health.max_health = role.max_health
+	health.current = role.max_health
+	poise = role.poise
 
 
 ## Requests control. Higher priority wins: daily routine 0, accident 10, fright 20.

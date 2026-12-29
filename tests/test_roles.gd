@@ -33,6 +33,10 @@ func test_a_new_role_from_a_data_file_works_reacts_and_dies() -> void:
 	var routine := Routine.of(visitor)
 	check(routine != null, "he has a daily routine")
 	var errands: Array[StringName] = [&"coffee", &"window"]
+	var planned: Array[StringName] = []
+	planned.assign(routine.rates.keys())
+	check(planned.size() == errands.size() and errands.all(func(e: StringName) -> bool: return e in planned),
+			"exactly the outings from his data file, none from the shared pile: %s" % [planned])
 	check(await until(func() -> bool: return routine.activity in errands, 60.0),
 			"he goes on the outings from his data file")
 	var watcher := Watcher.attach_to(visitor)

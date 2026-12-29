@@ -452,6 +452,7 @@ func test_card_only_when_needed() -> void:
 func _guard(at: Vector3, angle: float) -> Person:
 	var guard := _person(at, angle)
 	guard.profile.role = Roles.GUARD
+	guard.take_strength_of(Roles.GUARD)
 	Watcher.attach_to(guard)
 	return guard
 
@@ -466,7 +467,7 @@ func test_guard_from_behind_in_one_stab() -> void:
 	await _setup()
 	var guard := _guard(Vector3(0, 0, -1.0), 0.0)
 	await steps(2)
-	check_equal(guard.health.current, GuardDuty.HEALTH, "tougher than the rest")
+	check_equal(guard.health.current, Roles.GUARD.max_health, "tougher than the rest")
 	await _stab()
 	check(guard.health.is_dead, "still in one go")
 

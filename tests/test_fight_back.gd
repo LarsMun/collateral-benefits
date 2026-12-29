@@ -246,7 +246,7 @@ func test_heavy_blow_can_be_dodged() -> void:
 	check(not _player.health.is_dead, "stepping aside is a miss")
 	check(guard.is_off_balance, "he is off balance")
 	_stab(guard, 34.0)
-	check_equal(guard.health.current, GuardDuty.HEALTH - 68.0, "that lands double")
+	check_equal(guard.health.current, Roles.GUARD.max_health - 68.0, "that lands double")
 	await steps(90)
 	check(not guard.is_off_balance, "and recovers")
 	check((Watcher.of(guard) as GuardDuty).is_active(), "he does not give up")

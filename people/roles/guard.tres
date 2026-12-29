@@ -15,3 +15,5 @@ watcher = ExtResource("2")
 feels_tension = false
 invited_to_treats = false
 can_be_target = false
+max_health = 200.0
+poise = 0.55

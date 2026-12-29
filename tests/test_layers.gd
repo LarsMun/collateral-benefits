@@ -44,6 +44,9 @@ const SIDE_OF := {
 	"res://people/staff/": STAFF,
 	"res://people/handyman/": STAFF,
 	"res://people/fight/": STAFF,
+	## The roles are staff; their template is shared, a profile holds one.
+	"res://people/roles/": STAFF,
+	"res://people/roles/staff_role.gd": SHARED,
 	"res://security/": STAFF,
 	"res://player/": PLAYER,
 }
@@ -264,6 +267,6 @@ func _source_files(folder: String = "res://") -> PackedStringArray:
 		if not name.begins_with(".") and not path in SKIPPED:
 			files.append_array(_source_files(path))
 	for name in DirAccess.get_files_at(folder):
-		if name.ends_with(".gd") or name.ends_with(".tscn"):
+		if name.ends_with(".gd") or name.ends_with(".tscn") or name.ends_with(".tres"):
 			files.append(folder.path_join(name))
 	return files

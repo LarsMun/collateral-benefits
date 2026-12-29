@@ -50,3 +50,5 @@ enum Base {
 
 @export_group("Strength")
 @export var max_health: float = 100.0
+## Chance he keeps his footing when hit (see Person.poise).
+@export var poise: float = 0.0
