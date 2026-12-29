@@ -10,7 +10,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
 | 010 | Lagen bewaken met een test | te spelen |
-| 011 | Algemene bouwstenen uit het kantoor halen | bezig |
+| 011 | Algemene bouwstenen uit het kantoor halen | te spelen |
 | 012 | Eén toestand per persoon, speler en personeel los | klaar om te bouwen |
 | 013 | Rollen als invulblad | klaar om te bouwen |
 | 014 | Ongevallen zoeken zelf hun meubels | klaar om te bouwen |
@@ -34,7 +34,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 
 - Is het spannend met echte getuigen in de buurt?
 - Zijn de hints te makkelijk of te vaag?
-- Computer: de eigenaar blijft 20 tot 43 seconden weg. Te lang? (`SEARCH_TIME` en `PACE` in `office/network/patch_panel.gd`)
+- Computer: de eigenaar blijft 20 tot 43 seconden weg. Te lang? (`SEARCH_TIME` en `PACE` in `accidents/network/patch_panel.gd`)
 - Taart: komt hij 50 seconden na het invoeren van de verjaardag op een goed moment?
 - Voetstappen: goed zo, of nog te hard?
 
@@ -45,7 +45,7 @@ Je bevindingen worden nieuwe taken.
 
 - Agent: bouwer
 - Controle: snel
-- Raakt: core/career.gd, office/office_round.gd, ui/, text/
+- Raakt: core/career.gd, round/office_round.gd, ui/, text/
 
 **Wat de speler merkt**
 
@@ -65,7 +65,7 @@ Gereedschap, wapens en omkoping.
 
 - Agent: bouwer
 - Controle: eigen tests: levels, round, dossier
-- Raakt: dossier/, office/office_round.gd, text/
+- Raakt: dossier/, round/office_round.gd, text/
 
 **Wat de speler merkt**
 

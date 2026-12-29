@@ -1,5 +1,5 @@
 extends Control
-## The AI's logo: open ring, eye and smile (see office/look/ai_screen.gdshader).
+## The AI's logo: open ring, eye and smile (see world/look/ai_screen.gdshader).
 
 const COLOR := Color("8cf2db")
 

@@ -41,7 +41,7 @@ func _add_routes(half: float) -> void:
 	routes.add_polygon(PackedInt32Array([0, 1, 2, 3]))
 	region.navigation_mesh = routes
 	stage.add_child(region)
-	# Just like in office/navigation.gd: otherwise the map hangs for the next test.
+	# Just like in world/navigation.gd: otherwise the map hangs for the next test.
 	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	NavigationServer3D.map_set_use_async_iterations(region.get_navigation_map(), false)
 
