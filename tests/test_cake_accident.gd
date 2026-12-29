@@ -16,6 +16,7 @@ var _heard: Array[String] = []
 func _load_level(level_seed: int, first_after: float) -> void:
 	_heard.clear()
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	_level.get_node("Round").set("with_furniture_accidents", false)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = level_seed
 	(_level.get_node("Assignment") as Assignment).random_seed = level_seed
@@ -32,6 +33,7 @@ func _load_level(level_seed: int, first_after: float) -> void:
 		cake.add_child(_accident)
 	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 13, 10.0)
 	await until(func() -> bool: return Routine.of(_staff()[0])._has_paths(), 10.0)
+	pocket_pencil(get_tree().get_first_node_in_group("player"))
 
 
 ## Kale kamer met de demo: alles staat vlak bij de tafel.
@@ -134,6 +136,8 @@ func test_na_sabotage_valt_precies_wie_at() -> void:
 	for person: Person in alive:
 		from[person] = person.global_position
 	for second in 90:
+		if moved.size() == alive.size():
+			break
 		await steps(60)
 		for person: Person in alive:
 			if person.global_position.distance_to(from[person]) > 0.5:

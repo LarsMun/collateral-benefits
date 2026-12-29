@@ -22,6 +22,7 @@ func _start(staff_seed: int = 11) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
 	(_level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(_level)
@@ -32,6 +33,7 @@ func _start(staff_seed: int = 11) -> void:
 	for watcher in get_tree().get_nodes_in_group("watchers"):
 		watcher.process_mode = Node.PROCESS_MODE_DISABLED
 	_player = get_tree().get_first_node_in_group("player")
+	pocket_pencil(_player)
 	_suds = _level.get_node(SudsPlan.BUCKET)
 	_tip = _suds.get_node("Sabotage")
 	_take = _suds.get_node("Take")
@@ -61,6 +63,7 @@ func _on_route() -> Transform3D:
 
 
 func _hold_e(sabotage: Sabotage) -> void:
+	pocket_pencil(_player, false)
 	await steps(5)
 	check_equal(_player.pencil.prompt, Texts.one(sabotage.label), "prompt")
 	var is_done := [false]
@@ -69,6 +72,7 @@ func _hold_e(sabotage: Sabotage) -> void:
 	check(await until(func() -> bool: return is_done[0], 5.0), "%s gelukt" % sabotage.label)
 	Input.action_release("interact")
 	await steps(3)
+	pocket_pencil(_player)
 
 
 func _step_aside() -> void:

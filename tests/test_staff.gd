@@ -10,8 +10,10 @@ var _level: Node3D
 
 func _load_floor(staff_seed: int) -> StaffSpawner:
 	_level = FLOOR.instantiate()
+	without_cutaway(_level)
 	_level.set_script(null)
 	stage.add_child(_level)
+	pocket_pencil(_level.get_node("Player"))
 	var spawner := StaffSpawner.new()
 	spawner.staff_seed = staff_seed
 	spawner.autostart = false

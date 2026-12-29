@@ -64,6 +64,7 @@ func _is_leaning(person: Person) -> bool:
 func _load_level() -> void:
 	_shell = null
 	var level: Node3D = LEVEL.instantiate()
+	without_cutaway(level)
 	level.get_node("Round").set("with_furniture_accidents", false)
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(level.get_node("Assignment") as Assignment).random_seed = 11
@@ -73,7 +74,8 @@ func _load_level() -> void:
 	window.add_child(_accident)
 	_sabotage = _accident.get_node("Sabotage")
 	_spot = level.get_node("Floor/Rooms/Kantoortuin/Window1")
-	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 12, 10.0)
+	await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() == 13, 10.0)
+	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	await steps(30)
 
 

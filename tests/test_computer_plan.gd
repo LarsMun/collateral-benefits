@@ -21,6 +21,7 @@ func _start(index: int = 3) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(_level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(_level)
@@ -28,6 +29,7 @@ func _start(index: int = 3) -> void:
 	await until(func() -> bool: return _level.has_node("PatchPanel"), 10.0)
 	await steps(30)
 	_player = get_tree().get_first_node_in_group("player")
+	pocket_pencil(_player)
 	# Uit het zicht: hier gaat het niet om betrapt worden.
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
@@ -94,6 +96,7 @@ func test_hele_keten() -> void:
 ## Met de E-toets, vanaf de kant van de stoel: de stoel mag niet in de weg zitten.
 func test_strippen_met_de_toets() -> void:
 	await _start()
+	pocket_pencil(_player, false)
 	for watcher in get_tree().get_nodes_in_group("watchers"):
 		watcher.process_mode = Node.PROCESS_MODE_DISABLED
 	_unplug()

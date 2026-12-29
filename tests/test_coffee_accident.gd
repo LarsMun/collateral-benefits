@@ -280,7 +280,10 @@ func test_demo_loopt() -> void:
 # --- Op de echte verdieping ---
 
 func _load_floor(staff_seed: int) -> Array[StaffProfile]:
-	stage.add_child(FLOOR.instantiate())
+	var level: Node3D = FLOOR.instantiate()
+	without_cutaway(level)
+	stage.add_child(level)
+	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	var spawner := StaffSpawner.new()
 	spawner.autostart = false
 	spawner.staff_seed = staff_seed

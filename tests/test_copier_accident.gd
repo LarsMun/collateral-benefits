@@ -176,6 +176,7 @@ func test_schrik_tijdens_het_bijna_moment_laat_hem_los() -> void:
 ## In het echte level: dagritme, getuigen, bereik van het potlood, camera.
 func test_op_de_verdieping_gebeurt_het_vanzelf_en_gaat_de_dag_door() -> void:
 	var level: Node3D = LEVEL.instantiate()
+	without_cutaway(level)
 	level.get_node("Round").set("with_furniture_accidents", false)
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(level.get_node("Assignment") as Assignment).random_seed = 11
@@ -190,6 +191,7 @@ func test_op_de_verdieping_gebeurt_het_vanzelf_en_gaat_de_dag_door() -> void:
 
 	# De speler kan erbij, opzij van het apparaat en niet op de kopieerplek.
 	var player: Consultant = get_tree().get_first_node_in_group("player")
+	pocket_pencil(player)
 	var map := level.get_world_3d().navigation_map
 	await until(func() -> bool: return NavigationServer3D.map_get_closest_point(map, _copier.global_position) != Vector3.ZERO, 5.0)
 	var beside := NavigationServer3D.map_get_closest_point(map, _copier.to_global(Vector3(-1.9, 0, 0.4)))

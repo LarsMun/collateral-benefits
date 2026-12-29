@@ -14,6 +14,7 @@ var _player: Consultant
 
 func _load_floor(staff_seed: int, alone := false) -> void:
 	_level = FLOOR.instantiate()
+	without_cutaway(_level)
 	_level.set_script(null)
 	stage.add_child(_level)
 	_staff = StaffSpawner.new()
@@ -35,6 +36,7 @@ func _find() -> void:
 			_person = person
 	_routine = Routine.of(_person) as HandymanRoutine
 	_player = get_tree().get_first_node_in_group("player")
+	pocket_pencil(_player)
 
 
 func _box() -> Toolbox:
@@ -52,9 +54,11 @@ func _check_wrench_within_reach(when: String) -> void:
 	check(_box().has_wrench, "%s: sleutel zit erin" % when)
 	var tool: StealTool = _box().get_node("StealTool")
 	var map := _level.get_world_3d().navigation_map
-	var path := NavigationServer3D.map_get_path(map, _player.global_position, _box().global_position, true)
-	check(not path.is_empty() and Reach.flat_distance(path[-1], _box().global_position) < 1.0,
-			"%s: speler kan bij de kist op %s" % [when, _box().global_position])
+	# The routes are baked in the background; on a fast run they may not be there yet.
+	var reaches := func() -> bool:
+		var route := NavigationServer3D.map_get_path(map, _player.global_position, _box().global_position, true)
+		return not route.is_empty() and Reach.flat_distance(route[-1], _box().global_position) < 1.0
+	check(await until(reaches, 2.0), "%s: speler kan bij de kist op %s" % [when, _box().global_position])
 	check(absf(_box().global_position.y) < 0.1, "%s: kist staat op de vloer" % when)
 	check(tool.can_be_done_by(_player), "%s: te pakken" % when)
 	check(tool.perform(_player), "%s: gepakt" % when)
@@ -102,11 +106,16 @@ func test_ronde_en_kist() -> void:
 func test_vaak_genoeg_alleen() -> void:
 	var good := 0
 	for staff_seed in [1, 2, 3, 4]:
+		# Three good seeds are enough, and a seed is good once it reaches ten seconds.
+		if good >= 3:
+			break
 		await _load_floor(staff_seed)
 		var alone := 0
 		var longest := 0
 		var room_name := ""
 		for second in 175:
+			if longest >= 10:
+				break
 			await steps(60)
 			var room := OfficeRoom.at(get_tree(), _person.global_position)
 			var others := get_tree().get_nodes_in_group("staff").filter(func(other: Person) -> bool:
@@ -160,6 +169,7 @@ func test_storing_melden() -> void:
 		if each.where == "FAULT_AT_PRINTER":
 			report = each
 	var front := report.global_position + report.global_basis.z * 0.7
+	pocket_pencil(_player, false)
 	_player.global_position = Vector3(front.x, _player.global_position.y, front.z)
 	var witness := _staff.profiles[0].person
 	witness.take_control(report, 15)
@@ -268,6 +278,7 @@ func test_in_het_kopieerapparaat() -> void:
 ## Hij glijdt met de kist in zijn hand in een scherp ongeval.
 func _slide_into(furniture: NodePath, accident_name: String, kind: Spot.Kind) -> void:
 	var play := LEVEL.instantiate()
+	without_cutaway(play)
 	(play.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(play.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(play)

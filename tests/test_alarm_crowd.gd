@@ -10,12 +10,14 @@ var _office: OfficeRoom
 
 func _start(staff_seed: int) -> void:
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
 	(_level.get_node("Assignment") as Assignment).random_seed = staff_seed
 	stage.add_child(_level)
 	await until(func() -> bool: return _staff().size() >= 13, 10.0)
 	_alarm = get_tree().get_first_node_in_group("fire_alarm")
 	_office = _level.get_node("Floor/Rooms/Kantoortuin")
+	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	await until(func() -> bool: return Routine.of(_staff()[0])._has_paths(), 10.0)
 
 

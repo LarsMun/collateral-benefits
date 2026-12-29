@@ -304,6 +304,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 	if in_round:
 		# Met getuigen, HUD en dossier. Het personeel komt pas na het laden.
 		level = LEVEL.instantiate()
+		without_cutaway(level)
 		level.get_node("Round").set("with_furniture_accidents", false)
 		(level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
 		_bucket = level.get_node("Floor/Rooms/Toiletten/Furniture/Bucket")
@@ -312,6 +313,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		await until(func() -> bool: return _suds.cleaner != null, 10.0)
 	else:
 		level = FLOOR.instantiate()
+		without_cutaway(level)
 		level.set_script(null)
 		stage.add_child(level)
 		_bucket = level.get_node("Rooms/Toiletten/Furniture/Bucket")
@@ -322,6 +324,7 @@ func _run_floor(staff_seed: int, in_round: bool = false) -> void:
 		level.add_child(spawner)
 		spawner.spawn()
 	_sabotage = _suds.get_node("Sabotage")
+	pocket_pencil(get_tree().get_first_node_in_group("player"))
 	var cleaner := _suds.cleaner
 	check(cleaner != null, "schoonmaker gevonden")
 	# Geen speler, anders gaan getuigen erachteraan.

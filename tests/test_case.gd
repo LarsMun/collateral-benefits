@@ -51,6 +51,24 @@ func free_unused(scene: Node, before: Array[int]) -> void:
 				lost.free()
 
 
+## Turns off the walls that sink out of the camera's way, in a level that is not
+## in the tree yet. That is only looks (collisions and shadows stay the same) and
+## costs about a fifth of the time of a long run. Only test_camera checks it.
+func without_cutaway(level: Node) -> void:
+	for path: String in ["RoomView", "Floor/RoomView"]:
+		var view := level.get_node_or_null(path) as RoomView
+		if view != null:
+			view.cut_walls = false
+			return
+	check(false, "no RoomView in %s" % level.name)
+
+
+## The pencil looks for something to do around the player every step, which is
+## a third of the time of a full office. Tests that never press E put it away.
+func pocket_pencil(player: Consultant, pocketed: bool = true) -> void:
+	player.pencil.set_physics_process(not pocketed)
+
+
 ## Vloer om op te staan, voor tests met personen.
 func add_floor(size: float = 20.0) -> void:
 	var body := StaticBody3D.new()

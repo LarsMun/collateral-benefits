@@ -37,6 +37,7 @@ func _ready() -> void:
 			test.checks = 0
 			catcher.take()
 			var orphans := Node.get_orphan_node_ids()
+			var started := Time.get_ticks_msec()
 			test.stage = Node3D.new()
 			add_child(test.stage)
 			await test.call(method.name)
@@ -54,7 +55,8 @@ func _ready() -> void:
 			var ok := test.failures.is_empty()
 			passed += int(ok)
 			failed += int(not ok)
-			print("%s  %s.%s" % ["OK  " if ok else "FOUT", file.get_basename(), method.name])
+			print("%s  %s.%s  %.1f s" % ["OK  " if ok else "FOUT", file.get_basename(), method.name,
+					(Time.get_ticks_msec() - started) / 1000.0])
 			for failure in test.failures:
 				print("        ", failure)
 		test.queue_free()

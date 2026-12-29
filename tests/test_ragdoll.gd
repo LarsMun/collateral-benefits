@@ -298,6 +298,8 @@ func test_gebaren_verstoren_de_animatie_niet() -> void:
 # --- Afwerkingen ---
 
 func test_alle_afwerkingen() -> void:
+	# A finisher is never the same twice; forget the last one from an earlier file.
+	Finisher._last.clear()
 	add_floor(60.0)
 	_wall(Vector3(0, 1.5, 0.9), Vector3(50, 3, 0.25))
 	var x := -20.0

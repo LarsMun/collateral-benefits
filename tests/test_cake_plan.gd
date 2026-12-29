@@ -18,6 +18,7 @@ func _start(staff_seed: int = 11) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
 	(_level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(_level)
@@ -25,6 +26,7 @@ func _start(staff_seed: int = 11) -> void:
 	await until(func() -> bool: return _level.has_node("PatchPanel"), 10.0)
 	await steps(30)
 	_player = get_tree().get_first_node_in_group("player")
+	pocket_pencil(_player)
 	# Uit het zicht: hier gaat het niet om betrapt worden.
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
@@ -56,6 +58,7 @@ func _use(target: Sabotage, from: Vector3) -> bool:
 	var map := _player.get_world_3d().navigation_map
 	var place := NavigationServer3D.map_get_closest_point(map, from)
 	_player.global_position = Vector3(place.x, 0.05, place.z)
+	pocket_pencil(_player, false)
 	await steps(6)
 	check(_player.pencil.prompt.begins_with(Texts.one(target.label)), "prompt bij %s: %s" % [target.name, _player.pencil.prompt])
 	var hit := [false]
@@ -64,6 +67,7 @@ func _use(target: Sabotage, from: Vector3) -> bool:
 	await until(func() -> bool: return hit[0], 4.0)
 	Input.action_release("interact")
 	await steps(30)
+	pocket_pencil(_player)
 	return hit[0]
 
 
@@ -180,4 +184,6 @@ func test_er_is_een_moment_bij_de_bewaking() -> void:
 		await steps(10)
 		current = 0 if guard.can_see(_player) else current + 1
 		longest = maxi(longest, current)
+		if longest / 6.0 > 5.0:
+			break
 	check(longest / 6.0 > 5.0, "langste moment ongezien: %.0f s" % (longest / 6.0))

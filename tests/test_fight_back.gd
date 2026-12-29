@@ -357,12 +357,14 @@ func test_zenuwen_stijgen_en_dalen() -> void:
 func _start(staff_seed: int) -> OfficeRound:
 	_raised = 0
 	var level: Node3D = LEVEL.instantiate()
+	without_cutaway(level)
 	(level.get_node("Staff") as StaffSpawner).staff_seed = staff_seed
 	(level.get_node("Assignment") as Assignment).random_seed = staff_seed
 	stage.add_child(level)
 	var office_round: OfficeRound = level.get_node("Round")
 	await until(func() -> bool: return office_round.assignment.dossier != null, 10.0)
 	_player = level.get_node("Floor/Player")
+	pocket_pencil(_player)
 	await until(func() -> bool:
 		return not NavigationServer3D.map_get_path(level.get_world_3d().navigation_map,
 				Vector3(-16, 0, -7), Vector3(17, 0, 4), true).is_empty(), 10.0)

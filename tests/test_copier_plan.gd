@@ -20,6 +20,7 @@ func _start(index: int = 3) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = LEVEL.instantiate()
+	without_cutaway(_level)
 	(_level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	(_level.get_node("Assignment") as Assignment).random_seed = 11
 	stage.add_child(_level)
@@ -27,6 +28,7 @@ func _start(index: int = 3) -> void:
 	await until(func() -> bool: return _level.has_node("PatchPanel"), 10.0)
 	await steps(30)
 	_player = get_tree().get_first_node_in_group("player")
+	pocket_pencil(_player)
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	_panel = _level.get_node("PatchPanel")
 	_accident = _level.get_node(CopierPlan.ACCIDENT)
@@ -54,6 +56,7 @@ func _blind_everyone() -> void:
 
 
 func _hold_e(sabotage: Sabotage) -> void:
+	pocket_pencil(_player, false)
 	await steps(5)
 	check_equal(_player.pencil.prompt, Texts.one(sabotage.label), "prompt")
 	var is_done := [false]
@@ -62,6 +65,7 @@ func _hold_e(sabotage: Sabotage) -> void:
 	check(await until(func() -> bool: return is_done[0], 5.0), "%s gelukt" % sabotage.label)
 	Input.action_release("interact")
 	await steps(5)
+	pocket_pencil(_player)
 
 
 func _stand_at(place: Node3D, offset: Vector3) -> void:

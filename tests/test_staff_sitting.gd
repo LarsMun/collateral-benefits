@@ -8,8 +8,10 @@ const SEATED_ACTIVITIES: Array[StringName] = [&"lunch", &"meeting"]
 
 func _load_floor(staff_seed: int) -> StaffSpawner:
 	var level: Node3D = FLOOR.instantiate()
+	without_cutaway(level)
 	level.set_script(null)
 	stage.add_child(level)
+	pocket_pencil(level.get_node("Player"))
 	var spawner := StaffSpawner.new()
 	spawner.staff_seed = staff_seed
 	spawner.autostart = false

@@ -302,7 +302,9 @@ func test_muur_houdt_het_lichaam_tegen() -> void:
 	var person := _person(Vector3.ZERO)
 	await _grab(person)
 	_wall(Vector3(1.2, 1.5, 0.9), Vector3(0.25, 3, 1.4)) # alleen naast het lichaam
-	await _walk(&"move_right", func() -> bool: return false, 3.0)
+	Input.action_press(&"move_right")
+	await steps(180)
+	Input.action_release(&"move_right")
 	check(person.look.bone_position("Head").x < 1.1 or person.look.bone_position("Head").z < 0.2, "hoofd niet door de muur")
 	_player.grip.let_go()
 
