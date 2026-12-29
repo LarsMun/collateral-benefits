@@ -10,7 +10,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 007 | Kantoorronde opsplitsen | klaar om te bouwen |
 | 008 | Los te starten versie | klaar om te bouwen |
-| 009 | Alles in de code naar het Engels | klaar om te bouwen |
+| 009 | Alles in de code naar het Engels | bezig |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
