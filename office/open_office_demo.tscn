@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://office/open_office_demo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://office/open_office.tscn" id="2"]
 [ext_resource type="Environment" path="res://office/look/office_environment.tres" id="3"]
-[ext_resource type="Script" path="res://levels/navigation.gd" id="4"]
+[ext_resource type="Script" path="res://office/navigation.gd" id="4"]
 [ext_resource type="PackedScene" path="res://people/consultant.tscn" id="5"]
 [ext_resource type="Script" path="res://player/camera_rig.gd" id="6"]
 

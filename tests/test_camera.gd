@@ -289,31 +289,3 @@ func test_camera_schuift_opzij_voor_het_klembord() -> void:
 	_rig.set_side_offset(0.0)
 	await _wait(1.5)
 	check(absf(camera.unproject_position(CORRIDOR).x / width - 0.5) < 0.02, "en weer terug")
-
-
-## Het oude prototype gebruikt dezelfde camera. Reken mee zoals hij altijd deed.
-func test_prototypekamers_houden_dezelfde_camera() -> void:
-	for path in PuzzleLevel.ROOMS + ["res://levels/press_room.tscn", "res://levels/test_room.tscn"] as Array[String]:
-		var level: Node3D = load(path).instantiate()
-		var rig: CameraRig = level.get_node("CameraRig")
-		rig.look_ahead = 0.0
-		stage.add_child(level)
-		await _frames(2)
-		var camera: Camera3D = rig.get_node("Camera")
-		if rig.overview:
-			check(rig.global_position.is_equal_approx(rig.overview.global_position), "%s: begint bij het overzicht" % path)
-			check(is_equal_approx(camera.size, rig.overview_size), "%s: overzichtsmaat" % path)
-		rig.set("_overview_left", 0.0)
-		var follow: Vector3 = rig.get("_follow")
-		var point := rig.target.global_position + Vector3(3.0, 0.0, 1.0)
-		rig.watch(point, 100.0)
-		rig.set_process(false)
-		for i in 90:
-			rig._process(1.0 / 60.0)
-			var goal := rig.target.get_global_transform_interpolated().origin.lerp(Vector3(point.x, 0.0, point.z), rig.watch_weight)
-			follow = follow.lerp(goal, 1.0 - exp(-rig.follow_speed / 60.0))
-		check(rig.global_position.distance_to(follow) < 0.01, "%s: volgt anders" % path)
-		check(is_equal_approx(camera.size, rig.get("_close_size")), "%s: zoomt niet in" % path)
-		check_equal(camera.h_offset, 0.0, "%s: beeld opzij" % path)
-		level.queue_free()
-		await _frames(2)

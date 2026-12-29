@@ -18,9 +18,10 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 
 ## Mappen
 
-- `core/`, `people/`, `office/`, `tests/`: het nieuwe spel.
-- `levels/`, `hazards/`, `enemies/`, `security/`, `weapons/`: het eerste prototype. Blijft werken, niet op verder bouwen.
-- `components/`, `effects/`, `audio/`, `materials/`, `player/`: gedeeld door beide.
+- `core/`, `components/`: gedeelde bouwstenen. `effects/`, `audio/`, `materials/`: beeld en geluid.
+- `people/`, `player/`: personeel en de consultant. `security/witness/`: betrapt worden.
+- `office/`: het kantoorlevel, meubels en ongevallen. `dossier/`, `ui/`, `text/`: opdracht, schermen en teksten.
+- Het eerste prototype (kamers met pers, kraan en lopende band) is op 29 december 2026 verwijderd; het staat nog in de git-historie tot en met commit `9deb00f`.
 
 ## Interfaces
 
@@ -38,7 +39,7 @@ Een taak is pas klaar als er een test bij zit en alles slaagt.
 - **Toetsen**: WASD lopen, `hurry` (Shift) snelwandelen, `interact` (E) saboteren of tegenhouden, `clipboard` (Tab) klembord, `call_out` (Q) iemand aanspreken, `restart` (R).
 - **Personeel** (`people/staff/`): `StaffSpawner` zet iedereen neer en stuurt `Events.staff_ready`; `Routine` is het dagritme. `sit_down(plek, actie)` loopt naar een stoel, `sit_at` plaatst direct. Groepen: `staff`, `workstations`, `broken` (kapotte stoel of computer).
 - **Assignment**, **Dossier** en **DossierPage** (`dossier/`): de opdracht van de ronde, groep `assignment`. Teksten staan in `text/people.csv` (DOSSIER_).
-- **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`. Hoort bij het nieuwe spel.
+- **Watcher** (`security/witness/`): betrapt worden. `Watcher.attach_to(person)` kiest zelf `Witness` of `GuardDuty`.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) en **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
 - **RoomView** en **AccidentView** (`office/view/`): zet er van elk één in een level. Muren in `nav_static` zakken als ze in de weg staan. OfficeRoom-maten lopen tot het midden van de muren.
 - **OfficeRound** (`office/office_round.gd`): voegt alles samen tot een ronde. Speelbaar level: `office/play_office.tscn`.

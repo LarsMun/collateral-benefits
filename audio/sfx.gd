@@ -4,12 +4,10 @@ extends RefCounted
 
 const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 	&"alarm": preload("res://audio/alarm.wav"),
-	&"ambience": preload("res://audio/ambience.wav"),
 	&"break": preload("res://audio/break.wav"),
 	&"button": preload("res://audio/button.wav"),
 	&"door": preload("res://audio/door.wav"),
 	&"exclaim": preload("res://audio/exclaim.wav"),
-	&"explosion": preload("res://audio/explosion.wav"),
 	&"impact": preload("res://audio/impact.wav"),
 	&"pickup": preload("res://audio/pickup.wav"),
 	&"question": preload("res://audio/question.wav"),
@@ -19,8 +17,6 @@ const SOUNDS: Dictionary[StringName, AudioStreamWAV] = {
 	&"squish": preload("res://audio/squish.wav"),
 	&"stamp": preload("res://audio/stamp.wav"),
 	&"step": preload("res://audio/step.wav"),
-	&"belt": preload("res://audio/belt.wav"),
-	&"magnet": preload("res://audio/magnet.wav"),
 	&"clang": preload("res://audio/clang.wav"),
 	&"scream": preload("res://audio/scream.wav"),
 	&"hack": preload("res://audio/hack.wav"),

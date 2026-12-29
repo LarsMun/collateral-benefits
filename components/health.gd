@@ -10,7 +10,7 @@ signal died
 
 var current: float
 var is_dead: bool = false
-## Oorzaak van de laatste schade, bijvoorbeeld &"bullet" of &"press".
+## Oorzaak van de laatste schade, bijvoorbeeld &"coffee" of &"window".
 var last_cause: StringName
 
 
