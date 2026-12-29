@@ -1,16 +1,16 @@
 class_name ComputerAccident
 extends Accident
-## Kabel open, toetsenbord onder stroom. Wie gaat zitten typen, krijgt de schok.
-## Zet deze scène als kind in een Workstation. Ligt er een plas bij het bureau,
-## dan krijgt iedereen die erin staat hem ook.
+## Cable open, keyboard under current. Whoever sits down to type gets the shock.
+## Put this scene as a child of a Workstation. If there is a puddle by the desk,
+## everyone standing in it gets it too.
 
-## Zijn hoofd op het toetsenbord. In elke taal gelijk.
+## His head on the keyboard. The same in every language.
 const BONK_TEXT := "jjjjjjjjjjjjjjjjjj"
 
 const REACH := 0.9
 const DESK_HEIGHT := 0.74
 const LAMP_REACH := 4.5
-## Plekken op de computer, met het bureaublad op hoogte 0.
+## Spots on the computer, with the desktop at height 0.
 const KEYBOARD := Vector3(0.0, 0.03, 0.16)
 const SCREEN := Vector3(0.0, 0.3, -0.1)
 const PLUG := Vector3(0.427, 0.02, -0.265)
@@ -20,12 +20,12 @@ const CABLE: Array[Vector3] = [PLUG, Vector3(0.38, 0.02, -0.15), Vector3(0.35, 0
 const CRACKLE := preload("res://office/accidents/computer/crackle.wav")
 const ZAP := preload("res://office/accidents/computer/zap.wav")
 
-## Leeg: de Computer van de werkplek waar dit ongeval in staat.
+## Empty: the Computer of the workstation this accident is in.
 @export var computer: Node3D
-## Zo lang moet iemand rustig zitten voordat het begint.
+## This long someone has to sit calmly before it begins.
 @export var settle_time: float = 1.0
 
-## Uit: de werkplek is losgekoppeld, zie PatchPanel. Dan kan er niets misgaan.
+## Off: the workstation is disconnected, see PatchPanel. Then nothing can go wrong.
 var is_powered: bool = true:
 	set(value):
 		is_powered = value
@@ -56,7 +56,7 @@ func _ready() -> void:
 	if computer == null:
 		computer = get_parent().get_node_or_null("Computer")
 	if computer == null:
-		push_error("ComputerAccident heeft geen computer: zet hem in een Workstation.")
+		push_error("ComputerAccident has no computer: put it in a Workstation.")
 		set_process(false)
 		set_physics_process(false)
 		return
@@ -65,7 +65,7 @@ func _ready() -> void:
 	ShockClips.library(&"women")
 	_prepare_screen()
 	Events.person_died.connect(_on_person_died)
-	# De werkplek schuift zijn computer pas op zijn plek als wij al klaar zijn.
+	# The workstation only moves its computer into place once we are already done.
 	_align.call_deferred()
 
 
@@ -100,13 +100,13 @@ func _process(delta: float) -> void:
 		_next_spark = lerpf(0.2, 0.06, _buildup)
 		_spark_along_cable()
 	elif phase == Phase.ARMED and is_powered:
-		# Af en toe een vonkje: de speler ziet dat de kabel open ligt.
+		# A spark now and then: the player sees that the cable is exposed.
 		_next_spark = randf_range(1.2, 2.6)
 		SparkArc.burst(self, _at(PLUG), _at(PLUG + _random(0.09)), 0.016)
 		_play(CRACKLE, _at(PLUG), -20.0)
 
 
-## Iemand heeft zichzelf net weer ingeplugd. Ligt de kabel open, dan knettert dat.
+## Someone has just plugged himself back in. If the cable is exposed, that crackles.
 func greet() -> void:
 	_play(preload("res://audio/button.wav"), _at(PLUG), 0.0)
 	_say(Texts.pick("COMPUTER_BACK"), 1.6)
@@ -115,14 +115,14 @@ func greet() -> void:
 		_play(CRACKLE, _at(PLUG), -6.0)
 
 
-## Zit hier iemand, of gaat hij net zitten?
+## Is someone sitting here, or just sitting down?
 func is_occupied() -> bool:
 	return get_tree().get_nodes_in_group("people").any(func(body: Node) -> bool:
 		return body is Person and _is_alive(body) and (body.is_seated or body.is_changing_seat()) \
 				and _distance(body) <= REACH)
 
 
-# --- Verloop van het ongeval ---
+# --- Course of the accident ---
 
 func _on_buildup(_victim: Node3D) -> void:
 	_buildup = 0.0
@@ -159,7 +159,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	_is_live = true
 	computer.add_to_group("broken")
 	_light.visible = true
-	# Vanaf hier staat ook elke plas bij het bureau onder stroom.
+	# From here on every puddle at the desk is under current too.
 	_desk.add_trait(Traits.Type.POWERED)
 	_say(Texts.one("COMPUTER_STRIKE"), ShockClips.POP)
 	_play(ZAP, _at(KEYBOARD), 3.0)
@@ -183,7 +183,7 @@ func _in_reach(victim: Node3D) -> bool:
 	return is_powered and victim is Person and victim.is_seated and _distance(victim) <= REACH
 
 
-# --- Slachtoffers ---
+# --- Victims ---
 
 func _find_typist() -> Person:
 	var best := _nearest_seated(get_tree().get_nodes_in_group("staff"))
@@ -204,7 +204,7 @@ func _distance(body: Node3D) -> float:
 	return Vector2(offset.x, offset.z).length()
 
 
-## Na het overlijden aanroepen: Person speelt dan al DEAD, dit komt eroverheen.
+## Call after death: Person is then already playing DEAD, this goes on top of it.
 func _electrocute(person: Person, clip: StringName, seconds: float) -> void:
 	if not is_instance_valid(person):
 		return
@@ -219,7 +219,7 @@ func _electrocute(person: Person, clip: StringName, seconds: float) -> void:
 		tween.tween_callback(func() -> void: ShockClips.finish(person.look, clip))
 
 
-## Iemand anders stond in de plas die net onder stroom kwam.
+## Someone else was standing in the puddle that just came under current.
 func _on_person_died(person: Person, death_cause: StringName) -> void:
 	if not _is_live or death_cause != Spill.CAUSE or _distance(person) > 6.0:
 		return
@@ -227,7 +227,7 @@ func _on_person_died(person: Person, death_cause: StringName) -> void:
 	_electrocute(person, ShockClips.STANDING if stands else &"", ShockClips.STANDING_TIME - 0.05)
 
 
-# --- Klap ---
+# --- Blow ---
 
 func _pop_screen() -> void:
 	_is_live = false
@@ -247,7 +247,7 @@ func _pop_screen() -> void:
 	smoke.position = SCREEN + Vector3(0, DESK_HEIGHT + 0.12, -0.05)
 	add_child(smoke)
 
-	# Even donker, dan springt het licht aan en zit hij daar.
+	# Dark for a moment, then the light jumps on and he is sitting there.
 	_set_lamps(0.06)
 	var tween := create_tween()
 	for step: Array in [[0.28, 0.7], [0.06, 0.15], [0.07, 1.0]]:
@@ -263,7 +263,7 @@ func _bonk() -> void:
 	_nudge_monitor(6.0, 0.05)
 	_set_screen(1.1)
 	_say(BONK_TEXT, 1.2)
-	# Een beetje bloed op het bureau, dat even later van de rand drupt.
+	# A little blood on the desk, which drips off the edge a bit later.
 	var desk := Vector3(0, DESK_HEIGHT, 0)
 	Gore.pool(self, desk + Vector3(-0.03, 0.0, 0.2), 0.15, 0)
 	Gore.pool(self, desk + Vector3(-0.29, 0.0, 0.24), 0.03, 0)
@@ -281,7 +281,7 @@ func _prepare_screen() -> void:
 	_screen_material.emission_texture = null
 	_screen_material.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 	_screen_material.emission = Color(0.05, 0.42, 0.4)
-	# Op het scherm zelf staat dezelfde tekst, voor wie inzoomt.
+	# The screen itself shows the same text, for whoever zooms in.
 	_screen_text.font_size = 48
 	_screen_text.pixel_size = 0.0009
 	_screen_text.width = 420.0
@@ -300,7 +300,7 @@ func _set_screen(energy: float) -> void:
 	_screen_text.visible = energy > 0.0
 
 
-## Terug naar het gewone beeld: het ging net goed, of iemand heeft het hersteld.
+## Back to the normal picture: it just went right, or someone repaired it.
 func _calm_down() -> void:
 	if phase == Phase.STRIKE or phase == Phase.DONE:
 		return
@@ -319,7 +319,7 @@ func _say(text: String, seconds: float) -> void:
 
 
 func _tap_monitor(person: Person) -> void:
-	# Is hij intussen weggerend, dan tikt er niemand.
+	# If he has run away in the meantime, nobody types.
 	if is_instance_valid(person) and _is_alive(person) and _in_reach(person):
 		_nudge_monitor(4.0, 0.06)
 		Sfx.play(self, &"button", _at(SCREEN), 0.0, 0.6)
@@ -335,13 +335,13 @@ func _nudge_monitor(degrees: float, time: float) -> void:
 		_monitor_tween.chain()
 
 
-# --- Vonken, licht en geluid ---
+# --- Sparks, light and sound ---
 
 func _spark_along_cable() -> void:
 	var from := CABLE[randi() % CABLE.size()]
 	SparkArc.burst(self, _at(from), _at(from + _random(0.16)), lerpf(0.018, 0.028, _buildup))
 	if _buildup > 0.45:
-		# De stroom vindt het toetsenbord.
+		# The current finds the keyboard.
 		SparkArc.burst(self, _at(CABLE[2]), _at(KEYBOARD + Vector3(randf_range(0.0, 0.2), 0, 0)), 0.026)
 	Flash.burst(self, _at(from), SparkArc.COLOR, 1.5, 1.6)
 	_play(CRACKLE, _at(from), lerpf(-14.0, -4.0, _buildup))

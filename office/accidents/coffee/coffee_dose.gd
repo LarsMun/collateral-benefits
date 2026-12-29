@@ -1,28 +1,28 @@
 class_name CoffeeDose
 extends Accident
-## Eén kopje in één persoon: ruiken, schouders ophalen, opdrinken, weglopen, en
-## pas dan de klap. Hoort bij CoffeeAccident en loopt met het slachtoffer mee.
-## Voor de slok kan het nog afgebroken worden, daarna niet meer.
+## One cup in one person: smelling, shrugging, drinking, walking away, and
+## only then the blow. Belongs to CoffeeAccident and goes along with the victim.
+## Before the sip it can still be broken off, after that no longer.
 
-## Hij heeft het op. Vanaf nu is er geen weg terug.
+## He has drunk it. From now on there is no way back.
 signal swallowed(person: Person)
 
 enum Stage { TASTING, WORKING, FINALE, OVER }
 
 const HICCUP := preload("res://office/accidents/coffee/hiccup.wav")
 const GURGLE := preload("res://office/accidents/coffee/gurgle.wav")
-## Eerst staat hij zijn kopje te bekijken, dan ruikt hij eraan.
+## First he stands looking at his cup, then he smells it.
 const LOOK_TIME := 0.9
-## Op deze delen van de wachttijd krijgt hij de hik.
+## At these parts of the waiting time he gets the hiccups.
 const HICCUPS: Array[float] = [0.34, 0.6, 0.8, 0.94]
 const HOP_TIME := 0.3
-## Zo zwelt zijn buik op, in schokken: tijdstip en omvang.
+## This is how his belly swells, in jolts: moment and size.
 const PUMPS: Array[Vector2] = [Vector2(0.2, 0.4), Vector2(0.8, 0.7), Vector2(1.35, 1.0)]
-## Zo lang wacht de finale hooguit op iemand die net op de grond ligt.
+## This long at most does the finale wait for someone who has just fallen to the ground.
 const MAX_WAIT := 4.0
 
 var color := Color.GREEN
-## Tijd tussen de slok en het opzwellen.
+## Time between the sip and the swelling.
 var delay: float = 6.0
 var spot: Spot
 
@@ -46,11 +46,11 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 	_vapor.color = color
 	buildup_time = LOOK_TIME + CoffeeClips.SHRUG
-	# Na de mensen zelf, zodat alles precies bij hem blijft.
+	# After the people themselves, so everything stays exactly with him.
 	process_physics_priority = 10
 
 
-## Staat hij nog bij de automaat, voor de slok?
+## Is he still at the machine, before the sip?
 func is_tasting() -> bool:
 	return _stage == Stage.TASTING
 
@@ -65,7 +65,7 @@ func trigger(victim: Node3D) -> void:
 	super(victim)
 
 
-## Er gebeurt niets meer: hij is weggelopen, of al ergens anders aan overleden.
+## Nothing happens any more: he walked away, or already died of something else.
 func cancel() -> void:
 	if _stage == Stage.OVER or phase == Phase.STRIKE or phase == Phase.DONE:
 		return
@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 			_swell(delta)
 
 
-# --- Ruiken, aarzelen, opdrinken ---
+# --- Smelling, hesitating, drinking ---
 
 func _taste() -> void:
 	if not _in_reach(_person):
@@ -152,7 +152,7 @@ func _in_reach(victim: Node3D) -> bool:
 			or spot.user() == victim and _person.look.action == CharacterLook.Action.DRINK
 
 
-# --- Onderweg ---
+# --- On the way ---
 
 func _work(delta: float) -> void:
 	_carry()
@@ -166,7 +166,7 @@ func _work(delta: float) -> void:
 	_move_hop(delta)
 	if _time < delay:
 		return
-	# Ligt hij net op de grond, of gaat hij zitten, dan heel even geduld.
+	# If he has just fallen to the ground, or is sitting down, be patient for a moment.
 	if (_person.look.is_busy() or _person.is_changing_seat()) and _time < delay + MAX_WAIT:
 		return
 	_stage = Stage.FINALE
@@ -176,7 +176,7 @@ func _work(delta: float) -> void:
 	trigger(_person)
 
 
-## Loopt met zijn kopje, dat gewoon blijft dampen.
+## Walks with his cup, which simply keeps steaming.
 func _carry() -> void:
 	var look := _person.look
 	var walking := look.action == CharacterLook.Action.WALK
@@ -214,13 +214,13 @@ func _steam(on: bool) -> void:
 		_ears[i].global_transform = head.translated(head.basis * side * 0.13 + Vector3.UP * 0.02)
 
 
-# --- Opzwellen ---
+# --- Swelling up ---
 
 func _on_buildup(_victim: Node3D) -> void:
 	if _stage != Stage.FINALE:
 		return
 	if _person.take_control(self, 10):
-		_person.act(CharacterLook.Action.IDLE) # zit hij, dan staat hij op
+		_person.act(CharacterLook.Action.IDLE) # if he is sitting, he stands up
 	_person.look.position.y = 0.0
 	CoffeeClips.play(_person.look, CoffeeClips.BLOAT, 0.15)
 	Sfx.play(self, &"exclaim", _mouth(), -4.0)
@@ -249,14 +249,14 @@ func _on_strike(victims: Array[Node3D]) -> void:
 	if victims.is_empty():
 		return
 	_person = victims[0]
-	if _look == null: # meteen raak, zonder aanloop
+	if _look == null: # a hit right away, without a run-up
 		_look = BloatedLook.attach_to(_person.look, color)
 		swallowed.emit(_person)
 	_person.take_control(self, 10)
 	_flight.start(_person, _look)
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _mouth() -> Vector3:
 	return _person.look.bone_position("Head") + Vector3.UP * 0.05

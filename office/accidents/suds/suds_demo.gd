@@ -1,7 +1,7 @@
 extends Node3D
-## Proefopstelling voor het zeepsop. De consultant stoot de emmer om terwijl de
-## schoonmaker verderop dweilt; twee collega's lopen er nietsvermoedend langs.
-## R begint opnieuw.
+## Test setup for the suds. The consultant knocks over the bucket while the
+## cleaner is mopping further along; two colleagues walk past unsuspecting.
+## R starts over.
 
 const PERSON := preload("res://people/person.tscn")
 
@@ -20,7 +20,7 @@ func _ready() -> void:
 	cleaner.rotation.y = 0.7
 	var routine := Routine.new()
 	cleaner.add_child(routine)
-	routine.set_physics_process(false) # de demo stuurt hem zelf
+	routine.set_physics_process(false) # the demo controls him itself
 	routine.activity = Routine.CLEAN
 	routine.state = Routine.State.BUSY
 	cleaner.take_control(routine, 0)

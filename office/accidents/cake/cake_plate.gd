@@ -1,11 +1,11 @@
 class_name CakePlate
 extends RefCounted
-## Bordje met een punt taart in de linkerhand. Weggooien is genoeg om het op te ruimen.
+## Little plate with a slice of cake in the left hand. Throwing it away is enough to clear it up.
 
 const PAPER := preload("res://office/furniture/materials/paper.tres")
 const CAKE := preload("res://office/furniture/materials/cake_brown.tres")
 const FROSTING := preload("res://office/furniture/materials/frosting.tres")
-## Iets groter dan echt, anders zie je het op speelafstand niet.
+## A bit bigger than real, otherwise you cannot see it at playing distance.
 const RADIUS := 0.115
 
 
@@ -17,7 +17,7 @@ static func give_to(look: CharacterLook) -> Node3D:
 	var attachment := BoneAttachment3D.new()
 	skeleton.add_child(attachment)
 	attachment.bone_name = "Wrist.L"
-	# In rusthouding wijst de hand opzij met de palm omlaag; de palm is dus onder.
+	# In rest pose the hand points sideways with the palm down; so the palm is underneath.
 	var rest := skeleton.get_bone_global_rest(skeleton.find_bone("Wrist.L"))
 	var placement := CharacterParts.placement(model)
 	var plate := Node3D.new()

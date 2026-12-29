@@ -1,32 +1,32 @@
 class_name SudsPuddle
 extends Spill
-## Grote gladde plas zeepsop. Glijdt iemand uit, dan zorgt SlipShow voor de rest.
-## De eerste die rent, overleeft dat niet; de rest breekt zijn val op hem. Bij een waarschuwingsbord kijkt iedereen uit.
-## Los te gebruiken: zet suds_puddle.tscn op de vloer, of roep pour() aan.
+## Large slippery puddle of suds. If someone slips, SlipShow takes care of the rest.
+## The first one who runs does not survive it; the rest break their fall on him. With a warning sign everyone watches out.
+## Usable on its own: put suds_puddle.tscn on the floor, or call pour().
 
 const SCENE := "res://office/accidents/suds/suds_puddle.tscn"
-## Zoveel langzamer loopt de speler erdoorheen.
+## This much slower the player walks through it.
 const CAREFUL := 0.55
 const BUBBLES := 34
-## Harder dan dit is rennen, net als in de bewegingen van Person.
+## Faster than this is running, just as in the movements of Person.
 const RUN_PACE := 2.4
-## Zo langzaam gaat men langs het bord.
+## This slowly people go past the sign.
 const CAREFUL_PACE := 0.9
 
 var _announced: bool = false
-## Eén dode per plas: anders kost één brandalarm de hele afdeling.
+## One death per puddle: otherwise one fire alarm costs the whole department.
 var _has_victim: bool = false
 var _careful_player: Consultant
 var _player_speed: float
-## Per bel: plek (x, z), maat, en wanneer hij knapt.
+## Per bubble: spot (x, z), size, and when it pops.
 var _bubbles: Array[Vector4] = []
 
 @onready var _domes: MultiMeshInstance3D = $Domes
 @onready var _floating: CPUParticles3D = $Floating
 
 
-## Giet een plas uit op `from`, die in `direction` wegloopt. Hij blijft aan deze
-## kant van een muur.
+## Pours a puddle at `from`, which runs off in `direction`. It stays on this
+## side of a wall.
 static func pour(parent: Node, from: Vector3, direction: Vector3) -> SudsPuddle:
 	var puddle: SudsPuddle = load(SCENE).instantiate()
 	parent.add_child(puddle)
@@ -61,7 +61,7 @@ func _exit_tree() -> void:
 	_let_player_go()
 
 
-## Staat er een waarschuwingsbord bij, aan deze kant van de muur?
+## Is there a warning sign next to it, on this side of the wall?
 func is_marked() -> bool:
 	for board: FloorSign in get_tree().get_nodes_in_group("floor_signs"):
 		if board.is_standing() and Reach.flat_distance(board.global_position, center()) < FloorSign.REACH \
@@ -70,7 +70,7 @@ func is_marked() -> bool:
 	return false
 
 
-## Rent hij uit zichzelf? Wie al glijdt, telt niet.
+## Is he running of his own accord? Whoever is already sliding does not count.
 static func is_running(person: Person) -> bool:
 	return not person.is_helpless() and person.is_walking and not person.is_slipping() and _flat(person.velocity).length() > RUN_PACE
 
@@ -115,7 +115,7 @@ func _process(_delta: float) -> void:
 
 func _new_bubble() -> Vector4:
 	var place := Vector2.RIGHT.rotated(randf() * TAU) * sqrt(randf()) * radius * 0.85
-	# Niet door een muur heen.
+	# Not through a wall.
 	if is_inside_tree() and age > 0.0 and not _wall_before(to_global(Vector3(place.x, 0.0, place.y))).is_empty():
 		place = Vector2.ZERO
 	return Vector4(place.x, place.y, 0.035 + 0.1 * pow(randf(), 2.0), age + randf_range(1.5, 7.0))
@@ -128,15 +128,15 @@ func _let_player_go() -> void:
 
 
 func _on_person_slipped(person: Person) -> void:
-	# Zijn vaart is nog die van net ervoor.
+	# His speed is still the one from just before.
 	var is_fatal := not _has_victim and _flat(person.velocity).length() > RUN_PACE
 	_has_victim = _has_victim or is_fatal
 	SlipShow.start(person, center(), false, is_fatal)
-	if _announced or is_fatal: # een dode heeft zijn eigen melding
+	if _announced or is_fatal: # a death has its own report
 		return
 	_announced = true
 	get_tree().call_group("office_hud", "announce", Texts.pick("SUDS_SLIP", {"name": person.display_name}))
-	# De speler wil dit zien, maar alleen als hij erbij is.
+	# The player wants to see this, but only if he is there.
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and player.global_position.distance_to(person.global_position) < 12.0 \
 			and OfficeRoom.at(get_tree(), player.global_position) == OfficeRoom.at(get_tree(), person.global_position):

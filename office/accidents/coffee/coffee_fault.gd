@@ -1,8 +1,8 @@
 class_name CoffeeFault
 extends FaultReport
-## Een storing melden aan de koffieautomaat. De klusjesman zet het klepje open en
-## laat het zo. Is er geen klusjesman meer, of komt hij niet, dan doet de automaat
-## het na een tijdje zelf.
+## Reporting a fault to the coffee machine. The handyman opens the lid and
+## leaves it like that. If there is no handyman any more, or he does not come, the machine
+## does it itself after a while.
 
 const PLACE := Vector3(-0.1, 0.9, 0.35)
 const NEAR := 1.8
@@ -13,7 +13,7 @@ var coffee: CoffeeAccident
 
 var _alone: float = 0.0
 var _waited: float = 0.0
-## Zolang hij bezig is, gaat er niemand voor de automaat staan.
+## While he is busy, nobody goes to stand at the machine.
 var _keeper: Person
 
 
@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 		get_tree().call_group("office_hud", "announce", Texts.pick("COFFEE_SELF_SERVICE"))
 
 
-## De klusjesman, als die nog kan komen.
+## The handyman, if he can still come.
 func _handyman() -> Person:
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		if person.profile != null and person.profile.job == StaffProfile.Job.HANDYMAN \

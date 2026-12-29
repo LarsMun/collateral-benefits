@@ -1,9 +1,9 @@
 class_name ChairLaunch
 extends Node3D
-## Wat er na de klap te zien is: omhoog op de zitting, tegen het plafond, achterover
-## terug naar beneden. De gasveer gaat door het plafond en komt later terug.
+## What can be seen after the blow: up on the seat, against the ceiling, backwards
+## down again. The gas spring goes through the ceiling and comes back later.
 
-## De choreografie is klaar; het lichaam blijft liggen.
+## The choreography is done; the body stays where it lies.
 signal finished
 
 const RISE_TIME := 0.24
@@ -12,11 +12,11 @@ const FALL_TIME := 0.56
 const SETTLE_TIME := 0.26
 const SPRING_DELAY := 1.0
 const SPRING_FALL := 0.4
-## Losgeschoten is de veer groter, anders zie je hem op speelafstand niet.
+## Once shot loose the spring is bigger, otherwise you cannot see it at playing distance.
 const SPRING_SIZE := 1.7
-## Afstand van de heupen tot de kruin, zittend.
+## Distance from the hips to the crown, seated.
 const SITTING_HEIGHT := 0.82
-## De houding DEAD ligt zoveel verder naar achteren dan het einde van SLIP.
+## The DEAD pose lies this much further back than the end of SLIP.
 const DEAD_SHIFT := 0.62
 const HIT_RADIUS := 0.8
 
@@ -52,7 +52,7 @@ var _target: Vector3
 
 func start(person: Person, gesture: SeatedGesture, chair: Node3D, landing: Vector3,
 		ceiling_height: float, cause: StringName, hits_others: bool) -> void:
-	# Los van stoel en ongeval, zodat alles blijft liggen waar het valt.
+	# Separate from chair and accident, so everything stays where it falls.
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	_person = person
@@ -75,7 +75,7 @@ func start(person: Person, gesture: SeatedGesture, chair: Node3D, landing: Vecto
 		_gesture.notice = 0.0
 		_gesture.shrug = 0.0
 		_gesture.flail = 1.0
-	# Pas na de klap, want doodgaan zet zelf een houding.
+	# Only after the blow, because dying sets a pose itself.
 	_person.look.play.call_deferred(CharacterLook.Action.SIT)
 
 	_twang.global_position = _start.origin
@@ -132,7 +132,7 @@ func _rise() -> void:
 	_enter(Step.HANG)
 
 
-## Hoofd in het plafond, benen nog druk.
+## Head in the ceiling, legs still busy.
 func _hang() -> void:
 	var press := 0.09 * exp(-_time * 9.0) * cos(_time * 40.0)
 	_place_seated(_top() + press, 0.05 * sin(_time * 22.0))
@@ -150,7 +150,7 @@ func _hang() -> void:
 	_enter(Step.FALL)
 
 
-## Een hele achterwaartse salto, om de heupen.
+## A full backward somersault, around the hips.
 func _fall() -> void:
 	var progress := minf(_time / FALL_TIME, 1.0)
 	var basis_now := Basis.from_euler(Vector3(TAU * smoothstep(0.0, 0.95, progress),
@@ -189,7 +189,7 @@ func _fly_spring(delta: float) -> void:
 		_spring.visible = false
 
 
-## De gasveer komt terug en blijft rechtop staan waar hij terechtkomt.
+## The gas spring comes back and stays upright where it lands.
 func _drop_spring() -> void:
 	var progress := minf(_time / SPRING_FALL, 1.0)
 	var chest := _person.look.bone_position("Chest")
@@ -213,7 +213,7 @@ func _drop_spring() -> void:
 	finished.emit()
 
 
-## De zitting valt scheef terug op het onderstel.
+## The seat falls back crooked onto the base.
 func _drop_seat() -> void:
 	const DELAY := 0.25
 	const LENGTH := 0.62
@@ -237,7 +237,7 @@ func _drop_seat() -> void:
 			1.0, 0.0, 0.7)
 
 
-# --- Gevolgen op de landingsplek ---
+# --- Consequences at the landing spot ---
 
 func _hit_others() -> void:
 	for node in get_tree().get_nodes_in_group("people"):
@@ -256,7 +256,7 @@ func _hit_others() -> void:
 			return
 
 
-## In een plas onder stroom: nog even stuiptrekken.
+## In a puddle under current: twitching for a moment.
 func _sizzle() -> void:
 	for i in 7:
 		await get_tree().create_timer(0.11, false, true).timeout
@@ -270,14 +270,14 @@ func _sizzle() -> void:
 	_person.look.transform = Transform3D.IDENTITY
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _enter(step: Step) -> void:
 	_step = step
 	_time = 0.0
 
 
-## Hoogte van de oorsprong als zijn kruin het plafond raakt.
+## Height of the origin when his crown touches the ceiling.
 func _top() -> float:
 	return _ceiling - _floor - 0.565 - SITTING_HEIGHT
 
@@ -297,7 +297,7 @@ func _shake(amount: float) -> void:
 	get_tree().call_group("camera_rig", "shake", amount)
 
 
-## Laat een kopie van een deeltjesbron één keer afgaan.
+## Fires a copy of a particle emitter once.
 func _burst(source: CPUParticles3D, at: Vector3, amount: float = 1.0) -> void:
 	var copy: CPUParticles3D = source.duplicate()
 	copy.amount = maxi(roundi(source.amount * amount), 1)

@@ -1,25 +1,25 @@
 class_name BloatedLook
 extends SkeletonModifier3D
-## Laat iemand opzwellen en van kleur verschieten. Werkt na de animaties en
-## verandert niets aan zijn kleding, dus stop() zet alles terug.
+## Makes someone swell up and change colour. Works after the animations and
+## changes nothing about his clothes, so stop() puts everything back.
 
-## Van heup naar borst: hoeveel keer breder bij een volle ballon.
+## From hip to chest: how many times wider with a full balloon.
 const BELLY: Dictionary[StringName, float] = {
 	&"Hips": 1.6, &"Abdomen": 2.9, &"Torso": 3.1, &"Chest": 1.7,
 }
 const LIMBS: Dictionary[StringName, float] = {
 	&"UpperArm.L": 0.7, &"UpperArm.R": 0.7, &"UpperLeg.L": 0.75, &"UpperLeg.R": 0.75,
 }
-## Deze zitten eraan vast, maar horen niet mee te groeien.
+## These are attached to it, but should not grow along.
 const KEPT: Array[StringName] = [&"Neck", &"Shoulder.L", &"Shoulder.R",
 	&"LowerArm.L", &"LowerArm.R", &"LowerLeg.L", &"LowerLeg.R"]
-## Hoe dekkend de kleur op zijn hoogst is, voor zijn gezicht en voor de rest.
+## How opaque the colour is at its peak, for his face and for the rest.
 const FACE_TINT := 0.62
 const CLOTHES_TINT := 0.34
 
-## 0 is gewoon, 1 is een ballon, iets onder 0 is een lege ballon.
+## 0 is normal, 1 is a balloon, something below 0 is an empty balloon.
 var amount: float = 0.0
-## 0 tot 1: hoe erg hij verkleurd is.
+## 0 to 1: how badly he is discoloured.
 var tint: float = 0.0
 var color := Color.GREEN
 
@@ -44,7 +44,7 @@ func _ready() -> void:
 		overlay.roughness = 0.45
 	var meshes := _meshes()
 	for i in meshes.size():
-		meshes[i].material_overlay = _face if i == 0 else _clothes # het hoofd komt eerst
+		meshes[i].material_overlay = _face if i == 0 else _clothes # the head comes first
 
 
 func stop() -> void:
@@ -54,7 +54,7 @@ func stop() -> void:
 	queue_free()
 
 
-## Plek van zijn mond in de wereld, en waar die heen wijst.
+## Position of his mouth in the world, and where it points.
 func mouth() -> Transform3D:
 	var skeleton := get_skeleton()
 	var bone := skeleton.find_bone("Head")
@@ -65,7 +65,7 @@ func mouth() -> Transform3D:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# Golft heen en weer tussen ziek en nog zieker.
+	# Waves back and forth between sick and even sicker.
 	var sick := color
 	sick.h = fposmod(color.h + 0.07 * sin(_time * 7.0), 1.0)
 	_face.albedo_color = Color(sick, FACE_TINT * tint)
@@ -80,7 +80,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	for bone_name in KEPT:
 		kept[bone_name] = skeleton.get_bone_global_pose(skeleton.find_bone(bone_name)).basis
 	var parent_width := 1.0
-	for bone_name in BELLY: # elk aan de vorige vast
+	for bone_name in BELLY: # each attached to the previous one
 		var width := maxf(1.0 + BELLY[bone_name] * amount, 0.5)
 		_widen(bone_name, width / parent_width)
 		parent_width = width

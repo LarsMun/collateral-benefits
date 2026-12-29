@@ -1,23 +1,23 @@
 class_name WindowFall
 extends Node3D
-## Eén val uit het raam: naar buiten, even hangen, kijken, zwaaien, weg. Alleen
-## het uiterlijk gaat naar buiten; de persoon zelf blijft bij het raam tot hij
-## uit beeld is. Zo blijft RoomView hem tonen en schrikt wie het ziet.
+## One fall out of the window: outwards, hanging for a moment, looking, waving, gone. Only
+## the look goes outside; the person himself stays at the window until he
+## is out of view. That way RoomView keeps showing him and whoever sees it gets a fright.
 
-## Hij is uit beeld en ligt op `BELOW`.
+## He is out of view and lies at `BELOW`.
 signal finished
 
 const FLY_TIME := 0.62
 const GRAVITY := 15.0
-## Pas zo lang na het begin van de val horen we hem aankomen.
+## Only this long after the start of the fall do we hear him land.
 const LANDING_DELAY := 3.3
 const SMASH_AT := 1.15
 const GONE_AT := 1.3
-## Hoe ver buiten hij hangt en waar zijn midden dan in de opening te zien is.
+## How far outside he hangs and where his middle can then be seen in the opening.
 const DISTANCE := 0.95
 const SEEN_AT := 1.42
 const HALF_HEIGHT := 0.88
-## Ver onder het gebouw: buiten beeld, en achter de vloer voor wie doden zoekt.
+## Far below the building: out of view, and behind the floor for whoever looks for the dead.
 const BELOW := 200.0
 
 const SCREAM := preload("res://office/accidents/window/scream_fall.wav")
@@ -34,7 +34,7 @@ var _hover: Transform3D
 var _is_out: bool = false
 
 
-## `leaning`: hij hing al tegen het raam en neemt het mee. Anders glijdt hij erdoor.
+## `leaning`: he was already leaning against the window and takes it with him. Otherwise he slides through.
 static func start(parent: Node, person: Person, frame: Transform3D, leaning: bool, with_window: bool) -> WindowFall:
 	var fall := WindowFall.new()
 	fall._person = person
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_from = _person.look.global_transform.orthonormalized()
 	_hover = _hover_place()
 	OutsideLook.apply(_person.look, _frame)
-	# Pas na de klap, want doodgaan zet zelf een houding.
+	# Only after the blow, because dying sets a pose itself.
 	_play_clip.call_deferred()
 
 
@@ -59,7 +59,7 @@ func _play_clip() -> void:
 	WindowClips.play(_person.look, WindowClips.OUT, 0.06, _clip_start)
 
 
-## Zo hangt hij in beeld precies midden in de opening, met zijn gezicht naar de camera.
+## This way he hangs in view exactly in the middle of the opening, facing the camera.
 func _hover_place() -> Transform3D:
 	var to_camera := Vector3.ONE.normalized()
 	var camera := get_viewport().get_camera_3d()
@@ -98,7 +98,7 @@ func _move() -> void:
 	var progress := minf(_time / FLY_TIME, 1.0)
 	var eased := 1.0 - pow(1.0 - progress, 2.0)
 	var place := _from.interpolate_with(_hover, eased)
-	# Een boogje, zodat hij over de vensterbank heen gaat.
+	# A little arc, so he goes over the windowsill.
 	place.origin.y += 0.4 * sin(PI * minf(eased * 1.25, 1.0)) * float(progress < 1.0)
 	if progress >= 1.0:
 		place.origin.y += 0.02 * sin(_time * 5.0)
@@ -108,7 +108,7 @@ func _move() -> void:
 	_person.look.global_transform = place
 
 
-## Weg, maar niet verwijderd: het dossier en de rest kennen hem nog.
+## Gone, but not removed: the dossier and the rest still know him.
 func _vanish() -> void:
 	_is_out = true
 	_person.look.transform = Transform3D.IDENTITY

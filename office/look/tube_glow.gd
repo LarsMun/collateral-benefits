@@ -1,5 +1,5 @@
 extends MeshInstance3D
-## Laat een tl-buis meeflikkeren met de lamp die erbij hoort.
+## Makes a fluorescent tube flicker along with the lamp it belongs to.
 
 @export var light: Light3D
 

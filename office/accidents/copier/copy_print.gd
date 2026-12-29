@@ -1,7 +1,7 @@
 class_name CopyPrint
 extends SubViewport
-## Maakt een afdruk van iemand die tegen de glasplaat gedrukt ligt: links van
-## voren, rechts van achteren. Elke helft is WIDTH bij HEIGHT meter.
+## Makes a print of someone pressed against the glass plate: on the left from
+## the front, on the right from the back. Each half is WIDTH by HEIGHT metres.
 
 const LOOK := preload("res://people/look/character_look.tscn")
 const WIDTH := 1.1
@@ -28,7 +28,7 @@ func _ready() -> void:
 		look.apply(_appearance)
 		look.position.x = WIDTH / 2.0 * side
 		look.rotation.y = 0.0 if side > 0.0 else PI
-		look.scale = Vector3(1.12, 1.0, 1.0) # geplet, dus iets breder
+		look.scale = Vector3(1.12, 1.0, 1.0) # squashed, so a bit wider
 		CopierClips.play(look, CopierClips.PRESSED, 0.0)
 
 	var camera := Camera3D.new()
@@ -42,13 +42,13 @@ func _ready() -> void:
 	camera.environment.ambient_light_color = Color.WHITE
 	camera.environment.ambient_light_energy = 0.7
 	add_child(camera)
-	# Hard licht recht van voren, zoals bij een kopie.
+	# Hard light straight from the front, as with a copy.
 	var lamp := DirectionalLight3D.new()
 	lamp.rotation = Vector3(deg_to_rad(-12), PI - 0.25, 0)
 	lamp.light_energy = 0.75
 	add_child(lamp)
 
 
-## De afdruk is klaar; hij blijft staan zoals hij is.
+## The print is done; it stays as it is.
 func freeze() -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED

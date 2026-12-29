@@ -1,9 +1,9 @@
 class_name BalloonFlight
 extends Node3D
-## De finale: even zweven, dan als een losgelaten ballon langs de muren sputteren,
-## leeg en plat op de vloer belanden, en nog één keer nagorgelen.
+## The finale: floating for a moment, then sputtering along the walls like a released balloon,
+## landing empty and flat on the floor, and gurgling one last time.
 
-## De choreografie is klaar; het lichaam blijft liggen.
+## The choreography is done; the body stays where it lies.
 signal finished
 
 enum Step { NONE, HOVER, FLY, DROP, REST, FOUNTAIN, DONE }
@@ -15,14 +15,14 @@ const FLY_TIME := 2.4
 const DROP_TIME := 0.26
 const REST_TIME := 1.0
 const FOUNTAIN_TIME := 1.1
-## Verder dan dit komt hij niet van waar hij opsteeg; de camera kijkt daar mee.
+## He gets no further than this from where he took off; the camera watches there.
 const LEASH := 2.5
 const TURNS := 7
-## Hoogte van zijn buik boven zijn voeten.
+## Height of his belly above his feet.
 const BELLY := 1.1
 const BODY_RADIUS := 0.45
 const WALLS := 1
-const SOLID := 5 # muren en meubels
+const SOLID := 5 # walls and furniture
 const FLAT := Vector3(1.25, 0.4, 1.12)
 
 var spill: Spill
@@ -32,7 +32,7 @@ var _time: float = 0.0
 var _person: Person
 var _look: BloatedLook
 var _points: Array[Vector3] = []
-## Bij een punt tegen de muur: de richting van de muur af. Anders nul.
+## At a point against the wall: the direction away from the wall. Otherwise zero.
 var _normals: Array[Vector3] = []
 var _passed: int = 0
 var _floor: float
@@ -47,7 +47,7 @@ var _next_drip: float = 0.0
 
 
 func start(person: Person, look: BloatedLook) -> void:
-	# Los van alles, zodat vlekken en plas blijven liggen.
+	# Separate from everything, so stains and puddle stay where they are.
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	_person = person
@@ -55,7 +55,7 @@ func start(person: Person, look: BloatedLook) -> void:
 	_floor = person.global_position.y
 	_basis = person.global_basis.orthonormalized()
 	_plan()
-	# Pas na de klap, want doodgaan zet zelf een houding.
+	# Only after the blow, because dying sets a pose itself.
 	CoffeeClips.play.call_deferred(person.look, CoffeeClips.FLOAT, 0.08)
 	Speech.say(person, Texts.one("COFFEE_HICCUP_1"), 0.5)
 	CoffeeDose.play_at(self, CoffeeDose.HICCUP, person.global_position + Vector3.UP * 1.6, 2.0, 1.3)
@@ -89,8 +89,8 @@ func _physics_process(delta: float) -> void:
 
 # --- Route ---
 
-## Zoekt een landingsplek en stuitert daar via de muren naartoe. Vanaf elk punt
-## is de landingsplek te zien, dus hij belandt nooit in de ruimte ernaast.
+## Finds a landing spot and bounces there via the walls. From every point
+## the landing spot is visible, so he never ends up in the room next door.
 func _plan() -> void:
 	var from := _person.global_position + Vector3.UP * BELLY
 	_find_landing(from)
@@ -99,7 +99,7 @@ func _plan() -> void:
 	_normals = [Vector3.ZERO, Vector3.ZERO]
 	var angle := randf() * TAU
 	for i in TURNS:
-		angle += randf_range(1.7, 2.7) # telkens grotendeels terug
+		angle += randf_range(1.7, 2.7) # mostly back each time
 		var height := _floor + (2.25 if i % 2 == 0 else 1.25) + randf_range(-0.15, 0.15)
 		for attempt in 5:
 			var target := from + Vector3.FORWARD.rotated(Vector3.UP, angle) * LEASH
@@ -132,7 +132,7 @@ func _find_landing(from: Vector3) -> void:
 					_landing = place
 					_yaw = first + turn * PI / 4.0
 					return
-	# Nergens plek: gewoon waar hij stond.
+	# No room anywhere: just where he stood.
 	_landing = _person.global_position
 	_yaw = _person.global_rotation.y
 
@@ -156,9 +156,9 @@ func _cast(from: Vector3, to: Vector3, mask: int) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, mask))
 
 
-# --- Verloop ---
+# --- Course ---
 
-## Eén tel lang gebeurt er niets, behalve dat hij van de vloer komt.
+## For one second nothing happens, except that he leaves the floor.
 func _hover() -> void:
 	var progress := minf(_time / HOVER_TIME, 1.0)
 	_look.amount = 1.0 + 0.12 * progress + 0.03 * sin(_time * 50.0)
@@ -192,7 +192,7 @@ func _fly(delta: float) -> void:
 	at += Vector3(sin(_time * 31.0), cos(_time * 37.0), cos(_time * 29.0)) * 0.06
 	at = _off_the_wall(at)
 
-	# De mond is de tuit: het hoofd wijst weg van waar hij heen gaat.
+	# The mouth is the spout: the head points away from where he is going.
 	var direction := (at - ahead).normalized() if ahead.distance_to(at) > 0.001 else _basis.y
 	var turn := Quaternion(_basis.y, direction)
 	_basis = (Basis(Quaternion.IDENTITY.slerp(turn, 1.0 - exp(-9.0 * delta))) * _basis).orthonormalized()
@@ -216,7 +216,7 @@ func _fly(delta: float) -> void:
 	_enter(Step.DROP)
 
 
-## Een bocht mag niet door de muur heen.
+## A curve must not go through the wall.
 func _off_the_wall(at: Vector3) -> Vector3:
 	var center := _points[-1]
 	var hit := _cast(center, at + (at - center).normalized() * BODY_RADIUS, WALLS)
@@ -226,11 +226,11 @@ func _off_the_wall(at: Vector3) -> Vector3:
 	return at + hit.normal * maxf(BODY_RADIUS - 0.1 - depth, 0.0)
 
 
-## De lucht is op. Hij valt, net niet meteen.
+## The air is out. He falls, not quite right away.
 func _drop() -> void:
 	var progress := minf(_time / DROP_TIME, 1.0)
 	var goal := Transform3D(Basis(Vector3.UP, _yaw), _landing)
-	# Plat op zijn rug in de lucht, met zijn buik boven de landingsplek.
+	# Flat on his back in the air, with his belly above the landing spot.
 	var lying := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, PI / 2.0)
 	var fallen := Transform3D(lying, goal.origin + Vector3.UP * 0.15 - lying * Vector3(0, BELLY, 0))
 	_person.global_transform = _drop_from.interpolate_with(fallen, progress * progress)
@@ -265,7 +265,7 @@ func _land() -> void:
 
 
 func _rest() -> void:
-	# Veert na, en blijft plat.
+	# Bounces a little, and stays flat.
 	var bounce := exp(-_time * 7.0) * cos(_time * 26.0)
 	_person.look.scale = FLAT + Vector3(0.25, -0.28, 0.18) * bounce
 	if _time < REST_TIME:
@@ -288,14 +288,14 @@ func _spout() -> void:
 	finished.emit()
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _enter(step: Step) -> void:
 	_step = step
 	_time = 0.0
 
 
-## Zet hem met zijn buik op een punt.
+## Puts him with his belly on a point.
 func _place(belly: Vector3) -> void:
 	_person.global_transform = Transform3D(_basis, belly - _basis * Vector3(0, BELLY, 0))
 
@@ -317,7 +317,7 @@ func _bounce(index: int) -> void:
 	Sfx.play(self, &"squish", _points[index], -8.0, 1.2)
 	get_tree().call_group("camera_rig", "shake", 0.12)
 	_splash(_points[index] - _normals[index] * 0.3, 0.4)
-	# Een koffievlek op de muur, maar niet op een muur die voor het beeld wegzakt.
+	# A coffee stain on the wall, but not on a wall that sinks away for the view.
 	var camera := get_viewport().get_camera_3d()
 	if camera != null and camera.global_basis.z.dot(_normals[index]) < 0.1:
 		return
@@ -328,7 +328,7 @@ func _bounce(index: int) -> void:
 	Gore.pool(stain, Vector3.ZERO, randf_range(0.18, 0.3), 9, Gore.COFFEE)
 
 
-## Laat een kopie van de spetters één keer afgaan.
+## Fires a copy of the splashes once.
 func _splash(at: Vector3, amount: float) -> void:
 	var copy: CPUParticles3D = $Splash.duplicate()
 	copy.amount = maxi(roundi($Splash.amount * amount), 1)
@@ -343,7 +343,7 @@ func _head_on_floor() -> Vector3:
 	return Vector3(head.x, _floor, head.z)
 
 
-## Nat, dus stroom van een kapotte computer loopt er gewoon doorheen.
+## Wet, so current from a broken computer simply runs through it.
 func _add_spill() -> void:
 	spill = preload("res://core/spill.tscn").instantiate()
 	spill.radius = 0.85
@@ -352,7 +352,7 @@ func _add_spill() -> void:
 	spill.global_position = _landing
 
 
-## Het kopje blijft achter en valt kapot waar hij opsteeg.
+## The cup stays behind and breaks where he took off.
 func _drop_cup() -> void:
 	var mug: Node3D = $Mug
 	mug.visible = true

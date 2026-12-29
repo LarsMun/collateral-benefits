@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, fog_disabled, depth_test_disabled, depth_draw_never;
-// Ligt als vel over het hele beeld en verduistert elke pixel die niet in een
-// zichtbare ruimte ligt. Werkt op diepte, dus met elk materiaal en elke lamp.
+// Lies as a sheet over the whole picture and darkens every pixel that is not in a
+// visible room. Works on depth, so with every material and every lamp.
 
 const int MAX_ROOMS = 24;
 
@@ -9,14 +9,14 @@ uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_dis
 uniform vec3 dark_color : source_color = vec3(0.0);
 uniform float darkness = 0.9;
 uniform int room_count = 0;
-// Midden (x, z) en halve maat (x, z) van elke ruimte.
+// Middle (x, z) and half size (x, z) of each room.
 uniform vec4 rooms[MAX_ROOMS];
 uniform float shown[MAX_ROOMS];
 uniform float corridor_shown = 1.0;
-// Rechthoek om alle ruimtes heen, en of je ook ziet wat daarbuiten ligt.
+// Rectangle around all rooms, and whether you also see what lies outside it.
 uniform vec4 building;
 uniform float outside_shown = 0.0;
-// Afstand buiten de rand waar het donker begint en waar het helemaal donker is.
+// Distance outside the edge where the dark begins and where it is completely dark.
 uniform vec2 edge = vec2(0.17, 0.5);
 
 void vertex() {
@@ -30,8 +30,8 @@ vec3 world_at(vec2 uv, mat4 to_view, mat4 to_world) {
 
 void fragment() {
 	vec3 world = world_at(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
-	// Kijk ook naar de buren: aan de rand van een felle lamp mengt MSAA de kleur
-	// wel, maar de diepte niet. Dat zou lichte randjes geven.
+	// Look at the neighbours too: at the edge of a bright lamp MSAA does blend the colour,
+	// but not the depth. That would give light edges.
 	float height = world.y;
 	vec2 pixel = 1.0 / VIEWPORT_SIZE;
 	height = max(height, world_at(SCREEN_UV + vec2(pixel.x, 0.0), INV_PROJECTION_MATRIX, INV_VIEW_MATRIX).y);
@@ -51,6 +51,6 @@ void fragment() {
 	float corridor = min(corridor_shown, max(outside_shown, 1.0 - smoothstep(-0.35, -0.1, max(beyond.x, beyond.y))));
 	visible = max(visible, corridor * (1.0 - smoothstep(edge.x, edge.y, -nearest)));
 	ALBEDO = dark_color;
-	// Hoge dingen verdwijnen helemaal, anders blijven brandende lampen zweven.
+	// Tall things disappear completely, otherwise burning lamps keep floating.
 	ALPHA = mix(darkness, 1.0, smoothstep(1.4, 2.4, height)) * (1.0 - visible);
 }

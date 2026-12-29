@@ -1,8 +1,8 @@
 class_name ElectrocutedLook
 extends Node3D
-## Stripeffecten op iemand die onder stroom staat: röntgenflitsen en vonken,
-## daarna roet, rechtopstaand haar en rook. Verandert niets aan zijn materialen,
-## er komt alleen een laag overheen.
+## Cartoon effects on someone under current: X-ray flashes and sparks,
+## then soot, hair standing on end and smoke. Changes nothing about his materials,
+## only a layer goes on top.
 
 const SOOT := Color(0.035, 0.03, 0.03, 0.86)
 const XRAY := Color(0.01, 0.03, 0.1, 0.97)
@@ -16,7 +16,7 @@ const BONES: Array = [
 	["UpperLeg.R", "LowerLeg.R", 0.05], ["LowerLeg.R", "Foot.R", 0.04],
 ]
 
-## Waar de vonken vandaan komen, in de wereld.
+## Where the sparks come from, in the world.
 var source: Vector3
 
 var _look: CharacterLook
@@ -38,7 +38,7 @@ static func start(parent: Node, look: CharacterLook, from: Vector3) -> Electrocu
 
 func _ready() -> void:
 	top_level = true
-	process_priority = 100 # na de animaties, anders loopt het geraamte achter
+	process_priority = 100 # after the animations, otherwise the skeleton lags behind
 	global_transform = Transform3D.IDENTITY
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_skeleton = _look.find_children("*", "Skeleton3D", true, false)[0]
@@ -53,7 +53,7 @@ func _ready() -> void:
 		_raise_hair()
 
 
-## De stroom is eraf: wat overblijft is roet en rook.
+## The current is off: what remains is soot and smoke.
 func burn_out() -> void:
 	_is_live = false
 	_xray.visible = false
@@ -61,7 +61,7 @@ func burn_out() -> void:
 	_smoke = SmokePuffs.make(16, 0.38, 2.4)
 	add_child(_smoke)
 	_smoke.global_position = _head()
-	# Na een tijdje is het op.
+	# After a while it runs out.
 	var tween := create_tween()
 	tween.tween_interval(9.0)
 	tween.tween_callback(func() -> void: _smoke.emitting = false)
@@ -103,14 +103,14 @@ func _draw_bones() -> void:
 		SparkArc.add_rod(mesh, _look.bone_position(bone[0]), _look.bone_position(bone[1]), bone[2])
 	var neck := _look.bone_position("Head")
 	var top := _head()
-	# Ribben, dwars op de rug.
+	# Ribs, across the back.
 	var low := _look.bone_position("Abdomen")
 	var high := _look.bone_position("Chest")
 	var across := (_look.bone_position("UpperArm.R") - _look.bone_position("UpperArm.L")) * 0.42
 	for i in 3:
 		var middle := low.lerp(high, 0.35 + i * 0.27)
 		SparkArc.add_rod(mesh, middle - across, middle + across, 0.03)
-	# Een blokkerige schedel: dicht vanuit elke hoek, met een smallere kaak.
+	# A blocky skull: closed from every angle, with a narrower jaw.
 	var middle := neck.lerp(top, 0.66)
 	var ear := across.normalized() * 0.1
 	var brow := (top - neck).cross(ear).normalized() * 0.1
@@ -132,7 +132,7 @@ static func _bone_material() -> StandardMaterial3D:
 	return material
 
 
-## Pieken op het hoofd, gebouwd in rusthouding zoals de accessoires van CharacterLook.
+## Spikes on the head, built in rest pose like the accessories of CharacterLook.
 func _raise_hair() -> void:
 	var placement := CharacterParts.placement(_look.appearance.model)
 	var bone := _skeleton.find_bone("Head")

@@ -1,23 +1,23 @@
 class_name CakeAccident
 extends Accident
-## Opgewaardeerde taart. Bij de eerste hap laat iemand een boer met een
-## rookwolkje, bij de tweede gaat iedereen die at om de beurt om. Zet deze scène
-## als kind in een Cake. TreatBreak meldt de happen via de groep "cake".
+## Upgraded cake. At the first bite someone burps with a
+## puff of smoke, at the second everyone who ate falls over in turn. Put this scene
+## as a child of a Cake. TreatBreak reports the bites via the group "cake".
 
 const WEIRD := Color(0.45, 1.0, 0.25)
-## Hoger dan schrik: wie at, rent niet meer weg.
+## Higher than fright: whoever ate does not run away any more.
 const DOOMED_PRIORITY := 25
 const WITNESS_RANGE := 7.0
 const STARTLE_SECONDS := 1.4
 const FIZZ := preload("res://office/accidents/cake/fizz.wav")
 const BURP := preload("res://office/accidents/cake/burp.wav")
 
-## Leeg: de ouder.
+## Empty: the parent.
 @export var cake: Node3D
 
 var _eaters: Array[Person] = []
 var _order: Array[Person] = []
-## Wie als enige de eerste hap nam, zoals een jarige. Die valt ook als eerste.
+## Whoever alone took the first bite, like a birthday person. He also falls first.
 var _first: Person
 var _weird: float = 0.0
 var _weird_goal: float = 0.0
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_flame.emission_enabled = true
 
 
-## TreatBreak: deze mensen hebben tot nu toe een hap genomen.
+## TreatBreak: these people have taken a bite so far.
 func on_bite(eaters: Array[Person]) -> void:
 	if phase != Phase.ARMED:
 		return
@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 	elif _weird <= 0.05 and _fizz.playing:
 		_fizz.stop()
 	_fizz.volume_db = lerpf(-22.0, 0.0, _weird)
-	# De bovenkant bubbelt mee en de vlammen worden langer.
+	# The top bubbles along and the flames get longer.
 	var swell := _weird * 0.07
 	_layers.transform = _layers_rest.scaled_local(Vector3(1.0 + swell * sin(_time * 9.0),
 			1.0 + swell * sin(_time * 13.0 + 1.0), 1.0 - swell * sin(_time * 9.0)))
@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	_candles.scale.y = 1.0 + _weird * randf_range(0.5, 1.1)
 
 
-# --- Verloop ---
+# --- Course ---
 
 func _on_buildup(_victim: Node3D) -> void:
 	_weird_goal = 1.0
@@ -128,7 +128,7 @@ func _on_near_miss(_victim: Node3D) -> void:
 
 
 func _find_victims(_victim: Node3D) -> Array[Node3D]:
-	# De rest volgt om de beurt, zie CakeDomino.
+	# The rest follow in turn, see CakeDomino.
 	_order = _domino_order(_living_eaters())
 	return [_order[0]]
 
@@ -145,7 +145,7 @@ func _on_strike(_victims: Array[Node3D]) -> void:
 	_domino.start(_order, cake, cause)
 
 
-## Langs de kring, en degene recht voor de taart als laatste.
+## Along the circle, and the one right in front of the cake last.
 func _domino_order(guests: Array[Person]) -> Array[Person]:
 	var middle := cake.global_position
 	var last := guests[0]
@@ -185,7 +185,7 @@ func _startle_others() -> void:
 				person.release_control(self))
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _living_eaters() -> Array[Person]:
 	var result: Array[Person] = []
@@ -195,7 +195,7 @@ func _living_eaters() -> Array[Person]:
 	return result
 
 
-## Richting van de taart naar de gasten.
+## Direction from the cake to the guests.
 func _front() -> Vector3:
 	return cake.global_basis.orthonormalized().z
 

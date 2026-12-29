@@ -1,7 +1,7 @@
 extends Node3D
-## Proefopstelling voor het raamongeval. Het raam is al gesaboteerd. De eerste
-## gaat er leunen; daarna komt een collega kijken, met een plas onderweg. R begint
-## opnieuw.
+## Test setup for the window accident. The window is already sabotaged. The first
+## one goes to lean; then a colleague comes to look, with a puddle on the way. R starts
+## over.
 
 const PERSON := preload("res://people/person.tscn")
 const ACCIDENT := preload("res://office/accidents/window/window_accident.tscn")

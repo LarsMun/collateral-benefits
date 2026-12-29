@@ -1,12 +1,12 @@
 class_name FurnitureBuilder
 extends RefCounted
-## Bouwt meshes uit eenvoudige, afgeschuinde vormen. Alles met hetzelfde materiaal
-## komt in één surface, zodat een heel meubel maar een paar draw calls kost.
-## Hoeken zijn in graden, maten in meters.
+## Builds meshes from simple, bevelled shapes. Everything with the same material
+## goes into one surface, so a whole piece of furniture costs only a few draw calls.
+## Angles are in degrees, dimensions in metres.
 
 const MATERIALS := "res://office/furniture/materials/%s.tres"
 
-## Verschuift en draait alles wat hierna wordt toegevoegd.
+## Moves and rotates everything that is added after this.
 var origin := Transform3D.IDENTITY
 
 var _surfaces: Dictionary[String, Dictionary] = {}
@@ -17,8 +17,8 @@ static func pose(position: Vector3, degrees := Vector3.ZERO, scale := 1.0) -> Tr
 	return Transform3D(Basis.from_euler(angles).scaled(Vector3.ONE * scale), position)
 
 
-## Blok met afgeschuinde randen. De randen nemen de normaal van de vlakken over en
-## lijken daardoor rond. top_scale maakt de bovenkant smaller of breder.
+## Block with bevelled edges. The edges take over the normal of the faces and
+## so look round. top_scale makes the top narrower or wider.
 func box(material: String, size: Vector3, center: Vector3, bevel := 0.008,
 		degrees := Vector3.ZERO, top_scale := Vector2.ONE) -> void:
 	var place := origin * pose(center, degrees)
@@ -69,7 +69,7 @@ func box(material: String, size: Vector3, center: Vector3, bevel := 0.008,
 				normals[Vector2i(2, corner & 4)]])
 
 
-## Kussen: blok met echt ronde hoeken. bend(punt) -> punt mag het vervormen.
+## Cushion: block with really round corners. bend(point) -> point may deform it.
 func cushion(material: String, size: Vector3, center: Vector3, radius: float,
 		degrees := Vector3.ZERO, bend := Callable()) -> void:
 	var place := origin * pose(center, degrees)
@@ -119,7 +119,7 @@ func cushion(material: String, size: Vector3, center: Vector3, radius: float,
 		_triangle(material, corners, corner_normals)
 
 
-## Draait een profiel van (straal, hoogte) rond de y-as, van onder naar boven.
+## Rotates a profile of (radius, height) around the y axis, from bottom to top.
 func lathe(material: String, profile: Array[Vector2], base: Vector3, segments := 14,
 		degrees := Vector3.ZERO) -> void:
 	var place := origin * pose(base, degrees)
@@ -129,7 +129,7 @@ func lathe(material: String, profile: Array[Vector2], base: Vector3, segments :=
 		for j: int in [i - 1, i]:
 			if j >= 0 and j + 1 < profile.size():
 				var step := profile[j + 1] - profile[j]
-				# Lange stukken wegen zwaarder: vlakken blijven vlak, randen worden rond.
+				# Long pieces weigh more: faces stay flat, edges become round.
 				total += Vector2(step.y, -step.x) * step.length() * step.length()
 		profile_normals.append(total.normalized())
 	for segment in segments:
@@ -147,7 +147,7 @@ func lathe(material: String, profile: Array[Vector2], base: Vector3, segments :=
 			_quad(material, corners, corner_normals)
 
 
-## Cilinder met afgeschuinde randen, base is het midden van de onderkant.
+## Cylinder with bevelled edges, base is the middle of the bottom.
 func cylinder(material: String, radius: float, height: float, base: Vector3, bevel := 0.004,
 		segments := 14, degrees := Vector3.ZERO, top_radius := -1.0) -> void:
 	var top := radius if top_radius < 0.0 else top_radius
@@ -156,7 +156,7 @@ func cylinder(material: String, radius: float, height: float, base: Vector3, bev
 			base, segments, degrees)
 
 
-## Buis langs punten, voor kabels, stangen en stengels.
+## Tube along points, for cables, rods and stems.
 func tube(material: String, points: PackedVector3Array, radius: float, sides := 6,
 		end_radius := -1.0) -> void:
 	var last := radius if end_radius < 0.0 else end_radius
@@ -188,7 +188,7 @@ func tube(material: String, points: PackedVector3Array, radius: float, sides := 
 					ring_normals[i + 1][next], ring_normals[i + 1][side]])
 
 
-## Vlak plaatje dat naar +Z kijkt, met een uitsnede (0-1) van de textuur.
+## Flat little plate facing +Z, with a cut-out (0-1) of the texture.
 func picture(material: String, size: Vector2, center: Vector3, degrees := Vector3.ZERO,
 		region := Rect2(0, 0, 1, 1)) -> void:
 	var place := origin * pose(center, degrees)
@@ -201,7 +201,7 @@ func picture(material: String, size: Vector2, center: Vector3, degrees := Vector
 			[region.position, Vector2(end.x, region.position.y), end, Vector2(region.position.x, end.y)])
 
 
-## Blad langs een ruggengraat. notches geeft inkepingen, fold klapt het in een V.
+## Leaf along a spine. notches gives indentations, fold folds it into a V.
 func leaf(material: String, spine: PackedVector3Array, width: float, fold := 0.25,
 		notches := 0.0) -> void:
 	var rows := []
@@ -228,7 +228,7 @@ func leaf(material: String, spine: PackedVector3Array, width: float, fold := 0.2
 					origin * Vector3(b[half + 1]), origin * Vector3(b[half])], [n1, n1, n2, n2])
 
 
-## Prop papier.
+## Wad of paper.
 func crumple(material: String, center: Vector3, radius: float, rng: RandomNumberGenerator) -> void:
 	var ball := SphereMesh.new()
 	ball.radius = radius
@@ -255,7 +255,7 @@ func crumple(material: String, center: Vector3, radius: float, rng: RandomNumber
 		_triangle(material, corners, [normal, normal, normal])
 
 
-## Vloeiende lijn door een paar punten.
+## Smooth line through a few points.
 static func smooth(points: Array[Vector3], steps := 5) -> PackedVector3Array:
 	var result := PackedVector3Array()
 	for i in points.size() - 1:
@@ -308,7 +308,7 @@ func _quad(material: String, corners: Array, normals: Array, uvs := []) -> void:
 			[picks[0], picks[2], picks[3]])
 
 
-## Draait de volgorde zo nodig om, zodat de voorkant altijd aan de kant van de normaal ligt.
+## Reverses the order if needed, so the front is always on the side of the normal.
 func _triangle(material: String, corners: Array, normals: Array, uvs := []) -> void:
 	var a: Vector3 = corners[0]
 	var facing := (Vector3(corners[1]) - a).cross(Vector3(corners[2]) - a)

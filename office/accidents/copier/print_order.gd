@@ -1,24 +1,24 @@
 class_name PrintOrder
 extends Sabotage
-## Een printopdracht op naam van een ander, vanaf het apparaat zelf. Het nummer
-## dat de speler noteerde (zie PatchPanel) bepaalt van wie. Die komt zijn afdruk
-## ophalen, het papier loopt vast en hij reikt erin. Printen mag iedereen zien.
+## A print job in someone else's name, from the machine itself. The number
+## the player noted down (see PatchPanel) decides whose. That person comes to collect his
+## print, the paper jams and he reaches into it. Anyone may see printing.
 
-## Haast, maar net geen rennen.
+## In a hurry, but just not running.
 const PACE := 2.2
-## Zo lang mag het duren terwijl hij onderweg is, en in totaal (na een alarm
-## komt hij alsnog). Daarna kan de speler opnieuw een opdracht sturen.
+## This long it may take while he is on the way, and in total (after an alarm
+## he still comes). After that the player can send a job again.
 const GIVE_UP_TIME := 60.0
 const MAX_TIME := 150.0
-## Even kijken of het papier vanzelf loskomt.
+## Checking for a moment whether the paper comes loose by itself.
 const WAIT_TIME := 1.2
 const FUMBLE_TIME := 1.6
 
-## Null zolang er geen ronde loopt; dan valt er niets te sturen.
+## Null while no round is running; then there is nothing to send.
 var panel: PatchPanel
-## Wie zijn afdruk nu komt halen, of null.
+## Who is coming to collect his print right now, or null.
 var owner_on_way: Person
-## Is er deze ronde al een opdracht verstuurd?
+## Has a job already been sent this round?
 var has_sent: bool = false
 
 var _visit := Gathering.new()
@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	if _left <= 0.0 or _total <= 0.0:
 		_finish()
 		return
-	_copier.reserve(owner_on_way) # zijn dagritme laat de plek los als hij opstaat
+	_copier.reserve(owner_on_way) # his routine lets go of the spot when he stands up
 	if _visit.arrived_count() == 0:
 		return
 	_fumble -= delta
@@ -98,14 +98,14 @@ func _physics_process(delta: float) -> void:
 		return
 	match _copier.phase:
 		Accident.Phase.IDLE:
-			Speech.say(owner_on_way, Texts.pick("PRINT_FINE")) # intussen hersteld
+			Speech.say(owner_on_way, Texts.pick("PRINT_FINE")) # repaired in the meantime
 			_finish()
 		Accident.Phase.ARMED:
 			_wait = WAIT_TIME
 			_copier.jam_for(owner_on_way)
 
 
-## Klaar of mislukt: iedereen en alles weer vrij.
+## Done or failed: everyone and everything free again.
 func _finish() -> void:
 	owner_on_way = null
 	_copier.unreserve()

@@ -1,7 +1,7 @@
 class_name WindowSabotage
 extends Sabotage
-## De sponning losdraaien. Dat vraagt een schroevendraaier (die blijft heel), en
-## niemand die bij het raam staat: die kijkt er recht op.
+## Unscrewing the window frame. That needs a screwdriver (which stays intact), and
+## nobody standing at the window: they would be looking right at it.
 
 const CLEARANCE := 0.9
 
@@ -15,7 +15,7 @@ func blocked_reason(actor: Node3D) -> String:
 	return Texts.one("BLOCKED_AT_WINDOW") if _is_watched() else ""
 
 
-## In zijn hand of in zijn jas.
+## In his hand or in his jacket.
 static func has_screwdriver(actor: Node3D) -> bool:
 	var player := actor as Consultant
 	return player != null and is_instance_valid(player.fight.weapon) \

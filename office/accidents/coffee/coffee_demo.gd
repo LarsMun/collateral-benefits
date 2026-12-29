@@ -1,9 +1,9 @@
 extends Node3D
-## Proefopstelling voor het koffieongeval. R begint opnieuw.
+## Test setup for the coffee accident. R starts over.
 
 const PERSON := preload("res://people/person.tscn")
 
-## Kopje klaarzetten in plaats van de hele automaat ontkalken.
+## Setting out a cup instead of descaling the whole machine.
 @export var only_cup: bool = false
 
 @onready var _accident: CoffeeAccident = $CoffeeMachine/CoffeeAccident
@@ -28,7 +28,7 @@ func _ready() -> void:
 		await _serve(_queue.pop_front())
 
 
-## Haalt koffie en loopt er een stukje mee weg.
+## Gets coffee and walks a little way off with it.
 func _serve(person: Person) -> void:
 	var spot: Spot = $Coffee
 	spot.claim(person)

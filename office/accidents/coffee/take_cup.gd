@@ -1,7 +1,7 @@
 class_name TakeCup
 extends Sabotage
-## Het klaargezette kopje meenemen, voor op iemands bureau (zie DeskCup). Koffie
-## halen mag iedereen zien.
+## Taking the cup that was set out, for on someone's desk (see DeskCup). Anyone may
+## see someone getting coffee.
 
 const CUP := &"coffee_cup"
 
@@ -27,7 +27,7 @@ func blocked_reason(actor: Node3D) -> String:
 	return Texts.one("BLOCKED_ONE_CUP") if Items.of(actor).has(CUP) else ""
 
 
-## Zonder super(): dat zou getuigen opleveren.
+## Without super(): that would produce witnesses.
 func perform(actor: Node3D) -> bool:
 	if not can_be_done_by(actor):
 		return false

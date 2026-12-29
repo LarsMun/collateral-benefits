@@ -1,14 +1,14 @@
 class_name OfficeRound
 extends Node
-## Eén speelronde: hangt getuigen en ongevallen aan wat er in het level staat,
-## meldt wat er gebeurt en rekent af als de speler met de lift vertrekt.
+## One round of play: attaches witnesses and accidents to what is in the level,
+## reports what happens and settles up when the player leaves by the lift.
 ##
-## Een doelwit levert altijd geld op. Extra slachtoffers ook, maar alleen als er
-## bij vertrek geen getuige meer leeft.
+## A target always earns money. Extra victims do too, but only if no
+## witness is still alive at departure.
 
 const CHAIR := preload("res://office/accidents/chair/chair_accident.tscn")
 const COMPUTER := preload("res://office/accidents/computer/computer_accident.tscn")
-## Ongevallen die maar op één plek kunnen: meubel in het level en de scène.
+## Accidents that can only happen in one place: furniture in the level and the scene.
 const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
 	^"Floor/Rooms/OpenOffice/OpenOffice/Shell/LooseWindow": preload("res://office/accidents/window/window_accident.tscn"),
 	^"Floor/Rooms/CopyRoom/Furniture/Copier": preload("res://office/accidents/copier/copier_accident.tscn"),
@@ -16,16 +16,16 @@ const ON_FURNITURE: Dictionary[NodePath, PackedScene] = {
 	^"Floor/Rooms/Canteen/Furniture/Cake": preload("res://office/accidents/cake/cake_accident.tscn"),
 	^"Floor/Rooms/Toilets/Furniture/Bucket": preload("res://office/accidents/suds/suds_bucket.tscn"),
 }
-## Zo lang blijft het beeld na de klap bij het ongeval.
+## How long the view stays with the accident after the blow.
 const REPORT_DELAY := 5.0
-## Doden door hetzelfde binnen deze tijd horen bij één melding.
+## Deaths by the same cause within this time belong to one report.
 const GROUP_TIME := 6.0
 const TARGET_FEE := 1000
-## Toeslag als een doelwit door een ongeval omkwam, of door dat uit het plan.
+## Bonus when a target died in an accident, or in the one from the plan.
 const ACCIDENT_BONUS := 250
 const PLAN_BONUS := 500
 const EXTRA_FEE := 250
-## Tekst voor het eindformulier als iemand de speler heeft omgebracht.
+## Text for the end form when someone killed the player.
 const BEATEN_BY: Dictionary[StringName, String] = {
 	&"baton": "END_BEATEN",
 	&"fist": "END_COLLEAGUE",
@@ -33,23 +33,23 @@ const BEATEN_BY: Dictionary[StringName, String] = {
 }
 
 @export var assignment: Assignment
-## Uit voor tests die zelf één ongeval ophangen.
+## Off for tests that set up one accident themselves.
 @export var with_furniture_accidents: bool = true
 
 var alarms: int = 0
 var is_over: bool = false
-## Alle doelwitten zijn weg; hij moet alleen nog wegkomen.
+## All targets are gone; he only has to get away.
 var is_won: bool = false
-## De plannen van deze ronde, vanaf dat het personeel er is.
+## The plans of this round, from the moment the staff is there.
 var plans: Array[AccidentPlan] = []
-## Het eerste: de bureaustoel. Null tot het personeel er is.
+## The first one: the office chair. Null until the staff is there.
 var plan: AccidentPlan:
 	get:
 		return null if plans.is_empty() else plans[0]
 
 var _elapsed: float = 0.0
 var _last_reported: Dictionary[StringName, float] = {}
-## Toeslag per doelwit dat al weg is.
+## Bonus per target that is already gone.
 var _bonuses: Array[int] = []
 var _has_warned: bool = false
 var _dead_backup: int = 0
@@ -76,18 +76,18 @@ func _process(delta: float) -> void:
 		_elapsed += delta
 
 
-## Wat hij krijgt als hij nu vertrekt.
+## What he gets if he leaves now.
 func earnings() -> int:
 	return _bonuses.size() * TARGET_FEE + _bonuses.reduce(func(sum: int, bonus: int) -> int: return sum + bonus, 0) \
 			+ (vacancies() * EXTRA_FEE if witnesses().is_empty() else 0)
 
 
-## Extra slachtoffers. Ingehuurde bewakers tellen niet als personeel.
+## Extra victims. Hired guards do not count as staff.
 func vacancies() -> int:
 	return assignment.bystanders.size() - _dead_backup
 
 
-## Iedereen die de speler iets zag doen en nog leeft.
+## Everyone who saw the player do something and is still alive.
 func witnesses() -> Array[Person]:
 	var result: Array[Person] = []
 	for watcher: Watcher in get_tree().get_nodes_in_group("watchers"):
@@ -96,14 +96,14 @@ func witnesses() -> Array[Person]:
 	return result
 
 
-## De ongevallenmelding van de AI. Een nieuw ongeval met oorzaak "slide" heeft
-## alleen REPORT_SLIDE_1 en verder, en METHOD_SLIDE nodig.
+## The AI's accident report. A new accident with cause "slide" only needs
+## REPORT_SLIDE_1 onwards, and METHOD_SLIDE.
 static func report(cause: StringName, person_name: String) -> String:
 	var key := "REPORT_" + String(cause).to_upper()
 	return Texts.pick(key if Texts.count(key) > 0 else "REPORT_OTHER", {"name": person_name})
 
 
-## Hoe een oorzaak op het eindformulier heet.
+## What a cause is called on the end form.
 static func method(cause: StringName) -> String:
 	var key := "METHOD_" + String(cause).to_upper()
 	return Texts.one(key if Texts.has(key) else "METHOD_UNKNOWN")
@@ -128,7 +128,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 		for path in ON_FURNITURE:
 			get_parent().get_node(path).add_child(ON_FURNITURE[path].instantiate())
 		add_child(TreatBreak.new())
-	# Onder de verdieping, zodat de melders met hun muur mee vervagen.
+	# Below the floor, so the reporters fade along with their wall.
 	get_parent().get_node("Floor").add_child(FireAlarm.new())
 	add_child(Crowd.new())
 	if with_furniture_accidents:
@@ -144,8 +144,8 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 			else "ROUND_WELCOME_MORE")
 
 
-## Wat iedereen nodig heeft om de speler te betrappen, aan te vallen en te
-## worden aangepakt.
+## What everyone needs to catch the player, attack him and to
+## be dealt with.
 func _equip(person: Person) -> void:
 	Watcher.attach_to(person)
 	PersonActions.attach_to(person)
@@ -178,7 +178,7 @@ func _on_step_completed(step: PlanStep) -> void:
 func _on_person_died(person: Person, cause: StringName) -> void:
 	if person.is_in_group("backup"):
 		_dead_backup += 1
-	# Valt er een hele groep, dan volstaat één melding.
+	# If a whole group falls, one report is enough.
 	if _last_reported.get(cause, -INF) > _elapsed - GROUP_TIME:
 		return
 	_last_reported[cause] = _elapsed
@@ -225,7 +225,7 @@ func _on_targets_done() -> void:
 	_announce("ROUND_LIFT")
 
 
-## De lift in. Vanaf hier kan niemand hem nog iets maken.
+## Into the lift. From here on nobody can do anything to him.
 func _leave() -> void:
 	if is_over:
 		return
@@ -250,7 +250,7 @@ func _leave() -> void:
 			"END_NEXT" if Career.level > 1 else "END_AGAIN")
 
 
-## De factuur, regel voor regel.
+## The invoice, line by line.
 func _bill() -> Array[String]:
 	var bonus: int = _bonuses.reduce(func(sum: int, each: int) -> int: return sum + each, 0)
 	var lines: Array[String] = [Texts.one("END_TARGETS", {"count": _bonuses.size(), "amount": Career.euros(_bonuses.size() * TARGET_FEE)})]
@@ -270,6 +270,6 @@ func _bill() -> Array[String]:
 	return lines
 
 
-## Een code, of een tekst die al vertaald is.
+## A code, or a text that is already translated.
 func _announce(text: String) -> void:
 	get_tree().call_group("office_hud", "announce", Texts.one(text))

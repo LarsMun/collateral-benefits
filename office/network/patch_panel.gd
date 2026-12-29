@@ -1,27 +1,27 @@
 class_name PatchPanel
 extends Sabotage
-## Het schakelbord in de serverruimte. Trek de stekker uit van de werkplek die je
-## genoteerd hebt, en wie daar werkt komt zelf kijken. Alleen. Tot hij zichzelf
-## aan zijn bureau weer inplugt, staat er geen stroom op zijn computer.
+## The patch panel in the server room. Pull the plug of the workstation you
+## noted down, and whoever works there comes to look himself. Alone. Until he plugs himself
+## back in at his desk, there is no power on his computer.
 
 const PLACE := Vector3(14.87, 1.05, -4.86)
-## Waar het slachtoffer gaat staan, met zijn rug naar de deur.
+## Where the victim goes to stand, with his back to the door.
 const STAND := Vector3(14.87, 0.0, -4.0)
-## Zo lang staat hij te zoeken, plus wat Gathering er aan spreiding bij doet.
-## Met dit tempo is een werkplek 30 tot 45 seconden vrij, en ruim 20 als hij
-## toevallig al bij de serverruimte liep. Snelwandelen en strippen kost de
-## speler 9 tot 15 seconden, wandelen 13 tot 23. Zie test_computer_plan.
+## This long he stands searching, plus whatever spread Gathering adds to it.
+## At this pace a workstation is free for 30 to 45 seconds, and over 20 if he
+## happened to be walking near the server room already. Speed-walking and stripping takes the
+## player 9 to 15 seconds, walking 13 to 23. See test_computer_plan.
 const SEARCH_TIME := 10.0
-## Haast, maar net geen rennen.
+## In a hurry, but just not running.
 const PACE := 2.2
-## Komt hij niet, dan is het na deze tijd vanzelf voorbij.
+## If he does not come, it is over by itself after this time.
 const GIVE_UP_TIME := 70.0
 
-## Werkplek die de speler genoteerd heeft, of null.
+## Workstation the player noted down, or null.
 var noted: Workstation
-## Wie er nu onderweg is, staat te zoeken of teruggaat, of null.
+## Who is on the way now, standing searching or going back, or null.
 var victim: Person
-## Werkplek die nu is losgekoppeld, of null.
+## Workstation that is disconnected now, or null.
 var offline: Workstation
 
 var _visit := Gathering.new()
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_build()
 
 
-## Hangt het schakelbord op en legt op elk bureau een nummer.
+## Hangs up the patch panel and puts a number on every desk.
 static func place(level: Node) -> PatchPanel:
 	var panel := PatchPanel.new()
 	panel.name = "PatchPanel"
@@ -65,7 +65,7 @@ func number_of(desk: Workstation) -> String:
 	return "%02d" % (get_tree().get_nodes_in_group("workstations").find(desk) + 1)
 
 
-## Wie op deze werkplek hoort, of null.
+## Who belongs at this workstation, or null.
 func owner_of(desk: Workstation) -> Person:
 	for spot in Spot.of_kind(get_tree(), Spot.Kind.DESK):
 		if spot.global_position.distance_to(desk.global_position) > 1.2:
@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 		_visit.dismiss()
 
 
-## Uitgezocht: rechtstreeks terug, voordat zijn dagritme hem krijgt.
+## Done searching: straight back, before his routine gets him.
 func _on_dispersed() -> void:
 	if is_instance_valid(victim) and not victim.health.is_dead:
 		_return.start(victim, offline)
@@ -130,7 +130,7 @@ func _restore_power() -> void:
 		accident.greet()
 
 
-## Klaar, of hij komt nooit meer. Dan doet de werkplek het gewoon weer.
+## Done, or he never comes any more. Then the workstation simply works again.
 func _on_returned() -> void:
 	_set_power(offline, true)
 	offline = null
@@ -147,7 +147,7 @@ func _accident_of(desk: Workstation) -> ComputerAccident:
 	return desk.get_node_or_null("ComputerAccident") as ComputerAccident
 
 
-## Een plaat met twee rijen aansluitingen en te veel losse draden.
+## A plate with two rows of sockets and too many loose wires.
 func _build() -> void:
 	var builder := FurnitureBuilder.new()
 	builder.box("plastic_dark", Vector3(0.5, 0.26, 0.05), Vector3.ZERO, 0.006)

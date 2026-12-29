@@ -1,9 +1,9 @@
 extends Node3D
-## De kantoorverdieping. De ruimtes staan in office/floor/, de kantoortuin in
+## The office floor. The rooms are in office/floor/, the open office in
 ## office/open_office.tscn.
 
 
-## Vóór de meubels, want sommige maken een kopie van hun materiaal.
+## Before the furniture, because some of it makes a copy of its material.
 func _enter_tree() -> void:
 	PrintedLanguage.apply(TranslationServer.get_locale().left(2))
 

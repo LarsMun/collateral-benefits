@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded;
-// Knipperende lampjes. Elk lampje heeft één vaste UV: x kiest de kleur, y het ritme.
+// Blinking lights. Each light has one fixed UV: x picks the colour, y the rhythm.
 
 uniform vec3 color_a : source_color = vec3(0.25, 0.95, 0.75);
 uniform vec3 color_b : source_color = vec3(0.35, 0.7, 1.0);

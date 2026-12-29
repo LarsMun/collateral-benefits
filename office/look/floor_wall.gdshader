@@ -1,12 +1,12 @@
 shader_type spatial;
-// Wand van de overige ruimtes. Zelfde verf en vuil als office_wall, met een plint,
-// eventueel tegels in plaats van lambrisering, en een zwarte bovenkant (doorsnede).
+// Wall of the other rooms. Same paint and dirt as office_wall, with a skirting board,
+// optionally tiles instead of panelling, and a black top (cross-section).
 
 uniform vec3 paint_color : source_color = vec3(0.68, 0.66, 0.57);
 uniform vec3 panel_color : source_color = vec3(0.225, 0.295, 0.285);
 uniform float panel_height = 0.82;
 uniform float panel_width = 0.5;
-/// 0: planken. Anders de hoogte van een tegel in meters.
+/// 0: planks. Otherwise the height of a tile in metres.
 uniform float tile_height = 0.0;
 uniform float wall_height = 3.0;
 uniform float dirt : hint_range(0.0, 1.0) = 0.55;
@@ -43,7 +43,7 @@ void fragment() {
 	}
 	vec3 lower = panel_color * (1.0 - 0.45 * groove) * (0.93 + 0.12 * hash(floor(cell) + vec2(0.0, 3.0)));
 	vec3 color = mix(paint_color, lower, panel);
-	color *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.012, abs(y - panel_height))); // sierlijst
+	color *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.012, abs(y - panel_height))); // decorative moulding
 
 	float smudge = noise(vec2(across, y) * 1.3) * 0.6 + noise(vec2(across, y) * 4.7) * 0.4;
 	float streaks = noise(vec2(across * 7.0, y * 0.5));

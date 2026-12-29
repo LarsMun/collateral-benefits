@@ -1,27 +1,27 @@
 class_name WindowClips
 extends RefCounted
-## Bewegingen voor het raamongeval, in dezelfde notatie als OfficeClips. Hij staat
-## op 1,04 m van het raam. Bij MEND kijkt hij ernaar, bij de rest staat hij er met
-## zijn rug naartoe en ligt het raam dus op +Z.
+## Movements for the window accident, in the same notation as OfficeClips. He stands
+## 1.04 m from the window. At MEND he looks at it, for the rest he stands with
+## his back to it, so the window is at +Z.
 
 const LIBRARY := &"window"
-## Achteruit stappen en met het achterwerk tegen het raam hangen.
+## Stepping back and leaning with his backside against the window.
 const LEAN := &"lean"
-## Het raam geeft mee: molenwieken en overeind springen.
+## The window gives way: windmilling arms and jumping upright.
 const STUMBLE := &"stumble"
-## Raam rechtzetten en erop kloppen.
+## Straightening the window and knocking on it.
 const MEND := &"mend"
-## Achterover naar buiten, even hangen, kijken, zwaaien en vallen.
+## Backwards out, hanging for a moment, looking, waving and falling.
 const OUT := &"out"
 
-## Tijdstippen waarop beeld en geluid moeten aansluiten.
+## Moments where picture and sound have to line up.
 const LEAN_TOUCH := 0.85
 const STUMBLE_TIME := 0.95
 const MEND_GRAB := 0.35
 const MEND_FIXED := 0.95
 const MEND_KNOCK := 1.32
 const MEND_TIME := 2.2
-## Wie uitglijdt, ligt al plat: die begint hier.
+## Whoever slips is already lying flat: they start here.
 const OUT_FLAT := 0.22
 const OUT_LOOK_DOWN := 1.4
 const OUT_DROP := 2.75
@@ -29,7 +29,7 @@ const OUT_DROP := 2.75
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
 
-## Rekent de bewegingen alvast uit, zodat het beeld niet hapert.
+## Computes the movements ahead, so the picture does not stutter.
 static func library(model: StringName) -> AnimationLibrary:
 	if not _libraries.has(model):
 		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
@@ -42,7 +42,7 @@ static func library(model: StringName) -> AnimationLibrary:
 	return _libraries[model]
 
 
-## Speelt een beweging over de gewone animatie heen.
+## Plays a movement on top of the normal animation.
 static func play(look: CharacterLook, clip: StringName, blend: float, from: float = 0.0) -> void:
 	var player := _player_of(look)
 	if not player.has_animation_library(LIBRARY):
@@ -56,7 +56,7 @@ static func is_playing(look: CharacterLook, clip: StringName) -> bool:
 	return _player_of(look).assigned_animation == _path(clip)
 
 
-## Terug naar wat hij aan het doen was, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook) -> void:
 	var player := _player_of(look)
 	if player.assigned_animation.begins_with(LIBRARY + "/"):
@@ -71,7 +71,7 @@ static func _player_of(look: CharacterLook) -> AnimationPlayer:
 	return look.get_node("Rig/AnimationPlayer")
 
 
-## Armen over elkaar, enkels gekruist.
+## Arms crossed, ankles crossed.
 static func _leaning_pose() -> Dictionary:
 	return OfficeClips.STANDING.merged({
 		"hips": Vector3(0, 0.79, 0.80), "lean": Vector3(7, 0, 0), "spine": Vector3(-5, 0, 0), "head": Vector3(4, 0, 0),
@@ -119,7 +119,7 @@ static func _stumble() -> Array:
 		[0.62, {"hips": Vector3(0, 0.80, 0.24), "lean": Vector3(-16, 0, 0), "spine": Vector3(-6, 0, 0), "head": Vector3(14, 0, 0),
 			"foot_r": Vector3(0.14, 0.022, 0.0), "toe_r": Vector3(0, -8, 0), "foot_l": Vector3(-0.12, 0.10, 0.22), "toe_l": Vector3(-20, 8, 0),
 			"hand_l": Vector3(-0.42, 1.25, -0.10), "hand_r": Vector3(0.42, 1.25, -0.10)}],
-		# Kaarsrecht, handen op de borst. Heeft iemand het gezien?
+		# Bolt upright, hands on the chest. Did anyone see that?
 		[0.8, {"hips": Vector3(0, 0.90, 0.02), "lean": Vector3(3, 0, 0), "spine": Vector3(4, 0, 0), "head": Vector3(4, -26, 0),
 			"foot_l": Vector3(-0.12, 0.022, 0.02), "toe_l": Vector3(0, 8, 0),
 			"hand_l": Vector3(-0.07, 1.22, -0.22), "hand_r": Vector3(0.07, 1.18, -0.24),
@@ -150,7 +150,7 @@ static func _mend() -> Array:
 		[0.16, {"foot_r": Vector3(0.16, 0.10, -0.22), "hips": Vector3(0, 0.88, -0.16),
 			"hand_l": Vector3(-0.36, 1.25, -0.5), "hand_r": Vector3(0.36, 1.25, -0.5)}],
 		[MEND_GRAB, grip],
-		# Tillen, met gestrekte armen en een holle rug.
+		# Lifting, with straight arms and a hollow back.
 		[0.5, {"hips": Vector3(0, 0.78, -0.30)}],
 		[MEND_FIXED, {"hips": Vector3(0, 0.92, -0.36), "lean": Vector3(5, 0, 0), "spine": Vector3(6, 0, 0),
 			"hand_l": Vector3(-0.46, 1.44, -0.86), "hand_r": Vector3(0.46, 1.44, -0.86)}],
@@ -160,7 +160,7 @@ static func _mend() -> Array:
 		[1.42, {"hand_r": Vector3(0.16, 1.36, -0.68)}],
 		[1.52, {"hand_r": Vector3(0.16, 1.36, -0.83)}],
 		[1.66, {"hand_r": Vector3(0.16, 1.30, -0.58)}],
-		# Tevreden knikje.
+		# Satisfied little nod.
 		[1.78, {"head": Vector3(-20, -6, 0)}],
 		[1.9, {"head": Vector3(6, 0, 0), "foot_r": Vector3(0.14, 0.07, -0.16), "hips": Vector3(0, 0.885, -0.08)}],
 		[MEND_TIME, OfficeClips.STANDING],
@@ -168,7 +168,7 @@ static func _mend() -> Array:
 
 
 static func _out() -> Array:
-	# Hangt stil in de lucht, voeten zoeken een vloer.
+	# Hangs still in the air, feet searching for a floor.
 	var hanging := OfficeClips.STANDING.merged({
 		"hips": Vector3(0, 0.89, 0.02), "head": Vector3(26, 0, 0),
 		"foot_l": Vector3(-0.11, 0.05, 0.05), "foot_r": Vector3(0.11, 0.07, 0.02),
@@ -200,7 +200,7 @@ static func _out() -> Array:
 			"hand_l": Vector3(-0.62, 1.42, 0.2), "hand_r": Vector3(0.62, 1.42, 0.2)}],
 		[0.66, hanging],
 		[0.95, {}],
-		# Eén voet voelt of daar iets is.
+		# One foot feels whether there is something there.
 		[1.08, {"foot_r": Vector3(0.12, 0.0, -0.10), "toe_r": Vector3(-46, -8, 0)}],
 		[1.2, {"foot_r": Vector3(0.12, 0.08, -0.14)}],
 		[1.32, {"foot_r": Vector3(0.12, 0.0, -0.10)}],
@@ -209,7 +209,7 @@ static func _out() -> Array:
 		[1.88, {}],
 		[2.04, {"head": Vector3(30, 0, 0), "spine": Vector3(0, 0, 0)}],
 		[2.2, {}],
-		# Een klein zwaaitje dan maar.
+		# A little wave then.
 		[2.32, {"hand_r": Vector3(0.36, 1.50, -0.18), "elbow_r": Vector3(1, -1, 0.1),
 			"fingers_r": Vector3(-0.2, 1, 0), "palm_r": Vector3(0, 0, -1)}],
 	]

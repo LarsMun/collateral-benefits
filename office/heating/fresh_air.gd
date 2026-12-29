@@ -1,15 +1,15 @@
 class_name FreshAir
 extends Node
-## Eén medewerker die het te warm heeft: puffen achter zijn bureau, naar het losse
-## raam lopen, daar uitwaaien en weer terug. Neemt iets belangrijkers hem over, of
-## gaat hij dood, dan is dit vanzelf voorbij. Is het raam los, dan doet
-## WindowAccident de rest.
+## One employee who is too hot: puffing behind his desk, walking to the loose
+## window, cooling off there and going back. If something more important takes him over, or
+## he dies, this is over by itself. If the window is loose,
+## WindowAccident does the rest.
 
 signal finished
 
 enum Stage { PUFFING, WALKING, AIRING, DONE }
 
-## Boven het dagritme en aanspreken, onder samenloop en brandalarm.
+## Above the routine and calling out, below the crowd and the fire alarm.
 const PRIORITY := 5
 const PUFF_TIME := Vector2(7.0, 12.0)
 const AIR_TIME := Vector2(9.0, 13.0)
@@ -32,7 +32,7 @@ var _tries: int = 0
 var _fan: Fanning
 
 
-## Alleen wie gewoon aan zijn dagritme bezig is, merkt de temperatuur.
+## Only whoever is just busy with his routine notices the temperature.
 static func can_start(who: Person) -> bool:
 	return not who.is_helpless() and not who.is_hidden and not who.is_slipping() and not who.is_changing_seat() \
 			and (who.controller == null or who.controller is Routine)
@@ -72,7 +72,7 @@ func is_finished() -> bool:
 	return stage == Stage.DONE
 
 
-## Klaar, of afgebroken. Laat alles los wat nog van hem was.
+## Done, or broken off. Lets go of everything that was still his.
 func finish() -> void:
 	if is_finished():
 		return
@@ -106,15 +106,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _puff(delta: float) -> void:
-	if not person.is_seated: # iemand duwde hem uit zijn stoel
+	if not person.is_seated: # someone pushed him out of his chair
 		finish()
 		return
 	_line_left -= delta
 	if _line_left <= 0.0:
 		_line_left = randf_range(4.5, 7.0)
 		Speech.say(person, Texts.pick("HOT_LINE"))
-	# Hij heeft zijn zinnen al op het raam gezet: wie er nog niet heen liep, gaat
-	# niet meer. Staat er al iemand, dan puft hij door tot die weg is.
+	# He has set his mind on the window: whoever was not walking there yet does
+	# not go any more. If someone is already standing there, he keeps puffing until that person is gone.
 	if _spot == null:
 		var spot := _heating.fresh_air_spot()
 		if spot != null and spot.claim(person):

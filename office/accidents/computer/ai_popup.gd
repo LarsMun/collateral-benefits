@@ -1,8 +1,8 @@
 class_name AiPopup
 extends Node3D
-## Foutmelding van de bedrijfs-AI, als venstertje boven het scherm. Draait mee
-## met de camera, zodat hij ook op speelafstand te lezen is. De oorsprong is het
-## midden van de onderrand.
+## Error message from the company AI, as a little window above the screen. Turns
+## with the camera, so it can also be read at playing distance. The origin is the
+## middle of the bottom edge.
 
 const TEXT_COLOR := Color(0.72, 1.0, 0.92)
 const BACK_COLOR := Color(0.015, 0.075, 0.08)

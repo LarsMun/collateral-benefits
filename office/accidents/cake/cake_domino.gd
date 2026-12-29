@@ -1,15 +1,15 @@
 class_name CakeDomino
 extends Node3D
-## Wat er na de tweede hap te zien is: ze gaan om de beurt om, steeds sneller en
-## elk op een andere manier. De laatste kijkt nog even rond en pakt dan de taart.
+## What can be seen after the second bite: they fall over in turn, faster and faster and
+## each in a different way. The last one looks around for a moment and then takes the cake.
 
-## Alles ligt; de lichamen blijven liggen.
+## Everyone is down; the bodies stay where they lie.
 signal finished
 
 const FIRST_GAP := 1.15
 const GAP_SHRINK := 0.68
 const FALLS: Array[StringName] = [CakeClips.PLANK, CakeClips.BALLOON, CakeClips.PIROUETTE, CakeClips.BOW]
-## Van het midden van de taart tot de voeten van de laatste.
+## From the middle of the cake to the feet of the last one.
 const FACE_DISTANCE := 0.67
 const FROSTING := Color(0.62, 0.56, 0.44)
 
@@ -18,19 +18,19 @@ const DEFLATE := preload("res://office/accidents/cake/deflate.wav")
 const TOOT := preload("res://office/accidents/cake/toot.wav")
 
 var is_done: bool = false
-## Zo laat begint elk slachtoffer te vallen, in seconden na de klap.
+## This late each victim starts to fall, in seconds after the blow.
 var starts: Array[float] = []
 
 var _cake: Node3D
 var _cause: StringName
 var _floor: float
 var _time: float = 0.0
-## Wat er nog moet gebeuren: [tijdstip, wat].
+## What still has to happen: [moment, what].
 var _events: Array[Array] = []
 
 
 func start(order: Array[Person], cake: Node3D, cause: StringName) -> void:
-	# Los van de taart, zodat alles blijft liggen waar het valt.
+	# Separate from the cake, so everything stays where it falls.
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	_cake = cake
@@ -45,7 +45,7 @@ func start(order: Array[Person], cake: Node3D, cause: StringName) -> void:
 		starts.append(at)
 		CakeClips.play(person.look, CakeClips.QUEASY, 0.25, randf_range(0.85, 1.15))
 		var fall: Callable = _fall_in_cake.bind(person) if is_last else _fall.bind(person, FALLS[i % FALLS.size()])
-		# De eerste sterft door het ongeval zelf, direct hierna.
+		# The first one dies from the accident itself, right after this.
 		if i == 0:
 			fall.call_deferred()
 		else:
@@ -76,7 +76,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	get_tree().call_group("camera_rig", "watch", _cake.global_position + Vector3(0, 0, 1.2), 1.5)
-	# Een gebeurtenis kan zelf nieuwe toevoegen.
+	# An event can add new ones itself.
 	for event: Array in _events.duplicate():
 		if event[0] <= _time:
 			_events.erase(event)
@@ -91,9 +91,9 @@ func _later(seconds: float, action: Callable) -> void:
 	_events.append([_time + seconds, action])
 
 
-# --- Vallen ---
+# --- Falling ---
 
-## Onwaar als hij er niet meer is, of al door iets anders omkwam.
+## False if he is no longer there, or already died of something else.
 func _take(person: Variant, is_first: bool) -> bool:
 	if not is_instance_valid(person):
 		return false
@@ -130,7 +130,7 @@ func _fall(person: Variant, clip: StringName) -> void:
 func _inflate(person: Person) -> void:
 	var look := person.look
 	play_sound(INFLATE, person.global_position + Vector3.UP, 0.0)
-	# Een bal in de kleur van zijn kleding om zijn romp: hoofd, handen en voeten steken uit.
+	# A ball in the colour of his clothes around his torso: head, hands and feet stick out.
 	var ball := MeshInstance3D.new()
 	ball.mesh = SphereMesh.new()
 	ball.material_override = CharacterParts.material(look.appearance.color_of(&"top"))
@@ -141,7 +141,7 @@ func _inflate(person: Person) -> void:
 		if is_instance_valid(ball):
 			ball.queue_free())
 	var tween := look.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	# In drie pompslagen groter, en van de vloer.
+	# Bigger in three pump strokes, and off the floor.
 	for i in 3:
 		var size: float = [0.5, 0.68, 0.86][i]
 		tween.tween_property(ball, "scale", Vector3(size, size * 0.9, size), 0.22) \
@@ -150,7 +150,7 @@ func _inflate(person: Person) -> void:
 		tween.tween_interval(0.07)
 	var left := CakeClips.BALLOON_FLAT - CakeClips.BALLOON_POP
 	tween.tween_interval(CakeClips.BALLOON_POP - 0.87)
-	# Leeglopen: rondjes door de lucht, dan plat neer.
+	# Deflating: circles through the air, then flat down.
 	tween.tween_method(func(part: float) -> void:
 		var angle := part * TAU * 2.5
 		var reach := 0.42 * sin(part * PI)
@@ -191,7 +191,7 @@ func _hit_floor(person: Variant, bone: String, blood: float) -> void:
 	_shake(0.14)
 
 
-# --- De laatste ---
+# --- The last one ---
 
 func _fall_in_cake(person: Variant) -> void:
 	if not _take(person, _time == 0.0):
@@ -226,12 +226,12 @@ func _splat() -> void:
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(layers, "scale", Vector3(1.32, 0.42, 1.32), 0.06)
 	tween.tween_property(layers, "scale", Vector3(1.25, 0.5, 1.25), 0.15)
-	# Glazuur op tafel en op de vloer ervoor.
+	# Icing on the table and on the floor in front of it.
 	var front := _cake.global_basis.orthonormalized().z
 	Gore.pool(self, _cake.global_position, 0.36, 10, FROSTING)
 	var ground := _cake.global_position + front * 1.35
 	Gore.pool(self, Vector3(ground.x, _floor, ground.z), 0.1, 16, FROSTING)
-	# De kaarsen vliegen eruit; eentje blijft in de vloer steken.
+	# The candles fly out; one stays stuck in the floor.
 	for i in 6:
 		_throw_candle(top, front.rotated(Vector3.UP, -1.1 + i * 0.45) * randf_range(0.9, 1.9))
 
@@ -250,7 +250,7 @@ func _throw_candle(from: Vector3, offset: Vector3) -> void:
 		candle.rotation = end + Vector3(9.0, 0, 6.0) * (1.0 - part), 0.0, 1.0, randf_range(0.5, 0.75))
 
 
-## Iemand had nog slingers besteld.
+## Someone had ordered streamers too.
 func _celebrate() -> void:
 	var top := _cake.global_position + Vector3.UP * 1.1
 	play_sound(TOOT, top, 0.0)
@@ -258,10 +258,10 @@ func _celebrate() -> void:
 	get_tree().call_group("treat_break", "close")
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
-## Eerste richting waar een lichaam van `length` past, zo recht mogelijk van de
-## taart af.
+## First direction where a body of `length` fits, as straight away from the
+## cake as possible.
 func _free_direction(from: Vector3, wanted: Vector3, length: float) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var box := BoxShape3D.new()
@@ -270,7 +270,7 @@ func _free_direction(from: Vector3, wanted: Vector3, length: float) -> Vector3:
 		var direction := wanted.rotated(Vector3.UP, deg_to_rad(degrees))
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = box
-		query.collision_mask = 5 # muren en meubels
+		query.collision_mask = 5 # walls and furniture
 		query.transform = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)),
 				from + Vector3.UP * 0.5 + direction * length / 2.0)
 		if space.intersect_shape(query, 1).is_empty():
@@ -282,7 +282,7 @@ func _shake(amount: float) -> void:
 	get_tree().call_group("camera_rig", "shake", amount)
 
 
-## Laat een kopie van een deeltjesbron één keer afgaan.
+## Fires a copy of a particle emitter once.
 func _burst(source: CPUParticles3D, at: Vector3) -> void:
 	var copy: CPUParticles3D = source.duplicate()
 	copy.position = at

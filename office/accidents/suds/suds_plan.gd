@@ -1,7 +1,7 @@
 class_name SudsPlan
 extends RefCounted
-## De stappen voor het zeepsop: sop op de goede plek, bord weg, en haast. Alle
-## teksten zijn codes, zie ChairPlan.
+## The steps for the suds: suds in the right spot, sign gone, and hurry. All
+## texts are codes, see ChairPlan.
 
 const SPILL := &"spill"
 const SIGN := &"sign"
@@ -9,7 +9,7 @@ const RUSH := &"rush"
 const BUCKET := ^"Floor/Rooms/Toilets/Furniture/Bucket/SudsBucket"
 
 
-## Geeft de schoonmaker ook zijn waarschuwingsbord.
+## Also gives the cleaner his warning sign.
 static func create(_player: Node3D, level: Node) -> AccidentPlan:
 	var bucket := level.get_node_or_null(BUCKET) as SudsBucket
 	var board := FloorSign.place(level) if bucket != null else null
@@ -29,7 +29,7 @@ static func create(_player: Node3D, level: Node) -> AccidentPlan:
 	return AccidentPlan.new(&"suds", steps, "PLAN_SUDS_TITLE")
 
 
-## Rent er iemand terwijl er ergens sop ligt zonder bord?
+## Is anyone running while there are suds somewhere without a sign?
 static func _is_rushing(tree: SceneTree) -> bool:
 	return tree.get_nodes_in_group("suds_puddles").any(func(puddle: SudsPuddle) -> bool: return not puddle.is_marked()) \
 			and tree.get_nodes_in_group("staff").any(SudsPuddle.is_running)

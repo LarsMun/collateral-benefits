@@ -1,6 +1,6 @@
 class_name TakeBucket
 extends Sabotage
-## De emmer van de schoonmaker meenemen. Hoort onder een SudsBucket.
+## Taking the cleaner's bucket. Belongs under a SudsBucket.
 
 @onready var _suds: SudsBucket = get_parent()
 

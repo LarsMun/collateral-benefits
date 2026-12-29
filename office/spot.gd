@@ -1,6 +1,6 @@
 class_name Spot
 extends Marker3D
-## Plek waar personeel iets doet. Kijkrichting is de -Z-as van het punt.
+## Spot where staff do something. Facing is the -Z axis of the point.
 
 enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT, WORKSHOP }
 
@@ -29,7 +29,7 @@ func release(person: Person) -> void:
 		occupant = null
 
 
-## Wie hier nu echt iets staat of zit te doen, of null. Onderweg telt niet.
+## Who is really standing or sitting here doing something now, or null. On the way does not count.
 func user() -> Person:
 	if is_free() or occupant.is_walking or occupant.is_slipping():
 		return null
@@ -38,7 +38,7 @@ func user() -> Person:
 	return occupant if offset.length() < 0.9 else null
 
 
-## Alle plekken van een soort.
+## All spots of one kind.
 static func of_kind(tree: SceneTree, wanted: Kind) -> Array[Spot]:
 	var result: Array[Spot] = []
 	for spot: Spot in tree.get_nodes_in_group("spots"):

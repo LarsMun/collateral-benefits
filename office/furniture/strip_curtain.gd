@@ -1,8 +1,8 @@
 class_name StripCurtain
 extends Node3D
-## Strokengordijn in een deuropening. Houdt niemand tegen, ook geen blikken.
-## Wie erdoor loopt, duwt de stroken voor zich uit. Hangt vanaf het nulpunt;
-## de opening loopt langs de x-as.
+## Strip curtain in a doorway. Stops nobody, not even cans.
+## Whoever walks through pushes the strips ahead of him. Hangs from the origin;
+## the opening runs along the x axis.
 
 const STRIP := preload("res://office/furniture/meshes/curtain_strip.res")
 const WIDTH := 1.42
@@ -46,7 +46,7 @@ func _wanted(x: float) -> float:
 		var place := to_local(body.global_position)
 		if absf(place.z) > REACH or absf(place.x - x) > 0.38:
 			continue
-		# Vanaf de kant waar hij vandaan komt; stilstaand vanaf waar hij staat.
+		# From the side he comes from; when standing still, from where he stands.
 		var speed := 0.0
 		if body is CharacterBody3D:
 			speed = (global_basis.inverse() * (body as CharacterBody3D).velocity).z

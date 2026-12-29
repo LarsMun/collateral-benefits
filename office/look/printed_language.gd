@@ -1,8 +1,8 @@
 class_name PrintedLanguage
 extends Object
-## Papieren, borden en schermen met tekst in het plaatje zelf. Engels is
-## <naam>.png, een andere taal <naam>_<taal>.png. Alle meubels delen deze
-## materialen, dus één keer zetten bij het begin van het level is genoeg.
+## Papers, signs and screens with text in the image itself. English is
+## <name>.png, another language <name>_<language>.png. All furniture shares these
+## materials, so setting them once at the start of the level is enough.
 
 const TEXTURES := "res://office/furniture/textures/"
 const MATERIALS: Dictionary[StandardMaterial3D, String] = {

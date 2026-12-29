@@ -1,8 +1,8 @@
 class_name OfficeRoom
 extends Node3D
-## Een ruimte op de verdieping. Staat in het midden; size is breedte en diepte.
+## A room on the floor. Sits in the middle; size is width and depth.
 
-## Code uit text/office.csv; wie hem toont, vertaalt met Texts.one.
+## Code from text/office.csv; whoever shows it translates it with Texts.one.
 @export var display_name: String = "ROOM_OTHER"
 @export var size: Vector2 = Vector2(8, 8)
 
@@ -24,7 +24,7 @@ func spots() -> Array[Spot]:
 	return result
 
 
-## De ruimte waar een punt in ligt, of null op de gang.
+## The room a point lies in, or null in the corridor.
 static func at(tree: SceneTree, point: Vector3) -> OfficeRoom:
 	for room: OfficeRoom in tree.get_nodes_in_group("rooms"):
 		if room.contains(point):

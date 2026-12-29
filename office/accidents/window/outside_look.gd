@@ -1,7 +1,7 @@
 class_name OutsideLook
 extends RefCounted
-## Geeft voorwerpen een materiaal waarmee ze ook buiten het raam te zien blijven.
-## Zie outside.gdshaderinc. Zonder dit verdwijnen ze achter het gloedvlak.
+## Gives objects a material that keeps them visible outside the window too.
+## See outside.gdshaderinc. Without this they disappear behind the glow plane.
 
 const SOLID := preload("res://office/accidents/window/outside.gdshader")
 const GLASS := preload("res://office/accidents/window/outside_glass.gdshader")
@@ -9,7 +9,7 @@ const GLASS := preload("res://office/accidents/window/outside_glass.gdshader")
 const WALL_TOP := 2.95
 
 
-## `frame` staat op de vloer onder het raam, met +Z naar binnen.
+## `frame` stands on the floor under the window, with +Z pointing inside.
 static func apply(root: Node, frame: Transform3D) -> void:
 	var made: Dictionary[Material, ShaderMaterial] = {}
 	var parts := root.find_children("*", "MeshInstance3D", true, false)

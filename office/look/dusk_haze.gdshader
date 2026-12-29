@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
-// Schemergloed voorbij de reling: helder ter hoogte van de vloer, weg naar boven,
-// onder en opzij. Er is verder niets te zien.
+// Dusk glow beyond the railing: bright at floor level, fading upwards,
+// downwards and to the sides. There is nothing else to see.
 
 uniform vec3 glow_color : source_color = vec3(0.62, 0.3, 0.12);
 uniform float strength = 0.8;
-/// Waar in het vlak de gloed het sterkst is, 0 is boven.
+/// Where in the plane the glow is strongest, 0 is the top.
 uniform float middle = 0.4;
 
 float hash(vec2 p) {

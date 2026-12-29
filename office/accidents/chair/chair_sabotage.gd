@@ -1,7 +1,7 @@
 class_name ChairSabotage
 extends Sabotage
-## De gasveer verwisselen. Kan alleen als de hele ruimte leeg is, en daarna is
-## de afgekeurde veer op. De sleutel blijft.
+## Swapping the gas spring. Only possible when the whole room is empty, and afterwards
+## the rejected spring is used up. The wrench stays.
 
 const PART := &"gas_spring"
 
@@ -21,7 +21,7 @@ func perform(actor: Node3D) -> bool:
 	return true
 
 
-## Is er in de ruimte van `place` niemand die iets kan merken?
+## Is there nobody in the room of `place` who could notice anything?
 static func is_deserted(place: Node3D) -> bool:
 	var room := OfficeRoom.at(place.get_tree(), place.global_position)
 	if room == null:

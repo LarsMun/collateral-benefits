@@ -1,19 +1,19 @@
 class_name SlipShow
 extends Node3D
-## Het vertoon als iemand uitglijdt: rondtollen op de rug, sterretjes, opstaan en
-## een vuist naar de vloer. Wie hij glijdend raakt, gaat ook om. Alleen dodelijk
-## voor wie rende: die staat niet meer op.
-## Bij wie doodgaat of door iets anders wordt overgenomen, houdt het direct op.
+## The show when someone slips: spinning on his back, stars, standing up and
+## a fist at the floor. Whoever he hits while sliding goes down too. Only deadly
+## for whoever was running: he does not get up again.
+## For whoever dies or is taken over by something else, it stops right away.
 
 const WHISTLE := preload("res://office/accidents/suds/whistle.wav")
 const PINS := preload("res://office/accidents/suds/pins.wav")
 
-## Zo dichtbij neemt hij iemand mee.
+## This close he takes someone with him.
 const PIN_REACH := 0.75
 const SPIN_SPEED := 11.0
 const SPIN_FROM := 0.28
 const SETTLE_TIME := 0.4
-## Ruimte die een liggend lichaam voor en achter zich nodig heeft.
+## Room a lying body needs in front of and behind itself.
 const LYING_REACH := 1.0
 const STARS := 5
 const CAUSE := &"suds"
@@ -33,7 +33,7 @@ var _stars: Array[MeshInstance3D] = []
 static var _star_mesh: ArrayMesh
 
 
-## `blame` is de plek waar hij straks kwaad naar kijkt.
+## `blame` is the spot he will look at angrily later.
 static func start(person: Person, blame: Vector3, was_hit: bool = false, is_fatal: bool = false) -> SlipShow:
 	var show := SlipShow.new()
 	show.name = "SlipShow"
@@ -91,9 +91,9 @@ func _process(_delta: float) -> void:
 		_stars[i].scale = Vector3.ONE * smoothstep(0.55, 0.75, _time) * smoothstep(2.2, 2.0, _time)
 
 
-# --- Glijden ---
+# --- Sliding ---
 
-## Uitgegleden met volle vaart: zijn hoofd komt als eerste aan.
+## Slipped at full speed: his head arrives first.
 func _land_badly() -> void:
 	var head := _person.look.bone_position("Head")
 	Sfx.play(_person, &"impact", head, 0.0)
@@ -103,7 +103,7 @@ func _land_badly() -> void:
 	queue_free()
 
 
-## Tolt rond en komt zo tot stilstand dat hij niet in een muur ligt.
+## Spins around and comes to a stop in such a way that he does not lie in a wall.
 func _turn(delta: float) -> void:
 	if _settle_left > 0.0:
 		_settle_left -= delta
@@ -117,7 +117,7 @@ func _turn(delta: float) -> void:
 			_settle_to = _free_angle(_settle_from + _spin * 0.9)
 
 
-## De eerste hoek waarbij hoofd en voeten vrij liggen.
+## The first angle at which head and feet are clear.
 func _free_angle(from: float) -> float:
 	for i in 13:
 		var angle := from + _spin * i * PI / 12.0
@@ -136,14 +136,14 @@ func _has_room(angle: float) -> bool:
 	return true
 
 
-## Kegelen. Wie zit of midden in een ongeval zit, blijft buiten schot.
+## Bowling. Whoever is sitting or is in the middle of an accident stays out of the way.
 func _hit_others() -> void:
 	for other: Person in get_tree().get_nodes_in_group("people").filter(_is_pin):
 		var push := _person.velocity
 		push.y = 0.0
 		if push.length() < 1.0 or push.dot(other.global_position - _person.global_position) < 0.0:
 			continue
-		# Hij gaat dezelfde kant op, een beetje opzij.
+		# He goes the same way, a bit to the side.
 		other.velocity = push.rotated(Vector3.UP, randf_range(-0.35, 0.35))
 		other.slip()
 		SlipShow.start(other, _person.global_position, true)
@@ -160,9 +160,9 @@ func _is_pin(node: Node) -> bool:
 	return other.global_position.distance_to(_person.global_position) < PIN_REACH
 
 
-# --- Opstaan ---
+# --- Standing up ---
 
-## Alleen als er verder niets met hem aan de hand is.
+## Only if nothing else is going on with him.
 func _get_angry() -> void:
 	var is_free := _person.controller == null or _person.controller is Routine
 	var is_up := _person.look.action in [CharacterLook.Action.IDLE, CharacterLook.Action.WALK]
@@ -170,7 +170,7 @@ func _get_angry() -> void:
 		queue_free()
 		return
 	_fist_left = SudsClips.FIST_TIME
-	# Zolang deze actie loopt, blijft het dagritme wachten.
+	# While this action is running, the routine keeps waiting.
 	_person.look.play(CharacterLook.Action.INTERACT)
 	SudsClips.play(_person.look, SudsClips.FIST)
 	Speech.say(_person, Texts.pick("SLIP_BOWLED" if _was_hit else "SLIP_LINE"), 2.4)
@@ -186,7 +186,7 @@ func _shake_fist(delta: float) -> void:
 		queue_free()
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 func _play(stream: AudioStream, volume_db: float) -> void:
 	var speaker := AudioStreamPlayer3D.new()

@@ -1,7 +1,7 @@
 class_name FurnitureMeshes
 extends RefCounted
-## Ontwerp van alle kantoormeubels. bake_meshes.gd slaat het resultaat op in meshes/.
-## Voorkant is +Z, behalve bij de stoel: wie erop zit kijkt naar -Z.
+## Design of all office furniture. bake_meshes.gd stores the result in meshes/.
+## The front is +Z, except for the chair: whoever sits on it looks towards -Z.
 
 const FORM := Rect2(0, 0, 192, 256)
 const LIST := Rect2(384, 256, 128, 256)
@@ -12,10 +12,10 @@ const NOTICE := Rect2(0, 256, 256, 160)
 const DRAWING := Rect2(256, 272, 128, 144)
 
 const DESK_TOP := 0.74
-const PANEL_FRONT := -0.367 # z van het scheidingspaneel, gezien vanaf het bureaumidden
+const PANEL_FRONT := -0.367 # z of the divider panel, seen from the middle of the desk
 
 
-## Naam van het meshbestand -> functie die het bouwt.
+## Name of the mesh file -> function that builds it.
 static func all() -> Dictionary[String, Callable]:
 	return {
 		"desk_frame": desk_frame,
@@ -50,23 +50,23 @@ static func all() -> Dictionary[String, Callable]:
 	}
 
 
-# --- Bureau ---
+# --- Desk ---
 
 static func desk_frame() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
-	# Blad: houten vlak in een donkere rand.
+	# Top: wooden surface in a dark edge.
 	b.box("wood_edge", Vector3(1.6, 0.036, 0.8), Vector3(0, 0.72, 0), 0.01)
 	b.box("wood", Vector3(1.57, 0.012, 0.77), Vector3(0, 0.734, 0), 0.004)
 	b.box("fabric_petrol", Vector3(0.78, 0.006, 0.36), Vector3(0.04, 0.741, 0.19), 0.003)
 	b.cylinder("plastic_dark", 0.035, 0.005, Vector3(0.36, 0.739, -0.29), 0.002, 12)
-	# Poot links en steun rechts achter het ladeblok.
+	# Leg on the left and support on the right behind the drawer unit.
 	b.box("metal_light", Vector3(0.07, 0.035, 0.72), Vector3(-0.72, 0.03, 0), 0.01)
 	b.box("metal_light", Vector3(0.05, 0.65, 0.16), Vector3(-0.72, 0.36, -0.06), 0.012)
 	b.box("metal_light", Vector3(0.05, 0.035, 0.66), Vector3(-0.72, 0.685, 0), 0.008)
 	for z: float in [-0.33, 0.33]:
 		b.cylinder("plastic_dark", 0.024, 0.014, Vector3(-0.72, 0, z), 0.003, 8)
 	b.box("metal_light", Vector3(0.05, 0.7, 0.05), Vector3(0.75, 0.35, -0.34), 0.01)
-	# Achterschot, kabelgoot en de kabels die eruit hangen.
+	# Back panel, cable tray and the cables hanging out of it.
 	b.box("metal_green", Vector3(1.42, 0.3, 0.018), Vector3(0.01, 0.52, -0.345), 0.005)
 	b.box("plastic_dark", Vector3(0.95, 0.012, 0.11), Vector3(-0.14, 0.61, -0.27), 0.003)
 	b.box("plastic_dark", Vector3(0.95, 0.06, 0.01), Vector3(-0.14, 0.64, -0.215), 0.003)
@@ -90,7 +90,7 @@ static func desk_drawers() -> ArrayMesh:
 		b.box("metal_green_light", Vector3(0.372, front[1], 0.024), Vector3(0.54, front[0], z), 0.008)
 		b.box("plastic_dark", Vector3(0.14, 0.018, 0.02), Vector3(0.54, front[0] + front[1] * 0.5 - 0.04, z + 0.018), 0.006)
 		if open > 0.0:
-			# De middelste la gaat nooit helemaal dicht: er steekt een dossier uit.
+			# The middle drawer never quite closes: a file sticks out.
 			b.box("plastic_dark", Vector3(0.34, front[1] - 0.04, open), Vector3(0.54, front[0] - 0.01, 0.3 + open * 0.5), 0.0)
 			b.box("paper_manila", Vector3(0.2, 0.05, 0.03), Vector3(0.49, front[0] + front[1] * 0.5 - 0.01, 0.322), 0.002, Vector3(0, 0, 7))
 	b.cylinder("chrome", 0.01, 0.006, Vector3(0.68, 0.645, 0.324), 0.002, 8, Vector3(90, 0, 0))
@@ -108,7 +108,7 @@ static func desk_partition() -> ArrayMesh:
 	return b.build()
 
 
-# --- Bureaustoel ---
+# --- Office chair ---
 
 static func chair_base() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
@@ -127,7 +127,7 @@ static func chair_base() -> ArrayMesh:
 	return b.build()
 
 
-## Nulpunt is de onderkant van de veer, 0,10 m boven de vloer.
+## Origin is the bottom of the spring, 0.10 m above the floor.
 static func chair_gas_spring() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.cylinder("plastic_dark", 0.034, 0.05, Vector3.ZERO, 0.006, 14)
@@ -137,14 +137,14 @@ static func chair_gas_spring() -> ArrayMesh:
 	return b.build()
 
 
-## Nulpunt is de bovenkant van de gasveer, 0,36 m boven de vloer.
+## Origin is the top of the gas spring, 0.36 m above the floor.
 static func chair_seat() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.origin = Transform3D(Basis.IDENTITY, Vector3(0, -0.36, 0))
 	b.box("metal_light", Vector3(0.18, 0.035, 0.26), Vector3(0, 0.375, 0.02), 0.01)
 	b.box("plastic_dark", Vector3(0.44, 0.025, 0.42), Vector3(0, 0.4, 0.0), 0.012)
 	var sag := func(point: Vector3) -> Vector3:
-		# Doorgezeten kuil in het midden, voorrand die naar beneden loopt.
+		# Worn-in hollow in the middle, front edge that slopes down.
 		var worn := 0.018 * exp(-(point.x * point.x + point.z * point.z) / 0.018) if point.y > 0.0 else 0.0
 		return point - Vector3(0, worn + maxf(0.0, -point.z - 0.12) * 0.22, 0)
 	b.cushion("fabric_petrol", Vector3(0.5, 0.085, 0.49), Vector3(0, 0.4425, 0), 0.036, Vector3.ZERO, sag)
@@ -164,9 +164,9 @@ static func chair_seat() -> ArrayMesh:
 	return b.build()
 
 
-# --- Computer. Nulpunt is het midden van het bureaublad. ---
+# --- Computer. Origin is the middle of the desktop. ---
 
-## Plaatst wat hierna komt op het scherm, dat iets achterover leunt.
+## Places what comes next on the screen, which leans back a little.
 static func _tilt_monitor(b: FurnitureBuilder) -> void:
 	b.origin = FurnitureBuilder.pose(Vector3(0, 0.275, -0.14), Vector3(-5, 0, 0))
 
@@ -176,7 +176,7 @@ static func computer_monitor() -> ArrayMesh:
 	b.box("plastic_beige", Vector3(0.28, 0.022, 0.22), Vector3(0, 0.012, -0.18), 0.009)
 	b.cylinder("plastic_dark", 0.05, 0.07, Vector3(0, 0.02, -0.19), 0.006, 12)
 	_tilt_monitor(b)
-	# Ouderwets dikke kast met een taps toelopende achterkant.
+	# Old-fashioned thick casing with a tapering back.
 	b.box("plastic_beige", Vector3(0.5, 0.39, 0.075), Vector3.ZERO, 0.016)
 	b.box("plastic_beige", Vector3(0.44, 0.11, 0.33), Vector3(0, 0.0, -0.085), 0.014, Vector3(-90, 0, 0), Vector2(0.68, 0.66))
 	b.box("plastic_dark", Vector3(0.45, 0.312, 0.01), Vector3(0, 0.022, 0.0355), 0.004)
@@ -225,7 +225,7 @@ static func computer_mouse() -> ArrayMesh:
 	return b.build()
 
 
-## Los snoer met een gerafeld uiteinde. Later een moordwapen.
+## Loose cord with a frayed end. Later a murder weapon.
 static func computer_cable() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.tube("plastic_dark", FurnitureBuilder.smooth([Vector3(0.1, 0.2, -0.27), Vector3(0.18, 0.05, -0.31),
@@ -238,7 +238,7 @@ static func computer_cable() -> ArrayMesh:
 	return b.build()
 
 
-# --- Rommel. Nulpunt is het midden van het bureaublad; het midden blijft vrij. ---
+# --- Clutter. Origin is the middle of the desktop; the middle stays free. ---
 
 static func _print(b: FurnitureBuilder, size: Vector2, center: Vector3, region: Rect2,
 		degrees := Vector3.ZERO) -> void:
@@ -289,13 +289,13 @@ static func _note(b: FurnitureBuilder, x: float, y: float, turn: float, material
 	b.box(material, Vector3(0.075, 0.075, 0.002), Vector3(x, y, PANEL_FRONT + 0.004), 0.0, Vector3(-4, 0, turn))
 
 
-## Netjes: alles recht, gesorteerd en doods.
+## Tidy: everything straight, sorted and lifeless.
 static func clutter_a_loose() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	for i in 4:
 		_binder(b, Vector3(-0.715 + i * 0.07, 0, -0.21), "metal_green" if i < 3 else "accent_blue", i)
 	b.box("metal_light", Vector3(0.006, 0.17, 0.12), Vector3(-0.462, 0.085, -0.2), 0.002)
-	# Postbakjes: in en uit. Uit is leeg.
+	# In and out trays. Out is empty.
 	for level in 2:
 		var y := 0.012 + level * 0.085
 		b.box("plastic_dark", Vector3(0.26, 0.008, 0.33), Vector3(-0.6, y, 0.16), 0.003)
@@ -307,7 +307,7 @@ static func clutter_a_loose() -> ArrayMesh:
 			b.box("plastic_dark", Vector3(0.01, 0.085, 0.01), Vector3(-0.6 + x, 0.055, z), 0.0)
 	b.box("paper", Vector3(0.21, 0.04, 0.29), Vector3(-0.6, 0.122, 0.165), 0.002)
 	_print(b, Vector2(0.21, 0.29), Vector3(-0.6, 0.1425, 0.165), FORM, Vector3(-90, 0, 0))
-	# Rechts: mok op onderzetter, pennen op kleur, nietmachine.
+	# Right: mug on a coaster, pens by colour, stapler.
 	b.cylinder("wood_edge", 0.055, 0.006, Vector3(0.58, 0, 0.2), 0.002, 14)
 	_mug(b, Vector3(0.58, 0.006, 0.2), "ceramic", -40)
 	_pencil_cup(b, Vector3(0.7, 0, -0.27), "plastic_dark", ["accent_blue", "accent_blue", "accent_mustard"])
@@ -325,27 +325,27 @@ static func clutter_a_pinned() -> ArrayMesh:
 	return b.build()
 
 
-## Chaos: iemand die het al maanden niet meer redt.
+## Chaos: someone who has not been coping for months.
 static func clutter_b_loose() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
 	_paper_tower(b, Vector3(-0.6, 0, -0.18), 9, rng)
 	_paper_tower(b, Vector3(0.63, 0, -0.2), 5, rng)
-	# Omgevallen ordner op losse vellen die over de rand hangen.
+	# Toppled binder on loose sheets hanging over the edge.
 	_sheet(b, Vector3(-0.45, 0.004, 0.2), 14)
 	_sheet(b, Vector3(-0.66, 0.007, 0.22), -9, LIST)
 	_sheet(b, Vector3(-0.55, 0.01, 0.27), 33)
 	_binder(b, Vector3(-0.47, 0.046, 0.13), "accent_teal", 1, Vector3(0, 35, 90))
 	_sheet(b, Vector3(0.6, 0.004, 0.17), -17)
 	_sheet(b, Vector3(0.62, 0.007, 0.24), 8, LIST)
-	# Drie mokken, waarvan één het heeft opgegeven.
+	# Three mugs, one of which has given up.
 	_mug(b, Vector3(0.52, 0.01, 0.05), "ceramic", 20)
 	_mug(b, Vector3(0.7, 0.01, 0.09), "accent_teal", 200)
 	_mug(b, Vector3(0.6, 0.051, 0.27), "accent_mustard", 60, 90)
 	b.cylinder("coffee", 0.055, 0.003, Vector3(0.545, 0.009, 0.33), 0.001, 11)
 	b.cylinder("coffee", 0.03, 0.003, Vector3(0.485, 0.009, 0.35), 0.001, 9)
-	# Kringen van eerdere mokken.
+	# Rings from earlier mugs.
 	for ring: Vector3 in [Vector3(-0.38, 0, -0.06), Vector3(0.47, 0, 0.27), Vector3(0.44, 0, 0.32)]:
 		b.lathe("coffee", [Vector2(0.036, 0.0), Vector2(0.041, 0.0008), Vector2(0.036, 0.0008)],
 				Vector3(ring.x, 0.001, ring.z), 16)
@@ -391,12 +391,12 @@ static func clutter_b_pinned() -> ArrayMesh:
 	return b.build()
 
 
-## Persoonlijk: een dapper en vergeefs stukje thuis.
+## Personal: a brave and futile little piece of home.
 static func clutter_c_loose() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	_frame(b, Vector3(-0.62, 0, -0.2), Vector2(0.24, 0.19), 18, PHOTO)
 	_frame(b, Vector3(-0.7, 0, 0.03), Vector2(0.12, 0.15), 24, BADGE)
-	# Plantje in een mosterdgele pot.
+	# Little plant in a mustard-yellow pot.
 	b.lathe("accent_mustard", [Vector2(0, 0), Vector2(0.04, 0), Vector2(0.055, 0.085), Vector2(0.06, 0.09),
 			Vector2(0.06, 0.105), Vector2(0.052, 0.105), Vector2(0.05, 0.09)], Vector3(0.67, 0, -0.22), 14)
 	b.cylinder("soil", 0.052, 0.006, Vector3(0.67, 0.088, -0.22), 0.001, 12)
@@ -406,13 +406,13 @@ static func clutter_c_loose() -> ArrayMesh:
 		var root := Vector3(0.67, 0.09, -0.22)
 		b.leaf("leaf_pale" if i % 3 == 0 else "leaf", FurnitureBuilder.smooth([root, root + out * reach * 0.6
 				+ Vector3(0, 0.1 + 0.01 * (i % 3), 0), root + out * reach * 1.35 + Vector3(0, 0.08, 0)], 4), 0.052, 0.25)
-	# Scheurkalender tot het pensioen.
+	# Tear-off calendar until retirement.
 	b.box("wood", Vector3(0.12, 0.015, 0.08), Vector3(-0.46, 0.0075, -0.01), 0.004, Vector3(0, 28, 0))
 	b.box("paper", Vector3(0.11, 0.135, 0.022), Vector3(-0.46, 0.08, -0.015), 0.002, Vector3(-12, 28, 0))
 	b.origin = FurnitureBuilder.pose(Vector3(-0.46, 0.08, -0.015), Vector3(-12, 28, 0))
 	_print(b, Vector2(0.106, 0.13), Vector3(0, 0, 0.0118), CALENDAR)
 	b.origin = Transform3D.IDENTITY
-	# Beker voor medewerker van de maand.
+	# Cup for employee of the month.
 	b.box("plastic_dark", Vector3(0.07, 0.035, 0.07), Vector3(0.52, 0.0175, -0.27), 0.006)
 	b.lathe("accent_mustard", [Vector2(0.022, 0.035), Vector2(0.008, 0.05), Vector2(0.008, 0.075), Vector2(0.034, 0.1),
 			Vector2(0.042, 0.15), Vector2(0.036, 0.15), Vector2(0.0, 0.1)], Vector3(0.52, 0, -0.27), 12)
@@ -420,7 +420,7 @@ static func clutter_c_loose() -> ArrayMesh:
 		b.tube("accent_mustard", FurnitureBuilder.smooth([Vector3(0.52 + x * 0.038, 0.14, -0.27),
 				Vector3(0.52 + x * 0.068, 0.13, -0.27), Vector3(0.52 + x * 0.03, 0.095, -0.27)], 3), 0.005, 5)
 	_mug(b, Vector3(0.6, 0, 0.17), "accent_teal", -30)
-	# Tissues, voor na het functioneringsgesprek.
+	# Tissues, for after the performance review.
 	b.box("accent_blue", Vector3(0.13, 0.08, 0.23), Vector3(-0.57, 0.04, 0.25), 0.008, Vector3(0, -12, 0))
 	b.box("plastic_dark", Vector3(0.035, 0.002, 0.13), Vector3(-0.57, 0.0805, 0.25), 0.0, Vector3(0, -12, 0))
 	b.box("paper", Vector3(0.012, 0.07, 0.1), Vector3(-0.57, 0.11, 0.25), 0.005, Vector3(8, -12, 10), Vector2(4.5, 0.55))
@@ -441,7 +441,7 @@ static func clutter_c_pinned() -> ArrayMesh:
 	_print(b, Vector2(0.2, 0.225), Vector3(0.4, 0.27, PANEL_FRONT + 0.0035), DRAWING, Vector3(0, 0, 3))
 	b.box("accent_mustard", Vector3(0.05, 0.016, 0.002), Vector3(0.4, 0.383, PANEL_FRONT + 0.005), 0.0, Vector3(0, 0, -6))
 	_note(b, -0.36, 0.37, 5, "accent_teal")
-	# Slinger van een verjaardag die niemand heeft gevierd.
+	# Garland from a birthday nobody celebrated.
 	var points: Array[Vector3] = []
 	for i in 9:
 		var x := 0.0 + i * 0.09 - 0.72
@@ -454,7 +454,7 @@ static func clutter_c_pinned() -> ArrayMesh:
 	return b.build()
 
 
-# --- Losse meubels ---
+# --- Separate furniture ---
 
 static func plant_pot() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
@@ -463,7 +463,7 @@ static func plant_pot() -> ArrayMesh:
 			Vector2(0.25, 0.335), Vector2(0.255, 0.345), Vector2(0.255, 0.385), Vector2(0.247, 0.393),
 			Vector2(0.225, 0.393), Vector2(0.22, 0.385), Vector2(0.215, 0.34)], Vector3.ZERO, 20)
 	b.cylinder("soil", 0.222, 0.02, Vector3(0, 0.335, 0), 0.004, 16)
-	# Het pasje van de vorige eigenaar.
+	# The pass of the previous owner.
 	b.tube("accent_blue", FurnitureBuilder.smooth([Vector3(-0.02, 0.37, 0.16), Vector3(0.05, 0.41, 0.235),
 			Vector3(0.075, 0.36, 0.268), Vector3(0.08, 0.31, 0.262)], 4), 0.006, 4)
 	b.box("ceramic", Vector3(0.075, 0.1, 0.004), Vector3(0.082, 0.255, 0.247), 0.001, Vector3(10, 18, 6))
@@ -485,7 +485,7 @@ static func plant_leaves() -> ArrayMesh:
 		var root := Vector3(out.x * 0.06, 0.34, out.z * 0.06)
 		var elbow := out * reach + Vector3(0, height, 0)
 		b.tube("leaf", FurnitureBuilder.smooth([root, root.lerp(elbow, 0.5) - out * reach * 0.2, elbow], 4), 0.014, 5, 0.007)
-		# Het blad hangt over en kromt aan de punt terug, als een klauw.
+		# The leaf hangs over and curls back at the tip, like a claw.
 		var length := lerpf(0.5, 0.36, t)
 		var spine: Array[Vector3] = [elbow, elbow + out * length * 0.4 + Vector3(0, 0.07, 0),
 				elbow + out * length * 0.8 - Vector3(0, 0.05, 0), elbow + out * length * 0.86 - Vector3(0, 0.22, 0)]
@@ -501,7 +501,7 @@ static func _raise(points: PackedVector3Array, height: float) -> PackedVector3Ar
 	return points
 
 
-## Ranken die de pot al hebben verlaten.
+## Tendrils that have already left the pot.
 static func plant_tendrils() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	for i in 3:
@@ -530,7 +530,7 @@ static func cabinet() -> ArrayMesh:
 		if i != 2:
 			_cabinet_front(b, 0.2 + i * 0.312, i)
 	b.box("plastic_dark", Vector3(0.43, 0.285, 0.004), Vector3(0, 0.824, CABINET_FRONT + 0.001), 0.0)
-	# Wat nergens meer in past ligt erbovenop.
+	# What no longer fits anywhere lies on top.
 	b.box("cardboard", Vector3(0.36, 0.2, 0.32), Vector3(-0.03, 1.41, -0.08), 0.006, Vector3(0, 7, 0))
 	b.box("cardboard", Vector3(0.375, 0.05, 0.335), Vector3(-0.03, 1.495, -0.08), 0.006, Vector3(0, 7, 0))
 	b.origin = FurnitureBuilder.pose(Vector3(-0.03, 1.41, -0.08), Vector3(0, 7, 0))
@@ -550,7 +550,7 @@ static func _cabinet_front(b: FurnitureBuilder, y: float, label: int) -> void:
 	b.box("wood_edge", Vector3(0.02 + 0.015 * label, 0.006, 0.002), Vector3(-0.01, y + 0.09, z + 0.0255), 0.0)
 
 
-## Open la, los onderdeel zodat hij kan schuiven. Nulpunt is het midden van de dichte voorkant.
+## Open drawer, separate part so it can slide. Origin is the middle of the closed front.
 static func cabinet_drawer() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.origin = Transform3D(Basis.IDENTITY, Vector3(0, -0.824, 0))
@@ -578,27 +578,27 @@ static func printer_stand() -> ArrayMesh:
 		for z: float in [-0.18, 0.18]:
 			b.cylinder("plastic_dark", 0.035, 0.028, Vector3(x - 0.014, 0.035, z), 0.006, 12, Vector3(0, 0, -90))
 			b.box("chrome", Vector3(0.012, 0.05, 0.03), Vector3(x, 0.085, z), 0.002)
-	# Papiervoorraad.
+	# Paper supply.
 	b.box("paper", Vector3(0.21, 0.11, 0.3), Vector3(-0.12, 0.188, 0.04), 0.003, Vector3(0, 6, 0))
 	b.box("accent_blue", Vector3(0.214, 0.05, 0.304), Vector3(0.12, 0.158, 0.02), 0.003, Vector3(0, -5, 0))
 	b.box("accent_blue", Vector3(0.214, 0.05, 0.304), Vector3(0.12, 0.209, 0.03), 0.003, Vector3(0, 9, 0))
 	return b.build()
 
 
-## Nulpunt is de onderkant van de printer, zodat hij ook op een bureau kan.
+## Origin is the bottom of the printer, so it can also go on a desk.
 static func printer() -> ArrayMesh:
 	var b := FurnitureBuilder.new()
 	b.box("plastic_dark", Vector3(0.46, 0.09, 0.4), Vector3(0, 0.045, 0), 0.008)
 	b.box("plastic_beige", Vector3(0.48, 0.17, 0.42), Vector3(0, 0.165, -0.005), 0.018)
 	b.box("plastic_dark", Vector3(0.36, 0.065, 0.01), Vector3(0, 0.17, 0.203), 0.003)
 	b.box("plastic_beige", Vector3(0.44, 0.03, 0.3), Vector3(0, 0.262, -0.05), 0.012)
-	# Papierlade onder, uitvoer met een vel dat halverwege is blijven steken.
+	# Paper tray below, output with a sheet that got stuck halfway.
 	b.box("plastic_beige", Vector3(0.38, 0.055, 0.016), Vector3(0, 0.045, 0.204), 0.006)
 	b.box("plastic_dark", Vector3(0.28, 0.012, 0.13), Vector3(0, 0.145, 0.25), 0.004, Vector3(-8, 0, 0))
 	b.box("paper", Vector3(0.2, 0.014, 0.12), Vector3(-0.01, 0.16, 0.25), 0.002, Vector3(-8, 4, 0))
 	b.leaf("paper", FurnitureBuilder.smooth([Vector3(0.03, 0.185, 0.19), Vector3(0.03, 0.2, 0.26), Vector3(0.05, 0.25, 0.28),
 			Vector3(0.03, 0.29, 0.25)], 3), 0.2, 0.1, 0.25)
-	# Achterop: invoer. Voorop: bedieningspaneel met oranje lampje.
+	# At the back: feeder. At the front: control panel with an orange light.
 	b.box("plastic_dark", Vector3(0.28, 0.17, 0.012), Vector3(0, 0.31, -0.215), 0.005, Vector3(-18, 0, 0))
 	b.box("paper", Vector3(0.21, 0.19, 0.012), Vector3(0, 0.33, -0.203), 0.001, Vector3(-18, 0, 0))
 	b.box("plastic_dark", Vector3(0.4, 0.014, 0.075), Vector3(0, 0.254, 0.155), 0.005, Vector3(14, 0, 0))
@@ -614,7 +614,7 @@ static func cooler_body() -> ArrayMesh:
 	b.box("plastic_dark", Vector3(0.32, 0.05, 0.32), Vector3(0, 0.025, 0), 0.006)
 	b.box("plastic_beige", Vector3(0.36, 0.94, 0.36), Vector3(0, 0.51, 0), 0.022)
 	b.box("metal_green", Vector3(0.29, 0.4, 0.01), Vector3(0, 0.29, 0.179), 0.004)
-	# Tapnis met lekbak en twee kraantjes: koud en minder koud.
+	# Tap recess with drip tray and two little taps: cold and less cold.
 	b.box("plastic_dark", Vector3(0.28, 0.24, 0.012), Vector3(0, 0.76, 0.178), 0.004)
 	b.box("plastic_dark", Vector3(0.27, 0.025, 0.11), Vector3(0, 0.63, 0.225), 0.006)
 	b.box("metal_light", Vector3(0.23, 0.006, 0.08), Vector3(0, 0.644, 0.228), 0.002)
@@ -623,7 +623,7 @@ static func cooler_body() -> ArrayMesh:
 		b.cylinder("plastic_key", 0.012, 0.03, Vector3(x, 0.755, 0.225), 0.002, 8)
 		b.box("accent_blue" if x < 0.0 else "accent_mustard", Vector3(0.034, 0.014, 0.045), Vector3(x, 0.828, 0.225), 0.004, Vector3(15, 0, 0))
 	b.lathe("plastic_beige", [Vector2(0.15, 0.97), Vector2(0.14, 1.0), Vector2(0.1, 1.01), Vector2(0.07, 1.005)], Vector3.ZERO, 18)
-	# Bekerhouder aan de zijkant.
+	# Cup holder on the side.
 	b.box("plastic_dark", Vector3(0.02, 0.04, 0.05), Vector3(0.188, 0.76, 0.02), 0.004)
 	b.lathe("metal_light", [Vector2(0.034, 0.6), Vector2(0.044, 0.6), Vector2(0.044, 0.84), Vector2(0.04, 0.84)], Vector3(0.235, 0, 0.02), 12)
 	for i in 4:
@@ -638,7 +638,7 @@ static func cooler_bottle() -> ArrayMesh:
 	b.lathe("water", [Vector2(0.045, 1.0), Vector2(0.05, 1.05), Vector2(0.13, 1.1), Vector2(0.142, 1.12), Vector2(0.142, 1.2),
 			Vector2(0.134, 1.21), Vector2(0.134, 1.225), Vector2(0.142, 1.235), Vector2(0.142, 1.32), Vector2(0.134, 1.33),
 			Vector2(0.134, 1.345), Vector2(0.142, 1.355), Vector2(0.142, 1.42), Vector2(0.125, 1.44), Vector2(0, 1.44)], Vector3.ZERO, 18)
-	# Waterspiegel, bijna op.
+	# Water level, almost empty.
 	b.cylinder("water", 0.128, 0.004, Vector3(0, 1.16, 0), 0.001, 18)
 	b.lathe("water", [Vector2(0.045, 1.05), Vector2(0.12, 1.1), Vector2(0.13, 1.12), Vector2(0.13, 1.16)], Vector3.ZERO, 18)
 	return b.build()
@@ -656,7 +656,7 @@ static func trash_bin() -> ArrayMesh:
 	for i in 8:
 		var out := Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * (0.08 if i < 5 else 0.035)
 		b.crumple("paper" if i % 4 else "note_yellow", out + Vector3(0, 0.25 if i < 5 else 0.31, 0), 0.05, rng)
-	# Een plan en een ordner die het niet hebben gehaald.
+	# A plant and a binder that did not make it.
 	b.box("paper_manila", Vector3(0.16, 0.24, 0.008), Vector3(0.03, 0.33, -0.05), 0.002, Vector3(-14, 25, 12))
 	b.crumple("paper", Vector3(0.2, 0.036, 0.13), 0.04, rng)
 	return b.build()
@@ -683,7 +683,7 @@ static func whiteboard_board() -> ArrayMesh:
 	for x: float in [-0.7225, 0.7225]:
 		b.box("metal_light", Vector3(0.035, 0.93, 0.036), Vector3(x, 1.3, 0), 0.008)
 	b.picture("whiteboard", Vector2(1.415, 0.9), Vector3(0, 1.3, 0.0092))
-	# Afleggoot met stiften en wisser.
+	# Ledge with markers and eraser.
 	b.box("metal_light", Vector3(0.9, 0.012, 0.075), Vector3(0, 0.83, 0.05), 0.004)
 	b.box("metal_light", Vector3(0.9, 0.022, 0.008), Vector3(0, 0.838, 0.086), 0.002)
 	b.box("plastic_dark", Vector3(0.13, 0.035, 0.05), Vector3(0.27, 0.853, 0.05), 0.006)

@@ -1,20 +1,20 @@
 class_name SudsClips
 extends RefCounted
-## Bewegingen voor het zeepsop, in dezelfde notatie als OfficeClips. Ze gaan over
-## de gewone animatie van CharacterLook heen.
+## Movements for the suds, in the same notation as OfficeClips. They go over
+## the normal animation of CharacterLook.
 
 const LIBRARY := &"suds"
-## Lopen met één hand achter zich aan de mopsteel.
+## Walking with one hand behind him on the mop handle.
 const PULL := &"pull"
 const MOP := &"mop"
-## Na het opstaan: vuist naar de vloer.
+## After standing up: fist at the floor.
 const FIST := &"fist"
 const FIST_TIME := 1.5
 
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
 
-## Rekent de bewegingen alvast uit, zodat het beeld niet hapert.
+## Computes the movements ahead, so the picture does not stutter.
 static func library(model: StringName) -> AnimationLibrary:
 	if not _libraries.has(model):
 		var rig := PoseRig.new(CharacterParts.skeleton_of(model), CharacterParts.placement(model))
@@ -38,7 +38,7 @@ static func play(look: CharacterLook, clip: StringName, blend: float = 0.2) -> v
 	player.play(_path(clip), blend)
 
 
-## Terug naar wat hij aan het doen was, tenzij iets anders het al overnam.
+## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook, clip: StringName) -> void:
 	var player := _player_of(look)
 	if player.current_animation == _path(clip):

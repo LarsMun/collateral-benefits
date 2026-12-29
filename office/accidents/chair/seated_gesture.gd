@@ -1,7 +1,7 @@
 class_name SeatedGesture
 extends SkeletonModifier3D
-## Kleine gebaren bovenop de zithouding: omlaag kijken, schouders ophalen en
-## spartelen. Elk gebaar heeft een gewicht van 0 tot 1.
+## Small gestures on top of the sitting pose: looking down, shrugging and
+## flailing. Each gesture has a weight from 0 to 1.
 
 var notice: float = 0.0
 var shrug: float = 0.0
@@ -44,7 +44,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			_turn("LowerLeg" + end, Vector3(24.0 * swing * side, 0, 0) * flail)
 
 
-## Draait een bot om de assen van het personage (kijkrichting -Z), in graden.
+## Rotates a bone around the character's axes (facing -Z), in degrees.
 func _turn(bone_name: String, degrees: Vector3) -> void:
 	var skeleton := get_skeleton()
 	var bone := skeleton.find_bone(bone_name)

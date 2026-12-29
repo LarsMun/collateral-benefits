@@ -1,7 +1,7 @@
 class_name Fanning
 extends SkeletonModifier3D
-## Zich koelte toewuiven met een vel papier, bovenop de lopende animatie. Met wat
-## zweetdruppels, zodat je het van ver ziet.
+## Fanning oneself with a sheet of paper, on top of the running animation. With some
+## drops of sweat, so you can see it from afar.
 
 const BLEND_TIME := 0.4
 const SHEET := Vector3(0.21, 0.26, 0.004)
@@ -32,7 +32,7 @@ func _ready() -> void:
 	mesh.size = SHEET
 	mesh.material = preload("res://office/furniture/materials/paper.tres")
 	sheet.mesh = mesh
-	# Het skelet heeft een eigen schaal; het papier niet.
+	# The skeleton has its own scale; the paper does not.
 	var bone_scale := (skeleton.global_basis * skeleton.get_bone_global_rest(skeleton.find_bone("Wrist.R")).basis).get_scale()
 	sheet.scale = Vector3.ONE / bone_scale
 	sheet.position = Vector3(0.0, 0.2, 0.0) / bone_scale
@@ -47,7 +47,7 @@ func _exit_tree() -> void:
 			part.queue_free()
 
 
-## Legt het papier neer en verdwijnt.
+## Puts the paper down and disappears.
 func stop() -> void:
 	if not is_inside_tree():
 		queue_free()
@@ -68,19 +68,19 @@ func _process_modification_with_delta(delta: float) -> void:
 	_drops.position = head + Vector3.UP * 0.12
 	var swing := sin(_time * _pace)
 	var weight := smoothstep(0.0, 1.0, _weight)
-	# Hoofd achterover en een beetje opzij, van het bureau af.
+	# Head back and a little to the side, away from the desk.
 	_turn("Neck", Vector3(6, -8, 0) * weight)
 	_turn("Head", Vector3(10 + 2.0 * sin(_time * 1.3), -8, 4) * weight)
 	var hand := head + Vector3(0.24, -0.12 + 0.015 * swing, -0.3 + 0.03 * swing)
 	_reach(hand, weight)
-	# Het papier staat rechtop voor zijn gezicht en waaiert.
+	# The paper stands upright in front of his face and fans.
 	var up := Vector3(-0.25, 1.0, 0.3 * swing).normalized()
 	var toward := (head + Vector3.UP * 0.05 - hand)
 	var side := up.cross(toward).normalized()
 	_set_basis("Wrist.R", Basis(side, up, side.cross(up)), weight)
 
 
-## Zet de rechterhand op `hand` (vanuit het personage) met de elleboog omlaag.
+## Puts the right hand at `hand` (from the character) with the elbow down.
 func _reach(hand: Vector3, weight: float) -> void:
 	var shoulder := _in_look("UpperArm.R").origin
 	var elbow := _in_look("LowerArm.R").origin
@@ -104,7 +104,7 @@ func _aim(bone_name: String, from: Vector3, to: Vector3, weight: float) -> void:
 	_set_basis(bone_name, Basis(turn) * _in_look(bone_name).basis.orthonormalized(), 1.0)
 
 
-## Stand van een bot gezien vanuit het personage.
+## Pose of a bone seen from the character.
 func _in_look(bone_name: String) -> Transform3D:
 	var skeleton := get_skeleton()
 	return _look.global_transform.affine_inverse() * skeleton.global_transform \

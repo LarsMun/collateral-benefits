@@ -1,6 +1,6 @@
 class_name CupSabotage
 extends Sabotage
-## Een kopje tappen en klaarzetten. Dat heeft pas zin als er iets in de automaat zit.
+## Tapping a cup and setting it out. That only makes sense once there is something in the machine.
 
 
 func blocked_reason(actor: Node3D) -> String:

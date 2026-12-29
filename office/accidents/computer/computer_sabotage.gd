@@ -1,8 +1,8 @@
 class_name ComputerSabotage
 extends Sabotage
-## De kabel strippen. Kan alleen aan een losgekoppelde werkplek waar niemand zit,
-## zie PatchPanel. Collega's in de ruimte houden niets tegen; gezien worden is
-## het risico.
+## Stripping the cable. Only possible at a disconnected workstation where nobody sits,
+## see PatchPanel. Colleagues in the room do not stop anything; being seen is
+## the risk.
 
 
 func blocked_reason(actor: Node3D) -> String:

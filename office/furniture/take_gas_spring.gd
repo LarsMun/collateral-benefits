@@ -1,6 +1,6 @@
 class_name TakeGasSpring
 extends TakeSupply
-## De afgekeurde gasveer uit de bak halen.
+## Taking the rejected gas spring out of the bin.
 
 
 func _init() -> void:

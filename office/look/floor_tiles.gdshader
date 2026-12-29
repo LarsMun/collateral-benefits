@@ -1,6 +1,6 @@
 shader_type spatial;
-// Harde vloeren: zeil, tegels, verhoogde computervloer, beton. In meters, vanaf
-// het midden van de vloer.
+// Hard floors: vinyl, tiles, raised computer floor, concrete. In metres, from
+// the middle of the floor.
 
 uniform vec3 color_a : source_color = vec3(0.4, 0.4, 0.36);
 uniform vec3 color_b : source_color = vec3(0.3, 0.32, 0.3);
@@ -9,9 +9,9 @@ uniform float tile_size = 0.5;
 uniform float grout = 0.012;
 uniform float gloss : hint_range(0.0, 1.0) = 0.5;
 uniform float dirt : hint_range(0.0, 1.0) = 0.5;
-/// Aandeel tegels met ventilatiegaatjes.
+/// Share of tiles with ventilation holes.
 uniform float vents : hint_range(0.0, 1.0) = 0.0;
-/// Slijtage rond deze lijnen: van (x, z) naar (x, z).
+/// Wear around these lines: from (x, z) to (x, z).
 uniform vec4 paths[4];
 uniform vec3 worn_color : source_color = vec3(0.5, 0.48, 0.42);
 
