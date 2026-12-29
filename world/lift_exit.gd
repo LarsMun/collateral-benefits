@@ -3,7 +3,8 @@ extends Sabotage
 ## The lift as the exit. Only works once all targets are gone; the round decides
 ## what happens next. Stands at the lift's ExitPoint.
 
-var assignment: Assignment
+## How many targets are still left, as an int; set by the round. Unset: none.
+var targets_left: Callable
 
 
 func _ready() -> void:
@@ -26,7 +27,7 @@ func is_innocent() -> bool:
 
 
 func blocked_reason(_actor: Node3D) -> String:
-	var left := assignment.remaining()
+	var left: int = targets_left.call() if targets_left.is_valid() else 0
 	return "" if left == 0 else Texts.one("BLOCKED_TARGETS", {"count": left})
 
 

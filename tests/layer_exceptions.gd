@@ -4,11 +4,8 @@ extends RefCounted
 ## an exception is no longer needed. Never add to it without Lars' approval.
 
 const WORLD_KNOWS_PEOPLE := "world building block talks to staff or player directly"
-const PEOPLE_KNOW_ACCIDENTS := "people or player tools know a specific accident or puzzle part"
-const KNOWS_RULES := "talks to the assignment or a screen directly instead of through a signal"
 
 const UPWARD := {
-	"res://world/restricted_area.gd -> res://ui/restricted_notice.gd": KNOWS_RULES,
 	"res://world/alarm/fire_alarm.gd -> res://people/staff/gathering.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/alarm/fire_alarm.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
@@ -16,10 +13,7 @@ const UPWARD := {
 	"res://world/furniture/broom_closet.gd -> res://player/toolkit/people/person_actions.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.gd -> res://people/speech.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.tscn -> res://player/toolkit/people/stash_body.gd": WORLD_KNOWS_PEOPLE,
-	"res://world/lift_exit.gd -> res://dossier/assignment.gd": KNOWS_RULES,
 	"res://world/spot.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
-	"res://player/toolkit/people/review_form.gd -> res://ui/clipboard/stationery.gd": KNOWS_RULES,
-	"res://people/speech.gd -> res://ui/office_hud.gd": KNOWS_RULES,
 }
 
 const LEVEL_PATHS := {}

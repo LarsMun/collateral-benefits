@@ -159,7 +159,8 @@ func test_taking_in_sight_is_just_caught() -> void:
 
 func test_notice_shown_while_you_are_there() -> void:
 	await _load(LOBBY)
-	var notice: RestrictedNotice = _level.find_children("*", "RestrictedNotice", true, false)[0]
+	var notice := RestrictedNotice.new() # the HUD makes it in a whole level
+	_level.add_child(notice)
 	check(not notice.is_shown(), "not in the corridor")
 	_player.global_position = INSIDE
 	await _seconds(0.5)

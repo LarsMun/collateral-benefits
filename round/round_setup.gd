@@ -82,7 +82,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 	_take_down(hung)
 	var exit := LiftExit.new()
 	exit.name = "LiftExit"
-	exit.assignment = assignment
+	exit.targets_left = assignment.remaining
 	exit.performed.connect(exit_taken.emit)
 	level.add_child(exit)
 	RoundState.announce(self, "ROUND_WELCOME_ALL" if assignment.is_everyone() else "ROUND_WELCOME" \

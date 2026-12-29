@@ -1,14 +1,12 @@
 class_name RestrictedNotice
 extends CanvasLayer
 ## Quiet line at the top of the screen while the player is in a restricted area.
-## Hangs under a RestrictedArea, which creates it itself.
+## One for all restricted areas; OfficeHud creates it.
 
 const TOP := 18.0
 const FADE_TIME := 0.25
 
 var _tag := PanelContainer.new()
-
-@onready var _area: RestrictedArea = get_parent()
 
 
 func _ready() -> void:
@@ -37,7 +35,10 @@ func _ready() -> void:
 
 
 func is_shown() -> bool:
-	return _area.trespasser() != null
+	for area: RestrictedArea in get_tree().get_nodes_in_group("restricted_areas"):
+		if area.trespasser() != null:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:

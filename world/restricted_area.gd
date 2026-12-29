@@ -2,14 +2,13 @@ class_name RestrictedArea
 extends Node
 ## Makes the Room above it a restricted area for the player. Whoever sees
 ## him there, also through the doorway, warns once and then raises the alarm
-## (see Watcher). While the player is there, it is shown on screen.
+## (see Watcher). While the player is there, RestrictedNotice shows it on screen.
 
 @onready var room: Room = get_parent()
 
 
 func _ready() -> void:
 	add_to_group("restricted_areas")
-	add_child(RestrictedNotice.new())
 
 
 func contains(point: Vector3) -> bool:
