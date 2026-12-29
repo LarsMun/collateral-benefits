@@ -2,7 +2,7 @@ extends TestCase
 ## Clipboard and HUD.
 
 const FLOOR := preload("res://office/office_floor.tscn")
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const CLIPBOARD := preload("res://ui/clipboard/clipboard.tscn")
 const HUD := preload("res://ui/office_hud.tscn")
 
@@ -156,7 +156,7 @@ func test_hud() -> void:
 	check_equal(hud.get_node("Bubbles").get_child_count(), 0, "bubble gone")
 
 	clipboard.open()
-	Events.player_caught.emit(null)
+	PeopleEvents.player_caught.emit(null)
 	await steps(3)
 	check(hud.get_node("EndScreen").visible, "end screen")
 	hud.show_end("END_COMPLETE", "END_STAMP_CLOSED", ["Too late."])

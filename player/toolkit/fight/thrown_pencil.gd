@@ -14,7 +14,7 @@ const MAX_TIME := 3.0
 const BLOCKERS := 1 | 4 # world, props
 const PEOPLE := 8
 ## The walls on screen are low, but in reality they go up to the ceiling.
-const WALL_CHECK := 1.1
+const WALL_CHECK := ThrownItem.WALL_CHECK
 const HEAD_RADIUS := 0.3
 ## Only for what the player bounces back: a pencil always hits.
 const DAMAGE := 60.0

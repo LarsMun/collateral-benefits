@@ -13,8 +13,8 @@ var _log: Array[StringName] = []
 
 
 func _ready() -> void:
-	Events.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
-	Events.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
+	PeopleEvents.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
+	PeopleEvents.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
 
 
 func _load(player_at: Vector3) -> void:

@@ -138,7 +138,7 @@ func _can_walk(from: Vector3, to: Vector3) -> bool:
 	if NavigationServer3D.map_get_regions(_map).is_empty():
 		return true # room without navigation
 	var path := NavigationServer3D.map_get_path(_map, from, to, true)
-	if path.is_empty() or Reach.flat_distance(path[-1], to) > 0.2:
+	if path.is_empty() or Vector2(path[-1].x - to.x, path[-1].z - to.z).length() > 0.2:
 		return false
 	var length := 0.0
 	for i in path.size() - 1:

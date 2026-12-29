@@ -64,7 +64,7 @@ func _ready() -> void:
 	ShockClips.library(&"men")
 	ShockClips.library(&"women")
 	_prepare_screen()
-	Events.person_died.connect(_on_person_died)
+	PeopleEvents.person_died.connect(_on_person_died)
 	# The workstation only moves its computer into place once we are already done.
 	_align.call_deferred()
 

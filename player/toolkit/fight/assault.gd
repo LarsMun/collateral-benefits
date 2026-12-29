@@ -24,4 +24,8 @@ static func is_unaware(someone: Person, attacker: Vector3) -> bool:
 	var offset := attacker - someone.global_position
 	offset.y = 0.0
 	return offset.length() > 0.05 \
-			and (-someone.global_basis.z).angle_to(offset) > deg_to_rad(Watcher.SIGHT_ANGLE / 2.0)
+			and (-someone.global_basis.z).angle_to(offset) > deg_to_rad(Person.SIGHT_ANGLE / 2.0)
+
+
+func is_violent() -> bool:
+	return true

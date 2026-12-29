@@ -36,7 +36,7 @@ var _has_ended: bool = false
 
 func _ready() -> void:
 	add_to_group("office_hud")
-	Events.player_caught.connect(_on_player_caught)
+	PeopleEvents.player_caught.connect(_on_player_caught)
 	_end_stamp.get_parent().sort_children.connect(_tilt_stamp)
 
 

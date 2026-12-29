@@ -122,7 +122,7 @@ func test_first_close_call_then_out_with_the_window() -> void:
 
 func test_no_sabotage_while_someone_stands_there() -> void:
 	await _setup()
-	var player: Consultant = preload("res://people/consultant.tscn").instantiate()
+	var player: Consultant = preload("res://player/consultant.tscn").instantiate()
 	player.position = PLACE + Vector3(1.0, 0, 2.0)
 	stage.add_child(player)
 	await steps(2)
@@ -245,11 +245,11 @@ func test_in_the_real_level() -> void:
 		Watcher.attach_to(person)
 	var victims: Array[Person] = []
 	var listener := func(person: Person, _cause: StringName) -> void: victims.append(person)
-	Events.person_died.connect(listener)
+	PeopleEvents.person_died.connect(listener)
 	check(await until(_sabotage.can_perform, 60.0), "can be sabotaged")
 	_sabotage.perform(null)
 	check(await until(func() -> bool: return not victims.is_empty(), 300.0), "hit within 5 minutes")
-	Events.person_died.disconnect(listener)
+	PeopleEvents.person_died.disconnect(listener)
 	if victims.is_empty():
 		return
 	check_equal(victims[0].health.last_cause, &"window", "through the window")

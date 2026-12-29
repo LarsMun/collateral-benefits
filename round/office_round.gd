@@ -56,11 +56,11 @@ var _dead_backup: int = 0
 
 
 func _enter_tree() -> void:
-	Events.staff_ready.connect(_on_staff_ready)
-	Events.person_died.connect(_on_person_died)
-	Events.alarm_raised.connect(_on_alarm_raised)
-	Events.player_caught.connect(_on_player_caught)
-	Events.player_recognised.connect(_on_player_recognised)
+	PeopleEvents.staff_ready.connect(_on_staff_ready)
+	PeopleEvents.person_died.connect(_on_person_died)
+	PeopleEvents.alarm_raised.connect(_on_alarm_raised)
+	PeopleEvents.player_caught.connect(_on_player_caught)
+	PeopleEvents.player_recognised.connect(_on_player_recognised)
 
 
 func _ready() -> void:

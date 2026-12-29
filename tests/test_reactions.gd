@@ -77,10 +77,10 @@ func test_person_in_puddle_dies_once_power_is_on() -> void:
 	check(not person.health.is_dead, "water alone is harmless")
 	var causes: Array[StringName] = []
 	var listener := func(_who: Person, cause: StringName) -> void: causes.append(cause)
-	Events.person_died.connect(listener)
+	PeopleEvents.person_died.connect(listener)
 	cable.add_trait(Traits.Type.POWERED)
 	await steps(6)
-	Events.person_died.disconnect(listener)
+	PeopleEvents.person_died.disconnect(listener)
 	check(person.health.is_dead, "person has died")
 	check_equal(causes, [Spill.CAUSE] as Array[StringName], "reported once, with cause")
 

@@ -35,6 +35,10 @@ func _ready() -> void:
 	add_child(number)
 
 
+func precedence(_actor: Node3D) -> float:
+	return -0.3 # clutter does not go before work
+
+
 func is_innocent() -> bool:
 	return true
 

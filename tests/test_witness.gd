@@ -2,7 +2,7 @@ extends TestCase
 ## Getting caught: witnesses, reassuring, alarm and security.
 
 const PERSON := preload("res://people/person.tscn")
-const CONSULTANT := preload("res://people/consultant.tscn")
+const CONSULTANT := preload("res://player/consultant.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
 
 var _log: Array[StringName] = []
@@ -11,10 +11,10 @@ var _sabotage: Sabotage
 
 
 func _ready() -> void:
-	Events.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
-	Events.person_calmed.connect(func(_p: Person) -> void: _log.append(&"calmed"))
-	Events.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
-	Events.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
+	PeopleEvents.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
+	PeopleEvents.person_calmed.connect(func(_p: Person) -> void: _log.append(&"calmed"))
+	PeopleEvents.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
+	PeopleEvents.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
 
 
 # --- Helpers ---
@@ -270,7 +270,7 @@ func test_dead_person_makes_nervous_but_player_not_suspicious() -> void:
 func test_guard_hits_standing_player() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 12), Vector3(0, 0, 20), StaffProfile.Job.GUARD)
-	Events.alarm_raised.emit(null)
+	PeopleEvents.alarm_raised.emit(null)
 	check(guard.walk_speed > 1.6 and guard.walk_speed < _player.speed * Consultant.HURRY, "faster than walking, slower than the player")
 	check(await until(_logged(&"hit"), 15.0), "hit")
 	check(guard.global_position.distance_to(_player.global_position) <= 1.8, "close by")
@@ -289,7 +289,7 @@ func test_guard_who_sees_it_himself_goes_at_once() -> void:
 func test_dead_guard_ends_alarm() -> void:
 	_setup(Vector3(0, 0, -20))
 	var guard := _add_person(Vector3.ZERO, Vector3(0, 0, 20), StaffProfile.Job.GUARD)
-	Events.alarm_raised.emit(null)
+	PeopleEvents.alarm_raised.emit(null)
 	await steps(30)
 	guard.health.take_damage(INF, &"test")
 	check(_log.has(&"cleared"), "alarm over")
@@ -298,7 +298,7 @@ func test_dead_guard_ends_alarm() -> void:
 func test_loss_of_sight_ends_with_alarm_cleared() -> void:
 	_setup(Vector3(0, 0, -4))
 	var guard := _add_person(Vector3(0, 0, 4), Vector3(0, 0, -4), StaffProfile.Job.GUARD)
-	Events.alarm_raised.emit(null)
+	PeopleEvents.alarm_raised.emit(null)
 	await steps(20)
 	check_equal((Watcher.of(guard) as GuardDuty).state, GuardDuty.State.CHASE, "sees him")
 	# Out of sight, behind tall screens.
@@ -377,6 +377,6 @@ func test_office_staying_out_of_sight_clears_the_alarm() -> void:
 	Watcher.of(witness).seen_at = Vector3(7, 0, -8)
 	_add_person(Vector3(11, 0, -4.5), Vector3(11, 0, 5), StaffProfile.Job.GUARD)
 	seed(4)
-	Events.alarm_raised.emit(witness)
+	PeopleEvents.alarm_raised.emit(witness)
 	check(await until(_logged(&"cleared"), 30.0), "search ends")
 	check(not _log.has(&"hit"), "player was far away")

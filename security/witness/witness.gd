@@ -14,9 +14,15 @@ const CALM_TIME := 2.4
 ## If he still has not got there by then, the way is blocked and he lets it go.
 const MAX_RUN_TIME := 60.0
 const BLOOD_REPORT_CHANCE := 0.85
+const ALARMED: Array[State] = [State.STARTLED, State.RUNNING, State.REPORTING, State.UNHEARD]
 
 
-var state := State.WATCHING
+## His own step; the Person's state follows: from startled to reporting he is alarmed.
+var state := State.WATCHING:
+	set(value):
+		state = value
+		if is_instance_valid(person):
+			person.feel(self, Person.State.ALARMED if value in ALARMED else Person.State.CALM)
 ## He has been reassured once. That does not work a second time.
 var was_fooled: bool = false
 
@@ -52,7 +58,7 @@ func calm(actor: Node3D) -> bool:
 	person.act(CharacterLook.Action.IDLE)
 	_face(actor.global_position)
 	Speech.say(actor, Texts.pick("CONSULTANT_EXCUSE"), CALM_TIME)
-	Events.person_calmed.emit(person)
+	PeopleEvents.person_calmed.emit(person)
 	return true
 
 
@@ -74,7 +80,7 @@ func _on_noticed(player: Node3D) -> bool:
 	_startle(player.global_position)
 	Sfx.play(self, &"exclaim", global_position, -4.0)
 	Speech.say(person, Texts.pick("WITNESS_AGAIN" if was_fooled else "WITNESS_SHOUT"), 1.8)
-	Events.person_alarmed.emit(person)
+	PeopleEvents.person_alarmed.emit(person)
 	return true
 
 
@@ -88,8 +94,8 @@ func _on_murder_found(body: Person) -> bool:
 	_enter(State.STARTLED)
 	_startle(body.global_position)
 	Sfx.play(self, &"scream", global_position, -10.0)
-	Speech.say(person, Texts.pick("WITNESS_MURDER" if body.health.last_cause == PencilReview.CAUSE else "WITNESS_BEATEN"), 1.8)
-	Events.person_alarmed.emit(person)
+	Speech.say(person, Texts.pick("WITNESS_MURDER" if body.health.last_cause == Person.PENCIL_DEATH else "WITNESS_BEATEN"), 1.8)
+	PeopleEvents.person_alarmed.emit(person)
 	return true
 
 
@@ -101,7 +107,7 @@ func _on_blood_found() -> void:
 	_murdered = null
 	_has_blood = true
 	knows_culprit = false
-	Events.person_alarmed.emit(person)
+	PeopleEvents.person_alarmed.emit(person)
 	_run_for_help()
 
 
@@ -116,7 +122,7 @@ func run_from(attacker: Node3D) -> bool:
 	suspicion = 0.0
 	Sfx.play(self, &"scream", global_position, -10.0)
 	Speech.say(person, Texts.pick("FIGHT_FLEE"), 1.8)
-	Events.person_alarmed.emit(person)
+	PeopleEvents.person_alarmed.emit(person)
 	_run_for_help()
 	return true
 
@@ -138,7 +144,7 @@ func _act(delta: float) -> void:
 		State.UNHEARD:
 			if _timer >= UNHEARD_TIME:
 				_finish()
-				Events.alarm_cleared.emit()
+				PeopleEvents.alarm_cleared.emit()
 		State.CALMED:
 			if _timer >= CALM_TIME:
 				_finish()
@@ -173,11 +179,11 @@ func _report() -> void:
 	var line := Texts.pick("WITNESS_REPORT")
 	if is_instance_valid(_murdered):
 		_murdered.set_meta(&"reported", true)
-		line = Texts.one("WITNESS_MURDER_REPORT" if _murdered.health.last_cause == PencilReview.CAUSE \
+		line = Texts.one("WITNESS_MURDER_REPORT" if _murdered.health.last_cause == Person.PENCIL_DEATH \
 				else "WITNESS_BEATEN_REPORT")
 	elif _has_blood:
 		line = Texts.one("WITNESS_BLOOD_REPORT")
-	Events.alarm_raised.emit(person)
+	PeopleEvents.alarm_raised.emit(person)
 	if GuardDuty.any_active(get_tree()):
 		Speech.say(person, line, REPORT_TIME)
 		Sfx.play(self, &"alarm", global_position, -12.0)
@@ -195,4 +201,4 @@ func _abort() -> void:
 	var was := state
 	_enter(State.WATCHING)
 	if was == State.UNHEARD:
-		Events.alarm_cleared.emit()
+		PeopleEvents.alarm_cleared.emit()

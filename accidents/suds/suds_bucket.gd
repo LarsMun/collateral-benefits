@@ -93,7 +93,7 @@ var _carried_time: float = 0.0
 func _ready() -> void:
 	_home = _bucket.global_position
 	Events.sabotage_performed.connect(_on_sabotage_performed)
-	Events.staff_ready.connect(_on_staff_ready)
+	PeopleEvents.staff_ready.connect(_on_staff_ready)
 	_hand_mop = MeshInstance3D.new()
 	_hand_mop.mesh = (_mop as MeshInstance3D).mesh
 	_hand_mop.top_level = true

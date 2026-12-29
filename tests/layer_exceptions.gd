@@ -16,7 +16,7 @@ const UPWARD := {
 	"res://world/furniture/broom_closet.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.gd -> res://player/toolkit/people/people_clips.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.gd -> res://player/toolkit/people/person_actions.gd": WORLD_KNOWS_PEOPLE,
-	"res://world/furniture/broom_closet.gd -> res://security/witness/speech.gd": WORLD_KNOWS_PEOPLE,
+	"res://world/furniture/broom_closet.gd -> res://people/speech.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/furniture/broom_closet.tscn -> res://player/toolkit/people/stash_body.gd": WORLD_KNOWS_PEOPLE,
 	"res://world/lift_exit.gd -> res://dossier/assignment.gd": KNOWS_RULES,
 	"res://round/office_round.gd -> res://office/loose_weapons.gd": ROUND_KNOWS_LEVEL,
@@ -27,10 +27,7 @@ const UPWARD := {
 	"res://people/staff/treat_break.gd -> res://dossier/assignment.gd": KNOWS_RULES,
 	"res://player/toolkit/people/dizzy_stars.gd -> res://accidents/suds/slip_show.gd": PEOPLE_KNOW_ACCIDENTS,
 	"res://player/toolkit/people/review_form.gd -> res://ui/clipboard/stationery.gd": KNOWS_RULES,
-	"res://player/toolkit/pencil.gd -> res://accidents/shared/network/network_label.gd": PEOPLE_KNOW_ACCIDENTS,
-	"res://player/toolkit/pencil.gd -> res://accidents/computer/computer_sabotage.gd": PEOPLE_KNOW_ACCIDENTS,
-	"res://player/toolkit/pencil.gd -> res://accidents/coffee/desk_cup.gd": PEOPLE_KNOW_ACCIDENTS,
-	"res://security/witness/speech.gd -> res://ui/office_hud.gd": KNOWS_RULES,
+	"res://people/speech.gd -> res://ui/office_hud.gd": KNOWS_RULES,
 }
 
 const LEVEL_PATHS := {

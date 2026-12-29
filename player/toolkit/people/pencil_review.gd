@@ -3,7 +3,7 @@ extends PersonSabotage
 ## Concluding the review with a full stop. This is no accident: whoever finds the body
 ## calls security.
 
-const CAUSE := &"pencil"
+const CAUSE := Person.PENCIL_DEATH
 
 
 func _init() -> void:
@@ -27,4 +27,8 @@ func _do(actor: Node3D) -> bool:
 	person.health.take_damage(INF, CAUSE)
 	Sfx.play(person, &"stamp", global_position, -4.0)
 	Speech.say(actor, Texts.pick("CONSULTANT_VERDICT"))
+	return true
+
+
+func is_violent() -> bool:
 	return true

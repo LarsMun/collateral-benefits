@@ -32,12 +32,12 @@ func test_same_seed_gives_the_same_staff() -> void:
 	var spawner := _load_floor(42)
 	var heard := []
 	var listener := func(profiles: Array[StaffProfile]) -> void: heard.append(profiles.size())
-	Events.staff_ready.connect(listener)
+	PeopleEvents.staff_ready.connect(listener)
 	var first := _describe(spawner.spawn())
 	var again := _describe(spawner.spawn())
 	spawner.staff_seed = 43
 	var other := _describe(spawner.spawn())
-	Events.staff_ready.disconnect(listener)
+	PeopleEvents.staff_ready.disconnect(listener)
 	check_equal(again, first, "same seed")
 	check(other != first, "other seed, other staff")
 	check_equal(heard, [13, 13, 13], "staff_ready after every distribution")
@@ -317,7 +317,7 @@ func test_guard_continues_after_alarm() -> void:
 	guard.walk_speed = 3.0
 	guard.walk_to(Vector3(4, 0, 4.8))
 	await steps(400)
-	Events.alarm_cleared.emit()
+	PeopleEvents.alarm_cleared.emit()
 	guard.release_control(duty)
 	var seen := {}
 	var back := await until(func() -> bool:

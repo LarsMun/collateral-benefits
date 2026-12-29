@@ -42,7 +42,12 @@ const ODDS: Dictionary[StaffProfile.Personality, Array] = {
 const HANDYMAN_ODDS: Array[float] = [0.1, 0.3, 0.5, 0.05, 0.05]
 const CLEANER_ODDS: Array[float] = [0.2, 0.25, 0.3, 0.05, 0.2]
 
-var state := State.CALM
+## His own step; the Person's state follows: anything but calm is fighting.
+var state := State.CALM:
+	set(value):
+		state = value
+		if is_instance_valid(person):
+			person.feel(self, Person.State.CALM if value == State.CALM else Person.State.FIGHTING)
 ## What he chose last.
 var reaction := Reaction.FLEE
 ## For everyone else: how eager he is to fight back.
@@ -83,7 +88,7 @@ static func threat(tree: SceneTree) -> Node3D:
 	var health := Health.of(player)
 	if health != null and health.is_dead:
 		return null
-	if player is Consultant and (not player.is_active() or player.is_untouchable):
+	if player is PlayerBody and (not (player as PlayerBody).is_active() or (player as PlayerBody).is_untouchable):
 		return null
 	return player
 
@@ -126,10 +131,9 @@ func is_active() -> bool:
 	return state != State.CALM
 
 
-## Is this action violence? Besides knocking out and finishing also the player's `Assault`,
-## recognisable by what he hits with.
+## Is this action violence? The action says so itself.
 static func is_attack(sabotage: Sabotage) -> bool:
-	return sabotage is KnockOut or sabotage is PencilReview or (sabotage != null and &"tool" in sabotage)
+	return sabotage != null and sabotage.is_violent()
 
 
 ## Called through the group "fighters" on every blow that hits someone.

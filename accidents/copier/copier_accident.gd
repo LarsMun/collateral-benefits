@@ -74,7 +74,7 @@ func _ready() -> void:
 	CopierClips.library(&"women")
 	machine.setup(_copier)
 	_calm_left = settle_time
-	Events.person_died.connect(_on_person_died)
+	PeopleEvents.person_died.connect(_on_person_died)
 
 
 func arm() -> void:

@@ -1,5 +1,5 @@
 class_name Consultant
-extends CharacterBody3D
+extends PlayerBody
 ## The player: an inconspicuous little man with a clipboard and a pencil.
 
 ## Ordinary walking pace. With `hurry` (Shift) he walks briskly; he does not run.
@@ -14,8 +14,6 @@ var carried: Vector3
 ## True while the player holds a movement key.
 var is_steering: bool = false
 
-## His assignment has succeeded: nobody can take that away from him.
-var is_untouchable: bool = false
 ## The blow he felt last.
 var last_blow: Blow
 
@@ -37,12 +35,24 @@ var _clip: StringName = &""
 func _ready() -> void:
 	look.apply(Appearance.consultant())
 	health.died.connect(_on_died)
-	Events.player_caught.connect(_on_caught)
+	PeopleEvents.player_caught.connect(_on_caught)
 
 
 ## False if he is dead or arrested: then he does nothing any more.
 func is_active() -> bool:
 	return not health.is_dead and not _is_caught
+
+
+func shows_blade() -> bool:
+	return fight.shows_blade()
+
+
+func take_weapon(item: ThrownItem) -> void:
+	fight.take_weapon(item)
+
+
+func land_item(item: ThrownItem, victim: Person, at: Vector3) -> void:
+	fight.land_item(item, victim, at)
 
 
 func _physics_process(delta: float) -> void:

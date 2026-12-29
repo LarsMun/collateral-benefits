@@ -204,7 +204,7 @@ func test_already_dead_gives_no_second_death() -> void:
 	var on_struck := func(accident: Accident, _victims: Array[Node3D]) -> void: struck.append(accident)
 	var on_death := func(person: Person, _cause: StringName) -> void: deaths.append(person)
 	Events.accident_struck.connect(on_struck)
-	Events.person_died.connect(on_death)
+	PeopleEvents.person_died.connect(on_death)
 	# Once while walking, once while swelling up.
 	for wait: float in [0.5, 1.8]:
 		var person := _add_drinker()
@@ -218,7 +218,7 @@ func test_already_dead_gives_no_second_death() -> void:
 		person.free()
 		_accident.cup.phase = Accident.Phase.ARMED # another cup
 	Events.accident_struck.disconnect(on_struck)
-	Events.person_died.disconnect(on_death)
+	PeopleEvents.person_died.disconnect(on_death)
 	check_equal(struck.size(), 0, "no more blow")
 	check_equal(deaths.size(), 2, "each dies once")
 

@@ -3,7 +3,7 @@ extends TestCase
 ## refilling, and the cleaner who takes his bucket along.
 
 const PERSON := preload("res://people/person.tscn")
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const BUCKET := preload("res://world/furniture/cleaning_bucket.tscn")
 const SUDS := preload("res://accidents/suds/suds_bucket.tscn")
 const PUDDLE := preload("res://accidents/suds/suds_puddle.tscn")

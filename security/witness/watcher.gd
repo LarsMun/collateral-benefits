@@ -4,7 +4,7 @@ extends Node3D
 ## a body. Hang a Witness or GuardDuty as child under a Person.
 
 const SIGHT_RANGE := 9.0
-const SIGHT_ANGLE := 110.0
+const SIGHT_ANGLE := Person.SIGHT_ANGLE
 ## Just below the 1.3 m walls and just above the 1.2 m desk partitions.
 const EYE_HEIGHT := 1.25
 const SIGHT_BLOCKERS := 1 | 4 # world, props
@@ -61,6 +61,8 @@ var _blood: BloodInquiry
 var _given_up: Dictionary[Person, bool] = {}
 var _dead_seen: Dictionary[Person, bool] = {}
 var _normal_speed: float = NAN
+## What his senses make him feel, apart from what the subclass does (that is self).
+var _senses := RefCounted.new()
 
 @onready var person: Person = get_parent()
 @onready var mark := SuspicionMark.new()
@@ -128,6 +130,7 @@ func _physics_process(delta: float) -> void:
 		_help(delta)
 		_watch(delta)
 	_look_for_dead(delta)
+	person.feel(_senses, Person.State.UNEASY if suspicion > 0.0 else Person.State.CALM)
 	mark.position.y = 1.85 if person.is_seated else 2.3
 	mark.display(suspicion, _is_alert() or _is_fighting(), saw_player)
 
@@ -208,15 +211,14 @@ static func _flat(vector: Vector3) -> Vector3:
 func remember_player() -> void:
 	if not saw_player and not person.is_helpless():
 		saw_player = true
-		Events.player_recognised.emit(person)
+		PeopleEvents.player_recognised.emit(person)
 
 
 # --- Suspicion ---
 
 ## Is he already reacting to violence? Then there is nothing left to discover.
 func _is_fighting() -> bool:
-	var fighter := Fighter.of(person)
-	return fighter != null and fighter.is_active()
+	return person.state == Person.State.FIGHTING
 
 
 ## Does he see the player aiming or winding up now?
@@ -263,7 +265,7 @@ func _sees_trespassing(player: Node3D) -> bool:
 
 ## A knife out in the open. Whoever puts it away was only briefly working with it.
 func _shows_blade(player: Node3D) -> bool:
-	return player is Consultant and (player as Consultant).fight.shows_blade()
+	return player is PlayerBody and (player as PlayerBody).shows_blade()
 
 
 func _is_offending(player: Node3D) -> bool:

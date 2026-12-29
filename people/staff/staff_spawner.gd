@@ -1,7 +1,7 @@
 class_name StaffSpawner
 extends Node3D
 ## At the start of a round distributes the staff over the floor and
-## then sends Events.staff_ready. The same seed gives the same staff.
+## then sends PeopleEvents.staff_ready. The same seed gives the same staff.
 
 const PERSON := preload("res://people/person.tscn")
 const SPECIAL: Array[StaffProfile.Personality] = [
@@ -55,7 +55,7 @@ func spawn() -> Array[StaffProfile]:
 	var deck: Array[StringName] = []
 	for profile in profiles:
 		_add_person(profile, _errands_for(profile, deck, rng), rng)
-	Events.staff_ready.emit(profiles)
+	PeopleEvents.staff_ready.emit(profiles)
 	return profiles
 
 

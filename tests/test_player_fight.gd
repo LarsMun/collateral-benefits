@@ -1,7 +1,7 @@
 extends TestCase
 ## Fighting by the player: stabbing, throwing, blocking, dodging and taking blows.
 
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
 const CLIPBOARD := preload("res://ui/clipboard/clipboard.tscn")
 const HUD := preload("res://ui/office_hud.tscn")

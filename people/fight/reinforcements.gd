@@ -16,7 +16,7 @@ var _knows: bool = false
 
 
 func _ready() -> void:
-	Events.alarm_raised.connect(_on_alarm_raised)
+	PeopleEvents.alarm_raised.connect(_on_alarm_raised)
 
 
 func is_coming() -> bool:

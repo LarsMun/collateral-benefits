@@ -1,7 +1,7 @@
 extends TestCase
 ## Pencil, reassuring and calling out.
 
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
 const ACTIONS: Array[StringName] = [&"interact", &"call_out", &"move_left", &"move_right"]
 
@@ -184,7 +184,7 @@ func test_being_caught_aborts() -> void:
 	await steps(4)
 	Input.action_press("interact")
 	await steps(12)
-	Events.player_caught.emit(null)
+	PeopleEvents.player_caught.emit(null)
 	await steps(5)
 	check_equal([_started, _stopped], [1, 1], "start and end")
 	Input.action_press("move_left")

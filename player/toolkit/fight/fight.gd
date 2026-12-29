@@ -404,8 +404,7 @@ static func has_finisher() -> bool:
 func _is_surprised(victim: Person) -> bool:
 	if not Assault.is_unaware(victim, _player.global_position):
 		return false
-	var duty := Watcher.of(victim) as GuardDuty
-	if duty == null or not duty.is_active() or victim.is_helpless():
+	if victim.state != Person.State.FIGHTING:
 		return true
 	var offset := _flat(_player.global_position - victim.global_position)
 	return rad_to_deg((-victim.global_basis.z).angle_to(offset)) > BACK_ANGLE

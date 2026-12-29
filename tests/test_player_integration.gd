@@ -1,7 +1,7 @@
 extends TestCase
 ## The player together with real witnesses, routine, dossier and camera.
 
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
 const FLOOR := preload("res://office/office_floor.tscn")
 const CLIPBOARD := preload("res://ui/clipboard/clipboard.tscn")
@@ -19,8 +19,8 @@ class FakeRig:
 
 
 func _ready() -> void:
-	Events.person_alarmed.connect(func(_p: Person) -> void: _alarmed += 1)
-	Events.person_calmed.connect(func(_p: Person) -> void: _calmed += 1)
+	PeopleEvents.person_alarmed.connect(func(_p: Person) -> void: _alarmed += 1)
+	PeopleEvents.person_calmed.connect(func(_p: Person) -> void: _calmed += 1)
 
 
 func test_witness_sees_the_work_and_can_be_reassured() -> void:
@@ -99,7 +99,7 @@ func test_dossier_and_camera() -> void:
 		profile.title = "junior synergy coordinator"
 		profile.appearance = look
 		profiles.append(profile)
-	Events.staff_ready.emit(profiles)
+	PeopleEvents.staff_ready.emit(profiles)
 	var clipboard: Clipboard = CLIPBOARD.instantiate()
 	stage.add_child(clipboard)
 	clipboard.open()

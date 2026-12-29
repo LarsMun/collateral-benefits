@@ -3,7 +3,7 @@ extends TestCase
 ## baton, reinforcements, blood and nerves.
 
 const PERSON := preload("res://people/person.tscn")
-const CONSULTANT := preload("res://people/consultant.tscn")
+const CONSULTANT := preload("res://player/consultant.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
 
 var _player: Consultant
@@ -11,7 +11,7 @@ var _raised: int = 0
 
 
 func _ready() -> void:
-	Events.alarm_raised.connect(func(_p: Person) -> void: _raised += 1)
+	PeopleEvents.alarm_raised.connect(func(_p: Person) -> void: _raised += 1)
 
 
 # --- Helpers ---
@@ -282,7 +282,7 @@ func test_guard_strikes_and_stops_when_done() -> void:
 	seed(2)
 	await _setup()
 	var guard := _person(Vector3(0, 0, 9), StaffProfile.Job.GUARD)
-	Events.alarm_raised.emit(null)
+	PeopleEvents.alarm_raised.emit(null)
 	check(await until(func() -> bool: return _player.health.is_dead, 25.0), "the player goes down")
 	check(await until(func() -> bool: return guard.controller == null, 3.0), "guard free again")
 	check_equal(guard.walk_speed, 1.6, "at normal speed")
@@ -379,7 +379,7 @@ func test_reinforcements_come_and_are_limited() -> void:
 	for i in 4:
 		for duty: GuardDuty in get_tree().get_nodes_in_group("guard_duties"):
 			duty.send_to(_player.global_position)
-		Events.alarm_raised.emit(null)
+		PeopleEvents.alarm_raised.emit(null)
 		if i == 0:
 			check(backup.is_coming(), "on the way")
 			await steps(19 * 60)
@@ -504,7 +504,7 @@ func test_reinforcements_know_no_more_than_the_rest() -> void:
 	var watcher := Watcher.of(finder)
 	watcher.seen_at = Vector3(5, 0, 10)
 	watcher.knows_culprit = false
-	Events.alarm_raised.emit(finder)
+	PeopleEvents.alarm_raised.emit(finder)
 	await steps(5)
 	check(not backup._knows, "no description")
 	check(backup._last_seen.distance_to(_player.global_position) > 3.0, "and not where the player is")

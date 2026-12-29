@@ -10,6 +10,8 @@ const LAYER := 32
 const SURROUNDINGS := 1 | 4
 const DAMAGE := 34.0
 const HIT_RADIUS := 0.42
+## Height above the thrower's feet at which walls stop what he throws; the walls on screen are lower.
+const WALL_CHECK := 1.1
 ## No more than this lie around; the oldest disappears.
 const MAX_LYING := 24
 ## These take two hands.
@@ -138,7 +140,7 @@ func throw_at(point: Vector3, by: Node3D, spread: float = 0.12) -> void:
 
 
 ## The player throws: tighter, and a knife with the tip forward.
-func throw_by_player(point: Vector3, by: Consultant) -> void:
+func throw_by_player(point: Vector3, by: PlayerBody) -> void:
 	throw_at(point, by, 0.0)
 	var offset := point - global_position
 	var flat := Vector2(offset.x, offset.z).length()
@@ -175,7 +177,7 @@ func _follow_hand() -> void:
 
 
 func _look_for_hit() -> void:
-	if source is Consultant:
+	if source is PlayerBody:
 		_look_for_people()
 		return
 	for body: Node3D in get_tree().get_nodes_in_group(&"player"):
@@ -194,11 +196,11 @@ func _look_for_hit() -> void:
 
 ## Thrown by the player. The walls on screen are low, but not in reality.
 func _look_for_people() -> void:
-	var low := source.global_position.y + ThrownPencil.WALL_CHECK
+	var low := source.global_position.y + WALL_CHECK
 	var way := PhysicsRayQueryParameters3D.create(Vector3(_last_position.x, low, _last_position.z),
 			Vector3(global_position.x, low, global_position.z), 1)
 	var wall := get_world_3d().direct_space_state.intersect_ray(way)
-	if not wall.is_empty() and Reach._is_wall(wall.collider):
+	if not wall.is_empty() and _is_wall(wall.collider):
 		global_position = _last_position
 		linear_velocity = linear_velocity.bounce(wall.normal) * 0.25
 		_on_body_entered(wall.collider)
@@ -211,7 +213,7 @@ func _look_for_people() -> void:
 		var near := Geometry3D.get_closest_points_between_segments(_last_position, global_position, hips, head)
 		if near[0].distance_to(near[1]) < HIT_RADIUS * 0.8:
 			is_flying = false
-			(source as Consultant).fight.land_item(self, someone, near[0])
+			(source as PlayerBody).land_item(self, someone, near[0])
 			return
 
 
@@ -287,3 +289,11 @@ static func mesh_of(item_kind: Kind) -> Mesh:
 							out * 0.16 + Vector3.UP * (0.11 + height)]), 0.05)
 		_meshes[item_kind] = builder.build()
 	return _meshes[item_kind]
+
+
+static func _is_wall(node: Node) -> bool:
+	while node != null:
+		if node.is_in_group("nav_static"):
+			return true
+		node = node.get_parent()
+	return false

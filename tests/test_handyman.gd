@@ -155,7 +155,7 @@ func test_report_a_fault() -> void:
 		Watcher.attach_to(person)
 	var alarmed := []
 	var on_alarm := func(person: Person) -> void: alarmed.append(person)
-	Events.person_alarmed.connect(on_alarm)
+	PeopleEvents.person_alarmed.connect(on_alarm)
 	var performed := []
 	var on_performed := func(sabotage: Sabotage, _actor: Node3D) -> void: performed.append(sabotage)
 	Events.sabotage_performed.connect(on_performed)
@@ -183,7 +183,7 @@ func test_report_a_fault() -> void:
 		await steps(1)
 		highest = maxf(highest, Watcher.of(witness).suspicion)
 	Input.action_release("interact")
-	Events.person_alarmed.disconnect(on_alarm)
+	PeopleEvents.person_alarmed.disconnect(on_alarm)
 	Events.sabotage_performed.disconnect(on_performed)
 	check(report.is_in_group(FaultReport.GROUP), "gemeld")
 	check(highest < 0.2, "no suspicion to speak of (%.2f)" % highest)

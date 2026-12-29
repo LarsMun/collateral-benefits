@@ -7,6 +7,8 @@ extends Sabotage
 enum Stage { EMPTY, WAITING, RISING, DRINKING }
 
 const PLACE := Vector3(-0.33, 0.75, 0.3)
+## As much sooner as the pencil reaches, so it goes before everything near.
+const BEFORE_ALL := 1.4
 ## He only smells it after a while.
 const NOTICE_TIME := Vector2(1.5, 4.0)
 ## Above the routine, below the crowd and the fire alarm.
@@ -52,6 +54,11 @@ func _ready() -> void:
 	liquid.mesh = surface
 	liquid.position.y = 0.088
 	_model.add_child(liquid)
+
+
+## With coffee in hand that is what he comes for: before anything within reach.
+func precedence(actor: Node3D) -> float:
+	return BEFORE_ALL if is_delivery() and can_be_done_by(actor) else 0.0
 
 
 func is_innocent() -> bool:

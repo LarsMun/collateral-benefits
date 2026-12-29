@@ -12,6 +12,10 @@ func _ready() -> void:
 	label = "ACTION_TAKE_" + String(Weapon.id_of(_item)).to_upper()
 
 
+func precedence(_actor: Node3D) -> float:
+	return -0.3 # clutter does not go before work
+
+
 func is_innocent() -> bool:
 	return true
 
@@ -21,8 +25,8 @@ func can_perform() -> bool:
 
 
 func perform(actor: Node3D) -> bool:
-	if not can_perform() or actor is not Consultant:
+	if not can_perform() or actor is not PlayerBody:
 		return false
-	(actor as Consultant).fight.take_weapon(_item)
+	(actor as PlayerBody).take_weapon(_item)
 	performed.emit()
 	return true

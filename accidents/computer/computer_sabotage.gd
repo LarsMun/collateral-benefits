@@ -13,3 +13,8 @@ func blocked_reason(actor: Node3D) -> String:
 	if computer.is_powered:
 		return Texts.one("BLOCKED_LIVE")
 	return Texts.one("BLOCKED_OCCUPIED") if computer.is_occupied() else ""
+
+
+## Only possible briefly, so goes before the chair and the things within reach.
+func precedence(actor: Node3D) -> float:
+	return 1.4 if can_be_done_by(actor) else 0.0 # the reach of the pencil

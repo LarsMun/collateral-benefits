@@ -36,12 +36,11 @@ func can_perform() -> bool:
 	if person.is_helpless() or person.is_hidden or person.is_seated or person.is_changing_seat() \
 			or person.is_slipping():
 		return false
-	var watcher := Watcher.of(person)
-	if watcher is GuardDuty and (watcher as GuardDuty).is_active():
+	if person.state == Person.State.FIGHTING:
 		return false
-	# Only a witness or guard may hold him with high priority.
-	return not is_instance_valid(person.controller) or person.controller == watcher \
-			or person._control_priority < ACCIDENT_PRIORITY or person.controller is Routine
+	# Only fright (a witness, or fleeing) may hold him with high priority.
+	return not is_instance_valid(person.controller) or person._control_priority < ACCIDENT_PRIORITY \
+			or person._control_priority == Person.FRIGHT_PRIORITY
 
 
 func can_be_done_by(actor: Node3D) -> bool:
@@ -77,4 +76,8 @@ func _do(actor: Node3D) -> bool:
 	Sfx.play(person, &"clang", global_position, -4.0, 0.75)
 	Sfx.play(person, &"impact", global_position, -10.0, 1.3)
 	actor.get_tree().call_group("camera_rig", "shake", 0.08)
+	return true
+
+
+func is_violent() -> bool:
 	return true

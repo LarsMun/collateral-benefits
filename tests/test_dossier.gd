@@ -209,7 +209,7 @@ func test_assignment_counts() -> void:
 	stage.add_child(assignment)
 	var chosen: Array[StaffProfile] = []
 	var on_chosen := func(target: StaffProfile) -> void: chosen.append(target)
-	Events.target_chosen.connect(on_chosen)
+	PeopleEvents.target_chosen.connect(on_chosen)
 	var hits: Array[StringName] = []
 	var mistakes: Array[Person] = []
 	assignment.target_eliminated.connect(func(_person: Person, cause: StringName) -> void: hits.append(cause))
@@ -223,8 +223,8 @@ func test_assignment_counts() -> void:
 		person.position = Vector3(i * 2, 0, 0)
 		profiles[i].person = person
 		stage.add_child(person)
-	Events.staff_ready.emit(profiles)
-	Events.target_chosen.disconnect(on_chosen)
+	PeopleEvents.staff_ready.emit(profiles)
+	PeopleEvents.target_chosen.disconnect(on_chosen)
 
 	check(get_tree().get_first_node_in_group("assignment") == assignment, "found via the group")
 	check(chosen == [assignment.dossier.target], "target reported")
@@ -237,7 +237,7 @@ func test_assignment_counts() -> void:
 	check_equal(assignment.bystanders.size(), 1, "name kept")
 	check(not assignment.is_target_dead and hits.is_empty(), "target still alive")
 	target.health.take_damage(INF, &"printer")
-	Events.person_died.emit(target, &"printer")
+	PeopleEvents.person_died.emit(target, &"printer")
 	check(assignment.is_target_dead, "target dead")
 	check_equal(hits, [&"printer"] as Array[StringName], "reported exactly once")
 	check_equal(mistakes.size(), 1, "still one bystander")

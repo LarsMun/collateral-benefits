@@ -44,7 +44,7 @@ func _ready() -> void:
 	_place(0.0)
 	_board.visible = false
 	# Only after the assignment itself, which updates on the same signal.
-	Events.person_died.connect(_refresh_dossier.unbind(2), CONNECT_DEFERRED)
+	PeopleEvents.person_died.connect(_refresh_dossier.unbind(2), CONNECT_DEFERRED)
 
 
 func _input(event: InputEvent) -> void:

@@ -57,7 +57,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - The folders follow the six layers of `docs/architectuur.md`; `tests/test_layers.gd` guards them.
 - Base: `core/`, `components/` shared building blocks; `effects/`, `audio/`, `materials/` visuals and sound; `text/` texts.
 - World: `world/` rooms, spots, navigation, views, furniture, fire alarm, exit and camera.
-- `people/`, `player/`: staff and the consultant. `security/witness/`: getting caught.
+- `people/`: shared person code (Person, look, blood, weapons, `Speech`) and the staff (`staff/`, `handyman/`, `fight/`); `security/witness/`: getting caught; `player/`: the consultant and his toolkit. Staff and player never refer to each other, only to the shared person code (`tests/test_layers.gd`).
 - Accidents: `accidents/`, one folder per accident, plus `heating/`, `network/` and `spill`.
 - Rules and screens: `round/`, `dossier/`, `ui/`. Levels: `office/` is the office level only.
 - The first prototype (rooms with press, crane and conveyor belt) was removed on 29 December 2026; it is still in the git history up to and including commit `9deb00f`.
@@ -70,13 +70,13 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Accident** (`core/accident.gd`): base for every accident. `arm()`, `trigger(victim)`, `disarm()`. In a subclass, fill in the `_on_` functions, `_in_reach` and `_find_victims`.
 - **Person** (`people/person.tscn`): staff. `walk_to(point)`, `stop()`, `slip()`, signals `arrived` and `slipped`.
 - **CharacterLook** and **Appearance** (`people/look/`): appearance and movements. For a department use `Appearance.random_group`, then nobody looks like anyone else. People do something with `person.act(action)`, `person.face(angle)` and `person.sit_at(place, action)`.
-- **Consultant** (`people/consultant.tscn`): the player.
+- **Consultant** (`player/consultant.tscn`): the player. Staff only know him as **PlayerBody** (`people/player_body.gd`): `is_active()`, `is_untouchable`, `shows_blade()`, `take_weapon`, `land_item`.
 - **Furniture** (`world/furniture/`): `workstation.tscn` is a complete workplace; `occupy()` returns the seat. Meshes are baked in advance; edit `furniture_meshes.gd` and run `bake_meshes.gd`.
 - **Spot** and **Room** (`world/`): places and rooms. `Spot.of_kind(tree, kind)`, `claim`, `release`, `Room.at(tree, point)`.
 - **Controlling staff**: whoever makes a Person do something first asks `person.take_control(self, priority)` (daily routine 0, accident 10, fright 20) and gives him back with `release_control(self)`. Listen to `control_changed`: if it is no longer you, stop at once.
 - **StaffProfile** (`people/staff_profile.gd`): name, job, personality and appearance. `person.profile` and `profile.person` refer to each other.
 - **Keys**: WASD walk, `hurry` (Shift) walk briskly, `interact` (E) sabotage or stop someone, `clipboard` (Tab) clipboard, `call_out` (Q) call out to someone, `restart` (R).
-- **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `Events.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer).
+- **Staff** (`people/staff/`): `StaffSpawner` places everyone and sends `PeopleEvents.staff_ready`; `Routine` is the daily routine. `sit_down(place, action)` walks to a chair, `sit_at` places directly. Groups: `staff`, `workstations`, `broken` (broken chair or computer).
 - **Assignment**, **Dossier** and **DossierPage** (`dossier/`): the assignment of the round, group `assignment`. Texts are in `text/people.csv` (DOSSIER_).
 - **Watcher** (`security/witness/`): getting caught. `Watcher.attach_to(person)` picks `Witness` or `GuardDuty` itself.
 - **Pencil**, **CallOut**, **Notebook** (`player/toolkit/`), **Clipboard** (`ui/clipboard/`) and **OfficeHud** (`ui/office_hud.tscn`: `announce`, `say`, `show_end`).
@@ -86,6 +86,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Items** (`core/items.gd`): `Items.of(someone)` with `has`, `add`, `remove`. A Sabotage can require an item with `needs`.
 - **Everything the player does covertly is a Sabotage** (subclass): knocking out, stealing, dragging away. Own requirements in `can_be_done_by(actor)`, the effect in `perform`. Witnesses react to that by themselves.
 - **Taken out**: `person.knock_out(seconds)`, `wake()`, `is_unconscious()`, `is_helpless()` (dead or unconscious), `is_hidden` (gone, nobody sees him). Signals `knocked_out`, `woke_up`.
+- **State** (`Person.State`): one state per person: CALM, UNEASY, ALARMED, FIGHTING, UNCONSCIOUS, DEAD; signal `state_changed`. Read `person.state`. A reacting system sets what he feels with `person.feel(self, state)` and `calm_down(self)`; the strongest counts, unconscious and dead come from the Person. What he knows (`Watcher.saw_player`, `knows_culprit`) is no state.
 - **Free approach**: the game prescribes the goal (get to the tool), never the method.
 - **AccidentPlan** (`core/accident_plan.gd`, group `accident_plan`): the three steps for an accident, as data (`PlanStep`). Every accident makes its own plan, see `ChairPlan`.
 - **Sabotage.blocked_reason(actor)**: whatever is still in the way goes after the prompt. Missing items are handled automatically.
@@ -96,7 +97,9 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Traces** (`core/stain.gd`): `Stain` in group `stains`; `is_suspicious` is true for an attack and false for an accident.
 - **Ragdoll**: `look.go_limp(push, point)` makes a body fall with physics, layer 6.
 - **Mouse**: tapping left is stabbing, holding and releasing left is throwing a pencil, right is parrying, space is dodging.
-- **Events** (autoload): notifications for the whole game. Witnesses listen to `sabotage_performed`.
+- **Events** (autoload, `core/`): sabotage and accidents. Witnesses listen to `sabotage_performed`.
+- **PeopleEvents** (autoload, `people/people_events.gd`): persons, player and staff: `person_died`, `person_alarmed`, `person_calmed`, `player_recognised`, `alarm_raised`, `alarm_cleared`, `player_caught`, `staff_ready`, `target_chosen`.
+- **Sabotage.precedence(actor)** and **is_violent()**: the action says itself whether it goes first for the pencil and whether it counts as an attack.
 - Dying always goes through `Health.take_damage(INF, cause)`.
 
 ## Agreements
@@ -126,7 +129,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 - **Fighter**, **Nerves**, **Reinforcements** (`people/fight/`): staff who fight back, get nervous and fetch reinforcements.
 - Every blow is a **Blow** and goes through `receive_blow`. A body falls with `look.go_limp`; `settled` reports where it lies.
 - **Gore** (`people/blood/`) for visible blood, **Stain** for the trace someone can find. `Gore.wipe` mops.
-- **Weapon**, **PickUp** (`player/toolkit/fight/`) and **LooseWeapons** (`office/`): loose objects as weapons. A new weapon is a `ThrownItem.Kind` with a mesh, a line in `Weapon.STATS` and the texts `METHOD_`, `ACTION_TAKE_` and `REPORT_`.
+- **Weapon**, **PickUp**, **ThrownItem** (`people/weapons/`) and **LooseWeapons** (`office/`): loose objects as weapons. A new weapon is a `ThrownItem.Kind` with a mesh, a line in `Weapon.STATS` and the texts `METHOD_`, `ACTION_TAKE_` and `REPORT_`.
 - `Watcher.knows_culprit`: only whoever saw the player do it may point him out. Finding a body or blood is not enough.
 
 ## Assignments and money

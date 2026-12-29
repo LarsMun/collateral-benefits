@@ -38,13 +38,13 @@ var _done: Dictionary[StaffProfile, bool] = {}
 # Listen from entering the tree: staff can report in their _ready.
 func _enter_tree() -> void:
 	add_to_group("assignment")
-	Events.staff_ready.connect(_on_staff_ready)
-	Events.person_died.connect(_on_person_died)
+	PeopleEvents.staff_ready.connect(_on_staff_ready)
+	PeopleEvents.person_died.connect(_on_person_died)
 
 
 func _exit_tree() -> void:
-	Events.staff_ready.disconnect(_on_staff_ready)
-	Events.person_died.disconnect(_on_person_died)
+	PeopleEvents.staff_ready.disconnect(_on_staff_ready)
+	PeopleEvents.person_died.disconnect(_on_person_died)
 
 
 func is_everyone() -> bool:
@@ -83,7 +83,7 @@ func _on_staff_ready(profiles: Array[StaffProfile]) -> void:
 		dossiers.append(made)
 		targets.append(made.target)
 	for target in targets:
-		Events.target_chosen.emit(target)
+		PeopleEvents.target_chosen.emit(target)
 
 
 func _on_person_died(person: Person, cause: StringName) -> void:

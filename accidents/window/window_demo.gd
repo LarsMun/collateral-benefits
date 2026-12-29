@@ -21,7 +21,7 @@ func _ready() -> void:
 	(accident.get_node("Sabotage") as Sabotage).perform(self)
 	var first := _add_person(looks[0], Vector3(-6.4, 0, -0.6))
 	await _visit(first)
-	await Events.person_died
+	await PeopleEvents.person_died
 	await _wait(9.0)
 	var spill: Spill = preload("res://accidents/shared/spill.tscn").instantiate()
 	spill.position = PUDDLE

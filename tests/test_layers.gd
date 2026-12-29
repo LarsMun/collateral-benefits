@@ -34,6 +34,19 @@ const LAYER_OF := {
 	"res://ui/": RULES,
 	"res://office/": LEVELS,
 }
+## Inside the people layer, staff and player only know each other through the
+## shared person code (no side). Longest matching prefix wins.
+const SHARED := 0
+const STAFF := 1
+const PLAYER := 2
+const SIDES := {0: "shared person", 1: "staff", 2: "player"}
+const SIDE_OF := {
+	"res://people/staff/": STAFF,
+	"res://people/handyman/": STAFF,
+	"res://people/fight/": STAFF,
+	"res://security/": STAFF,
+	"res://player/": PLAYER,
+}
 ## Demo scenes put a small level together; they belong to the level layer,
 ## but only in the folders that may hold one.
 const LEVEL_FILES := ["_demo.gd", "_demo.tscn"]
@@ -87,6 +100,10 @@ func test_detects_a_reference_upwards() -> void:
 	var message: String = found.get("res://core/example.gd -> res://ui/office_hud.tscn", "")
 	check(message.contains("res://core/example.gd") and message.contains("res://ui/office_hud.tscn"), "message names file and target: " + message)
 	check(_upward_in("res://round/office_round.gd", "var s: Spot\n", {"Spot": "res://world/spot.gd"}).is_empty(), "downwards is fine")
+	check(_upward_in("res://security/a.gd", "var p: Pencil\n", {"Pencil": "res://player/toolkit/pencil.gd"}).size() == 1, "staff may not know the player")
+	check(_upward_in("res://player/a.gd", "var r: Routine\n", {"Routine": "res://people/staff/routine.gd"}).size() == 1, "the player may not know the staff")
+	check(_upward_in("res://people/person.gd", "var f: Fight\n", {"Fight": "res://player/toolkit/fight/fight.gd"}).size() == 1, "shared person code knows neither side")
+	check(_upward_in("res://player/a.gd", "var p: Person\n", {"Person": "res://people/person.gd"}).is_empty(), "both sides may use the shared person code")
 	check(_upward_in("res://core/a.tscn", "[ext_resource type=\"Script\" path=\"res://people/person.gd\" id=\"1\"]\n", {}).size() == 1, "scenes count too")
 
 
@@ -156,12 +173,27 @@ func _upward_in(file: String, source: String, classes: Dictionary) -> Dictionary
 			if target != "":
 				targets.append(target)
 	var found := {}
+	var side := side_of(file)
 	for target in targets:
 		var layer := layer_of(target)
 		if target != file and layer > own:
 			found["%s -> %s" % [file, target]] = "%s (layer %d, %s) refers to %s (layer %d, %s)" % [
 					file, own, NAMES.get(own, "?"), target, layer, NAMES.get(layer, "?")]
+		elif own == PEOPLE and layer == PEOPLE and side_of(target) != SHARED and side_of(target) != side:
+			found["%s -> %s" % [file, target]] = "%s (%s) refers to %s (%s); go through the shared person code" % [
+					file, SIDES[side], target, SIDES[side_of(target)]]
 	return found
+
+
+## Side within the people layer: staff, player, or the shared person code.
+static func side_of(path: String) -> int:
+	if layer_of(path) != PEOPLE:
+		return SHARED
+	var best := ""
+	for prefix: String in SIDE_OF:
+		if path.begins_with(prefix) and prefix.length() > best.length():
+			best = prefix
+	return SIDE_OF.get(best, SHARED)
 
 
 ## Fixed paths to a place in a level, in files below the level layer.

@@ -13,6 +13,8 @@ signal stood_up
 ## He has been knocked out, or comes round.
 signal knocked_out
 signal woke_up
+## His state changed. See State.
+signal state_changed(state: State)
 
 @export var display_name: String = "Employee"
 @export var walk_speed: float = 1.6
@@ -24,6 +26,8 @@ signal woke_up
 const ACCELERATION := 20.0
 const TURN_SPEED := 8.0
 const ACCIDENT_PRIORITY := 10
+## Cause of death when the player finishes someone with his pencil: a murder, not an accident.
+const PENCIL_DEATH := &"pencil"
 const FRIGHT_PRIORITY := 20
 const STAGGER_PRIORITY := 22
 const STAGGER_TIME := 0.3
@@ -38,6 +42,14 @@ const BESIDE_SEAT: Array[Array] = [
 	[Vector3(-0.75, 0, 0.15), Vector3(0.75, 0, 0.15)],
 	[Vector3(-0.65, 0, 0.7), Vector3(0.65, 0, 0.7), Vector3(0, 0, 0.95)],
 ]
+
+## How he is now: one state per person, here and nowhere else. Senses, routine,
+## reaction and fighting read it. Later states win: someone who fights and is
+## alarmed is fighting, someone unconscious is unconscious whatever he felt.
+## What he knows (saw the player, found a body) is not a state; see Watcher.
+enum State { CALM, UNEASY, ALARMED, FIGHTING, UNCONSCIOUS, DEAD }
+## How wide he sees, in degrees.
+const SIGHT_ANGLE := 110.0
 
 enum Slide { NONE, SITTING_DOWN, STANDING_UP, SHIFTING }
 
@@ -57,6 +69,13 @@ var is_off_balance: bool = false
 var is_hidden: bool = false
 
 var _out_left: float = 0.0
+## His one state. Read it; change it only through feel and calm_down.
+var state: State:
+	get:
+		return _state
+var _state := State.CALM
+## What each reacting system says he feels; the strongest counts.
+var _feelings: Dictionary[Object, State] = {}
 var _last_blow: Blow
 var _stagger_left: float = 0.0
 var _stagger_push: Vector3
@@ -158,8 +177,42 @@ func knock_out(seconds: float) -> bool:
 	_in_seat = false
 	velocity = Vector3.ZERO
 	look.play(CharacterLook.Action.DEAD)
+	_update_state()
 	knocked_out.emit()
 	return true
+
+
+## A system (witness, guard, fighter, senses) says how he feels because of it.
+## Only CALM up to FIGHTING; unconscious and dead he becomes by himself.
+func feel(source: Object, feeling: State) -> void:
+	assert(feeling <= State.FIGHTING, "unconscious and dead come from the Person itself")
+	if feeling == State.CALM:
+		_feelings.erase(source)
+	else:
+		_feelings[source] = feeling
+	_update_state()
+
+
+## The system no longer makes him feel anything.
+func calm_down(source: Object) -> void:
+	feel(source, State.CALM)
+
+
+func _update_state() -> void:
+	var now := State.CALM
+	if health.is_dead:
+		now = State.DEAD
+	elif is_unconscious():
+		now = State.UNCONSCIOUS
+	else:
+		for source: Object in _feelings.keys():
+			if not is_instance_valid(source):
+				_feelings.erase(source)
+			elif _feelings[source] > now:
+				now = _feelings[source]
+	if now != _state:
+		_state = now
+		state_changed.emit(now)
 
 
 func is_unconscious() -> bool:
@@ -179,6 +232,7 @@ func wake() -> void:
 	_activity = CharacterLook.Action.IDLE
 	look.play(CharacterLook.Action.IDLE)
 	release_control(self)
+	_update_state()
 	woke_up.emit()
 
 
@@ -201,7 +255,7 @@ func receive_blow(blow: Blow) -> Blow.Result:
 
 ## Death by violence instead of by an accident.
 func was_attacked() -> bool:
-	return health.is_dead and (_last_blow != null or health.last_cause == PencilReview.CAUSE)
+	return health.is_dead and (_last_blow != null or health.last_cause == Person.PENCIL_DEATH)
 
 
 func is_staggering() -> bool:
@@ -505,7 +559,8 @@ func _on_died() -> void:
 		look.go_limp(_last_blow.direction * _last_blow.force, _last_blow.point)
 	else:
 		look.play(CharacterLook.Action.DEAD)
-	Events.person_died.emit(self, health.last_cause)
+	_update_state()
+	PeopleEvents.person_died.emit(self, health.last_cause)
 
 
 ## The body has finished rolling: the Person moves along to where it lies.

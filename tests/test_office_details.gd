@@ -39,7 +39,7 @@ func test_every_floor_sounds_different() -> void:
 
 func test_one_step_per_foot() -> void:
 	add_floor(60.0)
-	_player = preload("res://people/consultant.tscn").instantiate()
+	_player = preload("res://player/consultant.tscn").instantiate()
 	stage.add_child(_player)
 	await steps(5)
 	var feet: Footsteps = _player.get_node("Footsteps")
@@ -77,7 +77,7 @@ func test_hiding() -> void:
 
 func _with_witness(kind: ThrownItem.Kind) -> Watcher:
 	add_floor(60.0)
-	_player = preload("res://people/consultant.tscn").instantiate()
+	_player = preload("res://player/consultant.tscn").instantiate()
 	stage.add_child(_player)
 	var person: Person = preload("res://people/person.tscn").instantiate()
 	person.position = Vector3(0, 0, 3)

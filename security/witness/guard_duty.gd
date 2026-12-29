@@ -42,7 +42,12 @@ const SEARCH_TIME := 14.0
 const SEARCH_RADIUS := 5.0
 
 
-var state := State.OFF
+## His own step; the Person's state follows: on duty he is fighting.
+var state := State.OFF:
+	set(value):
+		state = value
+		if is_instance_valid(person):
+			person.feel(self, Person.State.CALM if value == State.OFF else Person.State.FIGHTING)
 
 var _last_seen: Vector3
 var _unseen: float = 0.0
@@ -68,7 +73,7 @@ static func any_active(tree: SceneTree) -> bool:
 func _ready() -> void:
 	super()
 	add_to_group("guard_duties")
-	Events.alarm_raised.connect(_on_alarm_raised)
+	PeopleEvents.alarm_raised.connect(_on_alarm_raised)
 	person.health.max_health = HEALTH
 	person.health.current = HEALTH
 	person.poise = POISE
@@ -149,7 +154,7 @@ func _on_noticed(player: Node3D) -> bool:
 	if not _start(player.global_position, true):
 		return false
 	_spot_player()
-	Events.alarm_raised.emit(person)
+	PeopleEvents.alarm_raised.emit(person)
 	return true
 
 
@@ -159,14 +164,14 @@ func _on_murder_found(body: Person) -> bool:
 		return false
 	body.set_meta(&"reported", true)
 	Speech.say(person, Texts.one("GUARD_MURDER"))
-	Events.alarm_raised.emit(person)
+	PeopleEvents.alarm_raised.emit(person)
 	return true
 
 
 func _on_blood_found() -> void:
 	if _start(seen_at, false):
 		Speech.say(person, Texts.one("GUARD_BLOOD"))
-		Events.alarm_raised.emit(person)
+		PeopleEvents.alarm_raised.emit(person)
 
 
 func _on_alarm_raised(reporter: Person) -> void:
@@ -360,7 +365,7 @@ func _abort() -> void:
 	_baton.visible = false
 	Fighter.unclaim(person)
 	if was != State.OFF and not any_active(get_tree()):
-		Events.alarm_cleared.emit()
+		PeopleEvents.alarm_cleared.emit()
 
 
 ## A baton with a side handle, along the thumb.

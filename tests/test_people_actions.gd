@@ -2,7 +2,7 @@ extends TestCase
 ## What the player does directly with people: knocking out, frisking, dragging,
 ## stashing and finishing off.
 
-const PLAYER := preload("res://people/consultant.tscn")
+const PLAYER := preload("res://player/consultant.tscn")
 const PERSON := preload("res://people/person.tscn")
 const CLOSET := preload("res://world/furniture/broom_closet.tscn")
 const LEVEL := preload("res://office/play_office.tscn")
@@ -14,10 +14,10 @@ var _log: Array[StringName] = []
 
 
 func _ready() -> void:
-	Events.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
-	Events.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
-	Events.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
-	Events.player_caught.connect(func(_g: Person) -> void: _log.append(&"caught"))
+	PeopleEvents.person_alarmed.connect(func(_p: Person) -> void: _log.append(&"alarmed"))
+	PeopleEvents.alarm_raised.connect(func(_p: Person) -> void: _log.append(&"raised"))
+	PeopleEvents.alarm_cleared.connect(func() -> void: _log.append(&"cleared"))
+	PeopleEvents.player_caught.connect(func(_g: Person) -> void: _log.append(&"caught"))
 	Events.sabotage_started.connect(func(_s: Sabotage, _a: Node3D) -> void: _log.append(&"started"))
 	Events.sabotage_stopped.connect(func(_s: Sabotage, _a: Node3D) -> void: _log.append(&"stopped"))
 
@@ -329,7 +329,7 @@ func test_waking_dying_and_vanishing_while_dragging() -> void:
 			&"wakes": person.wake()
 			&"player_dies": _player.health.take_damage(INF, &"test")
 			&"freed": person.free()
-			&"caught": Events.player_caught.emit(person)
+			&"caught": PeopleEvents.player_caught.emit(person)
 		await steps(5)
 		check(not grip.is_dragging(), "released after " + ending)
 		check_equal(grip.get_child_count(), 0, "capsule gone after " + ending)

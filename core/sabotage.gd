@@ -56,6 +56,17 @@ func is_innocent() -> bool:
 	return false
 
 
+## How much sooner this goes than others near the player, in metres: the pencil
+## picks the nearest sabotage minus this. Negative for clutter that waits.
+func precedence(_actor: Node3D) -> float:
+	return 0.0
+
+
+## Is this violence against a person? Witnesses and fighters react to it as an attack.
+func is_violent() -> bool:
+	return false
+
+
 ## Performs the sabotage. The player does the waiting for work_time himself.
 func perform(actor: Node3D) -> bool:
 	if not can_perform():
