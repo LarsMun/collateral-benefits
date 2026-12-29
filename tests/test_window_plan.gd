@@ -136,7 +136,7 @@ func test_called_away_or_dead_cleans_up() -> void:
 	var second := await _warm_someone()
 	trip = second.guest
 	person = trip.person
-	check(await until(func() -> bool: return trip.stage == FreshAir.Stage.WALKING, 60.0), "onderweg")
+	check(await until(func() -> bool: return trip.stage == FreshAir.Stage.WALKING, 60.0), "on the way")
 	var spot := trip._spot
 	check_equal(spot.occupant, person, "the spot is his")
 	person.health.take_damage(INF, &"other")
@@ -196,7 +196,7 @@ func test_the_whole_chain() -> void:
 	check(_plan.step(WindowPlan.FRAME).is_done, "stap 2")
 	_player.global_position = Vector3(0, 0.05, 2.4)
 	trip._left = 0.0
-	check(await until(func() -> bool: return _plan.is_complete(), 90.0), "stap 3, plan compleet")
+	check(await until(func() -> bool: return _plan.is_complete(), 90.0), "step 3, plan complete")
 	check(await until(func() -> bool: return person.health.is_dead, 30.0), "and he falls")
 	check_equal(person.health.last_cause, &"window", "through the window")
 	await steps(5)

@@ -94,7 +94,7 @@ func _close_canteen() -> void:
 func _prepare() -> void:
 	Items.of(_player).add(&"descaler")
 	_coffee.open_flap()
-	check(_fill.perform(_player), "gevuld")
+	check(_fill.perform(_player), "filled")
 
 
 func test_whole_chain_up_to_the_desk() -> void:
@@ -105,7 +105,7 @@ func test_whole_chain_up_to_the_desk() -> void:
 	check(not (_coffee.get_node("Can") as Node3D).visible, "no jerrycan up for grabs")
 	check_equal(_fill.blocked_reason(_player), Texts.one("BLOCKED_FLAP"), "flap closed")
 	check_equal(_pour.blocked_reason(_player), Texts.one("BLOCKED_PLAIN_COFFEE"), "ordinary coffee")
-	check(await _use(_take, _take.global_position + Vector3(0.1, 0, -0.8)), "ontkalker gepakt")
+	check(await _use(_take, _take.global_position + Vector3(0.1, 0, -0.8)), "descaler taken")
 	check_equal(plan.done_count(), 1, "stap 1")
 	check(await _use(_fault, _before(_fault, 0.0)), "storing gemeld")
 	check(not _coffee.is_flap_open, "reporting is not open yet")
@@ -116,7 +116,7 @@ func test_whole_chain_up_to_the_desk() -> void:
 	await steps(15)
 	check(_coffee.is_flap_open and plan.done_count() == 2, "and leaves the flap open")
 	check(_coffee.spot.occupant != _handyman(), "the machine is free again")
-	check(await _use(_fill, _before(_fill, -0.2)), "bijgevuld")
+	check(await _use(_fill, _before(_fill, -0.2)), "refilled")
 	check(plan.is_complete(), "plan complete")
 	check(not Items.of(_player).has(&"descaler") and _coffee.phase == Accident.Phase.ARMED, "armed")
 	_close_canteen()
@@ -149,7 +149,7 @@ func test_without_handyman() -> void:
 			await steps(60)
 			_handyman().knock_out(200.0)
 		check(await until(func() -> bool: return _coffee.is_flap_open, 12.0), "then the machine does it itself")
-		check(not _fault.is_in_group(FaultReport.GROUP), "melding gesloten")
+		check(not _fault.is_in_group(FaultReport.GROUP), "report closed")
 
 
 func test_wrong_order_and_again() -> void:
@@ -157,7 +157,7 @@ func test_wrong_order_and_again() -> void:
 	check(not _take.is_innocent() and not _fill.is_innocent(), "being seen counts")
 	_coffee.open_flap()
 	check_equal(_fill.blocked_reason(_player), Texts.one("HUD_ITEM_NEEDED", {"item": Items.name_of(&"descaler")}), "open, but no descaler")
-	check(not _fault.can_perform(), "storing is al verholpen")
+	check(not _fault.can_perform(), "fault is already fixed")
 	_take.perform(_player)
 	check(_fill.can_be_done_by(_player), "now it works")
 	_fill.perform(_player)
@@ -181,7 +181,7 @@ func test_taking_the_cup_back_and_dead_owner() -> void:
 	var victim := _panel.owner_of(desk)
 	var cup: DeskCup = desk.get_node("DeskCup")
 	victim.take_control(self, 30) # he is busy for a moment
-	check(cup.perform(_player), "neergezet")
+	check(cup.perform(_player), "put down")
 	await steps(300)
 	check(not _coffee.has_served(victim), "does not drink while something else keeps him busy")
 	check(cup.perform(_player) and Items.of(_player).has(&"coffee_cup"), "and taken again")

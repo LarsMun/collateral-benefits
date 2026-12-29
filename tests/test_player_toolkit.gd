@@ -42,7 +42,7 @@ func _release_all() -> void:
 
 func _sabotage(at: Vector3, work_time: float = 0.5) -> Sabotage:
 	var sabotage := Sabotage.new()
-	sabotage.label = "gasveer losdraaien"
+	sabotage.label = "loosen gas spring"
 	sabotage.work_time = work_time
 	sabotage.position = at
 	stage.add_child(sabotage)
@@ -83,14 +83,14 @@ func test_holding_performs() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
-	check_equal(player.pencil.prompt, "gasveer losdraaien", "prompt")
+	check_equal(player.pencil.prompt, "loosen gas spring", "prompt")
 	Input.action_press("interact")
 	await steps(15)
-	check(player.pencil.is_working() and not sabotage.is_done, "is bezig")
+	check(player.pencil.is_working() and not sabotage.is_done, "is busy")
 	check(player.pencil.progress > 0.2 and player.pencil.progress < 0.8, "ring runs")
-	check_equal(player.look.action, CharacterLook.Action.INTERACT, "beweging")
+	check_equal(player.look.action, CharacterLook.Action.INTERACT, "motion")
 	await steps(30)
-	check(sabotage.is_done, "uitgevoerd")
+	check(sabotage.is_done, "performed")
 	check(-player.global_basis.z.x > 0.9, "looks at the object")
 	check_equal([_started, _stopped], [1, 1], "start and end")
 	await steps(10)
@@ -111,7 +111,7 @@ func test_holding_does_not_start_the_next() -> void:
 	_release_all()
 
 
-func test_loslaten_breekt_af() -> void:
+func test_letting_go_aborts() -> void:
 	_player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -123,7 +123,7 @@ func test_loslaten_breekt_af() -> void:
 	check_equal([_started, _stopped], [1, 1], "start and end")
 
 
-func test_weglopen_breekt_af() -> void:
+func test_walking_away_aborts() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -133,7 +133,7 @@ func test_weglopen_breekt_af() -> void:
 	check(before.length() < 0.05, "stands still during the work")
 	Input.action_press("move_left")
 	await steps(5)
-	check(not player.pencil.is_working(), "bewegen breekt af")
+	check(not player.pencil.is_working(), "moving aborts")
 	Input.action_release("move_left")
 	await steps(60)
 	check(not sabotage.is_done, "not performed")
@@ -153,7 +153,7 @@ func test_being_carried_off_aborts() -> void:
 	_release_all()
 
 
-func test_doodgaan_breekt_af() -> void:
+func test_dying_aborts() -> void:
 	var player := _player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -178,7 +178,7 @@ func test_dying_by_own_work_reports_once() -> void:
 	_release_all()
 
 
-func test_opgepakt_breekt_af() -> void:
+func test_being_caught_aborts() -> void:
 	var player := _player()
 	_sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -193,7 +193,7 @@ func test_opgepakt_breekt_af() -> void:
 	_release_all()
 
 
-func test_verdwenen_voorwerp_breekt_af() -> void:
+func test_vanished_item_aborts() -> void:
 	_player()
 	var sabotage := _sabotage(Vector3(1.0, 0.5, 0.0))
 	await steps(4)
@@ -221,10 +221,10 @@ func test_nearest_and_reach() -> void:
 	_sabotage(Vector3(0.0, 0.5, 1.6)).label = "too far"
 	await steps(4)
 	check_equal(player.pencil.prompt, "", "too far away")
-	_sabotage(Vector3(0.0, 0.5, 1.2)).label = "ver"
-	_sabotage(Vector3(0.9, 0.5, 0.0)).label = "dichtbij"
+	_sabotage(Vector3(0.0, 0.5, 1.2)).label = "far"
+	_sabotage(Vector3(0.9, 0.5, 0.0)).label = "nearby"
 	await steps(4)
-	check_equal(player.pencil.prompt, "dichtbij", "dichtstbijzijnde")
+	check_equal(player.pencil.prompt, "nearby", "nearest")
 
 
 func test_reassuring_comes_first() -> void:
@@ -266,7 +266,7 @@ func test_call_out_holds_up_and_lets_go() -> void:
 	await steps(90)
 	check(person.controller == null, "free again")
 	await _press(&"call_out")
-	check(person.controller == null, "afkoeltijd")
+	check(person.controller == null, "cooldown")
 	await steps(200)
 	await _press(&"call_out")
 	check(person.controller is CallOut, "can again")
@@ -312,6 +312,6 @@ func test_notes_and_verdict() -> void:
 	var entry := player.notebook.entry_of(seen.profile)
 	check(entry != null, "the right one")
 	player.notebook.toggle_mark(entry, Notebook.Mark.SUSPECT)
-	check_equal(entry.mark, Notebook.Mark.SUSPECT, "verdacht")
+	check_equal(entry.mark, Notebook.Mark.SUSPECT, "suspect")
 	player.notebook.toggle_mark(entry, Notebook.Mark.SUSPECT)
 	check_equal(entry.mark, Notebook.Mark.NONE, "gone again")

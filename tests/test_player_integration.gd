@@ -47,7 +47,7 @@ func test_witness_sees_the_work_and_can_be_reassured() -> void:
 	Input.action_press("interact")
 	await steps(3)
 	Input.action_release("interact")
-	check_equal(_calmed, 1, "gerustgesteld")
+	check_equal(_calmed, 1, "reassured")
 	check(not sabotage.is_done, "not sabotaged by accident")
 
 
@@ -80,7 +80,7 @@ func test_routine_continues_after_call_out() -> void:
 		return
 	person = call_out.listener
 	await steps(100)
-	check(person.controller == call_out, "opgehouden")
+	check(person.controller == call_out, "held up")
 	check(await until(func() -> bool: return person.controller is Routine, 10.0), "routine picks him up again")
 
 
@@ -105,10 +105,10 @@ func test_dossier_and_camera() -> void:
 	clipboard.open()
 	await steps(20)
 	var folder := clipboard.get_node("Board/Pages/Dossier")
-	check_equal(folder.get_child_count(), 2, "pagina geladen")
+	check_equal(folder.get_child_count(), 2, "page loaded")
 	var page := folder.get_child(1) as DossierPage
-	check(page != null and page.is_visible_in_tree(), "DossierPage in beeld")
+	check(page != null and page.is_visible_in_tree(), "DossierPage in view")
 	check_equal(page.size, (folder as Control).size, "fills the sheet")
-	check_equal((page.get_node("%Number") as Label).text, assignment.dossier.number, "dossiernummer")
+	check_equal((page.get_node("%Number") as Label).text, assignment.dossier.number, "dossier number")
 	clipboard.close()
 	check_equal(rig.offsets, [0.5, 0.0] as Array[float], "camera shifts over and back")

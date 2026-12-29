@@ -22,7 +22,7 @@ func _ready() -> void:
 	Events.sabotage_stopped.connect(func(_s: Sabotage, _a: Node3D) -> void: _log.append(&"stopped"))
 
 
-# --- Hulpjes ---
+# --- Helpers ---
 
 ## The player stands at `at` and looks towards -Z.
 func _setup(at: Vector3) -> void:
@@ -108,7 +108,7 @@ func _walk(key: StringName, condition: Callable, seconds: float) -> bool:
 	return done
 
 
-# --- Neerslaan ---
+# --- Knocking out ---
 
 func test_from_behind_yes_from_the_front_no() -> void:
 	_setup(Vector3(0, 0, -0.9)) # he faces the player
@@ -126,7 +126,7 @@ func test_from_behind_yes_from_the_front_no() -> void:
 	await steps(25)
 	check_equal(_player.pencil.prompt, Texts.one("ACTION_KNOCK_OUT"), "from behind it works")
 	await _hold(0.6)
-	check(person.is_unconscious() and not person.health.is_dead, "bewusteloos")
+	check(person.is_unconscious() and not person.health.is_dead, "unconscious")
 	check_equal(_log.count(&"started"), 1, "started once")
 	check_equal(_log.count(&"stopped"), 1, "and finished once")
 
@@ -203,7 +203,7 @@ func test_frisking_and_the_spot_decides_what_e_does() -> void:
 	check(Items.of(_player).has(&"wrench"), "player has the wrench")
 	check(not Items.of(person).has(&"wrench"), "he no longer does")
 	await steps(20)
-	check(stage.find_child("Pocket", true, false).visible, "vakje in beeld")
+	check(stage.find_child("Pocket", true, false).visible, "pocket in view")
 	check(_player.pencil.prompt != Texts.one("ACTION_FRISK"), "nothing left to take")
 
 
@@ -212,7 +212,7 @@ func test_colleague_wakes_an_unconscious_person() -> void:
 	var person := _person(Vector3.ZERO)
 	var colleague := _witness(Vector3(4, 0, 0), Vector3.ZERO)
 	await _down(person)
-	check(await until(func() -> bool: return not person.is_unconscious(), 10.0), "wakker gemaakt")
+	check(await until(func() -> bool: return not person.is_unconscious(), 10.0), "woken up")
 	check(colleague.global_position.distance_to(person.global_position) < 2.0, "he came over")
 	check(not _log.has(&"alarmed") and not _log.has(&"raised"), "without alarm")
 	await steps(150)
@@ -228,7 +228,7 @@ func test_pencil_raises_alarm_an_accident_does_not() -> void:
 		if cause == PencilReview.CAUSE:
 			await _place_at(PersonActions.of(person).review)
 			await _hold(1.4)
-			check_equal(person.health.last_cause, cause, "oorzaak")
+			check_equal(person.health.last_cause, cause, "cause")
 		else:
 			person.health.take_damage(INF, cause)
 		check(person.health.is_dead, "dead")
@@ -238,7 +238,7 @@ func test_pencil_raises_alarm_an_accident_does_not() -> void:
 		var guard := _witness(Vector3(9, 0, 1), Vector3(20, 0, 1), StaffProfile.Job.GUARD)
 		_log.clear()
 		if cause == PencilReview.CAUSE:
-			check(await until(func() -> bool: return _log.has(&"raised"), 12.0), "bewaking gebeld")
+			check(await until(func() -> bool: return _log.has(&"raised"), 12.0), "security called")
 			check(await until(func() -> bool: return guard.global_position.distance_to(person.global_position) < 3.0, 10.0), "guard goes to the body")
 			check(await until(func() -> bool: return _log.has(&"cleared"), 40.0), "and gives up")
 			check(not _log.has(&"caught"), "the player is not caught")
@@ -252,7 +252,7 @@ func test_pencil_raises_alarm_an_accident_does_not() -> void:
 			child.free()
 
 
-# --- Slepen ---
+# --- Dragging ---
 
 ## Takes the feet and returns the grip.
 func _grab(person: Person) -> BodyGrip:
@@ -291,7 +291,7 @@ func test_dragging_through_a_door() -> void:
 	check(grip.is_dragging(), "still holding")
 	await _hold(0.05)
 	check(not grip.is_dragging(), "E again lets go")
-	check_equal(_log.count(&"started"), _log.count(&"stopped"), "netjes afgemeld")
+	check_equal(_log.count(&"started"), _log.count(&"stopped"), "neatly signed off")
 	check(person.is_unconscious(), "still lies there")
 	await steps(30)
 	check(PersonActions.of(person).is_lying(), "lies flat")
@@ -312,7 +312,7 @@ func test_wall_holds_back_the_body() -> void:
 func test_witness_sees_dragging() -> void:
 	_setup(Vector3(0, 0, -3))
 	var person := _person(Vector3.ZERO)
-	var witness := _witness(Vector3(4, 0, 0), Vector3(20, 0, 0)) # rug ernaartoe
+	var witness := _witness(Vector3(4, 0, 0), Vector3(20, 0, 0)) # back turned
 	await _grab(person)
 	check(not _log.has(&"alarmed"), "nothing seen yet")
 	witness.rotation.y = PI / 2.0
@@ -342,7 +342,7 @@ func test_waking_dying_and_vanishing_while_dragging() -> void:
 			child.free()
 
 
-# --- Kast ---
+# --- Closet ---
 
 func test_into_the_closet_and_out() -> void:
 	_setup(Vector3(0, 0, -3))
@@ -376,7 +376,7 @@ func test_into_the_closet_and_out() -> void:
 	check(closet.take_out() == person, "even in the middle of the banging")
 	await steps(60)
 	check(not person.is_hidden and person.look.visible and person.is_unconscious(), "lies outside again")
-	check(PersonActions.of(person).is_lying(), "languit")
+	check(PersonActions.of(person).is_lying(), "lying flat")
 	check(absf(person.look.bone_position("Head").z - person.global_position.z) < 0.1, "parallel to the closet")
 
 
@@ -400,7 +400,7 @@ func test_floor_closets_routine_and_chair() -> void:
 	var level := LEVEL.instantiate()
 	(level.get_node("Staff") as StaffSpawner).staff_seed = 11
 	stage.add_child(level)
-	check(await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() >= 12, 10.0), "personeel")
+	check(await until(func() -> bool: return get_tree().get_nodes_in_group("staff").size() >= 12, 10.0), "staff")
 	_player = level.get_node("Floor/Player")
 	var closets := get_tree().get_nodes_in_group("broom_closets")
 	check_equal(closets.size(), 2, "two closets")

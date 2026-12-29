@@ -8,7 +8,7 @@ func test_priority() -> void:
 	var routine := RefCounted.new()
 	var fright := RefCounted.new()
 	check(person.take_control(routine, 0), "routine gets him")
-	check(person.take_control(fright, 20), "schrik wint")
+	check(person.take_control(fright, 20), "fright wins")
 	check(not person.take_control(routine, 0), "routine must wait")
 	person.release_control(routine)
 	check(person.controller == fright, "only the holder can release")

@@ -20,7 +20,7 @@ func _start() -> void:
 func _leave() -> void:
 	var player: Consultant = get_tree().get_first_node_in_group("player")
 	check((_level.get_node("LiftExit") as LiftExit).perform(player), "the lift works")
-	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "formulier in beeld")
+	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "form in view")
 	Career.level = 1
 	Career.money = 0
 
@@ -37,8 +37,8 @@ func _desk_of(profile: StaffProfile) -> Workstation:
 func test_start_of_the_round() -> void:
 	await _start()
 	check(_round.assignment.dossier != null, "there is a dossier")
-	check_equal(get_tree().get_nodes_in_group("staff").size(), 13, "personeel")
-	check_equal(get_tree().get_nodes_in_group("workstations").size(), 10, "werkplekken")
+	check_equal(get_tree().get_nodes_in_group("staff").size(), 13, "staff")
+	check_equal(get_tree().get_nodes_in_group("workstations").size(), 10, "workstations")
 	var desks := get_tree().get_nodes_in_group("sabotages").filter(
 			func(node: Node) -> bool: return node.get_parent().get_parent() is Workstation)
 	check_equal(desks.size(), 20, "two sabotages per workstation")
@@ -82,7 +82,7 @@ func _slide_into(furniture: NodePath, accident_name: String) -> void:
 	await until(func() -> bool: return person.health.is_dead, 12.0)
 	check(slipped[0], "slips")
 	check(person.health.is_dead, "ends up in the accident")
-	check_equal(person.health.last_cause, accident.cause, "juiste oorzaak")
+	check_equal(person.health.last_cause, accident.cause, "right cause")
 
 
 func test_suds_and_window() -> void:
@@ -122,10 +122,10 @@ func test_three_steps_up_to_the_chair() -> void:
 	check(await until(func() -> bool: return chair.can_be_done_by(player), 40.0), "open office empties")
 	await steps(20)
 	chair.perform(player)
-	check_equal(_round.plan.done_count(), 3, "plan compleet")
+	check_equal(_round.plan.done_count(), 3, "plan complete")
 	check(await until(func() -> bool: return _round.is_won, 400.0), "target sits down again")
 	check_equal(target.person.health.last_cause, &"office_chair", "by the chair")
 	check_equal(_round.earnings() - (_round.vacancies() * OfficeRound.EXTRA_FEE if _round.witnesses().is_empty() else 0),
-			OfficeRound.TARGET_FEE + OfficeRound.PLAN_BONUS, "volgens plan")
+			OfficeRound.TARGET_FEE + OfficeRound.PLAN_BONUS, "according to plan")
 	await _leave()
 	check(not player.is_active(), "player does nothing anymore")

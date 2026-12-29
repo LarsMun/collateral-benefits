@@ -50,7 +50,7 @@ func test_power_runs_through_a_chain_and_stops_again() -> void:
 	middle.queue_free()
 	await steps(6)
 	check(near.has_trait(Traits.Type.POWERED), "first puddle keeps power")
-	check(not far.has_trait(Traits.Type.POWERED), "keten is onderbroken")
+	check(not far.has_trait(Traits.Type.POWERED), "chain is broken")
 	cable.remove_trait(Traits.Type.POWERED)
 	await steps(4)
 	check(not near.has_trait(Traits.Type.POWERED), "power off")
@@ -81,7 +81,7 @@ func test_person_in_puddle_dies_once_power_is_on() -> void:
 	cable.add_trait(Traits.Type.POWERED)
 	await steps(6)
 	Events.person_died.disconnect(listener)
-	check(person.health.is_dead, "persoon is overleden")
+	check(person.health.is_dead, "person has died")
 	check_equal(causes, [Spill.CAUSE] as Array[StringName], "reported once, with cause")
 
 
@@ -95,4 +95,4 @@ func test_suds_make_you_slip_but_are_not_deadly() -> void:
 	check(fell, "person slips")
 	await steps(90)
 	check(not person.health.is_dead, "slipping alone is not deadly")
-	check(person.global_position.length() > 1.5, "persoon is doorgegleden")
+	check(person.global_position.length() > 1.5, "person slid on")

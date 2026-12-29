@@ -65,8 +65,8 @@ func test_lift_only_when_everyone_on_the_list_is_gone() -> void:
 		_kill(target.person)
 	check(_round.is_won and not _round.is_over, "done, but still inside")
 	check(exit.perform(_player), "open")
-	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "formulier")
-	check_equal(Career.money, 3 * 1250, "uitbetaald")
+	check(await until(func() -> bool: return _level.get_node("Hud/EndScreen").visible, 5.0), "form")
+	check_equal(Career.money, 3 * 1250, "paid out")
 
 
 func test_assignment_three_is_everyone() -> void:
@@ -75,7 +75,7 @@ func test_assignment_three_is_everyone() -> void:
 	check_equal(_round.assignment.targets.size(), 13, "the whole staff")
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		_kill(person)
-	check(_round.is_won, "klaar")
+	check(_round.is_won, "done")
 	check_equal(_round.vacancies(), 0, "nobody is extra")
 
 
@@ -129,7 +129,7 @@ func test_open_dossier_keeps_up() -> void:
 	var before := line.text
 	_kill(_round.assignment.targets[0].person)
 	await steps(3)
-	check(line.text != before, "aantal telt meteen af: %s" % line.text)
+	check(line.text != before, "count goes down at once: %s" % line.text)
 	check_equal(line.text, Texts.one("CLIPBOARD_EVERYONE", {"count": _round.assignment.remaining()}), "matches")
 	await _start(2)
 	clipboard = _level.get_node("Clipboard")
@@ -152,13 +152,13 @@ func test_clipboard_pages() -> void:
 	await steps(5)
 	var first: Variant = clipboard._shown_dossier
 	clipboard.turn_dossier(1)
-	check(clipboard._shown_dossier != first, "volgende")
+	check(clipboard._shown_dossier != first, "next")
 	clipboard.turn_dossier(2)
 	check(clipboard._shown_dossier == first, "rond")
 
 
-func test_bedragen() -> void:
-	check_equal(Career.euros(1500), "€1,500", "Engels")
+func test_amounts() -> void:
+	check_equal(Career.euros(1500), "€1,500", "English")
 	TranslationServer.set_locale("nl")
 	check_equal(Career.euros(12250), "€12.250", "Nederlands")
 	TranslationServer.set_locale("en")

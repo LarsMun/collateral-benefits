@@ -85,7 +85,7 @@ func test_without_sabotage_nobody_leans() -> void:
 	await steps(400)
 	check(not person.health.is_dead, "still alive")
 	check(not _is_leaning(person), "stays upright")
-	check_equal(_accident.phase, Accident.Phase.IDLE, "ongeval slaapt")
+	check_equal(_accident.phase, Accident.Phase.IDLE, "accident is dormant")
 
 
 func test_first_close_call_then_out_with_the_window() -> void:
@@ -102,11 +102,11 @@ func test_first_close_call_then_out_with_the_window() -> void:
 	check(not person.health.is_dead, "the first time it just goes well")
 	check(frame.global_position.distance_to(straight.origin) > 0.15, "window hangs crooked")
 	await steps(35)
-	check(not _is_leaning(person), "springt overeind")
+	check(not _is_leaning(person), "jumps up")
 	await steps(105)
-	check(frame.global_position.distance_to(straight.origin) < 0.02, "netjes teruggezet")
+	check(frame.global_position.distance_to(straight.origin) < 0.02, "neatly put back")
 	check(await until(_dead(person), 6.0), "the second time is a hit")
-	check_equal(person.health.last_cause, &"window", "oorzaak")
+	check_equal(person.health.last_cause, &"window", "cause")
 	await steps(2 * 60)
 	check(person.look.global_position.z < -4.6, "hangs outside")
 	check(person.global_position.distance_to(PLACE) < 0.3, "the person himself is still at the window, for camera and witnesses")
@@ -167,7 +167,7 @@ func test_restoring_makes_the_window_safe_again() -> void:
 	check(person.controller != _accident, "control is back")
 	await steps(240)
 	check(not person.health.is_dead, "still alive")
-	check_equal(_accident.phase, Accident.Phase.IDLE, "onschadelijk")
+	check_equal(_accident.phase, Accident.Phase.IDLE, "harmless")
 	check(frame.transform.is_equal_approx(straight), "window is straight")
 	check(note.transform.is_equal_approx(paper), "note hangs again")
 	person.global_position += Vector3(0, 0, 3)
@@ -192,7 +192,7 @@ func test_slipping_at_the_window() -> void:
 	for i in 2:
 		var next := _slide(PLACE + Vector3(0.2, 0, 1.4))
 		check(await until(_dead(next), 1.5), "also through the gap (%d)" % i)
-		check_equal(next.health.last_cause, &"window", "oorzaak")
+		check_equal(next.health.last_cause, &"window", "cause")
 		check(await until(_gone(next), 5.0), "gone (%d)" % i)
 	var far := _slide(PLACE + Vector3(4.0, 0, 1.4))
 	await steps(80)
@@ -235,7 +235,7 @@ func test_reachable_for_the_player() -> void:
 	for x: float in [-0.5, 0.0, 0.6]:
 		player.global_position = _spot.global_position + Vector3(x, 0, 0.1)
 		await steps(3)
-		check(player.pencil._can_reach(_sabotage) or _sabotage._is_watched(), "bereikbaar vanaf x = %s" % x)
+		check(player.pencil._can_reach(_sabotage) or _sabotage._is_watched(), "reachable from x = %s" % x)
 
 
 ## With real staff: it happens by itself and everyone just carries on afterwards.

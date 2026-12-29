@@ -21,14 +21,14 @@ func test_every_code_exists() -> void:
 	check(found > 150, "only %d codes found" % found)
 
 
-func test_verbogen_kleuren() -> void:
+func test_inflected_colors() -> void:
 	for palette: Dictionary in [Appearance.SUIT_COLORS, Appearance.CASUAL_COLORS, Appearance.SHIRT_COLORS,
 			Appearance.TIE_COLORS, Appearance.TROUSER_COLORS, Appearance.HAIR_COLORS]:
 		for key: String in palette.values():
 			check(Texts.has(key + "_INFLECTED"), key + " has an inflected form")
 
 
-func test_meldingen_per_oorzaak() -> void:
+func test_reports_per_cause() -> void:
 	for language: String in ["en", "nl"]:
 		TranslationServer.set_locale(language)
 		for cause in CAUSES:
@@ -36,7 +36,7 @@ func test_meldingen_per_oorzaak() -> void:
 			check(Texts.count(key) >= 5, key + " has enough reports")
 			check(cause == &"suds" or Texts.has("METHOD_" + String(cause).to_upper()), key + " has a name on the form")
 			for text in Texts.all(key, {"name": "J. Bakker"}):
-				check(not text.contains("{"), "plekhouder ingevuld: " + text)
+				check(not text.contains("{"), "placeholder filled in: " + text)
 		check(OfficeRound.report(&"unknown", "J. Bakker").begins_with("J. Bakker"), "unknown cause works too")
 		check(not OfficeRound.method(&"unknown").contains("_"), "and has a name")
 	TranslationServer.set_locale("en")

@@ -18,7 +18,7 @@ func _group(rng: RandomNumberGenerator, count: int = 10) -> Array[StaffProfile]:
 	looks.append(Appearance.random(rng, Appearance.Role.GUARD))
 	for i in looks.size():
 		var profile := StaffProfile.new()
-		profile.display_name = "Persoon %d" % i
+		profile.display_name = "Person %d" % i
 		profile.title = "junior synergy coordinator"
 		profile.appearance = looks[i]
 		if i < count:
@@ -67,7 +67,7 @@ func _check_groups(language: String) -> Array:
 		var dossier := Dossier.create(profiles, rng, spots if i % 2 else [])
 		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "group %d: not exactly the target" % i)
 		check(dossier.target.job == StaffProfile.Job.EMPLOYEE, "group %d: target is not an employee" % i)
-		check(dossier.clues.size() in [3, 4], "groep %d: %d aanwijzingen" % [i, dossier.clues.size()])
+		check(dossier.clues.size() in [3, 4], "group %d: %d clues" % [i, dossier.clues.size()])
 		var kinds: Array = dossier.clues.map(func(clue: Clue) -> int: return clue.kind)
 		if dossier.target.personality != StaffProfile.Personality.NONE:
 			check(kinds.has(Clue.Kind.BEHAVIOUR), "group %d: no behaviour" % i)
@@ -77,7 +77,7 @@ func _check_groups(language: String) -> Array:
 		_check_texts(dossier)
 		found.append([profiles.find(dossier.target), kinds])
 	check_equal(giveaways, 0, "clues that give it away on their own")
-	check_equal(last_resorts, 0, "functie of naam was nergens nodig")
+	check_equal(last_resorts, 0, "job or name was never needed")
 	return found
 
 
@@ -86,9 +86,9 @@ func _check_texts(dossier: Dossier) -> void:
 			dossier.outcome, dossier.closing, dossier.stamp]
 	texts.append_array(dossier.clues.map(func(clue: Clue) -> String: return clue.text))
 	for text: String in texts:
-		check(not text.strip_edges().is_empty(), "lege tekst")
-		check(not (text.contains("{") or text.contains("}") or text.contains("%s")), "plekhouder in: " + text)
-		check(not text.contains(dossier.target.display_name), "naam verraden in: " + text)
+		check(not text.strip_edges().is_empty(), "empty text")
+		check(not (text.contains("{") or text.contains("}") or text.contains("%s")), "placeholder in: " + text)
+		check(not text.contains(dossier.target.display_name), "name given away in: " + text)
 
 
 func test_the_same_seed_gives_the_same_dossier() -> void:
@@ -113,8 +113,8 @@ func test_fallback_for_lookalikes() -> void:
 	for profile in profiles.slice(0, 4):
 		profile.appearance = profiles[0].appearance
 		profile.personality = StaffProfile.Personality.COFFEE
-	profiles[0].title = "hoofd bijlagen"
-	profiles[1].title = "manager vooroverleg"
+	profiles[0].title = "head of attachments"
+	profiles[1].title = "pre-meeting manager"
 	for i in 20:
 		var dossier := Dossier.create(profiles, _rng(i))
 		check(Dossier.matching(dossier.clues, profiles) == [dossier.target], "still exactly one")
@@ -137,7 +137,7 @@ func test_workstation_is_right() -> void:
 
 
 func test_enough_variety() -> void:
-	check(Texts.count("DOSSIER_REASON") >= 12, "minstens twaalf redenen")
+	check(Texts.count("DOSSIER_REASON") >= 12, "at least twelve reasons")
 	for key: String in ["DEPARTMENT", "CLOSING", "STAMP", "TOP_COLOR", "TOP_KIND", "HAIR", "BALD", "GLASSES",
 			"NO_GLASSES", "BEARD", "MOUSTACHE", "TROUSERS", "SKIRT", "HEADSET", "TIE", "LANYARD", "COFFEE",
 			"SMOKER", "TALKER", "PANICKER", "BREAKS", "UNREST", "WINDOW", "NO_WINDOW", "TITLE", "NAME"]:
@@ -145,12 +145,12 @@ func test_enough_variety() -> void:
 
 
 ## "Green" also covers light green, in every language.
-func test_kleuren_ruim_opgevat() -> void:
-	check(Dossier._same_color("COLOR_GREEN", "COLOR_LIGHT_GREEN"), "lichtgroen is groen")
+func test_colors_taken_broadly() -> void:
+	check(Dossier._same_color("COLOR_GREEN", "COLOR_LIGHT_GREEN"), "light green is green")
 	check(not Dossier._same_color("COLOR_LIGHT_GREEN", "COLOR_GREEN"), "not the other way round")
 
 
-func test_functie_deels_zwart() -> void:
+func test_job_partly_blacked_out() -> void:
 	check_equal(Dossier.redact("junior manager"), "junior █████er", "longest word mostly black")
 	check(not Dossier.redact("").is_empty(), "something shows even without a job")
 	for language: String in ["en", "nl"]:
@@ -164,7 +164,7 @@ func test_functie_deels_zwart() -> void:
 
 
 ## At the smallest size and large, every dossier must fit on the paper in every language.
-func test_pagina_past() -> void:
+func test_page_fits() -> void:
 	var page: DossierPage = PAGE.instantiate()
 	stage.add_child(page)
 	var column: Control = page.get_node("Margin")
@@ -234,7 +234,7 @@ func test_assignment_counts() -> void:
 			profile.person.health.take_damage(INF, &"coffee")
 			break
 	check_equal(mistakes.size(), 1, "one bystander")
-	check_equal(assignment.bystanders.size(), 1, "naam bewaard")
+	check_equal(assignment.bystanders.size(), 1, "name kept")
 	check(not assignment.is_target_dead and hits.is_empty(), "target still alive")
 	target.health.take_damage(INF, &"printer")
 	Events.person_died.emit(target, &"printer")

@@ -2,7 +2,7 @@ extends TestCase
 ## Items, tools for sabotage and being knocked out.
 
 
-func test_sabotage_eist_gereedschap() -> void:
+func test_sabotage_requires_tool() -> void:
 	var player := Node3D.new()
 	stage.add_child(player)
 	var sabotage := Sabotage.new()

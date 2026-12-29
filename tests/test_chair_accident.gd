@@ -119,7 +119,7 @@ func test_restoring_makes_the_chair_safe_again() -> void:
 	_sabotage.restore()
 	await steps(240)
 	check(not _person.health.is_dead, "still alive")
-	check_equal(_accident.phase, Accident.Phase.IDLE, "onschadelijk")
+	check_equal(_accident.phase, Accident.Phase.IDLE, "harmless")
 	check(_accident._sag < 0.001, "chair is at height again")
 
 
@@ -140,7 +140,7 @@ func test_only_the_victim_and_he_ends_on_the_floor() -> void:
 	check(_person.global_basis.y.dot(Vector3.UP) > 0.999, "lies straight")
 	for bone: String in ["Head", "Hips", "Foot.L"]:
 		check(absf(_person.look.bone_position(bone).y) < 0.25, "%s lies low" % bone)
-	check_equal(_person.look.action, CharacterLook.Action.DEAD, "houding")
+	check_equal(_person.look.action, CharacterLook.Action.DEAD, "pose")
 
 
 func test_lands_inside_a_cramped_room() -> void:

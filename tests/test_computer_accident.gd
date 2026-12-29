@@ -46,7 +46,7 @@ func test_without_sabotage_nothing_happens() -> void:
 	_setup(0)
 	var person := _typist()
 	await steps(120)
-	check(not person.health.is_dead, "typen is veilig")
+	check(not person.health.is_dead, "typing is safe")
 	check_equal(_accident.phase, Accident.Phase.IDLE, "not armed")
 
 
@@ -87,7 +87,7 @@ func test_someone_standing_or_walking_away_is_not_hit() -> void:
 	check(not bystander.health.is_dead, "standing is not typing")
 	bystander.queue_free()
 	var person := _typist()
-	check(await until(func() -> bool: return _accident.phase == Accident.Phase.BUILDUP, 2.0), "aanloop")
+	check(await until(func() -> bool: return _accident.phase == Accident.Phase.BUILDUP, 2.0), "run-up")
 	person.is_seated = false
 	person.global_position += Vector3(0, 0, 3)
 	await steps(60)
@@ -133,7 +133,7 @@ func test_restoring_makes_it_harmless() -> void:
 	stage.add_child(lamp)
 	var person := _typist()
 	_sabotage.perform(person)
-	check(await until(func() -> bool: return _accident.phase == Accident.Phase.BUILDUP, 2.0), "aanloop")
+	check(await until(func() -> bool: return _accident.phase == Accident.Phase.BUILDUP, 2.0), "run-up")
 	await steps(10)
 	var screen: MeshInstance3D = _desk.get_node("Computer/Screen")
 	check(screen.get_surface_override_material(0) != null, "screen flickers")

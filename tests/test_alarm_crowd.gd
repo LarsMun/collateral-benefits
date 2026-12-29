@@ -135,7 +135,7 @@ func _run_handyman(call_away: Callable, is_over: Callable) -> void:
 	await steps(300)
 	check(handyman.controller is Gathering, "he goes along")
 	check(not box.is_carried() and box.global_position.distance_to(place) < 0.1, "the toolbox stays")
-	check(await until(is_over, 60.0), "voorbij")
+	check(await until(is_over, 60.0), "over")
 	check(await until(func() -> bool: return box.carrier == handyman, 60.0), "he picks up his toolbox again")
 
 
@@ -183,7 +183,7 @@ func _run_crowd(staff_seed: int, furniture: String, accident_name: String) -> vo
 	await _start(staff_seed)
 	await steps(120)
 	var accident := _strike(furniture, accident_name)
-	check(_crowd().is_active(), "kabaal")
+	check(_crowd().is_active(), "commotion")
 	check(await until(_is_empty, 20.0), "open office empties")
 	check(await until(func() -> bool: return _crowd().arrived_count() >= 6, 15.0), "a circle forms")
 	for person in _crowd().guests():

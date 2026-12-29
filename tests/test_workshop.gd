@@ -78,7 +78,7 @@ func test_leaving_in_time_is_fine_and_coming_back_is_not() -> void:
 	await _load(INSIDE)
 	var watcher := _add_person(LOBBY, INSIDE)
 	await _seconds(3.0)
-	check(watcher.has_warned, "gewaarschuwd")
+	check(watcher.has_warned, "warned")
 	_player.global_position = Vector3(1.2, 0, 2.8)
 	await _seconds(1.0)
 	check(_log.is_empty() and watcher.person.controller == null, "he is gone, so done")
@@ -129,7 +129,7 @@ func test_fixed_spots_do_and_do_not_face_the_gas_spring() -> void:
 func test_take_gas_spring_and_return() -> void:
 	await _load(Vector3(3.2, 0, 0.75))
 	var spring := _spring()
-	check_equal(spring.label, "ACTION_TAKE_GAS_SPRING", "tekst")
+	check_equal(spring.label, "ACTION_TAKE_GAS_SPRING", "text")
 	check(Reach.flat_distance(_player.global_position, spring.global_position) < Pencil.REACH
 			and not Reach.is_blocked(_player, spring.global_position), "within reach")
 	check(spring.model.visible and spring.can_be_done_by(_player), "it is there")

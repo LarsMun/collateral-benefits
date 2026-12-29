@@ -61,7 +61,7 @@ func _check_wrench_within_reach(when: String) -> void:
 	check(await until(reaches, 2.0), "%s: player can reach the box at %s" % [when, _box().global_position])
 	check(absf(_box().global_position.y) < 0.1, "%s: box is on the floor" % when)
 	check(tool.can_be_done_by(_player), "%s: can be taken" % when)
-	check(tool.perform(_player), "%s: gepakt" % when)
+	check(tool.perform(_player), "%s: taken" % when)
 	check(Items.of(_player).has(&"wrench"), "%s: player has the wrench" % when)
 
 
@@ -91,14 +91,14 @@ func test_round_and_box() -> void:
 			jobs_seen[_routine.activity] = true
 			var offset := _box().global_position - _person.global_position
 			check(not _box().is_carried(), "%s: box is put down" % _routine.activity)
-			check(offset.length() < 1.3, "%s: kist dichtbij (%.1f)" % [_routine.activity, offset.length()])
+			check(offset.length() < 1.3, "%s: box nearby (%.1f)" % [_routine.activity, offset.length()])
 			check(offset.normalized().dot(-_person.global_basis.z) < 0.1, "%s: with his back to it" % _routine.activity)
 			check(not Items.of(_person).has(&"wrench"), "wrench is in the box, not on him")
 		if _routine.activity == &"coffee":
 			check(not _box().is_carried(), "coffee without box")
 	print("Round: %d s, %s" % [seconds, done])
 	var order := done.filter(func(id: StringName) -> bool: return id not in [&"fetch", &""])
-	check_equal(order, [&"lamp", &"grate", &"server", &"fridge", &"workshop", &"toilets", &"coffee", &"lamp"] as Array[StringName], "vaste volgorde")
+	check_equal(order, [&"lamp", &"grate", &"server", &"fridge", &"workshop", &"toilets", &"coffee", &"lamp"] as Array[StringName], "fixed order")
 	check_equal(jobs_seen.size(), 6, "all jobs seen")
 	check(seconds > 130 and seconds < 195, "round takes %d s" % seconds)
 
@@ -137,7 +137,7 @@ func test_steal_and_notice_later() -> void:
 	_routine.wrench_missed.connect(func() -> void: missed[0] += 1)
 	check(await until(_is_working, 10.0), "at work")
 	var tool: StealTool = _box().get_node("StealTool")
-	check(tool.perform(_player), "gepakt")
+	check(tool.perform(_player), "taken")
 	check(Items.of(_player).has(&"wrench"), "player has it")
 	check(not tool.can_perform(), "once")
 	check(await until(func() -> bool: return _box().is_carried(), 30.0), "he picks up the box again")
@@ -160,7 +160,7 @@ func test_report_a_fault() -> void:
 	var on_performed := func(sabotage: Sabotage, _actor: Node3D) -> void: performed.append(sabotage)
 	Events.sabotage_performed.connect(on_performed)
 	var reports := get_tree().get_nodes_in_group("fault_reports")
-	check(reports.size() >= 3, "%d plekken" % reports.size())
+	check(reports.size() >= 3, "%d spots" % reports.size())
 	for report: FaultReport in reports:
 		check(_routine._place_near(report).is_finite(), "he can stand at %s" % report.where)
 	# In the full office, with the real key, with someone looking straight at it.
@@ -189,7 +189,7 @@ func test_report_a_fault() -> void:
 	check(highest < 0.2, "no suspicion to speak of (%.2f)" % highest)
 	check(alarmed.is_empty() and performed.is_empty(), "nobody raises the alarm")
 	for each: FaultReport in reports:
-		check(not each.can_perform(), "afkoeltijd geldt overal")
+		check(not each.can_perform(), "cooldown applies everywhere")
 	witness.release_control(report)
 	var dismissed := []
 	_routine.fault_dismissed.connect(func(node: Node3D) -> void: dismissed.append(node))
@@ -295,7 +295,7 @@ func _slide_into(furniture: NodePath, accident_name: String, kind: Spot.Kind) ->
 	_person.take_control(self, 15)
 	_person.sit_at(spot.global_transform.translated(-toward * 4.2 + Vector3.UP * 0.1))
 	_person.walk_to(spot.global_position)
-	check(await until(func() -> bool: return _person.health.is_dead, 12.0), "belandt erin")
-	check_equal(_person.health.last_cause, accident.cause, "juiste oorzaak")
+	check(await until(func() -> bool: return _person.health.is_dead, 12.0), "ends up in it")
+	check_equal(_person.health.last_cause, accident.cause, "right cause")
 	await steps(300) # until nothing is left of him
 	await _check_wrench_within_reach(accident_name)
