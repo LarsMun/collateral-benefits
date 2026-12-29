@@ -13,11 +13,13 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
 | 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | klaar om te bouwen |
 | 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
-| 019 | Laaguitzonderingen wegwerken | wacht op besluit |
+| 019 | Laaguitzonderingen wegwerken | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
+
+**Volgorde na 015:** 017, 019, 018, één voor één. 019 vóór het tweede level.
 
 **Tegelijk te bouwen:** niets naast 010 tot en met 015. Die gaan op volgorde, één voor één, vóór 003, 004 en 005. Speel tussendoor een rondje: het spel mag in geen enkele stap veranderen.
 
@@ -130,7 +132,7 @@ Ondertekenen, Steam zelf, een installatieprogramma.
 - Een beker blijft horen bij de automaat waar hij vandaan komt.
 - `office/loose_weapons.gd` en het patchpaneel gebruiken geen vaste paden of coördinaten meer.
 - De klusjes en rustplek van de klusjesman (`handyman_routine.gd`), het vloergeluid per kamer (`footsteps.gd`) en wat er per kamer los ligt (`thrown_item.gd`) zoeken niet meer op kamernaam. Hun uitzonderingen onder `FOREIGN_NAMES` zijn weg.
-- De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd.
+- De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd. (De 17 van `UPWARD` zijn tijdelijk goedgekeurd; ze worden weggewerkt in 019.)
 
 **Hoort er niet bij**
 
@@ -201,7 +203,7 @@ Gedrag veranderen. De speler merkt niets.
 
 **Waarom**
 
-Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`. Lars beslist: goedkeuren zoals ze zijn, of wegwerken.
+Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`. Besluit van Lars (30 december 2026): alle 17 wegwerken, geen enkele blijvend goedkeuren. Voor 015 zijn ze tijdelijk goedgekeurd. 019 moet klaar zijn vóór het tweede level.
 
 - Wereld praat direct met mensen (8): brandalarm (2), bezemkast (5), Spot (1).
 - Mensen kennen een bepaald ongeval (4): taartpauze kent de taart (3), duizelsterren kennen de uitglijshow van het sop (1).
@@ -209,7 +211,9 @@ Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`
 
 **Klaar als**
 
-- De lijst `UPWARD` is leeg, of wat overblijft heeft Lars goedgekeurd.
+- De lijst `UPWARD` in `tests/layer_exceptions.gd` is leeg en alle tests slagen.
+- Code gaat liever naar de juiste laag, of praat via een signaal, dan dat er een extra tussenlaag komt.
+- Blijkt een uitzondering onevenredig veel werk: stoppen en hem met de reden aan Lars voorleggen.
 
 **Hoort er niet bij**
 
