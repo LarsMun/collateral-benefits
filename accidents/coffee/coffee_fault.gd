@@ -36,12 +36,22 @@ func can_perform() -> bool:
 func perform(actor: Node3D) -> bool:
 	_alone = 0.0
 	_waited = 0.0
-	return super(actor)
+	if not super(actor):
+		return false
+	_mark_spot(true)
+	return true
 
 
 func close() -> void:
 	super()
+	_mark_spot(false)
 	_free_spot()
+
+
+## While the fault is open, staff do not come to the machine for coffee.
+func _mark_spot(on: bool) -> void:
+	if coffee.spot != null:
+		coffee.spot.out_of_order = on
 
 
 func _physics_process(delta: float) -> void:

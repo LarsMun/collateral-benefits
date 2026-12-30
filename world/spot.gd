@@ -9,6 +9,9 @@ enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE,
 ## Who claimed it, a Person; places come before people, so only a body here.
 ## Who is really busy here: Person.using(spot).
 var occupant: Node3D
+## Out of order (a fault is open): staff do not come here for an outing.
+## It can still be claimed, for instance by whoever repairs it.
+var out_of_order: bool = false
 
 
 func _ready() -> void:

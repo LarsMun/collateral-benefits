@@ -392,7 +392,7 @@ func _free_spot(spots: Array[Spot]) -> Spot:
 	var here := _stop.spot if _stop != null else null
 	var best: Spot = null
 	for spot in spots:
-		if spot == here or not spot.is_free() or not _is_chair_free(spot):
+		if spot == here or spot.out_of_order or not spot.is_free() or not _is_chair_free(spot):
 			continue
 		if best == null or _distance(spot.global_position) < _distance(best.global_position):
 			best = spot
@@ -504,6 +504,9 @@ func _walk(delta: float) -> void:
 		return
 	if _stop.is_base and _stop.spot != null and not _person.is_seated and not _is_usable(_stop.spot):
 		_fail() # broke on the way
+		return
+	if _stop.spot != null and _stop.spot.out_of_order and ERRANDS.has(_stop.activity):
+		_fail() # out of order on the way: choose something else
 		return
 	if _stop.is_sitting():
 		if _person.is_seated:
