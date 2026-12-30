@@ -20,6 +20,9 @@ class FakeHud:
 	extends Node
 	var heard: Array[String] = []
 
+	func _ready() -> void:
+		Events.announced.connect(announce)
+
 	func announce(text: String) -> void:
 		heard.append(text)
 
@@ -144,7 +147,6 @@ func test_slipping_is_never_deadly_and_does_not_go_through_walls() -> void:
 func test_slides_far_enough_and_then_looks_angry() -> void:
 	add_floor()
 	var hud := FakeHud.new()
-	hud.add_to_group("office_hud")
 	stage.add_child(hud)
 	var puddle := _puddle(Vector3.ZERO)
 	var person := _person(Vector3(2.6, 0, 0))

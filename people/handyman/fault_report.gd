@@ -61,7 +61,7 @@ func perform(_actor: Node3D) -> bool:
 		return false
 	add_to_group(GROUP)
 	get_tree().call_group("fault_reports", "start_cooldown")
-	get_tree().call_group("office_hud", "announce", Texts.pick("FAULT_REPORTED", {"where": Texts.one(where)}))
+	Events.announced.emit(Texts.pick("FAULT_REPORTED", {"where": Texts.one(where)}))
 	performed.emit()
 	return true
 

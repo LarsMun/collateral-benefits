@@ -116,7 +116,7 @@ func perform(actor: Node3D) -> bool:
 	_visit.call_person(victim, victim.nearest_walkable(stand_point()), global_position)
 	performed.emit()
 	Events.sabotage_performed.emit(self, actor)
-	get_tree().call_group("office_hud", "announce", Texts.one("NETWORK_DOWN", {"number": number_of(noted)}))
+	Events.announced.emit(Texts.one("NETWORK_DOWN", {"number": number_of(noted)}))
 	return true
 
 

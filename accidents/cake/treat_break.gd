@@ -393,4 +393,4 @@ static func _time_text(minutes: int) -> String:
 
 
 func _announce(text: String) -> void:
-	get_tree().call_group("office_hud", "announce", text)
+	Events.announced.emit(text)

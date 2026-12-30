@@ -183,4 +183,4 @@ func _drop_everything() -> void:
 	grip.let_go()
 	_clip = &""
 	_call_out.let_go()
-	get_tree().call_group("clipboard", "close")
+	PeopleEvents.player_stopped.emit()

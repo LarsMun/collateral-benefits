@@ -62,7 +62,7 @@ func perform(_actor: Node3D) -> bool:
 	Sfx.play(self, &"rattle", global_position, -14.0, 0.8)
 	# Not via Events: whoever sees that becomes a witness, and this is not an offence.
 	performed.emit()
-	get_tree().call_group("office_hud", "announce", Texts.pick("RADIATOR_ON"))
+	Events.announced.emit(Texts.pick("RADIATOR_ON"))
 	return true
 
 

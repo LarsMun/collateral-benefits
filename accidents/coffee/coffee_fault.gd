@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	if _alone >= SELF_SERVICE_TIME or _waited >= PATIENCE:
 		close()
 		coffee.open_flap()
-		get_tree().call_group("office_hud", "announce", Texts.pick("COFFEE_SELF_SERVICE"))
+		Events.announced.emit(Texts.pick("COFFEE_SELF_SERVICE"))
 
 
 ## The handyman, if he can still come.

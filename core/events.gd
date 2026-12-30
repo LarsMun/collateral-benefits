@@ -10,3 +10,7 @@ signal sabotage_performed(sabotage: Sabotage, actor: Node3D)
 signal sabotage_restored(sabotage: Sabotage)
 signal accident_phase_changed(accident: Accident, phase: Accident.Phase)
 signal accident_struck(accident: Accident, victims: Array[Node3D])
+## A short announcement by the office AI, already translated. The HUD shows it.
+signal announced(text: String)
+## Someone says a line, already translated. The HUD draws it as a speech bubble.
+signal said(speaker: Node3D, line: String, seconds: float)

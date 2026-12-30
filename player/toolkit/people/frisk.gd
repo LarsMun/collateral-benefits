@@ -25,6 +25,6 @@ func _do(actor: Node3D) -> bool:
 		pockets.remove(item)
 		Items.of(actor).add(item)
 		var text := Texts.one("HUD_ITEM_TAKEN", {"item": Items.name_of(item)})
-		get_tree().call_group("office_hud", "announce", text[0].to_upper() + text.substr(1))
+		Events.announced.emit(text[0].to_upper() + text.substr(1))
 	Sfx.play(person, &"pickup", global_position, -8.0)
 	return true
