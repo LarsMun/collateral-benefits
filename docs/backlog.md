@@ -11,15 +11,17 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 008 | Los te starten versie | te spelen |
 | 015 | Ronde splitsen, met proeflevel als bewijs | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
-| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | bezig |
+| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | te spelen |
 | 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
-| 019 | Laaguitzonderingen wegwerken | klaar om te bouwen |
+| 019 | Laaguitzonderingen wegwerken | te spelen |
+| 020 | Meldingen naar het scherm via een signaal, niet via call_group | bezig |
+| 021 | Brandmelders op plekken uit het level | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Volgorde na 015:** 017, 019, 018, één voor één. 019 vóór het tweede level.
+**Volgorde na 019:** 020, 021, 018, één voor één. Alle drie klaar vóór het tweede level.
 
 **Tegelijk te bouwen:** niets naast 010 tot en met 015. Die gaan op volgorde, één voor één, vóór 003, 004 en 005. Speel tussendoor een rondje: het spel mag in geen enkele stap veranderen.
 
@@ -190,6 +192,7 @@ Spelcode veranderen. Blijkt iets in het spel niet te werken, dan eerst melden.
 - `Room.loose_things` is een lijst van `ThrownItem.Kind`, zodat een tikfout al in de editor opvalt (`people/weapons/thrown_item.gd:65`).
 - De vaste plek op het bureau (`round/loose_weapons.gd:12`, `DESK_PLACE`) is een marker in `workstation.tscn`.
 - `StaffList.only`, `plus` en `StaffGroup.of` staan in een testhulp, niet in de spelcode.
+- Het doelwit opzoeken geeft geen engine-fout als het doelwit al is vrijgegeven (`round/round_setup.gd`, `_current_target() -> Person`).
 
 **Hoort er niet bij**
 
@@ -218,3 +221,47 @@ Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`
 **Hoort er niet bij**
 
 Gedrag veranderen.
+
+## 020 Meldingen naar het scherm via een signaal, niet via call_group
+
+- Agent: bouwer, daarna nakijker
+- Controle: alles
+- Raakt: people/speech.gd, ui/office_hud.gd, de bestanden die `call_group` naar een hogere laag doen, core/ of people/people_events.gd, tests/test_layers.gd
+
+**Waarom**
+
+Uit het nakijken van 019. Spraak en andere code onder de laag Spelregels roepen de HUD aan met `call_group("office_hud", ...)`. Dat is een functieaanroep naar een hogere laag via een groepsnaam; de lagentest ziet het niet. Besluit van Lars (30 december 2026): het wordt een signaal.
+
+Nu doen dit (grep op `call_group`): spraak, roepen, fouilleren, storingsmelding, zenuwen, brandalarm, en in `accidents/` het patchpaneel, het netwerklabel, de printopdracht, de radiatorknop, de koffiestoring, de sopplas, de taartpauze en de verjaardag. Ook `player/consultant.gd` sluit het klembord (`ui/`) via `call_group`.
+
+**Klaar als**
+
+- Wie iets wil melden of laten zeggen, stuurt een signaal; de HUD (en het klembord) luistert.
+- De lagentest keurt `call_group` naar een groep van een hogere laag af. `call_group` naar dezelfde of een lagere laag (camera, kamerzicht) mag blijven.
+- Er is een test dat de HUD de melding voor verboden gebied maakt.
+- Geen extra tussenlaag: het signaal komt in een bestaande autoload in de juiste laag.
+- Alle tests slagen.
+
+**Hoort er niet bij**
+
+Gedrag veranderen. De speler merkt niets.
+
+## 021 Brandmelders op plekken uit het level
+
+- Agent: bouwer
+- Controle: snel
+- Raakt: people/staff/alarm/fire_alarm.gd, office/ (vloerscène), levels/test_level/, tests
+
+**Waarom**
+
+Uit het nakijken van 019. De brandmelders hangen op vaste kantoorcoördinaten (`PLACES` in `people/staff/alarm/fire_alarm.gd`), ook in het proeflevel.
+
+**Klaar als**
+
+- De plek van elke brandmelder komt uit het level zelf, met markers, net als het patchpaneel.
+- In het kantoor hangen ze op dezelfde plek als nu. Het proeflevel heeft eigen plekken, of geen brandmelders.
+- Er staan geen kantoorcoördinaten meer in `fire_alarm.gd`.
+
+**Hoort er niet bij**
+
+Gedrag van het brandalarm veranderen.

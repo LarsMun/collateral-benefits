@@ -10,7 +10,7 @@ You work on the visuals and sound of the Godot game Collateral Benefits.
 Style
 - Stylised, not realistic: normal proportions, simple shapes, few details. Grim lighting, with humour. Gory is fine, truly sinister is not. Not a joke everywhere.
 - Nothing is visible outside the building.
-- The screens are paper, pencil and clipboard. Use `ui/clipboard/stationery.gd`.
+- The screens are paper, pencil and clipboard. Use `core/stationery.gd`.
 
 Way of working
 - Furniture is baked in advance: edit `furniture_meshes.gd` and run `bake_meshes.gd`.
