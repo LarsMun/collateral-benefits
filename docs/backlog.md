@@ -10,21 +10,18 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
-| 018 | Opruimen na het splitsen van de ronde | te spelen |
-| 019 | Laaguitzonderingen wegwerken | te spelen |
-| 020 | Meldingen naar het scherm via een signaal, niet via call_group | te spelen |
-| 021 | Brandmelders op plekken uit het level | te spelen |
-| 023 | Personeel houdt rekening met een koffiestoring | te spelen |
-| 025 | Geen koffiebeker op de pauzeplek | te spelen |
-| 026 | Gat in de lagentest: groepen via constante of scène | te spelen |
+| 027 | Handelingen als gegevens | klaar om te bouwen |
+| 028 | NPC-kaart met drie lagen | klaar om te bouwen |
+| 029 | Rustige dagindeling, eerst in het proeflevel | klaar om te bouwen |
+| 030 | Kantoor overzetten op de NPC-kaart | wacht op besluit |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Volgorde:** 025, 026, 021, 018, één voor één. 020, 021 en 018 klaar vóór het tweede level.
+**Volgorde:** 027, 028, 029, één voor één. Daarna speelt Lars het proeflevel en beslist hij over 030. 005 wacht op 030, want die raakt hetzelfde personeel.
 
-**Tegelijk te bouwen:** niets naast 010 tot en met 015. Die gaan op volgorde, één voor één, vóór 003, 004 en 005. Speel tussendoor een rondje: het spel mag in geen enkele stap veranderen.
+**Tegelijk te bouwen:** 016 mag naast 027. Verder niets.
 
 **Een taak bevat:** agent, controle (geen, eigen tests, snel of alles), welke bestanden hij raakt, wat de speler merkt, wanneer hij klaar is en wat er niet bij hoort.
 
@@ -138,147 +135,106 @@ Ondertekenen, Steam zelf, een installatieprogramma.
 
 Het koffieongeval zelf veranderen, tenzij de oorzaak daar ligt; meld dat dan eerst.
 
-## 018 Opruimen na het splitsen van de ronde
+## 027 Handelingen als gegevens
 
 - Agent: bouwer
 - Controle: snel
-- Raakt: round/, office/, people/staff/, people/weapons/thrown_item.gd, world/furniture/workstation.tscn
+- Raakt: people/staff/routine.gd, een nieuwe map met gegevensbestanden, tests
+
+**Waarom**
+
+Eerste stap naar "Levels samenstellen" in `ontwerp.md`. Wat je ergens kunt doen en hoe lang dat duurt, staat nu vast in `ERRANDS` in `routine.gd`.
+
+**Wat de speler merkt**
+
+Niets.
 
 **Klaar als**
 
-- `OfficeRound` stuurt geen constanten en `report`/`method` meer door; aanroepers wijzen direct naar RoundPay, RoundState of RoundEnd (`round/office_round.gd:7-10, 87-92`).
-- Het kantoor is alleen inrichting: `office/floor/wall_decor.gd` staat in `world/`, en `office/play_office.tscn` noemt zijn ongevallen zelf.
-- `Room.loose_things` is een lijst van `ThrownItem.Kind`, zodat een tikfout al in de editor opvalt (`people/weapons/thrown_item.gd:65`).
-- De vaste plek op het bureau (`round/loose_weapons.gd:12`, `DESK_PLACE`) is een marker in `workstation.tscn`.
-- `StaffList.only`, `plus` en `StaffGroup.of` staan in een testhulp, niet in de spelcode.
-- Het doelwit opzoeken geeft geen engine-fout als het doelwit al is vrijgegeven (`round/round_setup.gd`, `_current_target() -> Person`).
+- Elke handeling (koffie, lunch, kopiëren, wc, vergadering, raam, roken) is een gegevensbestand: soort plek, duur van minimaal tot maximaal, en de animatie.
+- `ERRANDS` is weg uit `routine.gd`. Een nieuwe handeling is een nieuw bestand, geen code.
+- Minimaal en maximaal zijn nu gelijk aan de huidige duur, dus een vaste seed geeft hetzelfde gedrag als eerst.
+- Eén plek (`Spot`) kan een eigen duur krijgen, die gaat voor die van de soort.
+- De lagentest slaagt zonder uitzondering. De wereld kent geen animaties van mensen; de bouwer kiest de map die daarbij past.
 
 **Hoort er niet bij**
 
-Gedrag veranderen. De speler merkt niets.
+Andere duren kiezen. Werken aan het bureau, schoonmaken en bewaken.
 
-## 019 Laaguitzonderingen wegwerken
+## 028 NPC-kaart met drie lagen
+
+- Agent: bouwer, daarna nakijker
+- Controle: eigen tests
+- Raakt: people/ (nieuwe bestanden), people/roles/staff_role.gd (alleen een veld voor de kaart), tests
+
+**Waarom**
+
+Zie "NPC-kaart" in `ontwerp.md`. Dit is alleen de kaart zelf; er luistert nog niemand naar.
+
+**Wat de speler merkt**
+
+Niets.
+
+**Klaar als**
+
+- Een kaart is een gegevensbestand dat Lars in de Godot-editor invult, met een korte uitleg bij elk veld:
+  - behoeften: koffie, roken, wc, pauze;
+  - eigenschappen: paniekpersoon, prater;
+  - grilligheid en tempo.
+- Elk veld is leeg, een getal van 0 tot 10, of willekeurig (met een minimum en maximum). Leeg en 0 zijn duidelijk verschillend in de editor.
+- Drie lagen: standaard, rol, persoonlijk. De meest specifieke wint, leeg neemt over van de laag erboven. De standaardkaart heeft geen lege velden.
+- Een willekeurig veld geeft bij dezelfde seed dezelfde waarde. Een veld toevoegen verandert de andere waarden niet.
+- Tests voor: overnemen, overschrijven, 0 tegenover leeg, willekeurig met seed.
+
+**Hoort er niet bij**
+
+De kaart gebruiken in routines, gevechten of het dossier. Gebeurtenissen (vergadering, taart) en vaste plekken. `StaffProfile.Personality` weghalen.
+
+## 029 Rustige dagindeling, eerst in het proeflevel
 
 - Agent: bouwer, daarna nakijker
 - Controle: alles
-- Raakt: world/, people/, player/, dossier/, ui/, tests/layer_exceptions.gd
+- Raakt: people/staff/, levels/test_level/, tests
 
 **Waarom**
 
-Er staan nog 17 verwijzingen naar een hogere laag in `tests/layer_exceptions.gd`. Besluit van Lars (30 december 2026): alle 17 wegwerken, geen enkele blijvend goedkeuren. Voor 015 zijn ze tijdelijk goedgekeurd. 019 moet klaar zijn vóór het tweede level.
+Lars (30 december 2026): het personeel loopt te onrustig door elkaar en zit maar heel kort achter het bureau. Nu werkt iedereen 13 seconden en gaat dan weer iets doen. Zie "Dagindeling" in `ontwerp.md`.
 
-- Wereld praat direct met mensen (8): brandalarm (2), bezemkast (5), Spot (1).
-- Mensen kennen een bepaald ongeval (4): taartpauze kent de taart (3), duizelsterren kennen de uitglijshow van het sop (1).
-- Praat direct met opdracht of scherm in plaats van via een signaal (5): verboden gebied, lift, taartpauze, beoordelingsformulier, spraak.
+**Wat de speler merkt**
+
+In het proeflevel zitten medewerkers het grootste deel van de tijd aan hun bureau, en zie je verschil tussen mensen. Het kantoor blijft precies zoals het is.
 
 **Klaar als**
 
-- De lijst `UPWARD` in `tests/layer_exceptions.gd` is leeg en alle tests slagen.
-- Code gaat liever naar de juiste laag, of praat via een signaal, dan dat er een extra tussenlaag komt.
-- Blijkt een uitzondering onevenredig veel werk: stoppen en hem met de reden aan Lars voorleggen.
+- Een medewerker met een kaart werkt aan zijn bureau tot een behoefte hem wegroept, en gaat daarna terug. Hoe vaak dat gebeurt volgt uit het getal; die vertaling staat per behoefte op één plek, als gegevens.
+- Beginwaarden voor koffie: 0 nooit, 2 ongeveer elke 10 minuten, 5 elke 5 minuten, 8 elke 2 minuten, 10 zodra het kan. De bouwer kiest de rest en meldt die.
+- Tussen twee uitstapjes zit hij minstens 45 seconden aan zijn bureau. Na hooguit 2 minuten komt hij van zijn plek, ook als hij geen behoefte heeft: dan loopt hij even naar een vrije plek. Beide getallen zijn instelbaar.
+- Grilligheid 0 geeft vaste tussentijden, 10 sterk wisselende. De grenzen hierboven blijven gelden.
+- Tempo verkort of verlengt handelingen; 5 is normaal.
+- Zonder kaart werkt een medewerker zoals nu. Het kantoor heeft nog geen kaarten.
+- Het proeflevel krijgt een tweede bureau met een tweede medewerker, en twee verschillende kaarten: een koffieverslaafde en een rustig type. Alleen scène en gegevens. De eis van 022 blijft gelden: gemiddeld minstens één keer per minuut 5 seconden lang niemand met zicht op de automaat.
+- Tests meten over 10 speelminuten en meerdere seeds: het deel van de tijd aan het bureau (minstens 60%), de langste tijd op één plek, en dat de koffieverslaafde vaker koffie haalt dan het rustige type.
 
 **Hoort er niet bij**
 
-Gedrag veranderen.
+Schoonmaker, bewaker en klusjesman; die lopen nog hun oude ronde. Het kantoor.
 
-## 020 Meldingen naar het scherm via een signaal, niet via call_group
+## 030 Kantoor overzetten op de NPC-kaart
 
 - Agent: bouwer, daarna nakijker
 - Controle: alles
-- Raakt: people/speech.gd, ui/office_hud.gd, de bestanden die `call_group` naar een hogere laag doen, core/ of people/people_events.gd, tests/test_layers.gd
+- Raakt: people/, security/, dossier/, office/, tests
+
+**Wacht op:** Lars speelt het proeflevel met 029 en vindt het beter.
 
 **Waarom**
 
-Uit het nakijken van 019. Spraak en andere code onder de laag Spelregels roepen de HUD aan met `call_group("office_hud", ...)`. Dat is een functieaanroep naar een hogere laag via een groepsnaam; de lagentest ziet het niet. Besluit van Lars (30 december 2026): het wordt een signaal.
+Dan werkt overal één systeem. Deze taak is te groot voor één keer en wordt na het besluit opgedeeld:
 
-Nu doen dit (grep op `call_group`): spraak, roepen, fouilleren, storingsmelding, zenuwen, brandalarm, en in `accidents/` het patchpaneel, het netwerklabel, de printopdracht, de radiatorknop, de koffiestoring, de sopplas, de taartpauze en de verjaardag. Ook `player/consultant.gd` sluit het klembord (`ui/`) via `call_group`.
+- het kantoorpersoneel krijgt kaarten;
+- `StaffProfile.Personality` verdwijnt; gevecht, zenuwen, loopsnelheid en dossier lezen de kaart, zodat eigenschappen vrij te combineren zijn;
+- een vaste plek of ronde stel je per persoon in het level in, ook voor schoonmaker, bewaker en klusjesman;
+- valt iemands plek weg, dan zoekt hij dezelfde soort plek, en anders de kantine;
+- `architectuur.md` bijwerken: rol, persoonlijkheid en kaart.
 
-**Klaar als**
-
-- Wie iets wil melden of laten zeggen, stuurt een signaal; de HUD (en het klembord) luistert.
-- De lagentest keurt `call_group` naar een groep van een hogere laag af. `call_group` naar dezelfde of een lagere laag (camera, kamerzicht) mag blijven.
-- Er is een test dat de HUD de melding voor verboden gebied maakt.
-- Geen extra tussenlaag: het signaal komt in een bestaande autoload in de juiste laag.
-- Alle tests slagen.
-
-**Hoort er niet bij**
-
-Gedrag veranderen. De speler merkt niets.
-
-## 021 Brandmelders op plekken uit het level
-
-- Agent: bouwer
-- Controle: snel
-- Raakt: people/staff/alarm/fire_alarm.gd, office/ (vloerscène), levels/test_level/, tests
-
-**Waarom**
-
-Uit het nakijken van 019. De brandmelders hangen op vaste kantoorcoördinaten (`PLACES` in `people/staff/alarm/fire_alarm.gd`), ook in het proeflevel.
-
-**Klaar als**
-
-- De plek van elke brandmelder komt uit het level zelf, met markers, net als het patchpaneel.
-- In het kantoor hangen ze op dezelfde plek als nu. Het proeflevel heeft eigen plekken, of geen brandmelders.
-- Er staan geen kantoorcoördinaten meer in `fire_alarm.gd`.
-
-**Hoort er niet bij**
-
-Gedrag van het brandalarm veranderen.
-
-## 023 Personeel houdt rekening met een koffiestoring
-
-- Agent: bouwer
-- Controle: snel
-- Raakt: people/staff/ (routine en uitjes), accidents/coffee/coffee_fault.gd, tests
-
-**Klaar als**
-
-Er is een test voor elk van deze vier gevallen, in het kantoor en in het proeflevel:
-
-- Zolang de storing van een koffieautomaat openstaat, haalt niemand daar koffie.
-- Wie al onderweg is, kiest iets anders.
-- Is er nog een werkende automaat, dan gaan ze daarheen.
-- Na afloop van de storing halen ze weer gewoon koffie.
-
-**Hoort er niet bij**
-
-De klusjesman en de puzzel zelf veranderen.
-
-## 025 Geen koffiebeker op de pauzeplek
-
-- Agent: bouwer
-- Controle: eigen tests: staff
-- Raakt: people/staff/routine.gd, tests
-
-**Waarom**
-
-Lars zag in het proeflevel (30 december 2026): een medewerker op een pauzeplek (`Spot.Kind.LUNCH`) zonder stoel speelt de drinkanimatie met een beker, terwijl ze niet bij de automaat is geweest. Oorzaak: lunch gebruikt `CharacterLook.Action.DRINK` in `people/staff/routine.gd`.
-
-**Klaar als**
-
-- Lunch gebruikt een bestaande animatie zonder beker.
-- Nagegaan of het kantoor hetzelfde heeft, en daar ook opgelost.
-- Een test dat lunch geen beker laat zien.
-
-**Hoort er niet bij**
-
-Nieuwe animaties maken.
-
-## 026 Gat in de lagentest: groepen via constante of scène
-
-- Agent: bouwer
-- Controle: eigen tests: layers
-- Raakt: tests/test_layers.gd, eventueel tests/layer_exceptions.gd
-
-**Waarom**
-
-Uit het nakijken van 020. De lagentest bepaalt de laag van een groep alleen uit `add_to_group("letterlijke naam")`. Groepen via een constante, via `groups=[...]` in een scène, en `call_group` met een constante ziet hij niet.
-
-**Klaar als**
-
-- Ook groepen via een constante of in een scène worden afgekeurd als een lagere laag ze met `call_group` aanroept.
-- Vindt de test daardoor nieuwe overtredingen: eerst melden aan Lars, niet zelf oplossen of als uitzondering toevoegen.
-
-**Hoort er niet bij**
-
-Spelcode veranderen.
+**Let op:** de puzzels zijn afgestemd op het huidige tempo (hoe lang is de kantoortuin leeg, hoe vaak gaat iemand zitten of koffie halen). Die moeten opnieuw worden gespeeld.

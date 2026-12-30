@@ -23,7 +23,7 @@ Casual puzzelgame met actie, realtime en isometrisch. Een mengeling van Hitman, 
 - Uitzoeken wie het dossier bedoelt, zijn gangen nagaan, toeslaan, en daarna zelf levend naar de lift.
 - Aantal doelwitten verschilt per opdracht. Kantoor: 1, dan 3, dan iedereen.
 - Er zijn altijd meerdere manieren. Het spel schrijft het doel voor, nooit de methode.
-- Ruimtes, functies en looproutes liggen vast. Persoonlijkheid, uiterlijk en doelwit zijn elke keer anders.
+- Ruimtes, functies en looproutes liggen vast. Persoonlijkheid, uiterlijk en doelwit zijn elke keer anders, tenzij je ze vastzet (zie Levels samenstellen).
 - De consultant mag overal komen, behalve in de werkplaats van de klusjesman. Hij valt pas op als iemand hem iets ziet doen. Hij loopt of snelwandelt, rennen doet hij nooit.
 
 ### Ongevallen zijn puzzels
@@ -52,6 +52,7 @@ Doel: een level en een missie in elkaar zetten met instellingen, zonder code. On
 **NPC-kaart**
 - Elke NPC heeft een kaart: rol, eigenschappen (zoals paniekpersoon), behoeften (koffie, roken, wc), grilligheid, tempo en de gebeurtenissen waaraan hij meedoet. Eigenschappen zijn vrij te combineren.
 - Drie lagen: standaard, rol, persoonlijk. De meest specifieke wint. Een leeg veld neemt de waarde van de laag erboven over; dat is iets anders dan 0.
+- Elk veld kan ook "willekeurig" zijn, op elke laag. Zo verschilt het kantoor per ronde, en zet je alleen vast wat voor een opdracht telt.
 - Behoeften, eigenschappen, grilligheid en tempo zijn een getal van 0 tot 10. Meedoen aan een gebeurtenis is ja of nee.
 - Bij behoeften en eigenschappen is 0 nooit of helemaal niet. Wat een getal betekent, bijvoorbeeld hoe vaak iemand koffie haalt, staat per behoefte op één plek.
 - Grilligheid is hoeveel hij van zijn instellingen afwijkt: 0 is een klok, 10 is nauwelijks te voorspellen.
@@ -65,6 +66,7 @@ Doel: een level en een missie in elkaar zetten met instellingen, zonder code. On
 **Dagindeling**
 - Een NPC is het grootste deel van de tijd op zijn vaste plek. Die tijd stel je niet in: het is wat overblijft naast behoeften en gebeurtenissen.
 - Gebeurtenissen gaan voor behoeften.
+- Een medewerker blijft hooguit 2 minuten achter elkaar op zijn vaste plek, zodat de speler nooit langer op zijn doelwit wacht. Dat is een beginwaarde; die stellen we al spelend bij.
 
 ### Techniek
 - Strikte scheiding tussen alle onderdelen, zodat ze herbruikbaar zijn in elk level. Uitgewerkt in `architectuur.md`.
@@ -77,8 +79,6 @@ Doel: een level en een missie in elkaar zetten met instellingen, zonder code. On
 4. Op welke lullige manier wordt de consultant zelf weggesaneerd?
 5. Hoeveel levels horen er bij rond de €9,99? Ruwe schatting tot nu toe: 15 tot 20.
 6. Speel je iets vrij, zoals uitrusting of achievements?
-7. Blijven persoonlijkheid, uiterlijk en doelwit elke keer anders (zie Een ronde), of leg je ze met de NPC-kaart vast? Voorstel van Claude: "willekeurig" als waarde die je op elke laag kunt invullen.
-8. Hoe lang wacht een speler hooguit tot zijn doelwit van zijn plek komt? Dat bepaalt welke tijden bij de getallen op de NPC-kaart horen.
 
 ## Ideeën van Lars, nog niet uitgewerkt
 - Woekerende kantoorplant die iemand wurgt.
