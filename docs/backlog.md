@@ -9,14 +9,13 @@ Lars en Claude Desktop bedenken de taken, Claude Code voert ze één voor één 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen (na 030) | wacht op besluit |
 | 008 | Los te starten versie | te spelen |
-| 016 | Instabiele test: koffie vliegt door de muur | te spelen |
-| 027 | Handelingen als gegevens | te spelen |
-| 028 | NPC-kaart met drie lagen | te spelen |
-| 029 | Rustige dagindeling, eerst in het proeflevel | te spelen |
-| 030 | Kantoor overzetten op de NPC-kaart | wacht op besluit |
+| 030 | Eigenschappen vrij te combineren (na 032) | wacht op besluit |
 | 031 | Koffie: de botten lossen op | klaar om te bouwen |
+| 032 | Rustige dagindeling voor het kantoorpersoneel | klaar om te bouwen |
+| 033 | Schoonmaker krijgt echte taken | wacht op besluit |
+| 034 | Bewaker krijgt echte taken | wacht op besluit |
 
-**Volgende taak:** 031.
+**Volgende taak:** 031, daarna 032.
 
 **Werkwijze**
 
@@ -122,133 +121,15 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 016 Instabiele test: koffie vliegt door de muur
-
-- Agent: testbeheerder
-- Controle: eigen tests, en `tests/run.sh all` een paar keer achter elkaar
-- Raakt: tests/test_coffee_accident.gd, eventueel tests/run.sh
-
-**Waarom**
-
-`test_coffee_accident.test_does_not_fly_through_a_wall` faalde één keer tijdens `tests/run.sh all`, met de Jolt-melding "exceeded the maximum number of jobs". Los gedraaid slaagt hij.
-
-**Klaar als**
-
-- De oorzaak is gevonden: de test zelf, de belasting door parallel draaien, of het spel.
-- De test slaagt betrouwbaar in de volledige suite, zonder dat hij minder controleert.
-
-**Oorzaak (gevonden):** `_drop()` in `accidents/coffee/balloon_flight.gd` draait het lichaam via `interpolate_with`, waardoor de buik een boog maakt tot ~0,6 m buiten de rechte lijn; bij seed 20 en 52 zakt hij door de muur.
-
-**Besluit van Lars (30 december 2026):** de bouwer past `_drop()` aan: de buik gaat in een rechte lijn naar de landingsplek en het lichaam draait daaromheen, zoals `_place`. Controleren dat de landing er nog goed uitziet.
-
-**Hoort er niet bij**
-
-De rest van het koffieongeval veranderen.
-
-## 027 Handelingen als gegevens
-
-- Agent: bouwer
-- Controle: snel
-- Raakt: people/staff/routine.gd, een nieuwe map met gegevensbestanden, tests
-
-**Waarom**
-
-Eerste stap naar "Levels samenstellen" in `ontwerp.md`. Wat je ergens kunt doen en hoe lang dat duurt, staat nu vast in `ERRANDS` in `routine.gd`.
-
-**Wat de speler merkt**
-
-Niets.
-
-**Klaar als**
-
-- Elke handeling (koffie, lunch, kopiëren, wc, vergadering, raam, roken) is een gegevensbestand: soort plek, duur van minimaal tot maximaal, en de animatie.
-- `ERRANDS` is weg uit `routine.gd`. Een nieuwe handeling is een nieuw bestand, geen code.
-- Minimaal en maximaal zijn nu gelijk aan de huidige duur, dus een vaste seed geeft hetzelfde gedrag als eerst.
-- Eén plek (`Spot`) kan een eigen duur krijgen, die gaat voor die van de soort.
-- De lagentest slaagt zonder uitzondering. De wereld kent geen animaties van mensen; de bouwer kiest de map die daarbij past.
-
-**Hoort er niet bij**
-
-Andere duren kiezen. Werken aan het bureau, schoonmaken en bewaken.
-
-## 028 NPC-kaart met drie lagen
-
-- Agent: bouwer, daarna nakijker
-- Controle: eigen tests
-- Raakt: people/ (nieuwe bestanden), people/roles/staff_role.gd (alleen een veld voor de kaart), tests
-
-**Waarom**
-
-Zie "NPC-kaart" in `ontwerp.md`. Dit is alleen de kaart zelf; er luistert nog niemand naar.
-
-**Wat de speler merkt**
-
-Niets.
-
-**Klaar als**
-
-- Een kaart is een gegevensbestand dat Lars in de Godot-editor invult, met een korte uitleg bij elk veld:
-  - behoeften: koffie, roken, wc, pauze;
-  - eigenschappen: paniekpersoon, prater;
-  - grilligheid en tempo.
-- Elk veld is leeg, een getal van 0 tot 10, of willekeurig (met een minimum en maximum). Leeg en 0 zijn duidelijk verschillend in de editor.
-- Drie lagen: standaard, rol, persoonlijk. De meest specifieke wint, leeg neemt over van de laag erboven. De standaardkaart heeft geen lege velden.
-- Een willekeurig veld geeft bij dezelfde seed dezelfde waarde. Een veld toevoegen verandert de andere waarden niet.
-- Tests voor: overnemen, overschrijven, 0 tegenover leeg, willekeurig met seed.
-
-**Hoort er niet bij**
-
-De kaart gebruiken in routines, gevechten of het dossier. Gebeurtenissen (vergadering, taart) en vaste plekken. `StaffProfile.Personality` weghalen.
-
-## 029 Rustige dagindeling, eerst in het proeflevel
+## 030 Eigenschappen vrij te combineren (na 032)
 
 - Agent: bouwer, daarna nakijker
 - Controle: alles
-- Raakt: people/staff/, levels/test_level/, tests
+- Raakt: people/, dossier/, tests, docs/architectuur.md
 
 **Waarom**
 
-Lars (30 december 2026): het personeel loopt te onrustig door elkaar en zit maar heel kort achter het bureau. Nu werkt iedereen 13 seconden en gaat dan weer iets doen. Zie "Dagindeling" in `ontwerp.md`.
-
-**Wat de speler merkt**
-
-In het proeflevel zitten medewerkers het grootste deel van de tijd aan hun bureau, en zie je verschil tussen mensen. Het kantoor blijft precies zoals het is.
-
-**Klaar als**
-
-- Een medewerker met een kaart werkt aan zijn bureau tot een behoefte hem wegroept, en gaat daarna terug. Hoe vaak dat gebeurt volgt uit het getal; die vertaling staat per behoefte op één plek, als gegevens.
-- Beginwaarden voor koffie: 0 nooit, 2 ongeveer elke 10 minuten, 5 elke 5 minuten, 8 elke 2 minuten, 10 zodra het kan. De bouwer kiest de rest en meldt die.
-- Tussen twee uitstapjes zit hij minstens 45 seconden aan zijn bureau. Na hooguit 2 minuten komt hij van zijn plek, ook als hij geen behoefte heeft: dan loopt hij even naar een vrije plek. Beide getallen zijn instelbaar.
-- Grilligheid 0 geeft vaste tussentijden, 10 sterk wisselende. De grenzen hierboven blijven gelden.
-- Tempo verkort of verlengt handelingen; 5 is normaal.
-- Zonder kaart werkt een medewerker zoals nu. Het kantoor heeft nog geen kaarten.
-- Het proeflevel krijgt een tweede bureau met een tweede medewerker, en twee verschillende kaarten: een koffieverslaafde en een rustig type. Alleen scène en gegevens. De eis van 022 blijft gelden: gemiddeld minstens één keer per minuut 5 seconden lang niemand met zicht op de automaat.
-- Tests meten over 10 speelminuten en meerdere seeds: het deel van de tijd aan het bureau (minstens 60%), de langste tijd op één plek, en dat de koffieverslaafde vaker koffie haalt dan het rustige type.
-
-**Hoort er niet bij**
-
-Schoonmaker, bewaker en klusjesman; die lopen nog hun oude ronde. Het kantoor.
-
-## 030 Kantoor overzetten op de NPC-kaart
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: people/, security/, dossier/, office/, tests
-
-**Wacht op:** Lars speelt het proeflevel met 029 en vindt het beter.
-
-**Waarom**
-
-Dan werkt overal één systeem. Deze taak is te groot voor één keer en wordt na het besluit opgedeeld:
-
-- het kantoorpersoneel krijgt kaarten;
-- `StaffProfile.Personality` verdwijnt; gevecht, zenuwen, loopsnelheid en dossier lezen de kaart, zodat eigenschappen vrij te combineren zijn;
-- een vaste plek of ronde stel je per persoon in het level in, ook voor schoonmaker, bewaker en klusjesman;
-- valt iemands plek weg, dan zoekt hij dezelfde soort plek, en anders de kantine;
-- medewerkers met een kaart zoeken bij spanning elkaar op om te praten, net als nu (Lars, 30 december 2026; in 029 slaat `_leave_desk` dat over);
-- `architectuur.md` bijwerken: rol, persoonlijkheid en kaart.
-
-**Let op:** de puzzels zijn afgestemd op het huidige tempo (hoe lang is de kantoortuin leeg, hoe vaak gaat iemand zitten of koffie halen). Die moeten opnieuw worden gespeeld.
+`StaffProfile.Personality` geeft iemand precies één persoonlijkheid. Op de kaart zijn eigenschappen vrij te combineren, zoals een rokende paniekpersoon. Gevecht, zenuwen, loopsnelheid en dossier lezen dan de kaart, en `Personality` verdwijnt. Werken we uit na 032.
 
 ## 031 Koffie: de botten lossen op
 
@@ -282,3 +163,42 @@ Tot en met de slok, het weglopen en de hik blijft alles zoals nu. Daarna:
 **Hoort er niet bij**
 
 De drie stappen van de puzzel en hoe je de koffie saboteert.
+
+## 032 Rustige dagindeling voor het kantoorpersoneel
+
+- Agent: bouwer, daarna nakijker
+- Controle: alles
+- Raakt: people/staff/, people/card/, office/ (personeelslijst), tests
+
+**Waarom**
+
+Lars (30 december 2026) vindt het proeflevel met de NPC-kaart een stuk rustiger. Nu krijgen de tien medewerkers in het kantoor hem ook.
+
+**Wat de speler merkt**
+
+In het kantoor zit iedereen het grootste deel van de tijd aan zijn bureau, en je herkent mensen aan wat ze vaak doen.
+
+**Klaar als**
+
+- Elke medewerker met een bureau in het kantoor heeft een kaart die past bij zijn persoonlijkheid: koffieverslaafde, roker, prater, paniekzaaier, of gewoon. Zo blijft het dossier kloppen.
+- De persoonlijkheden worden verdeeld zoals nu. De overige getallen op de kaart zijn willekeurig binnen een bereik, zodat ook de gewone mensen onderling verschillen. Dezelfde seed geeft hetzelfde personeel.
+- De prater loopt regelmatig naar een collega voor een praatje. Bij spanning zoeken medewerkers elkaar op om te praten, net als nu.
+- Is iemands bureau onbruikbaar, dan gaat hij elders staan, net als nu.
+- Gemeten over 10 minuten en meerdere seeds: minstens 60% van de tijd aan het bureau, en nooit langer dan 2 minuten achter elkaar.
+- Alle zeven puzzels zijn nog uit te spelen. Meld per ongeval in de samenvatting of het door het rustigere tempo merkbaar makkelijker of moeilijker is geworden, vooral de lege kantoortuin bij de bureaustoel en de computer. Pas de puzzels zelf niet aan.
+
+**Hoort er niet bij**
+
+Schoonmaker, bewaker en klusjesman (033, 034). Eigenschappen vrij combineren (030).
+
+## 033 Schoonmaker krijgt echte taken
+
+**Wacht op:** Lars kiest wat hij doet.
+
+**Waarom**
+
+Lars (30 december 2026): de speciale NPC's gedragen zich vreemd en staan onduidelijk in een hoek. Ze moeten echte taken krijgen, die je kunt herkennen en waar je op kunt inspelen.
+
+## 034 Bewaker krijgt echte taken
+
+**Wacht op:** Lars kiest wat hij doet. Zelfde reden als 033.
