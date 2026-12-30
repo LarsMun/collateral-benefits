@@ -88,11 +88,14 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 		if not group.at_desks:
 			var looks := Appearance.random_group(group_rng, group.role.look, group.count, taken)
 			taken.append_array(looks)
-			result.append_array(_service(group.role, looks))
+			var service := _service(group.role, looks)
+			_give_cards(service, group.cards)
+			result.append_array(service)
 			continue
 		var at_desks := mini(group.count, count - seated)
 		var looks := Appearance.random_group(group_rng, group.role.look, at_desks, taken)
 		taken.append_array(looks)
+		var first := result.size()
 		for look in looks:
 			var profile := StaffProfile.new()
 			profile.role = group.role
@@ -102,6 +105,7 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 			profile.desk = desks[seated]
 			result.append(profile)
 			seated += 1
+		_give_cards(result.slice(first), group.cards)
 	# Its own randomness too, so that the people at a desk stay the same.
 	var character_rng := RandomNumberGenerator.new()
 	character_rng.seed = hash([used_seed, "personality"])
@@ -109,7 +113,15 @@ func _make_profiles(rng: RandomNumberGenerator) -> Array[StaffProfile]:
 		if profile.desk == &"":
 			profile.personality = personality_for(profile.role, character_rng)
 	_give_names(result, rng)
+	for i in result.size():
+		result[i].card_seed = hash([used_seed, "card", i])
 	return result
+
+
+## The group's personal cards, one per person in order.
+func _give_cards(group: Array[StaffProfile], cards: Array[NpcCard]) -> void:
+	for i in mini(group.size(), cards.size()):
+		group[i].card = cards[i]
 
 
 ## Profiles for a role without a desk, one per look.
@@ -198,7 +210,8 @@ func _add_person(profile: StaffProfile, errands: Array[StringName], rng: RandomN
 	routine.name = "Routine"
 	routine.time_scale = time_scale
 	person.add_child(routine)
-	routine.plan(errands)
+	if not routine.follow_card():
+		routine.plan(errands)
 	routine.start_at_base(rng.randf_range(0.1, 1.0))
 
 

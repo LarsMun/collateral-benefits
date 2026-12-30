@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="StaffList" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="StaffList" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://people/staff/staff_list.gd" id="1"]
 [ext_resource type="Script" path="res://people/staff/staff_group.gd" id="2"]
 [ext_resource type="Resource" path="res://people/roles/employee.tres" id="3"]
 [ext_resource type="Resource" path="res://people/roles/cleaner.tres" id="4"]
 [ext_resource type="Resource" path="res://people/roles/guard.tres" id="5"]
+[ext_resource type="Resource" path="res://levels/test_level/coffee_addict.tres" id="6"]
+[ext_resource type="Resource" path="res://levels/test_level/calm_type.tres" id="7"]
+[ext_resource type="Script" path="res://people/card/npc_card.gd" id="8"]
 
 [sub_resource type="Resource" id="employees"]
 script = ExtResource("2")
 role = ExtResource("3")
-count = 1
+count = 2
 at_desks = true
+cards = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7")])
 
 [sub_resource type="Resource" id="cleaners"]
 script = ExtResource("2")

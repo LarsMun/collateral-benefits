@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Need" format=3]
+
+[ext_resource type="Script" path="res://people/staff/needs/need.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+field = &"breaks"
+errand = &"lunch"
+seconds_between = PackedFloat32Array(-1, 2400, 1800, 1500, 1200, 900, 720, 600, 480, 360, 240)

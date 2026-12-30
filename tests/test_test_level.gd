@@ -1,5 +1,5 @@
 extends TestCase
-## The test level: two rooms, three people, one workstation, a coffee machine and
+## The test level: two rooms, four people, two workstations, a coffee machine and
 ## a lift, put together from scenes and data only. Played from start to end.
 
 const LEVEL := preload("res://levels/test_level/test_level.tscn")
@@ -41,15 +41,15 @@ func test_has_no_code_of_its_own() -> void:
 		check(file.get_extension() in ["tscn", "tres"], "only scenes and data: " + file)
 
 
-func test_three_people_who_keep_busy() -> void:
+func test_four_people_who_keep_busy() -> void:
 	await _start()
 	var staff := _staff()
-	check_equal(staff.size(), 3, "three people")
+	check_equal(staff.size(), 4, "four people")
 	var roles: Array[StaffRole] = []
 	for person in staff:
 		roles.append(person.profile.role)
-	check(Roles.EMPLOYEE in roles and Roles.GUARD in roles and Roles.CLEANER in roles,
-			"an employee, a guard and a cleaner")
+	check_equal(roles.count(Roles.EMPLOYEE), 2, "two employees")
+	check(Roles.GUARD in roles and Roles.CLEANER in roles, "a guard and a cleaner")
 	var starts: Dictionary[Person, Vector3] = {}
 	var seen: Dictionary[Person, Dictionary] = {}
 	for person in staff:
