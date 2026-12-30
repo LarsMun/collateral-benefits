@@ -21,7 +21,7 @@ const TREAT := &"treat"
 ## Outings to a Spot: kind, duration in seconds and what he does there.
 const ERRANDS: Dictionary[StringName, Dictionary] = {
 	&"coffee": {"kind": Spot.Kind.COFFEE, "seconds": 7.0, "action": CharacterLook.Action.DRINK},
-	&"lunch": {"kind": Spot.Kind.LUNCH, "seconds": 14.0, "action": CharacterLook.Action.DRINK},
+	&"lunch": {"kind": Spot.Kind.LUNCH, "seconds": 14.0, "action": CharacterLook.Action.IDLE},
 	&"copier": {"kind": Spot.Kind.COPIER, "seconds": 8.0, "action": CharacterLook.Action.INTERACT},
 	&"toilet": {"kind": Spot.Kind.TOILET, "seconds": 10.0, "action": CharacterLook.Action.IDLE},
 	&"meeting": {"kind": Spot.Kind.MEETING, "seconds": 14.0, "action": CharacterLook.Action.TALK},

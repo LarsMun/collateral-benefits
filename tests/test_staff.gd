@@ -402,3 +402,37 @@ func test_the_level_says_how_many_of_each_role() -> void:
 	check_equal(counts.get(Roles.GUARD, 0), 3, "a guard more for every one the level adds")
 	check_equal(counts.get(Roles.EMPLOYEE, 0), 10, "employees as the level says")
 	check_equal(counts.get(Roles.HANDYMAN, 0), 1, "one handyman")
+
+
+## Lunch is not coffee: at a lunch spot without a chair nobody holds a cup.
+func test_lunch_shows_no_cup() -> void:
+	var level: Node3D = preload("res://levels/test_level/test_level.tscn").instantiate()
+	without_cutaway(level)
+	(level.get_node("Staff") as StaffSpawner).time_scale = 4.0
+	stage.add_child(level)
+	var spot := Spot.of_kind(get_tree(), Spot.Kind.LUNCH)[0]
+	check(spot.get_node_or_null("Seat") == null, "the test level's lunch spot has no chair")
+	var has_lunch := func(person: Node) -> bool:
+		var routine := Routine.of(person as Person)
+		return routine != null and routine.needs.has(&"lunch")
+	check(await until(func() -> bool: return get_tree().get_nodes_in_group("staff").any(has_lunch), 10.0),
+			"someone goes to lunch")
+	var lunchers := get_tree().get_nodes_in_group("staff").filter(has_lunch)
+	var luncher: Person = null if lunchers.is_empty() else lunchers[0]
+	if luncher == null:
+		return
+	var routine := Routine.of(luncher)
+	routine.needs[&"lunch"] = 1000.0
+	var at_lunch := await until(func() -> bool:
+		return routine.state == Routine.State.BUSY and routine.activity == &"lunch", 90.0)
+	check(at_lunch, "arrives at lunch")
+	var drank := false
+	var cup := false
+	for i in 30:
+		await steps(4)
+		if routine.activity != &"lunch":
+			break
+		drank = drank or luncher.look.action == CharacterLook.Action.DRINK
+		cup = cup or luncher.look._mug.visible
+	check(not drank, "does not drink at lunch")
+	check(not cup, "no cup in hand at lunch")
