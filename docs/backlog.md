@@ -9,7 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 016 | Instabiele test: koffie vliegt door de muur | wacht op besluit |
+| 016 | Instabiele test: koffie vliegt door de muur | bezig |
 | 027 | Handelingen als gegevens | te spelen |
 | 028 | NPC-kaart met drie lagen | te spelen |
 | 029 | Rustige dagindeling, eerst in het proeflevel | te spelen |
@@ -131,9 +131,13 @@ Ondertekenen, Steam zelf, een installatieprogramma.
 - De oorzaak is gevonden: de test zelf, de belasting door parallel draaien, of het spel.
 - De test slaagt betrouwbaar in de volledige suite, zonder dat hij minder controleert.
 
+**Oorzaak (gevonden):** `_drop()` in `accidents/coffee/balloon_flight.gd` draait het lichaam via `interpolate_with`, waardoor de buik een boog maakt tot ~0,6 m buiten de rechte lijn; bij seed 20 en 52 zakt hij door de muur.
+
+**Besluit van Lars (30 december 2026):** de bouwer past `_drop()` aan: de buik gaat in een rechte lijn naar de landingsplek en het lichaam draait daaromheen, zoals `_place`. Controleren dat de landing er nog goed uitziet.
+
 **Hoort er niet bij**
 
-Het koffieongeval zelf veranderen, tenzij de oorzaak daar ligt; meld dat dan eerst.
+De rest van het koffieongeval veranderen.
 
 ## 027 Handelingen als gegevens
 
@@ -235,6 +239,7 @@ Dan werkt overal één systeem. Deze taak is te groot voor één keer en wordt n
 - `StaffProfile.Personality` verdwijnt; gevecht, zenuwen, loopsnelheid en dossier lezen de kaart, zodat eigenschappen vrij te combineren zijn;
 - een vaste plek of ronde stel je per persoon in het level in, ook voor schoonmaker, bewaker en klusjesman;
 - valt iemands plek weg, dan zoekt hij dezelfde soort plek, en anders de kantine;
+- medewerkers met een kaart zoeken bij spanning elkaar op om te praten, net als nu (Lars, 30 december 2026; in 029 slaat `_leave_desk` dat over);
 - `architectuur.md` bijwerken: rol, persoonlijkheid en kaart.
 
 **Let op:** de puzzels zijn afgestemd op het huidige tempo (hoe lang is de kantoortuin leeg, hoe vaak gaat iemand zitten of koffie halen). Die moeten opnieuw worden gespeeld.
