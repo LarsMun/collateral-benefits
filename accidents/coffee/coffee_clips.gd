@@ -7,17 +7,19 @@ const LIBRARY := &"coffee"
 const TASTE := &"taste"
 ## Walking with the cup held out in front.
 const CARRY := &"carry"
-## Upright, while the belly pushes the arms aside.
-const BLOAT := &"bloat"
-## Everything stretched, for in the air.
-const FLOAT := &"float"
+## The legs give way one after the other, then the arms and the head.
+## Two mirrored versions: which leg goes first.
+const SLUMP_L := &"slump_l"
+const SLUMP_R := &"slump_r"
 
 ## Moments in TASTE where picture and sound have to line up.
 const SHRUG := 2.4
 const BLOW := 3.0
 const SIP := 4.0
 const TASTE_TIME := 5.0
-const BLOAT_TIME := 1.9
+## In SLUMP: he dies here, on his knees, and then hangs on a little longer.
+const SLUMP_TIME := 1.9
+const SLUMP_LENGTH := 3.5
 
 static var _libraries: Dictionary[StringName, AnimationLibrary] = {}
 
@@ -31,10 +33,9 @@ static func library(model: StringName) -> AnimationLibrary:
 				{"base": "Idle_Neutral", "length": TASTE_TIME, "keys": _taste()}))
 		result.add_animation(CARRY, OfficeClips._bake(rig, model,
 				{"base": "Walk", "loops": true, "length": 1.3333, "keys": [[0.0, _hold()]]}))
-		result.add_animation(BLOAT, OfficeClips._bake(rig, model,
-				{"room": true, "length": BLOAT_TIME, "keys": _bloat()}))
-		result.add_animation(FLOAT, OfficeClips._bake(rig, model,
-				{"room": true, "loops": true, "length": 0.4, "keys": _float()}))
+		for side: float in [1.0, -1.0]:
+			result.add_animation(SLUMP_L if side > 0.0 else SLUMP_R, OfficeClips._bake(rig, model,
+					{"room": true, "length": SLUMP_LENGTH, "keys": _slump(side)}))
 		_libraries[model] = result
 	return _libraries[model]
 
@@ -50,6 +51,11 @@ static func play(look: CharacterLook, clip: StringName, blend: float) -> void:
 
 static func is_playing(look: CharacterLook, clip: StringName) -> bool:
 	return player_of(look).current_animation == _path(clip)
+
+
+## Is this the clip on him, also when it has played to the end?
+static func is_assigned(look: CharacterLook, clip: StringName) -> bool:
+	return player_of(look).assigned_animation == _path(clip)
 
 
 ## Back to what he was doing, unless something else already took over.
@@ -125,45 +131,33 @@ static func _taste() -> Array:
 	return keys
 
 
-static func _bloat() -> Array:
-	var keys: Array = [
+## `side` 1: the left leg goes first, -1: the right one.
+static func _slump(side: float) -> Array:
+	var s := side
+	return [
 		[0.0, OfficeClips.STANDING],
-		# Hands on the belly: what is that?
-		[0.25, {
-			"head": Vector3(-26, 0, 0), "spine": Vector3(-6, 0, 0),
-			"hand_l": Vector3(-0.20, 1.10, -0.30), "hand_r": Vector3(0.20, 1.10, -0.30),
-			"elbow_l": Vector3(-1, -0.4, 0.4), "elbow_r": Vector3(1, -0.4, 0.4),
-			"fingers_l": Vector3(0.5, 0.2, -0.6), "fingers_r": Vector3(-0.5, 0.2, -0.6),
-			"palm_l": Vector3(0.4, 0, 1), "palm_r": Vector3(-0.4, 0, 1)}],
-		[0.7, {"hand_l": Vector3(-0.30, 1.12, -0.42), "hand_r": Vector3(0.30, 1.12, -0.42)}],
+		# Huh?
+		[0.35, {"head": Vector3(-14, 0, 0), "hand_l": Vector3(-0.32, 0.97, -0.1), "hand_r": Vector3(0.32, 0.97, -0.1)}],
+		# The first knee goes. He looks down, surprised, and grabs at the air.
+		[0.8, {
+			"hips": Vector3(-0.07 * s, 0.66, 0.04), "lean": Vector3(6, 0, -9.0 * s), "head": Vector3(-38, 8.0 * s, 0),
+			"knee_l" if s > 0.0 else "knee_r": Vector3(-0.3 * s, 0.6, -1),
+			"hand_l": Vector3(-0.5, 0.95 + 0.1 * s, -0.15), "hand_r": Vector3(0.5, 0.95 - 0.1 * s, -0.15),
+			"elbow_l": Vector3(-0.6, -0.6, 0.5), "elbow_r": Vector3(0.6, -0.6, 0.5),
+			"fingers_l": Vector3(-1, 0.2, -0.2), "fingers_r": Vector3(1, 0.2, -0.2), "curl_l": 0.4, "curl_r": 0.4}],
+		[1.05, {"hips": Vector3(-0.06 * s, 0.7, 0.04)}],
+		# Then the other one.
+		[1.45, {
+			"hips": Vector3(-0.02 * s, 0.5, 0.06), "lean": Vector3(10, 0, -3.0 * s), "head": Vector3(-45, -6.0 * s, 0),
+			"knee_l": Vector3(-0.3, 0.6, -1), "knee_r": Vector3(0.3, 0.6, -1)}],
+		[CoffeeClips.SLUMP_TIME, {"hips": Vector3(-0.02 * s, 0.43, 0.08), "spine": Vector3(-8, 0, 0)}],
+		# The arms hang, the head sinks away.
+		[2.4, {
+			"spine": Vector3(-22, 0, 4.0 * s), "head": Vector3(-55, 0, 6.0 * s),
+			"hand_l": Vector3(-0.26, 0.32, -0.1), "hand_r": Vector3(0.26, 0.32, -0.1),
+			"elbow_l": Vector3(-0.3, 0, 1), "elbow_r": Vector3(0.3, 0, 1),
+			"fingers_l": Vector3(0, -1, 0), "fingers_r": Vector3(0, -1, 0),
+			"palm_l": Vector3(1, 0, 0), "palm_r": Vector3(-1, 0, 0), "curl_l": 0.05, "curl_r": 0.05}],
+		[3.1, {"hips": Vector3(-0.03 * s, 0.39, 0.08), "spine": Vector3(-30, 0, 9.0 * s), "head": Vector3(-50, 22.0 * s, 30.0 * s)}],
+		[CoffeeClips.SLUMP_LENGTH, {"spine": Vector3(-33, 0, 10.0 * s)}],
 	]
-	# The belly wins: arms aside, on tiptoe, flailing.
-	for i in 9:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		var up := i / 8.0
-		keys.append([0.9 + i * 0.125, {
-			"hips": Vector3(0.03 * side, 0.885 + 0.05 * up, 0.03), "lean": Vector3(5, 0, 3.0 * side),
-			"spine": Vector3(8, 0, 0), "head": Vector3(8, 12.0 * side, 6.0 * side),
-			"foot_l": Vector3(-0.2, 0.03 + 0.06 * up, 0.02), "foot_r": Vector3(0.2, 0.03 + 0.06 * up, 0.02),
-			"toe_l": Vector3(-25.0 * up, 20, 0), "toe_r": Vector3(-25.0 * up, -20, 0),
-			"hand_l": Vector3(-0.62, 1.28 + 0.14 * side, -0.12), "hand_r": Vector3(0.62, 1.28 - 0.14 * side, -0.12),
-			"elbow_l": Vector3(0, -1, 0.3), "elbow_r": Vector3(0, -1, 0.3),
-			"fingers_l": Vector3(-1, 0.3 * side, 0), "fingers_r": Vector3(1, -0.3 * side, 0),
-			"palm_l": Vector3(0, -1, 0), "palm_r": Vector3(0, -1, 0), "curl_l": 0.0, "curl_r": 0.0}])
-	return keys
-
-
-static func _float() -> Array:
-	var keys: Array = []
-	for i in 5:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		keys.append([i * 0.1, OfficeClips.STANDING.merged({
-			"hips": Vector3(0, 0.95, 0.0), "lean": Vector3.ZERO, "spine": Vector3(10, 0, 0),
-			"head": Vector3(14, 0, 9.0 * side),
-			"foot_l": Vector3(-0.42, 0.20, -0.08 * side), "foot_r": Vector3(0.42, 0.20, 0.08 * side),
-			"toe_l": Vector3(-35, 25, 0), "toe_r": Vector3(-35, -25, 0),
-			"hand_l": Vector3(-0.62, 1.42 + 0.12 * side, -0.05), "hand_r": Vector3(0.62, 1.42 - 0.12 * side, -0.05),
-			"elbow_l": Vector3(0, -1, 0.3), "elbow_r": Vector3(0, -1, 0.3),
-			"fingers_l": Vector3(-1, 0.2, 0), "fingers_r": Vector3(1, 0.2, 0),
-			"palm_l": Vector3(0, 0, -1), "palm_r": Vector3(0, 0, -1), "curl_l": 0.0, "curl_r": 0.0}, true)])
-	return keys
