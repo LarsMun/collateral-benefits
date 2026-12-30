@@ -5,6 +5,10 @@ extends Marker3D
 enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE, LUNCH, CAKE, CLEANING, LIFT, WORKSHOP, WORKSHOP_BREAK }
 
 @export var kind: Kind = Kind.DESK
+## Own stay for an outing here, in seconds; goes before that of the errand.
+## Longest 0: as the errand says.
+@export var min_seconds: float = 0.0
+@export var max_seconds: float = 0.0
 
 ## Who claimed it, a Person; places come before people, so only a body here.
 ## Who is really busy here: Person.using(spot).

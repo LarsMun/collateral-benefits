@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Errand" format=3]
+
+[ext_resource type="Script" path="res://people/staff/errands/errand.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 9
+min_seconds = 14.0
+max_seconds = 14.0
+action = 0
