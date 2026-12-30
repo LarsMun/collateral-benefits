@@ -18,7 +18,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 021 | Brandmelders op plekken uit het level | klaar om te bouwen |
 | 022 | Proeflevel eerlijk speelbaar | te spelen |
 | 023 | Personeel houdt rekening met een koffiestoring | te spelen |
-| 024 | Zichtbaar dat de automaat zelf zijn klep opent | bezig |
+| 024 | Zichtbaar dat de automaat zelf zijn klep opent | te spelen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
