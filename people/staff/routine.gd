@@ -18,16 +18,6 @@ const FLEE := &"flee"
 ## Invited to the cake, see TreatBreak.
 const TREAT := &"treat"
 
-## Outings to a Spot: kind, duration in seconds and what he does there.
-const ERRANDS: Dictionary[StringName, Dictionary] = {
-	&"coffee": {"kind": Spot.Kind.COFFEE, "seconds": 7.0, "action": CharacterLook.Action.DRINK},
-	&"lunch": {"kind": Spot.Kind.LUNCH, "seconds": 14.0, "action": CharacterLook.Action.IDLE},
-	&"copier": {"kind": Spot.Kind.COPIER, "seconds": 8.0, "action": CharacterLook.Action.INTERACT},
-	&"toilet": {"kind": Spot.Kind.TOILET, "seconds": 10.0, "action": CharacterLook.Action.IDLE},
-	&"meeting": {"kind": Spot.Kind.MEETING, "seconds": 14.0, "action": CharacterLook.Action.TALK},
-	&"window": {"kind": Spot.Kind.WINDOW, "seconds": 9.0, "action": CharacterLook.Action.IDLE},
-	&"smoke": {"kind": Spot.Kind.SMOKE, "seconds": 12.0, "action": CharacterLook.Action.IDLE},
-}
 ## Where someone with that personality keeps returning to.
 const FAVOURITES: Dictionary[StaffProfile.Personality, StringName] = {
 	StaffProfile.Personality.COFFEE: &"coffee",
@@ -328,9 +318,11 @@ func _errand_stop(id: StringName) -> Stop:
 		return _chat_stop()
 	if id == PATROL:
 		return _next_on_route(PATROL, PATROL_SECONDS, CharacterLook.Action.IDLE)
-	var errand := ERRANDS[id]
-	var spot := _free_spot(Spot.of_kind(get_tree(), errand["kind"]))
-	return null if spot == null else _spot_stop(id, spot, errand["seconds"], errand["action"])
+	var errand := Errand.named(id)
+	if errand == null:
+		return null
+	var spot := _free_spot(Spot.of_kind(get_tree(), errand.kind))
+	return null if spot == null else _spot_stop(id, spot, errand.seconds_at(spot), errand.action)
 
 
 func _spot_stop(id: StringName, spot: Spot, seconds: float, action: CharacterLook.Action) -> Stop:
@@ -505,7 +497,7 @@ func _walk(delta: float) -> void:
 	if _stop.is_base and _stop.spot != null and not _person.is_seated and not _is_usable(_stop.spot):
 		_fail() # broke on the way
 		return
-	if _stop.spot != null and _stop.spot.out_of_order and ERRANDS.has(_stop.activity):
+	if _stop.spot != null and _stop.spot.out_of_order and Errand.named(_stop.activity) != null:
 		_fail() # out of order on the way: choose something else
 		return
 	if _stop.is_sitting():
