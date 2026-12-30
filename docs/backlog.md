@@ -10,8 +10,8 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | wacht op besluit |
-| 027 | Handelingen als gegevens | bezig |
-| 028 | NPC-kaart met drie lagen | klaar om te bouwen |
+| 027 | Handelingen als gegevens | te spelen |
+| 028 | NPC-kaart met drie lagen | bezig |
 | 029 | Rustige dagindeling, eerst in het proeflevel | klaar om te bouwen |
 | 030 | Kantoor overzetten op de NPC-kaart | wacht op besluit |
 
