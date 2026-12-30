@@ -16,7 +16,7 @@ var _person: Person
 var _routine: Routine
 
 
-func _start(path: String) -> void:
+func _start(path: String, with_handyman: bool = false) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = (load(path) as PackedScene).instantiate()
@@ -36,14 +36,14 @@ func _start(path: String) -> void:
 	_machine_spot = coffee.spot
 	_fault = coffee.get_parent().get_node("CoffeeFault")
 	# The fault stays open until the test closes it: no handyman, no self-service.
-	_fault.set_physics_process(false)
+	_fault.set_physics_process(with_handyman)
 	_person = null
 	for person: Person in get_tree().get_nodes_in_group("staff"):
 		var routine := Routine.of(person)
 		if _person == null and person.profile.role == Roles.EMPLOYEE:
 			_person = person
 			_routine = routine
-		elif routine != null:
+		elif routine != null and not (with_handyman and person.profile.role.repairs_faults):
 			routine.process_mode = Node.PROCESS_MODE_DISABLED # the others keep still
 	check(_person != null, "an employee in " + path)
 
@@ -150,3 +150,22 @@ func test_after_the_fault_coffee_as_usual() -> void:
 		_want_coffee()
 		check(await until(func() -> bool: return Person.using(_machine_spot) == _person, 30.0),
 				"he fetches coffee at the machine again in " + path)
+
+
+func test_handyman_dies_after_opening_the_flap() -> void:
+	await _start(LEVELS[0], true)
+	var handyman: Person = null
+	for person: Person in get_tree().get_nodes_in_group("staff"):
+		if person.profile.role.repairs_faults:
+			handyman = person
+	check(handyman != null, "a handyman in the office")
+	_open_fault()
+	var coffee := CoffeePlan.all_machines(get_tree())[0]
+	check(await until(func() -> bool: return coffee.is_flap_open, 120.0), "the handyman opens the flap")
+	check(_fault.is_in_group(FaultReport.GROUP), "the fault is still open while he works")
+	handyman.health.take_damage(INF, &"test")
+	check(await until(func() -> bool: return not _machine_spot.out_of_order, 2.0),
+			"the machine is no longer out of order")
+	_want_coffee()
+	check(await until(func() -> bool: return Person.using(_machine_spot) == _person, 60.0),
+			"staff fetch coffee there again")

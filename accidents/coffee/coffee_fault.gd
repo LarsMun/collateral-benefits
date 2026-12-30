@@ -66,6 +66,8 @@ func _physics_process(delta: float) -> void:
 			_keeper = handyman
 		return
 	if coffee.is_flap_open:
+		# Whatever happens to the handyman now, staff may come for coffee again.
+		_mark_spot(false)
 		return
 	_waited += delta
 	_alone = _alone + delta if handyman == null else 0.0
