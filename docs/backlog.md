@@ -10,7 +10,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
-| 018 | Opruimen na het splitsen van de ronde | bezig |
+| 018 | Opruimen na het splitsen van de ronde | te spelen |
 | 019 | Laaguitzonderingen wegwerken | te spelen |
 | 020 | Meldingen naar het scherm via een signaal, niet via call_group | te spelen |
 | 021 | Brandmelders op plekken uit het level | te spelen |
