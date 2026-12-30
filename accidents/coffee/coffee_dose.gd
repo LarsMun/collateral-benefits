@@ -38,6 +38,12 @@ var _slump := CoffeeClips.SLUMP_L
 ## Time since his legs started to give way.
 var _melt: float = 0.0
 var _collapsed: bool = false
+## Tempo of the slump; every victim his own.
+var _pace: float = 1.0
+## Dying just played DEAD; the slump comes back at the end of this frame.
+var _replaying: bool = false
+## Where the puddle is: where he collapsed, also if he is dragged away after.
+var _bleed_at := Vector3.INF
 ## Puddle and stains, in world space, so they stay where they are.
 var _mess: Node3D
 
@@ -111,7 +117,7 @@ func _physics_process(delta: float) -> void:
 			global_position = _person.global_position
 			_melt += delta
 			_look.melt = _melt
-			if _melt >= CoffeeClips.SLUMP_LENGTH or not _is_slumping():
+			if not _replaying and (_melt * _pace >= CoffeeClips.SLUMP_LENGTH or not _still_slumping()):
 				_collapse()
 		return
 	if not _is_alive(_person):
@@ -233,28 +239,42 @@ func _on_buildup(_victim: Node3D) -> void:
 
 
 func _start_slump() -> void:
-	_slump = CoffeeClips.SLUMP_L if randf() < 0.5 else CoffeeClips.SLUMP_R
+	choose_variation()
 	_melt = 0.0
 	_look.melt = 0.0
 	CoffeeClips.play(_person.look, _slump, 0.15)
-	CoffeeClips.player_of(_person.look).speed_scale = randf_range(0.92, 1.08)
+	CoffeeClips.player_of(_person.look).speed_scale = _pace
+
+
+## Which leg goes first, and how fast. Returns [clip, tempo].
+func choose_variation() -> Array:
+	_slump = CoffeeClips.SLUMP_L if randf() < 0.5 else CoffeeClips.SLUMP_R
+	_pace = randf_range(0.92, 1.08)
+	return [_slump, _pace]
 
 
 func _give_way(delta: float) -> void:
 	_melt += delta
 	_look.melt = _melt
 	_look.tint = lerpf(0.75, 1.0, _time / buildup_time)
-	if not _is_slumping() and _melt < buildup_time - 0.1:
+	if not CoffeeClips.is_playing(_person.look, _slump) and _melt < buildup_time - 0.1:
 		_play_slump_at(_melt)
 
 
-func _is_slumping() -> bool:
-	return CoffeeClips.is_playing(_person.look, _slump)
+## Is the slump still what his body shows, also once it has played to the end?
+## False if someone took the body, for example to drag it away.
+func _still_slumping() -> bool:
+	return CoffeeClips.is_assigned(_person.look, _slump)
 
 
 func _play_slump_at(moment: float) -> void:
+	_replaying = false
+	if not is_instance_valid(_person):
+		return
 	CoffeeClips.play(_person.look, _slump, 0.1)
-	CoffeeClips.player_of(_person.look).seek(moment, true)
+	var player := CoffeeClips.player_of(_person.look)
+	player.speed_scale = _pace
+	player.seek(minf(moment * _pace, CoffeeClips.SLUMP_LENGTH), true)
 
 
 func _on_strike(victims: Array[Node3D]) -> void:
@@ -269,6 +289,7 @@ func _on_strike(victims: Array[Node3D]) -> void:
 		_start_slump()
 	_person.take_control(self, 10)
 	# Only after the blow, because dying sets a pose itself: he still hangs on his knees.
+	_replaying = true
 	_play_slump_at.call_deferred(_melt)
 
 
@@ -279,7 +300,7 @@ func _collapse() -> void:
 	_stage = Stage.COLLAPSED
 	_collapsed = true
 	var look := _person.look
-	var lies := _is_slumping() and _has_room(_person.global_rotation.y)
+	var lies := _still_slumping() and _has_room(_person.global_rotation.y)
 	if lies:
 		var player := CoffeeClips.player_of(look)
 		player.speed_scale = 1.0
@@ -308,8 +329,10 @@ func _collapse() -> void:
 func _bleed(radius: float, first: bool) -> void:
 	if not is_instance_valid(_person):
 		return
-	var middle := _person.look.bone_position("Torso")
-	middle.y = _person.global_position.y
+	if _bleed_at == Vector3.INF:
+		_bleed_at = _person.look.bone_position("Torso")
+		_bleed_at.y = _person.global_position.y
+	var middle := _bleed_at
 	if _mess == null:
 		_mess = Node3D.new()
 		_mess.top_level = true

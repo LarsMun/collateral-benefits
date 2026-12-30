@@ -135,6 +135,24 @@ func test_whole_chain_up_to_the_desk() -> void:
 	check(not victim.was_attacked(), "an accident")
 	check_equal(_coffee._served, [victim] as Array[Person], "and nobody else")
 	check_equal(cup.stage, DeskCup.Stage.EMPTY, "cup is gone")
+	await _check_not_in_furniture(victim)
+
+
+## A victim at his desk folds up without sinking into desk or chair.
+func _check_not_in_furniture(victim: Person) -> void:
+	var dose: CoffeeDose = null
+	for child in _coffee.get_children():
+		if child is CoffeeDose and child._person == victim:
+			dose = child
+	check(dose != null and await until(dose.is_collapsed, 6.0), "collapses")
+	await steps(30)
+	var space := victim.get_world_3d().direct_space_state
+	for bone: String in ["Head", "Hips", "Chest", "Wrist.L", "Wrist.R", "Foot.L", "Foot.R"]:
+		var at := victim.look.bone_position(bone)
+		var query := PhysicsPointQueryParameters3D.new()
+		query.position = Vector3(at.x, maxf(at.y, 0.12), at.z)
+		query.collision_mask = CoffeeDose.SOLID
+		check(space.intersect_point(query, 1).is_empty(), "%s not in the furniture (%s)" % [bone, at])
 
 
 ## The coffee puzzle and the wrench need him, whatever his personality.

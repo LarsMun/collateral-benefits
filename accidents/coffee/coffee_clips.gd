@@ -53,6 +53,11 @@ static func is_playing(look: CharacterLook, clip: StringName) -> bool:
 	return player_of(look).current_animation == _path(clip)
 
 
+## Is this the clip on him, also when it has played to the end?
+static func is_assigned(look: CharacterLook, clip: StringName) -> bool:
+	return player_of(look).assigned_animation == _path(clip)
+
+
 ## Back to what he was doing, unless something else already took over.
 static func finish(look: CharacterLook, clip: StringName) -> void:
 	if is_playing(look, clip):

@@ -145,12 +145,9 @@ func test_effect_comes_later_and_elsewhere() -> void:
 	check(dose.global_position.distance_to(person.global_position) < 0.1, "accident walks along")
 	check(await until(_is_dead(person), 9.0), "then the blow")
 	var place := person.global_position
-	var highest := 0.0
-	while not dose.is_collapsed():
-		await get_tree().physics_frame
-		highest = maxf(highest, person.look.bone_position("Head").y)
-	check(highest < 1.9, "stays on the floor (%.2f)" % highest)
+	check(await until(dose.is_collapsed, 5.0), "collapses")
 	await steps(30)
+	check(person.look.scale.is_equal_approx(CoffeeDose.FLAT), "lies down flat, not a heap (%s)" % person.look.scale)
 	check(person.global_position.distance_to(place) < 0.1, "lies where he collapsed")
 	check(dose.global_position.distance_to(person.global_position) < 0.6, "accident stays with the victim")
 	for bone: String in ["Head", "Hips", "Foot.L"]:
@@ -242,6 +239,43 @@ func test_puddle_conducts_power() -> void:
 	stage.add_child(source)
 	await steps(10)
 	check(dose.spill.has_trait(Traits.Type.POWERED), "is live")
+
+
+func test_sack_stays_when_dragged_and_hidden() -> void:
+	_setup()
+	_sabotage("Cup")
+	var person := _add_drinker()
+	await until(_swallowed(person), DRINK_TIME)
+	_leave(person)
+	check(await until(_is_dead(person), FINALE_TIME), "blow")
+	var dose := _dose_of(person)
+	check(await until(dose.is_collapsed, 5.0), "collapses")
+	await steps(20)
+	var place := person.look.bone_position("Torso")
+	var sack := person.look.scale
+	PeopleClips.play(person.look, PeopleClips.DRAGGED, 0.3)
+	person.global_position += Vector3(2.0, 0, 0)
+	await steps(60)
+	PeopleClips.finish(person.look)
+	person.is_hidden = true
+	await steps(4 * 60)
+	check(person.look.scale.is_equal_approx(sack), "still a sack (%s)" % person.look.scale)
+	check(is_equal_approx(dose._look.sack, 1.0), "no bones")
+	check(Reach.flat_distance(dose._bleed_at, place) < 0.6, "puddle where he collapsed")
+	check(Reach.flat_distance(dose.spill.global_position, place) < 0.6, "spill where he collapsed")
+
+
+func test_every_collapse_differs() -> void:
+	var dose: CoffeeDose = CoffeeAccident.DOSE.instantiate()
+	var sides := {}
+	var paces: Array[float] = []
+	for i in 30:
+		var choice := dose.choose_variation()
+		sides[choice[0]] = true
+		paces.append(choice[1])
+	dose.free()
+	check_equal(sides.size(), 2, "sometimes left first, sometimes right")
+	check(paces.max() - paces.min() > 0.05, "tempo varies")
 
 
 ## In a corner, against the walls: he folds up without going through them.
