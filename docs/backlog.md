@@ -10,7 +10,7 @@ Lars en Claude Desktop bedenken de taken, Claude Code voert ze één voor één 
 | 005 | Dezelfde opdracht opnieuw spelen (na 030) | wacht op besluit |
 | 008 | Los te starten versie | te spelen |
 | 030 | Eigenschappen vrij te combineren (na 032) | wacht op besluit |
-| 031 | Koffie: de botten lossen op | klaar om te bouwen |
+| 031 | Koffie: de botten lossen op | bezig |
 | 032 | Rustige dagindeling voor het kantoorpersoneel | klaar om te bouwen |
 | 033 | Taken aan de inrichting, met de schoonmaker in het proeflevel | klaar om te bouwen |
 | 034 | Bewaker krijgt echte taken (na 033) | wacht op besluit |
