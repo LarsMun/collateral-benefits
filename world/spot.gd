@@ -6,7 +6,9 @@ enum Kind { DESK, WINDOW, MEETING, SMOKE, SERVER, GUARD, COPIER, TOILET, COFFEE,
 
 @export var kind: Kind = Kind.DESK
 
-var occupant: Person
+## Who claimed it, a Person; places come before people, so only a body here.
+## Who is really busy here: Person.using(spot).
+var occupant: Node3D
 
 
 func _ready() -> void:
@@ -14,28 +16,19 @@ func _ready() -> void:
 
 
 func is_free() -> bool:
-	return not is_instance_valid(occupant) or occupant.health.is_dead
+	return not is_instance_valid(occupant) or Health.of(occupant).is_dead
 
 
-func claim(person: Person) -> bool:
+func claim(person: Node3D) -> bool:
 	if not is_free() and occupant != person:
 		return false
 	occupant = person
 	return true
 
 
-func release(person: Person) -> void:
+func release(person: Node3D) -> void:
 	if occupant == person:
 		occupant = null
-
-
-## Who is really standing or sitting here doing something now, or null. On the way does not count.
-func user() -> Person:
-	if is_free() or occupant.is_walking or occupant.is_slipping():
-		return null
-	var offset := occupant.global_position - global_position
-	offset.y = 0.0
-	return occupant if offset.length() < 0.9 else null
 
 
 ## All spots of one kind.

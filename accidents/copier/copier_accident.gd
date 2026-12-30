@@ -272,7 +272,7 @@ func _in_reach(victim: Node3D) -> bool:
 func _user() -> Person:
 	if spot == null:
 		spot = _find_spot()
-	return spot.user() if spot else null
+	return Person.using(spot) if spot else null
 
 
 func _find_spot() -> Spot:
@@ -315,7 +315,7 @@ func _close_spot(victims: Array[Node3D]) -> void:
 	spot.remove_from_group("spots")
 	var others: Array[Person] = [_caught]
 	if not spot.is_free():
-		others.append(spot.occupant)
+		others.append(spot.occupant as Person)
 	for other in others:
 		if not is_instance_valid(other) or victims.has(other) or other.health.is_dead:
 			continue

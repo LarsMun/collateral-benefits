@@ -149,7 +149,7 @@ func _on_near_miss(_victim: Node3D) -> void:
 
 func _in_reach(victim: Node3D) -> bool:
 	return _stage != Stage.TASTING or spot == null \
-			or spot.user() == victim and _person.look.action == CharacterLook.Action.DRINK
+			or Person.using(spot) == victim and _person.look.action == CharacterLook.Action.DRINK
 
 
 # --- On the way ---

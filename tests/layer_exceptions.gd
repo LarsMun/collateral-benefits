@@ -3,11 +3,7 @@ extends RefCounted
 ## with its reason. This list may only get shorter: test_layers fails as soon as
 ## an exception is no longer needed. Never add to it without Lars' approval.
 
-const WORLD_KNOWS_PEOPLE := "world building block talks to staff or player directly"
-
-const UPWARD := {
-	"res://world/spot.gd -> res://people/person.gd": WORLD_KNOWS_PEOPLE,
-}
+const UPWARD := {}
 
 const LEVEL_PATHS := {}
 

@@ -25,8 +25,8 @@ func open() -> void:
 		return
 	spot.remove_from_group("spots")
 	# Whoever is on the way here picks something else as soon as he is let go for a moment.
-	var visitor := spot.occupant
-	if is_instance_valid(visitor) and visitor.take_control(self, 10):
+	var visitor := spot.occupant as Person if is_instance_valid(spot.occupant) else null
+	if visitor != null and visitor.take_control(self, 10):
 		visitor.release_control(self)
 
 

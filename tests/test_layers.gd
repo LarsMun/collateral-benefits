@@ -97,6 +97,8 @@ func test_no_name_from_another_scene() -> void:
 
 
 func test_every_exception_is_still_needed() -> void:
+	# The lists may be empty; then this only shows the scan ran.
+	check(_class_files().size() > 50, "the scan knows the class names")
 	for list: Dictionary in [Exceptions.UPWARD, Exceptions.LEVEL_PATHS, Exceptions.FOREIGN_NAMES]:
 		for key: String in list:
 			check(str(list[key]) != "", "exception without a reason: %s" % key)

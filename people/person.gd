@@ -409,6 +409,19 @@ func nearest_walkable(point: Vector3) -> Vector3:
 	return point if nearest == Vector3.ZERO else Vector3(nearest.x, point.y, nearest.z)
 
 
+## Who is really standing or sitting at a spot doing something now, or null.
+## On the way does not count.
+static func using(spot: Spot) -> Person:
+	if spot.is_free():
+		return null
+	var occupant := spot.occupant as Person
+	if occupant == null or occupant.is_walking or occupant.is_slipping():
+		return null
+	var offset := occupant.global_position - spot.global_position
+	offset.y = 0.0
+	return occupant if offset.length() < 0.9 else null
+
+
 func is_slipping() -> bool:
 	return _slip_left > 0.0
 

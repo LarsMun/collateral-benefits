@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 
 func _wait_for_visitor(delta: float) -> void:
 	_spot = WindowGap.nearest_spot(get_tree(), _frame.origin)
-	var visitor := _spot.user() if _spot else null
+	var visitor := Person.using(_spot) if _spot else null
 	if phase != Phase.ARMED or visitor == null or visitor.is_seated or visitor.look.is_busy():
 		_calm = settle_time
 		return

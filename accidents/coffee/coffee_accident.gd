@@ -139,7 +139,7 @@ func _find_spot() -> Spot:
 
 
 func _find_drinker() -> Person:
-	var person := spot.user()
+	var person := Person.using(spot)
 	return person if person != null and person.look.action == CharacterLook.Action.DRINK \
 			and not _served.has(person) else null
 
