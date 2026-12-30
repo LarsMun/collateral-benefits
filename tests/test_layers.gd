@@ -82,6 +82,28 @@ func test_no_reference_to_a_higher_layer() -> void:
 		check(Exceptions.UPWARD.has(key), found[key])
 
 
+func test_no_call_group_to_a_higher_layer() -> void:
+	var owners := _group_owners()
+	check(owners.get("office_hud", 0) == RULES, "the scan knows the HUD's group: " + str(owners))
+	for file in _source_files():
+		if file.ends_with(".gd"):
+			for message: String in _group_calls_in(file, FileAccess.get_file_as_string(file), owners):
+				check(false, message)
+
+
+func test_detects_a_call_group_upwards() -> void:
+	var owners := _group_owners_in("res://ui/hud.gd", "func _ready() -> void:\n\tadd_to_group(\"office_hud\")\n\tadd_to_group(&\"clipboard\")\n")
+	owners.merge(_group_owners_in("res://world/rig.gd", "\tadd_to_group(\"camera_rig\")\n"))
+	check_equal(owners, {"office_hud": RULES, "clipboard": RULES, "camera_rig": WORLD}, "add_to_group says who owns a group")
+	var source := "get_tree().call_group(\"office_hud\", \"announce\", \"x\")\nget_tree().call_group(&\"clipboard\", &\"close\")\n# get_tree().call_group(\"office_hud\", \"say\")\n"
+	var found := _group_calls_in("res://people/speech.gd", source, owners)
+	check_equal(found.size(), 2, "both calls up, not the comment: " + str(found))
+	check(found.size() > 0 and found[0].contains("office_hud") and found[0].contains("res://people/speech.gd"), "names file and group")
+	check(_group_calls_in("res://accidents/x/x.gd", "get_tree().call_group(\"camera_rig\", \"shake\", 0.1)\n", owners).is_empty(),
+			"a group of a lower layer is fine")
+	check(_group_calls_in("res://round/round_end.gd", source, owners).is_empty(), "the same layer is fine")
+
+
 func test_no_fixed_path_into_a_level() -> void:
 	var found := _level_paths()
 	check(layer_of("res://office/office_floor.tscn") == LEVELS, "the office floor is a level")
@@ -205,6 +227,46 @@ func _upward_references() -> Dictionary:
 	for file in _source_files():
 		found.merge(_upward_in(file, FileAccess.get_file_as_string(file), classes))
 	return found
+
+
+## Group name -> layer, for every group a file adds itself to with a literal name.
+## The lowest layer that adds it owns it.
+func _group_owners() -> Dictionary:
+	var owners := {}
+	for file in _source_files():
+		if file.ends_with(".gd"):
+			for group: String in _group_owners_in(file, FileAccess.get_file_as_string(file)):
+				owners[group] = mini(owners.get(group, LEVELS), layer_of(file))
+	return owners
+
+
+static func _group_owners_in(file: String, source: String) -> Dictionary:
+	var owners := {}
+	for result in RegEx.create_from_string("add_to_group\\(&?\"(\\w+)\"").search_all(_split_comments(source)):
+		owners[result.get_string(1)] = layer_of(file)
+	return owners
+
+
+## Messages for every call_group from this file to a group of a higher layer.
+static func _group_calls_in(file: String, source: String, owners: Dictionary) -> PackedStringArray:
+	var found: PackedStringArray = []
+	var own := layer_of(file)
+	for result in RegEx.create_from_string("call_group\\(&?\"(\\w+)\"").search_all(_split_comments(source)):
+		var group := result.get_string(1)
+		var layer: int = owners.get(group, 0)
+		if layer > own:
+			found.append("%s (layer %d) calls group %s of layer %d (%s); send a signal instead" % [
+					file, own, group, layer, NAMES.get(layer, "?")])
+	return found
+
+
+## The source without comments, strings kept.
+static func _split_comments(source: String) -> String:
+	var lines: PackedStringArray = []
+	for line in source.split("\n"):
+		var at := line.find("#")
+		lines.append(line if at < 0 else line.substr(0, at))
+	return "\n".join(lines)
 
 
 func _level_paths() -> Dictionary:

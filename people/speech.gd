@@ -7,8 +7,8 @@ const HEIGHT := 2.7
 
 static func say(speaker: Node3D, line: String, seconds: float = 2.4) -> void:
 	# The HUD draws it as a bubble when there is one; otherwise it hangs above him.
-	if speaker.get_tree().has_group("office_hud"):
-		speaker.get_tree().call_group("office_hud", "say", speaker, line, seconds)
+	if Events.said.has_connections():
+		Events.said.emit(speaker, line, seconds)
 		return
 	for child in speaker.get_children():
 		if child is Speech:

@@ -71,7 +71,7 @@ func ring() -> void:
 	_age = 0.0
 	_siren = Sfx.loop(self, &"alarm", -14.0)
 	_call_everyone()
-	get_tree().call_group("office_hud", "announce", Texts.one("ALARM_ANNOUNCEMENT"))
+	Events.announced.emit(Texts.one("ALARM_ANNOUNCEMENT"))
 	started.emit()
 
 

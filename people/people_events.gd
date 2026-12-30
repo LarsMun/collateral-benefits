@@ -14,6 +14,9 @@ signal alarm_raised(person: Person)
 signal alarm_cleared
 ## The guard has caught the player: level failed.
 signal player_caught(guard: Person)
+## The player can do nothing any more (dead, caught or the round is over).
+## Screens he had open, such as the clipboard, close.
+signal player_stopped
 ## At the start of a round: the staff is assigned and the target chosen.
 signal staff_ready(profiles: Array[StaffProfile])
 signal target_chosen(target: StaffProfile)

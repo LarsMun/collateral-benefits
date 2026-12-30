@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	_level = now
 	level_changed.emit(now)
 	if rises:
-		get_tree().call_group("office_hud", "announce", Texts.pick("NERVES_%d" % now))
+		Events.announced.emit(Texts.pick("NERVES_%d" % now))
 	if now == 3:
 		_send_home()
 	elif _leavers.is_active():

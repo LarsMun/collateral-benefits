@@ -135,7 +135,7 @@ func _on_person_slipped(person: Person) -> void:
 	if _announced or is_fatal: # a death has its own report
 		return
 	_announced = true
-	get_tree().call_group("office_hud", "announce", Texts.pick("SUDS_SLIP", {"name": person.display_name}))
+	Events.announced.emit(Texts.pick("SUDS_SLIP", {"name": person.display_name}))
 	# The player wants to see this, but only if he is there.
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and player.global_position.distance_to(person.global_position) < 12.0 \

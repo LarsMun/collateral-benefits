@@ -50,5 +50,5 @@ func can_perform() -> bool:
 func perform(_actor: Node3D) -> bool:
 	panel.noted = desk
 	performed.emit()
-	get_tree().call_group("office_hud", "announce", Texts.one("NETWORK_NOTED", {"number": panel.number_of(desk)}))
+	Events.announced.emit(Texts.one("NETWORK_NOTED", {"number": panel.number_of(desk)}))
 	return true

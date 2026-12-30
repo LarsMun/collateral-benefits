@@ -1,8 +1,8 @@
 class_name OfficeHud
 extends CanvasLayer
 ## Everything drawn over the screen: prompt, speech bubbles, announcements by the
-## AI and the end screen. Can also be called through the group:
-## get_tree().call_group("office_hud", "announce", "text").
+## AI and the end screen. Code in lower layers sends Events.announced and
+## Events.said; the round itself may call it through the group "office_hud".
 
 const Bubble := preload("res://ui/office_hud_bubble.gd")
 const PromptTag := preload("res://ui/office_hud_prompt.gd")
@@ -38,6 +38,8 @@ func _ready() -> void:
 	add_to_group("office_hud")
 	add_child(RestrictedNotice.new())
 	PeopleEvents.player_caught.connect(_on_player_caught)
+	Events.announced.connect(announce)
+	Events.said.connect(say)
 	_end_stamp.get_parent().sort_children.connect(_tilt_stamp)
 
 

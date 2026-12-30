@@ -39,6 +39,7 @@ var _plan_index: int = 0
 
 func _ready() -> void:
 	add_to_group("clipboard")
+	PeopleEvents.player_stopped.connect(close)
 	for i in _tabs.size():
 		(_tabs[i] as Button).pressed.connect(show_tab.bind(i))
 	_place(0.0)

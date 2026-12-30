@@ -75,7 +75,7 @@ func _start(person: Person) -> void:
 		_player.notebook.note(person, true)
 	var lines := Texts.all("CONSULTANT_LINE")
 	_last_line = (_last_line + randi_range(1, lines.size() - 1)) % lines.size()
-	get_tree().call_group("office_hud", "say", _player, lines[_last_line])
+	Events.said.emit(_player, lines[_last_line], 2.8)
 	Sfx.play(self, &"question", _player.global_position, -14.0, 0.8)
 
 

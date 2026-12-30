@@ -57,7 +57,7 @@ func perform(actor: Node3D) -> bool:
 	has_entered = true
 	performed.emit()
 	Events.sabotage_performed.emit(self, actor)
-	get_tree().call_group("office_hud", "announce", Texts.pick("BIRTHDAY_SET", {"name": person.display_name}))
+	Events.announced.emit(Texts.pick("BIRTHDAY_SET", {"name": person.display_name}))
 	return true
 
 

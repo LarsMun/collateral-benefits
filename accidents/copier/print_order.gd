@@ -70,7 +70,7 @@ func perform(actor: Node3D) -> bool:
 	_copier.machine.scan(0.6)
 	Speech.say(owner_on_way, Texts.pick("PRINT_LINE"))
 	performed.emit()
-	get_tree().call_group("office_hud", "announce", Texts.one("PRINT_SENT", {"number": panel.number_of(panel.noted)}))
+	Events.announced.emit(Texts.one("PRINT_SENT", {"number": panel.number_of(panel.noted)}))
 	return true
 
 
