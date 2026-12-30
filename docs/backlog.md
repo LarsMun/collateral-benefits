@@ -16,12 +16,15 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 019 | Laaguitzonderingen wegwerken | te spelen |
 | 020 | Meldingen naar het scherm via een signaal, niet via call_group | bezig |
 | 021 | Brandmelders op plekken uit het level | klaar om te bouwen |
+| 022 | Proeflevel eerlijk speelbaar | bezig |
+| 023 | Personeel houdt rekening met een koffiestoring | klaar om te bouwen |
+| 024 | Zichtbaar dat de automaat zelf zijn klep opent | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Volgorde na 019:** 020, 021, 018, één voor één. Alle drie klaar vóór het tweede level.
+**Volgorde na 019:** 020, dan 022, 023 en 024 (015 wacht daarop), dan 021 en 018. 020, 021 en 018 klaar vóór het tweede level. 022 mag naast 023; 024 na 023, want beide raken de koffiestoring.
 
 **Tegelijk te bouwen:** niets naast 010 tot en met 015. Die gaan op volgorde, één voor één, vóór 003, 004 en 005. Speel tussendoor een rondje: het spel mag in geen enkele stap veranderen.
 
@@ -265,3 +268,61 @@ Uit het nakijken van 019. De brandmelders hangen op vaste kantoorcoördinaten (`
 **Hoort er niet bij**
 
 Gedrag van het brandalarm veranderen.
+
+## 022 Proeflevel eerlijk speelbaar
+
+- Agent: bouwer
+- Controle: eigen tests: test_level
+- Raakt: levels/test_level/, tests/test_test_level.gd
+
+**Waarom**
+
+Lars speelde het proeflevel (30 december 2026): je wordt altijd betrapt bij het bijvullen van de koffieautomaat. Daarom is 015 nog niet goedgekeurd.
+
+**Klaar als**
+
+- Alleen scène en gegevens zijn aangepast, geen code. Bijvoorbeeld een hoge kast of scheidingswand, en een andere plek voor de schoonmaker.
+- Gemeten over meerdere seeds heeft er gemiddeld minstens één keer per minuut 5 seconden lang niemand zicht op de automaat.
+- De doorspeeltest slaagt met de getuigen aan.
+
+**Hoort er niet bij**
+
+Code van getuigen, personeel of ongeval veranderen. Lukt het niet zonder code, eerst melden.
+
+## 023 Personeel houdt rekening met een koffiestoring
+
+- Agent: bouwer
+- Controle: snel
+- Raakt: people/staff/ (routine en uitjes), accidents/coffee/coffee_fault.gd, tests
+
+**Klaar als**
+
+Er is een test voor elk van deze vier gevallen, in het kantoor en in het proeflevel:
+
+- Zolang de storing van een koffieautomaat openstaat, haalt niemand daar koffie.
+- Wie al onderweg is, kiest iets anders.
+- Is er nog een werkende automaat, dan gaan ze daarheen.
+- Na afloop van de storing halen ze weer gewoon koffie.
+
+**Hoort er niet bij**
+
+De klusjesman en de puzzel zelf veranderen.
+
+## 024 Zichtbaar dat de automaat zelf zijn klep opent
+
+- Agent: bouwer
+- Controle: eigen tests: coffee
+- Raakt: accidents/coffee/, text/office.csv
+
+**Wat de speler merkt**
+
+Komt er geen klusjesman, dan opent de automaat zelf zijn klep. Dat laat hij zelf merken met geluid en een tekst bij het apparaat, zodat het niet lijkt of een medewerker het doet.
+
+**Klaar als**
+
+- Geluid en tekst bij de automaat, alleen als er geen klusjesman komt. De tekst staat in het Engels en Nederlands in text/.
+- Een test dat de tekst bij zelfbediening verschijnt en anders niet.
+
+**Hoort er niet bij**
+
+Wanneer de automaat zichzelf opent veranderen.
