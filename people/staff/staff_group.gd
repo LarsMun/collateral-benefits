@@ -11,10 +11,3 @@ extends Resource
 ## leaves the rest of the staff of a seed the same.
 @export var keeps_others: bool = false
 
-
-static func of(new_role: StaffRole, new_count: int, own_randomness: bool = false) -> StaffGroup:
-	var group := StaffGroup.new()
-	group.role = new_role
-	group.count = new_count
-	group.keeps_others = own_randomness
-	return group

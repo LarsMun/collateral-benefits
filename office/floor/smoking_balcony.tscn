@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://world/room.gd" id="1"]
 [ext_resource type="Script" path="res://world/spot.gd" id="2"]
-[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="3"]
+[ext_resource type="Script" path="res://world/view/wall_decor.gd" id="3"]
 [ext_resource type="PackedScene" path="res://world/furniture/ashtray.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://world/furniture/sand_bucket.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://world/furniture/bench.tscn" id="6"]

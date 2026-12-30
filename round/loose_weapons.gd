@@ -8,8 +8,8 @@ const KNIVES := &"loose_knives"
 ## A marker in this group always gets a screwdriver; the workshop has one.
 const SCREWDRIVER_PLACES := &"screwdriver_places"
 const CHANCE := 0.75
-## Something lies on every desk, at this spot on the top.
-const DESK_PLACE := Vector3(0.7, 0, 0.32)
+## Something lies on every desk, at this marker of the workstation.
+const DESK_PLACE := ^"DeskPlace"
 const DESK_KINDS: Array[ThrownItem.Kind] = [ThrownItem.Kind.MUG, ThrownItem.Kind.STAPLER, ThrownItem.Kind.MUG, ThrownItem.Kind.SCISSORS,
 		ThrownItem.Kind.STAPLER, ThrownItem.Kind.MUG]
 
@@ -27,7 +27,7 @@ func _ready() -> void:
 	var desks := get_tree().get_nodes_in_group("workstations")
 	desks.shuffle()
 	for i in desks.size():
-		_put(DESK_KINDS[i % DESK_KINDS.size()], (desks[i] as Node3D).to_global(DESK_PLACE))
+		_put(DESK_KINDS[i % DESK_KINDS.size()], ((desks[i] as Node).get_node(DESK_PLACE) as Node3D).global_position)
 	for knife: Node3D in get_tree().get_nodes_in_group(KNIVES):
 		knife.visible = false
 		_lay(ThrownItem.Kind.CAKE_KNIFE, knife.global_position)

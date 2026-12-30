@@ -16,7 +16,7 @@ func _visitor() -> Person:
 	spawner.staff_seed = 42
 	spawner.autostart = false
 	spawner.time_scale = 20.0
-	spawner.staff = OFFICE_STAFF.plus(StaffGroup.of(VISITOR, 1, true))
+	spawner.staff = StaffLists.plus(OFFICE_STAFF, StaffLists.group_of(VISITOR, 1, true))
 	level.add_child(spawner)
 	for profile in spawner.spawn():
 		if profile.role == VISITOR:

@@ -4,11 +4,6 @@ extends Node
 ## answers for them. RoundSetup builds the round on the level, RoundState keeps
 ## how it stands, RoundPay what it pays and RoundEnd how it ends.
 
-const TARGET_FEE := RoundPay.TARGET_FEE
-const ACCIDENT_BONUS := RoundPay.ACCIDENT_BONUS
-const PLAN_BONUS := RoundPay.PLAN_BONUS
-const EXTRA_FEE := RoundPay.EXTRA_FEE
-
 @export var assignment: Assignment
 ## Which accidents take part, by the cause of their plan. The office has all of them.
 @export var accidents: Array[StringName] = RoundSetup.ALL_ACCIDENTS.duplicate():
@@ -81,10 +76,3 @@ func vacancies() -> int:
 func witnesses() -> Array[Person]:
 	return pay.witnesses()
 
-
-static func report(cause: StringName, person_name: String) -> String:
-	return RoundState.report(cause, person_name)
-
-
-static func method(cause: StringName) -> String:
-	return RoundEnd.method(cause)

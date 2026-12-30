@@ -7,9 +7,9 @@ extends Node3D
 @export var size: Vector2 = Vector2(8, 8)
 ## What you hear underfoot: a sound folder name in audio/steps/ (carpet, tile, ...).
 @export var floor_sound: StringName = &"carpet"
-## What lies around here for the taking, by the names of ThrownItem.Kind.
+## What lies around here for the taking.
 ## Empty: whatever lies around anywhere.
-@export var loose_things: Array[StringName] = []
+@export var loose_things: Array[LooseThing.Kind] = []
 
 
 func _ready() -> void:

@@ -19,6 +19,7 @@ script = ExtResource("2")
 [node name="Round" type="Node" parent="." node_paths=PackedStringArray("assignment")]
 script = ExtResource("3")
 assignment = NodePath("../Assignment")
+accidents = Array[StringName]([&"office_chair", &"computer", &"window", &"copier", &"suds", &"cake", &"coffee"])
 
 [node name="Staff" type="Node3D" parent="."]
 script = ExtResource("4")

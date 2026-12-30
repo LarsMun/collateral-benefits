@@ -3,7 +3,7 @@ extends RigidBody3D
 ## Office item that someone holds, throws or drops. It stays on the ground and
 ## can be picked up again (group "throwables", hold_by), also by the player (Weapon).
 
-enum Kind { STAPLER, MUG, BINDER, KEYBOARD, PLANT, BIN, SCREWDRIVER, CAKE_KNIFE, SCISSORS }
+const Kind = LooseThing.Kind
 
 const GROUP := &"throwables"
 const LAYER := 32
@@ -62,7 +62,7 @@ static func kind_near(tree: SceneTree, at: Vector3) -> Kind:
 	var room := Room.at(tree, at)
 	if room == null or room.loose_things.is_empty():
 		return ANY_THINGS.pick_random()
-	return Kind[room.loose_things.pick_random()]
+	return room.loose_things.pick_random()
 
 
 func _init() -> void:

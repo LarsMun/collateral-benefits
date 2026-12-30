@@ -125,5 +125,5 @@ func test_bonus_for_plan_accident_or_attack() -> void:
 			for step in game.plan.steps:
 				step.is_done = true
 		game.assignment.dossier.target.person.health.take_damage(INF, cause)
-		var bonus: int = {&"office_chair": OfficeRound.PLAN_BONUS, &"computer": OfficeRound.ACCIDENT_BONUS, &"pencil": 0}[cause]
-		check_equal(game.earnings(), OfficeRound.TARGET_FEE + bonus, "amount for %s" % cause)
+		var bonus: int = {&"office_chair": RoundPay.PLAN_BONUS, &"computer": RoundPay.ACCIDENT_BONUS, &"pencil": 0}[cause]
+		check_equal(game.earnings(), RoundPay.TARGET_FEE + bonus, "amount for %s" % cause)

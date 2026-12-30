@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://world/room.gd" id="1"]
 [ext_resource type="Script" path="res://world/spot.gd" id="2"]
-[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="3"]
+[ext_resource type="Script" path="res://world/view/wall_decor.gd" id="3"]
 [ext_resource type="Script" path="res://world/restricted_area.gd" id="4"]
 [ext_resource type="Script" path="res://world/furniture/take_gas_spring.gd" id="5"]
 [ext_resource type="Shader" path="res://world/look/floor_tiles.gdshader" id="6"]

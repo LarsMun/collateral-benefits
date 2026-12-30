@@ -46,7 +46,7 @@ func _describe() -> Array[Array]:
 		result.append([Texts.one("GOAL_WITNESSES", {"count": seen}), WARNING, false])
 	if _round.vacancies() > 0:
 		result.append([Texts.one("GOAL_EXTRA", {"count": _round.vacancies(),
-				"amount": Career.euros(_round.vacancies() * OfficeRound.EXTRA_FEE)}), Stationery.PENCIL, seen > 0])
+				"amount": Career.euros(_round.vacancies() * RoundPay.EXTRA_FEE)}), Stationery.PENCIL, seen > 0])
 	return result
 
 

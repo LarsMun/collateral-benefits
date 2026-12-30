@@ -37,8 +37,8 @@ func test_reports_per_cause() -> void:
 			check(cause == &"suds" or Texts.has("METHOD_" + String(cause).to_upper()), key + " has a name on the form")
 			for text in Texts.all(key, {"name": "J. Bakker"}):
 				check(not text.contains("{"), "placeholder filled in: " + text)
-		check(OfficeRound.report(&"unknown", "J. Bakker").begins_with("J. Bakker"), "unknown cause works too")
-		check(not OfficeRound.method(&"unknown").contains("_"), "and has a name")
+		check(RoundState.report(&"unknown", "J. Bakker").begins_with("J. Bakker"), "unknown cause works too")
+		check(not RoundEnd.method(&"unknown").contains("_"), "and has a name")
 	TranslationServer.set_locale("en")
 
 

@@ -402,7 +402,7 @@ func test_death_by_the_guard_on_the_form() -> void:
 	var body: String = office_round.get_parent().get_node("Hud")._end_body.text
 	check(Texts.all("END_BEATEN").any(func(line: String) -> bool: return body.contains(line)), "own text: " + body)
 	for cause: StringName in [&"fist", &"baton"]:
-		check(OfficeRound.method(cause) != Texts.one("METHOD_UNKNOWN"), "method %s" % cause)
+		check(RoundEnd.method(cause) != Texts.one("METHOD_UNKNOWN"), "method %s" % cause)
 
 
 ## Twice a bloodbath of a few seconds, then three minutes of watching.

@@ -21,7 +21,7 @@ func _load_floor(staff_seed: int, alone := false) -> void:
 	_staff = StaffSpawner.new()
 	_staff.staff_seed = staff_seed
 	_staff.autostart = false
-	_staff.staff = OFFICE_STAFF.only([Roles.HANDYMAN]) if alone else OFFICE_STAFF
+	_staff.staff = StaffLists.only(OFFICE_STAFF, [Roles.HANDYMAN]) if alone else OFFICE_STAFF
 	_level.add_child(_staff)
 	_staff.spawn()
 	_find()

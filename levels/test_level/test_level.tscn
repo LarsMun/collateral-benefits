@@ -203,7 +203,7 @@ script = ExtResource("room")
 display_name = "ROOM_RECEPTION"
 size = Vector2(6.1, 6.2)
 floor_sound = &"carpet"
-loose_things = Array[StringName]([&"PLANT"])
+loose_things = Array[int]([4])
 
 [node name="Desk" type="Marker3D" parent="Rooms/Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 1.4)
@@ -231,7 +231,7 @@ script = ExtResource("room")
 display_name = "ROOM_PANTRY"
 size = Vector2(6.1, 6.2)
 floor_sound = &"tile"
-loose_things = Array[StringName]([&"MUG", &"BIN"])
+loose_things = Array[int]([1, 5])
 
 [node name="Coffee" type="Marker3D" parent="Rooms/Pantry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, -1.2)

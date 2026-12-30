@@ -120,7 +120,7 @@ func test_office_has_every_puzzle() -> void:
 
 func _without_handyman(level: Node) -> void:
 	var spawner := level.get_node("Staff") as StaffSpawner
-	spawner.staff = spawner.staff.only([Roles.HANDYMAN], false)
+	spawner.staff = StaffLists.only(spawner.staff, [Roles.HANDYMAN], false)
 
 
 func test_without_handyman_no_chair() -> void:

@@ -144,7 +144,7 @@ New behaviour gets a test. How much you run is listed under Way of working.
 
 ## Office: details
 
-- **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. The Room says its floor (`floor_sound`) and what lies loose (`loose_things`).
+- **Footsteps** (`people/`): a step when a foot comes down, sound per floor from `audio/steps/<floor>_<n>.wav`. The Room says its floor (`floor_sound`) and what lies loose (`loose_things`, a list of `LooseThing.Kind`, the same enum as `ThrownItem.Kind`).
 - **PatchPanel**, **NetworkLabel** (`accidents/shared/network/`): hangs at the level's marker in group `patch_panel_places`; disconnect a workplace, the owner comes to the ServerRoom. `offline` is the disconnected workplace; **DeskReturn** brings him straight back and lets him plug himself in. Only then is there power again (signals `power_changed`, `plugged_in`; `ComputerPlan` passes them to `ComputerAccident.is_powered`).
 - `Fight.drawn()` is what he has in his hand; `weapon` can also be in his jacket (`is_hidden`). A visible knife counts as a violation for Watcher.
 - **FloorMap** draws from collision shapes; a new wall or cupboard therefore appears on it by itself.

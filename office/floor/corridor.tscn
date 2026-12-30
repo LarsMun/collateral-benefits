@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://office/floor/wall_decor.gd" id="1"]
+[ext_resource type="Script" path="res://world/view/wall_decor.gd" id="1"]
 [ext_resource type="PackedScene" path="res://world/furniture/lift.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://world/furniture/plant_large.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://world/furniture/water_cooler.tscn" id="4"]

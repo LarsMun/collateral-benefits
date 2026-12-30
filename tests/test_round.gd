@@ -125,7 +125,7 @@ func test_three_steps_up_to_the_chair() -> void:
 	check_equal(_round.plan.done_count(), 3, "plan complete")
 	check(await until(func() -> bool: return _round.is_won, 400.0), "target sits down again")
 	check_equal(target.person.health.last_cause, &"office_chair", "by the chair")
-	check_equal(_round.earnings() - (_round.vacancies() * OfficeRound.EXTRA_FEE if _round.witnesses().is_empty() else 0),
-			OfficeRound.TARGET_FEE + OfficeRound.PLAN_BONUS, "according to plan")
+	check_equal(_round.earnings() - (_round.vacancies() * RoundPay.EXTRA_FEE if _round.witnesses().is_empty() else 0),
+			RoundPay.TARGET_FEE + RoundPay.PLAN_BONUS, "according to plan")
 	await _leave()
 	check(not player.is_active(), "player does nothing anymore")

@@ -96,10 +96,13 @@ static func equip(person: Person) -> void:
 	Fighter.attach_to(person)
 
 
-## The target of the dossier on top, or null.
+## The target of the dossier on top, or null; also null once he has been freed.
 func _current_target() -> Person:
 	var dossier := assignment.dossier if assignment != null else null
-	return dossier.target.person if dossier != null else null
+	if dossier == null or dossier.target == null:
+		return null
+	var person: Variant = dossier.target.person
+	return person if is_instance_valid(person) else null
 
 
 func _hang(scene: PackedScene, furniture: Node) -> Node:

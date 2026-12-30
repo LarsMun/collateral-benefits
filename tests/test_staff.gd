@@ -393,7 +393,7 @@ func test_the_level_says_how_many_of_each_role() -> void:
 	check(empty.spawn().is_empty(), "without a staff list from the level nobody comes")
 	empty.free()
 	var spawner := _load_floor(11)
-	var list := OFFICE_STAFF.only([Roles.CLEANER], false).plus(StaffGroup.of(Roles.GUARD, 2))
+	var list := StaffLists.plus(StaffLists.only(OFFICE_STAFF, [Roles.CLEANER], false), StaffLists.group_of(Roles.GUARD, 2))
 	spawner.staff = list
 	var counts: Dictionary[StaffRole, int] = {}
 	for profile in spawner.spawn():
