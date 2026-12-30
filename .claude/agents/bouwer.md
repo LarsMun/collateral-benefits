@@ -1,6 +1,6 @@
 ---
 name: bouwer
-description: Carries out one task from docs/backlog.md, in its own worktree. Use for tasks that are more than a small change. Start several at once if their tasks do not touch the same files, at most three.
+description: Carries out one task from docs/backlog.md, in its own worktree. Use for tasks that are more than a small change. One at a time.
 isolation: worktree
 disallowedTools: Agent
 color: blue
