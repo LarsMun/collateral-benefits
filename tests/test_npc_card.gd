@@ -17,6 +17,10 @@ func test_the_default_card_has_no_empty_fields() -> void:
 		check(card.entry(field) != null, "the default card fills in %s" % field)
 
 
+func test_nobody_smokes_by_default() -> void:
+	check_equal(NpcCard.resolve(NpcCard.SMOKING, 1), 0, "smoking is 0 on the default card")
+
+
 func test_an_empty_field_takes_the_layer_above() -> void:
 	var default_tempo := NpcCard.resolve(NpcCard.TEMPO, 1)
 	check_equal(NpcCard.resolve(NpcCard.TEMPO, 1, NpcCard.new(), NpcCard.new()), default_tempo,

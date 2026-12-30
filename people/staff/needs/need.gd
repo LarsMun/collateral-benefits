@@ -15,19 +15,31 @@ const FOLDER := "res://people/staff/needs/"
 @export var seconds_between: PackedFloat32Array = PackedFloat32Array()
 
 static var _all: Array[Need] = []
+static var _is_read: bool = false
 
 
 ## All needs, read once from the folder.
 static func all() -> Array[Need]:
-	if _all.is_empty():
-		var files := ResourceLoader.list_directory(FOLDER)
-		files.sort()
-		for file in files:
-			if file.get_extension() in ["tres", "res"]:
-				var need := load(FOLDER + file) as Need
-				if need != null:
-					_all.append(need)
+	if not _is_read:
+		_is_read = true
+		_all = read_folder(FOLDER)
 	return _all
+
+
+## Reads every need in `folder`, sorted by file name. An empty result is an error:
+## without needs nobody with a card leaves his desk for one.
+static func read_folder(folder: String) -> Array[Need]:
+	var found: Array[Need] = []
+	var files := ResourceLoader.list_directory(folder)
+	files.sort()
+	for file in files:
+		if file.get_extension() in ["tres", "res"]:
+			var need := load(folder.path_join(file)) as Need
+			if need != null:
+				found.append(need)
+	if found.is_empty():
+		push_error("No needs found in %s: nobody with a card leaves his desk for one." % folder)
+	return found
 
 
 ## Seconds between two outings at card number `number`; INF is never.

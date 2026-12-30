@@ -9,7 +9,7 @@ value = 5
 
 [sub_resource type="Resource" id="smoking"]
 script = ExtResource("2")
-value = 5
+value = 0
 
 [sub_resource type="Resource" id="toilet"]
 script = ExtResource("2")

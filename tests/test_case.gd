@@ -9,6 +9,14 @@ var failures: PackedStringArray = []
 var checks: int = 0
 
 
+## The engine errors so far in this test. Taking them means the test expected
+## them, so they do not make it fail.
+func take_engine_errors() -> PackedStringArray:
+	var runner := get_parent()
+	var catcher: ErrorCatcher = runner.get(&"catcher") if runner != null else null
+	return catcher.take() if catcher != null else PackedStringArray()
+
+
 func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:

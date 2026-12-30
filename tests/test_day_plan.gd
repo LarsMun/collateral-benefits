@@ -119,6 +119,36 @@ func test_card_numbers_per_person() -> void:
 	check(differ >= 14, "two people with the same range differ: %d of 20" % differ)
 
 
+## After max_desk_seconds he first takes a need that is due within min_desk_seconds;
+## only without one does he roam to a free spot.
+func test_leaving_the_desk_prefers_a_need_that_is_almost_due() -> void:
+	var plan := load(DayPlan.DEFAULT_PATH) as DayPlan
+	check_equal(await _leave_with_coffee_due_in(plan, plan.min_desk_seconds - 10.0), &"coffee",
+			"coffee due within %.0f s: he fetches coffee" % plan.min_desk_seconds)
+	var roamed := await _leave_with_coffee_due_in(plan, plan.min_desk_seconds + 10.0)
+	check(roamed in plan.roam_errands, "no need due soon: he roams to a free spot, not %s" % roamed)
+
+
+## Lets the coffee addict sit out his maximum with coffee due in `seconds` and every
+## other need far away; returns where he goes.
+func _leave_with_coffee_due_in(plan: DayPlan, seconds: float) -> StringName:
+	await _start(7)
+	var addict: Person = null
+	for person in _employees():
+		if person.profile.card == ADDICT:
+			addict = person
+	var routine := Routine.of(addict)
+	await until(func() -> bool: return routine.activity == Routine.WORK \
+			and routine.state == Routine.State.BUSY and not addict.is_changing_seat(), 20.0)
+	check(routine.rates.has(&"coffee"), "the addict needs coffee")
+	for id in routine.needs:
+		routine.needs[id] = 1.0 - routine.rates[id] * (seconds if id == &"coffee" else 1000.0)
+	routine._desk_time = plan.max_desk_seconds
+	routine._desk_check = 0.0
+	await until(func() -> bool: return routine.activity != Routine.WORK, 3.0)
+	return routine.activity
+
+
 ## Ten minutes per seed at normal speed, with the player waiting at the coffee machine.
 func test_ten_calm_minutes() -> void:
 	var plan := load(DayPlan.DEFAULT_PATH) as DayPlan

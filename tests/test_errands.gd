@@ -42,6 +42,23 @@ func test_the_folder_is_the_list_of_outings() -> void:
 			"the routine has no list of outings of its own")
 
 
+func test_no_errands_found_is_a_clear_error() -> void:
+	take_engine_errors()
+	var empty := "res://tests/no_errands_here/"
+	check(Errand.read_folder(empty).is_empty(), "an empty folder gives no errands")
+	var errors := take_engine_errors()
+	check(errors.size() == 1 and empty in errors[0], "one error that names the folder: %s" % [errors])
+	check(Need.read_folder(empty).is_empty(), "an empty folder gives no needs")
+	errors = take_engine_errors()
+	check(errors.size() == 1 and empty in errors[0], "one error that names the folder: %s" % [errors])
+
+
+func test_the_folder_is_read_once() -> void:
+	var first := Errand.all()
+	check(not first.is_empty(), "the errands are found")
+	check(is_same(Errand.all(), first), "asking again does not read the folder again")
+
+
 func test_a_fixed_stay_draws_no_random_number() -> void:
 	seed(7)
 	var expected := randf()
