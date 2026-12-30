@@ -9,22 +9,20 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 015 | Ronde splitsen, met proeflevel als bewijs | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | klaar om te bouwen |
-| 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | te spelen |
 | 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
 | 019 | Laaguitzonderingen wegwerken | te spelen |
 | 020 | Meldingen naar het scherm via een signaal, niet via call_group | te spelen |
 | 021 | Brandmelders op plekken uit het level | klaar om te bouwen |
-| 022 | Proeflevel eerlijk speelbaar | te spelen |
 | 023 | Personeel houdt rekening met een koffiestoring | te spelen |
-| 024 | Zichtbaar dat de automaat zelf zijn klep opent | te spelen |
+| 025 | Geen koffiebeker op de pauzeplek | bezig |
+| 026 | Gat in de lagentest: groepen via constante of scène | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
 
 **Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
 
-**Volgorde na 019:** 020, dan 022, 023 en 024 (015 wacht daarop), dan 021 en 018. 020, 021 en 018 klaar vóór het tweede level. 022 mag naast 023; 024 na 023, want beide raken de koffiestoring.
+**Volgorde:** 025, 026, 021, 018, één voor één. 020, 021 en 018 klaar vóór het tweede level.
 
 **Tegelijk te bouwen:** niets naast 010 tot en met 015. Die gaan op volgorde, één voor één, vóór 003, 004 en 005. Speel tussendoor een rondje: het spel mag in geen enkele stap veranderen.
 
@@ -45,7 +43,6 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 - Voetstappen: goed zo, of nog te hard?
 
 Je bevindingen worden nieuwe taken.
-
 
 ## 003 Bestelformulier
 
@@ -122,27 +119,6 @@ Het spel start met een dubbelklik, zonder Godot. Nodig om anderen te laten spele
 
 Ondertekenen, Steam zelf, een installatieprogramma.
 
-## 015 Ronde splitsen, met proeflevel als bewijs
-
-- Agent: bouwer, daarna nakijker
-- Controle: alles
-- Raakt: de ronde, opdracht, betaling, schermen, het kantoorlevel
-
-**Klaar als**
-
-- Opbouwen van een level, stand van de ronde, betaling en einde zijn aparte onderdelen in de laag Spelregels.
-- Het kantoor is alleen nog inrichting: scène, personeel, welke ongevallen, welke opdracht.
-- Er is een proeflevel: twee ruimtes, drie mensen, een stoel, een koffieautomaat en een lift. Het is van begin tot eind speelbaar en bevat geen eigen code. Het zit niet in de losse versie.
-- Hoeveel mensen van welke rol er zijn, staat in het level en niet in de spawner.
-- Een beker blijft horen bij de automaat waar hij vandaan komt.
-- `office/loose_weapons.gd` en het patchpaneel gebruiken geen vaste paden of coördinaten meer.
-- De klusjes en rustplek van de klusjesman (`handyman_routine.gd`), het vloergeluid per kamer (`footsteps.gd`) en wat er per kamer los ligt (`thrown_item.gd`) zoeken niet meer op kamernaam. Hun uitzonderingen onder `FOREIGN_NAMES` zijn weg.
-- De uitzonderingslijst uit 010 is leeg, of Lars heeft de overgebleven uitzonderingen goedgekeurd. (De 17 van `UPWARD` zijn tijdelijk goedgekeurd; ze worden weggewerkt in 019.)
-
-**Hoort er niet bij**
-
-Levelkeuze, een echt tweede level, andere opdrachten.
-
 ## 016 Instabiele test: koffie vliegt door de muur
 
 - Agent: testbeheerder
@@ -161,26 +137,6 @@ Levelkeuze, een echt tweede level, andere opdrachten.
 **Hoort er niet bij**
 
 Het koffieongeval zelf veranderen, tenzij de oorzaak daar ligt; meld dat dan eerst.
-
-## 017 Tests die echt spelen: proeflevel, beker, personeel per seed
-
-- Agent: testbeheerder
-- Controle: eigen tests
-- Raakt: tests/test_test_level.gd, tests/test_coffee_plan.gd, tests/test_staff.gd
-
-**Waarom**
-
-Uit het nakijken van 015: een paar tests slaan stappen over en bewijzen daardoor minder dan hun naam zegt.
-
-**Klaar als**
-
-- De doorspeeltest van het proeflevel laat de speler naar de kar, de automaat en de lift lopen en controleert daar de prompt. Hij stopt geen spullen meer direct in de zakken, opent de klep niet via code en roept de lift niet aan op afstand (`tests/test_test_level.gd:83-112`).
-- De bekertest laat het slachtoffer drinken en toont dat de dosis van de automaat van herkomst komt (`tests/test_coffee_plan.gd:256-278`).
-- Een test legt voor een vaste seed namen, rollen, bureaus en persoonlijkheden van het kantoorpersoneel vast.
-
-**Hoort er niet bij**
-
-Spelcode veranderen. Blijkt iets in het spel niet te werken, dan eerst melden.
 
 ## 018 Opruimen na het splitsen van de ronde
 
@@ -269,26 +225,6 @@ Uit het nakijken van 019. De brandmelders hangen op vaste kantoorcoördinaten (`
 
 Gedrag van het brandalarm veranderen.
 
-## 022 Proeflevel eerlijk speelbaar
-
-- Agent: bouwer
-- Controle: eigen tests: test_level
-- Raakt: levels/test_level/, tests/test_test_level.gd
-
-**Waarom**
-
-Lars speelde het proeflevel (30 december 2026): je wordt altijd betrapt bij het bijvullen van de koffieautomaat. Daarom is 015 nog niet goedgekeurd.
-
-**Klaar als**
-
-- Alleen scène en gegevens zijn aangepast, geen code. Bijvoorbeeld een hoge kast of scheidingswand, en een andere plek voor de schoonmaker.
-- Gemeten over meerdere seeds heeft er gemiddeld minstens één keer per minuut 5 seconden lang niemand zicht op de automaat.
-- De doorspeeltest slaagt met de getuigen aan.
-
-**Hoort er niet bij**
-
-Code van getuigen, personeel of ongeval veranderen. Lukt het niet zonder code, eerst melden.
-
 ## 023 Personeel houdt rekening met een koffiestoring
 
 - Agent: bouwer
@@ -308,21 +244,41 @@ Er is een test voor elk van deze vier gevallen, in het kantoor en in het proefle
 
 De klusjesman en de puzzel zelf veranderen.
 
-## 024 Zichtbaar dat de automaat zelf zijn klep opent
+## 025 Geen koffiebeker op de pauzeplek
 
 - Agent: bouwer
-- Controle: eigen tests: coffee
-- Raakt: accidents/coffee/, text/office.csv
+- Controle: eigen tests: staff
+- Raakt: people/staff/routine.gd, tests
 
-**Wat de speler merkt**
+**Waarom**
 
-Komt er geen klusjesman, dan opent de automaat zelf zijn klep. Dat laat hij zelf merken met geluid en een tekst bij het apparaat, zodat het niet lijkt of een medewerker het doet.
+Lars zag in het proeflevel (30 december 2026): een medewerker op een pauzeplek (`Spot.Kind.LUNCH`) zonder stoel speelt de drinkanimatie met een beker, terwijl ze niet bij de automaat is geweest. Oorzaak: lunch gebruikt `CharacterLook.Action.DRINK` in `people/staff/routine.gd`.
 
 **Klaar als**
 
-- Geluid en tekst bij de automaat, alleen als er geen klusjesman komt. De tekst staat in het Engels en Nederlands in text/.
-- Een test dat de tekst bij zelfbediening verschijnt en anders niet.
+- Lunch gebruikt een bestaande animatie zonder beker.
+- Nagegaan of het kantoor hetzelfde heeft, en daar ook opgelost.
+- Een test dat lunch geen beker laat zien.
 
 **Hoort er niet bij**
 
-Wanneer de automaat zichzelf opent veranderen.
+Nieuwe animaties maken.
+
+## 026 Gat in de lagentest: groepen via constante of scène
+
+- Agent: bouwer
+- Controle: eigen tests: layers
+- Raakt: tests/test_layers.gd, eventueel tests/layer_exceptions.gd
+
+**Waarom**
+
+Uit het nakijken van 020. De lagentest bepaalt de laag van een groep alleen uit `add_to_group("letterlijke naam")`. Groepen via een constante, via `groups=[...]` in een scène, en `call_group` met een constante ziet hij niet.
+
+**Klaar als**
+
+- Ook groepen via een constante of in een scène worden afgekeurd als een lagere laag ze met `call_group` aanroept.
+- Vindt de test daardoor nieuwe overtredingen: eerst melden aan Lars, niet zelf oplossen of als uitzondering toevoegen.
+
+**Hoort er niet bij**
+
+Spelcode veranderen.
