@@ -9,7 +9,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
 | 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
 | 008 | Los te starten versie | te spelen |
-| 016 | Instabiele test: koffie vliegt door de muur | bezig |
+| 016 | Instabiele test: koffie vliegt door de muur | wacht op besluit |
 | 027 | Handelingen als gegevens | bezig |
 | 028 | NPC-kaart met drie lagen | klaar om te bouwen |
 | 029 | Rustige dagindeling, eerst in het proeflevel | klaar om te bouwen |
