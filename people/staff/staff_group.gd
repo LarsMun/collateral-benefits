@@ -11,3 +11,6 @@ extends Resource
 ## leaves the rest of the staff of a seed the same.
 @export var keeps_others: bool = false
 
+## Personal NpcCards, in order: the first person of this group gets the first
+## card, and so on. Whoever has none only gets the card of his role.
+@export var cards: Array[NpcCard] = []

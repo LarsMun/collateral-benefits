@@ -68,6 +68,8 @@ class Stop:
 
 ## Speeds up waiting and needs, for tests. Walking stays just as fast.
 @export var time_scale: float = 1.0
+## The calm day of someone with an NpcCard (see follow_card).
+@export var day_plan: DayPlan = preload(DayPlan.DEFAULT_PATH)
 
 ## Rate at which every need rises. He only does what is in here.
 var rates: Dictionary[StringName, float] = {}
@@ -96,6 +98,14 @@ var _glancing: bool = false
 var _still_time: float = 0.0
 var _last_position: Vector3
 var _puffs: CPUParticles3D
+## Follows his NpcCard: works at his desk until a need is due (needs[id] >= 1).
+var _by_card: bool = false
+## How long he has been at his fixed place since his last outing.
+var _desk_time: float = 0.0
+var _desk_check: float = 0.0
+var _whims_spread: float = 0.0
+var _tempo: float = 1.0
+var _card_rng := RandomNumberGenerator.new()
 
 
 static func of(person: Person) -> Routine:
@@ -131,6 +141,34 @@ func plan(errands: Array[StringName]) -> void:
 		needs[all[i]] = 20.0 * float(all.size() - i) / all.size()
 
 
+## Lets his NpcCard decide his day: he works at his desk until a need calls him
+## away and then goes back. Only for someone with a card (personal or through his
+## role) and a desk; false for anyone else, who keeps plan().
+func follow_card() -> bool:
+	var profile := _person.profile if _person != null else (get_parent() as Person).profile
+	if profile == null or not profile.has_card() or profile.role.base != StaffRole.Base.DESK:
+		return false
+	_by_card = true
+	_card_rng.seed = profile.card_seed
+	_whims_spread = day_plan.spread(profile.card_number(NpcCard.WHIMS))
+	_tempo = day_plan.tempo_factor(profile.card_number(NpcCard.TEMPO))
+	rates.clear()
+	needs.clear()
+	for need in Need.all():
+		var seconds := need.interval(profile.card_number(need.field))
+		if is_inf(seconds):
+			continue
+		# A need is due at 1; it rises from 0 to 1 in `seconds`. He starts somewhere in between.
+		rates[need.errand] = 1.0 / maxf(seconds, 0.01)
+		needs[need.errand] = _card_rng.randf()
+	return true
+
+
+## Does his NpcCard decide his day?
+func is_by_card() -> bool:
+	return _by_card
+
+
 func personality() -> StaffProfile.Personality:
 	return _person.profile.personality if _person.profile != null else StaffProfile.Personality.NONE
 
@@ -156,6 +194,7 @@ func start_at_base(part: float = 1.0) -> void:
 		return
 	_stop = stop
 	_left = stop.seconds * part
+	_desk_time = (1.0 - part) * day_plan.min_desk_seconds
 	if stop.seat != null:
 		_person.sit_at(stop.seat.occupy(), stop.action)
 	else:
@@ -234,10 +273,16 @@ func _physics_process(delta: float) -> void:
 			_walk(delta)
 		State.BUSY:
 			_be_busy(delta)
+			if _by_card and _stop != null and _stop.is_base:
+				_at_desk(scaled)
+				if activity == WORK:
+					return # he stays until a need calls him away
 			_left -= scaled
 			if _left <= 0.0:
 				_finish()
 		State.CHATTING:
+			if _by_card and _stop != null and _stop.is_base:
+				_desk_time += scaled # a colleague at his desk: he is still there
 			_chat(scaled)
 
 
@@ -251,6 +296,9 @@ func _choose() -> void:
 	_feel_tension()
 	if role().patrols_in_panic and Nerves.level_of(get_tree()) >= 3 and _begin(_errand_stop(PATROL)):
 		return # in a panic he keeps walking
+	if _by_card:
+		_choose_by_card()
+		return
 	var base_wanted := role().work_before_break
 	if _base_done < base_wanted and _begin(_base_stop()):
 		return
@@ -269,6 +317,48 @@ func _choose() -> void:
 	if not _begin(_base_stop()):
 		_left = 1.0
 		_person.act(CharacterLook.Action.IDLE)
+
+
+## With a card: an outing if he has sat long enough, otherwise back to his desk.
+func _choose_by_card() -> void:
+	if _desk_time >= day_plan.min_desk_seconds and _leave_desk():
+		return
+	if not _begin(_base_stop()):
+		_left = 1.0
+		_person.act(CharacterLook.Action.IDLE)
+
+
+## Counts his time at his fixed place and, once a second, sees whether he leaves.
+func _at_desk(scaled: float) -> void:
+	_desk_time += scaled
+	_desk_check -= scaled
+	if _desk_check > 0.0 or _desk_time < day_plan.min_desk_seconds:
+		return
+	_desk_check = 1.0
+	if activity == WORK and not _person.is_changing_seat():
+		_leave_desk()
+
+
+## The most pressing need that is due and possible; after max_desk_seconds
+## anything free will do. False if he stays.
+func _leave_desk() -> bool:
+	var wishes := needs.keys()
+	wishes.sort_custom(func(a: StringName, b: StringName) -> bool: return needs[a] > needs[b])
+	for id: StringName in wishes:
+		if needs[id] >= 1.0 and id != CHAT and _begin(_errand_stop(id)):
+			return true
+	if _desk_time < day_plan.max_desk_seconds:
+		return false
+	var places := day_plan.roam_errands.duplicate()
+	for i in range(places.size() - 1, 0, -1):
+		var other := _card_rng.randi_range(0, i)
+		var kept: StringName = places[i]
+		places[i] = places[other]
+		places[other] = kept
+	for id: StringName in places:
+		if _begin(_errand_stop(id)):
+			return true
+	return false
 
 
 ## Under tension people seek each other out: talking becomes an outing for quiet types too.
@@ -322,7 +412,10 @@ func _errand_stop(id: StringName) -> Stop:
 	if errand == null:
 		return null
 	var spot := _free_spot(Spot.of_kind(get_tree(), errand.kind))
-	return null if spot == null else _spot_stop(id, spot, errand.seconds_at(spot), errand.action)
+	if spot == null:
+		return null
+	var seconds := errand.seconds_at(spot) * (_tempo if _by_card else 1.0)
+	return _spot_stop(id, spot, seconds, errand.action)
 
 
 func _spot_stop(id: StringName, spot: Spot, seconds: float, action: CharacterLook.Action) -> Stop:
@@ -582,6 +675,11 @@ func _be_busy(delta: float) -> void:
 func _finish() -> void:
 	if needs.has(activity) and _queue.is_empty():
 		needs[activity] = 0.0
+		if _by_card:
+			# Whims: the next time comes earlier or later, at most whims_spread either way.
+			needs[activity] = _card_rng.randf_range(-_whims_spread, _whims_spread)
+	if _by_card and not _stop.is_base:
+		_desk_time = 0.0
 	if _stop.is_base:
 		_base_done += 1
 	else:

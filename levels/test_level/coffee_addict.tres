@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="NpcCard" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://people/card/npc_card.gd" id="1"]
+[ext_resource type="Script" path="res://people/card/card_value.gd" id="2"]
+
+[sub_resource type="Resource" id="coffee"]
+script = ExtResource("2")
+value = 8
+
+[sub_resource type="Resource" id="smoking"]
+script = ExtResource("2")
+value = 0
+
+[sub_resource type="Resource" id="toilet"]
+script = ExtResource("2")
+value = 3
+
+[sub_resource type="Resource" id="breaks"]
+script = ExtResource("2")
+value = 2
+
+[sub_resource type="Resource" id="whims"]
+script = ExtResource("2")
+value = 2
+
+[sub_resource type="Resource" id="tempo"]
+script = ExtResource("2")
+value = 7
+
+[resource]
+script = ExtResource("1")
+coffee = SubResource("coffee")
+smoking = SubResource("smoking")
+toilet = SubResource("toilet")
+breaks = SubResource("breaks")
+whims = SubResource("whims")
+tempo = SubResource("tempo")
