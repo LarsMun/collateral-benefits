@@ -63,6 +63,11 @@ Doel: een level en een missie in elkaar zetten met instellingen, zonder code. On
 - Een behoefte is een koppeling aan een soort: de NPC kiest zelf het dichtstbijzijnde exemplaar dat vrij is en werkt.
 - Valt zijn vaste plek weg, dan zoekt hij een vrije plek van dezelfde soort, en anders gaat hij naar de kantine.
 
+**Taken**
+- Een taak hoort bij een soort inrichting: prullenbak legen, koffieautomaat reinigen, vloer dweilen, wc schoonmaken, spiegel poetsen, monitoren bekijken.
+- De inrichting bepaalt wat er moet gebeuren, hoe lang dat duurt en hoe vaak het nodig is. Elk exemplaar houdt zelf bij of het aan de beurt is.
+- Een NPC of rol krijgt een lijst met taken die hij doet. Hij gaat naar het exemplaar dat aan de beurt is. Een nieuwe taak is een invulblad, geen code.
+
 **Dagindeling**
 - Een NPC is het grootste deel van de tijd op zijn vaste plek. Die tijd stel je niet in: het is wat overblijft naast behoeften en gebeurtenissen.
 - Gebeurtenissen gaan voor behoeften.

@@ -12,10 +12,11 @@ Lars en Claude Desktop bedenken de taken, Claude Code voert ze één voor één 
 | 030 | Eigenschappen vrij te combineren (na 032) | wacht op besluit |
 | 031 | Koffie: de botten lossen op | klaar om te bouwen |
 | 032 | Rustige dagindeling voor het kantoorpersoneel | klaar om te bouwen |
-| 033 | Schoonmaker krijgt echte taken | wacht op besluit |
-| 034 | Bewaker krijgt echte taken | wacht op besluit |
+| 033 | Taken aan de inrichting, met de schoonmaker in het proeflevel | klaar om te bouwen |
+| 034 | Bewaker krijgt echte taken (na 033) | wacht op besluit |
+| 035 | Schoonmaaktaken in het kantoor (na 033) | wacht op besluit |
 
-**Volgende taak:** 031, daarna 032.
+**Volgende taak:** 031, dan 032, dan 033.
 
 **Werkwijze**
 
@@ -191,14 +192,43 @@ In het kantoor zit iedereen het grootste deel van de tijd aan zijn bureau, en je
 
 Schoonmaker, bewaker en klusjesman (033, 034). Eigenschappen vrij combineren (030).
 
-## 033 Schoonmaker krijgt echte taken
+## 033 Taken aan de inrichting, met de schoonmaker in het proeflevel
 
-**Wacht op:** Lars kiest wat hij doet.
+- Agent: bouwer, daarna nakijker
+- Controle: alles
+- Raakt: people/staff/, people/roles/, world/furniture/, levels/test_level/, tests
 
 **Waarom**
 
-Lars (30 december 2026): de speciale NPC's gedragen zich vreemd en staan onduidelijk in een hoek. Ze moeten echte taken krijgen, die je kunt herkennen en waar je op kunt inspelen.
+Lars (30 december 2026): de schoonmaker staat onduidelijk in een hoek te doen. Taken horen bij de inrichting en worden aan een NPC gekoppeld. Zie "Taken" in `ontwerp.md`.
 
-## 034 Bewaker krijgt echte taken
+**Wat de speler merkt**
 
-**Wacht op:** Lars kiest wat hij doet. Zelfde reden als 033.
+In het proeflevel leegt de schoonmaker de prullenbakken, reinigt hij de koffieautomaat en dweilt hij de vloer. Je ziet waar hij heen gaat en waarom.
+
+**Klaar als**
+
+- Een taak is een gegevensbestand: bij welke soort inrichting hij hoort, hoe lang hij duurt (minimaal tot maximaal), om de hoeveel tijd hij nodig is, en de animatie. Een nieuwe taak is een nieuw bestand, geen code.
+- Elk exemplaar houdt zelf bij of het aan de beurt is. Aan het begin van een ronde zijn ze niet allemaal tegelijk aan de beurt.
+- Een rol heeft een lijst met taken. De NPC gaat naar het exemplaar dat het langst wacht, gaat er vlak voor staan met zijn gezicht ernaartoe, en werkt tot het klaar is.
+- Drie taken: prullenbak legen, koffieautomaat reinigen, vloer dweilen. Dweilen gebeurt op de bestaande schoonmaakplekken en is wat hij doet als er niets anders aan de beurt is.
+- Aan een prullenbak zie je of hij vol is; na het legen is hij leeg.
+- Zolang hij de automaat reinigt, is die bezet. Hij raakt een open klep of gesaboteerde automaat niet aan en slaat die over.
+- Het proeflevel krijgt twee prullenbakken, in elke ruimte één.
+- Bloed opruimen gaat voor en werkt zoals nu.
+- Het kantoor verandert niet: een schoonmaker zonder takenlijst werkt zoals nu.
+- De eis van 022 blijft gelden: gemiddeld minstens één keer per minuut 5 seconden lang niemand met zicht op de automaat.
+
+**Hoort er niet bij**
+
+De schoonmaakkar verplaatsen; die blijft staan. Andere taken en het kantoor (035). De bewaker (034).
+
+## 034 Bewaker krijgt echte taken (na 033)
+
+**Wacht op:** Lars speelt 033 en kiest de taken. Mogelijk met wat er staat: monitoren bekijken aan zijn console, een vaste ronde langs de ruimtes, bij de lift staan.
+
+## 035 Schoonmaaktaken in het kantoor (na 033)
+
+**Wacht op:** Lars speelt 033.
+
+Prullenbakken, koffieautomaat en vloeren zoals in 033, plus wc's schoonmaken, spiegels poetsen en wasbakken.
