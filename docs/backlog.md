@@ -10,13 +10,12 @@ Lars en Claude Desktop bedenken de taken, Claude Code voert ze één voor één 
 | 005 | Dezelfde opdracht opnieuw spelen (na 030) | wacht op besluit |
 | 008 | Los te starten versie | te spelen |
 | 030 | Eigenschappen vrij te combineren (na 032) | wacht op besluit |
-| 031 | Koffie: de botten lossen op | te spelen |
 | 032 | Rustige dagindeling voor het kantoorpersoneel | klaar om te bouwen |
 | 033 | Taken aan de inrichting, met de schoonmaker in het proeflevel | klaar om te bouwen |
 | 034 | Bewaker krijgt echte taken (na 033) | wacht op besluit |
 | 035 | Schoonmaaktaken in het kantoor (na 033) | wacht op besluit |
 
-**Volgende taak:** 031, dan 032, dan 033.
+**Volgende taak:** 032, dan 033.
 
 **Werkwijze**
 
@@ -131,39 +130,6 @@ Ondertekenen, Steam zelf, een installatieprogramma.
 **Waarom**
 
 `StaffProfile.Personality` geeft iemand precies één persoonlijkheid. Op de kaart zijn eigenschappen vrij te combineren, zoals een rokende paniekpersoon. Gevecht, zenuwen, loopsnelheid en dossier lezen dan de kaart, en `Personality` verdwijnt. Werken we uit na 032.
-
-## 031 Koffie: de botten lossen op
-
-- Agent: beeld-en-geluid, daarna nakijker
-- Controle: snel
-- Raakt: accidents/coffee/, de teksten COFFEE_* en REPORT_COFFEE_* in text/, tests
-
-**Waarom**
-
-Lars (30 december 2026): opzwellen en als een ballon door de kamer vliegen is te overdreven. Ontkalker lost kalk op, dus de botten verdwijnen en het slachtoffer zakt in elkaar als een zak met organen en bloed.
-
-**Wat de speler merkt**
-
-Tot en met de slok, het weglopen en de hik blijft alles zoals nu. Daarna:
-
-1. Hij staat stil. Eén been begeeft het, dan het andere, en hij kijkt verbaasd naar beneden.
-2. Zijn armen gaan slap hangen en zijn hoofd zakt weg. Dit duurt samen zo'n 3 tot 4 seconden.
-3. Dan klapt de rest ineens in elkaar tot een slappe, platte zak van kleren en huid, met een nat geluid.
-4. Eronder groeit langzaam een plas bloed met wat koffie erin.
-
-**Klaar als**
-
-- Het opzwellen, de stoom uit de oren, de ballonvlucht en de fontein aan het eind zijn weg, met hun code, geluiden en tests. Kijk eerst of de taart of het kopieerapparaat er iets van gebruikt.
-- Het skelet zakt per bot in, zoals `BloatedLook` het nu per bot laat zwellen. Geen twee keer precies hetzelfde: het eerste been, de richting en het tempo wisselen iets.
-- Het werkt op elke plek waar iemand kan staan of zitten, ook vlak bij een muur of achter een bureau, zonder dat hij erdoorheen zakt.
-- Het lichaam blijft liggen waar hij instortte, kan worden gevonden, versleept en verstopt, en ziet er ook dan uit als een slappe zak.
-- De plas blijft nat, zodat stroom er nog steeds doorheen loopt.
-- Het werkt met de automaat, met het klaargezette kopje en met het kopje op iemands bureau. Moment van overlijden, betaling en getuigen blijven gelijk.
-- De ongevalsmeldingen passen erbij. In elk geval 5 (alle hoeken van het kantoor) en 6 (opgeblazen gevoel) kloppen niet meer. Schrijf nieuwe in het Engels en Nederlands en leg ze in het verslag aan Lars voor.
-
-**Hoort er niet bij**
-
-De drie stappen van de puzzel en hoe je de koffie saboteert.
 
 ## 032 Rustige dagindeling voor het kantoorpersoneel
 
