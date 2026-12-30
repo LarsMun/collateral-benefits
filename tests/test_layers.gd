@@ -84,10 +84,15 @@ func test_no_reference_to_a_higher_layer() -> void:
 
 func test_no_call_group_to_a_higher_layer() -> void:
 	var owners := _group_owners()
+	var constants := _class_constants()
 	check(owners.get("office_hud", 0) == RULES, "the scan knows the HUD's group: " + str(owners))
+	check_equal(owners.get("item_sources", 0), WORLD, "the scan knows a group added via a constant of another class")
+	check_equal(owners.get("in_hand", 0), ACCIDENTS, "the scan knows a group another node is put in via a constant")
+	check_equal(owners.get("loose_places", 0), RULES, "the scan knows a group added via its own constant")
+	check_equal(owners.get("cakes", 0), WORLD, "the scan knows a group set in a scene")
 	for file in _source_files():
 		if file.ends_with(".gd"):
-			for message: String in _group_calls_in(file, FileAccess.get_file_as_string(file), owners):
+			for message: String in _group_calls_in(file, FileAccess.get_file_as_string(file), owners, constants):
 				check(false, message)
 
 
@@ -102,6 +107,37 @@ func test_detects_a_call_group_upwards() -> void:
 	check(_group_calls_in("res://accidents/x/x.gd", "get_tree().call_group(\"camera_rig\", \"shake\", 0.1)\n", owners).is_empty(),
 			"a group of a lower layer is fine")
 	check(_group_calls_in("res://round/round_end.gd", source, owners).is_empty(), "the same layer is fine")
+
+
+func test_detects_a_call_group_to_a_group_from_a_constant() -> void:
+	var constants := {"Hud": {"GROUP": "office_hud"}, "Rig": {"GROUP": "camera_rig"}}
+	var owners := _group_owners_in("res://ui/hud.gd", "class_name Hud\nconst GROUP := &\"office_hud\"\nfunc _ready() -> void:\n\tadd_to_group(GROUP)\n")
+	check_equal(owners, {"office_hud": RULES}, "add_to_group with its own constant")
+	owners = _group_owners_in("res://ui/sheet.gd", "\tsheet.add_to_group(Hud.GROUP)\n\tadd_to_group(group_name)\n", constants)
+	check_equal(owners, {"office_hud": RULES}, "add_to_group with another class's constant; a variable is left out")
+	var source := "get_tree().call_group(Hud.GROUP, \"announce\", \"x\")\n"
+	var found := _group_calls_in("res://people/speech.gd", source, owners, constants)
+	check_equal(found.size(), 1, "call_group with another class's constant: " + str(found))
+	check(found.size() > 0 and found[0].contains("office_hud"), "names the resolved group")
+	source = "const TARGET: StringName = &\"office_hud\"\nfunc f() -> void:\n\tget_tree().call_group(TARGET, &\"say\")\n"
+	check_equal(_group_calls_in("res://people/speech.gd", source, owners, constants).size(), 1, "call_group with its own constant")
+	check(_group_calls_in("res://accidents/x/x.gd", "get_tree().call_group(Rig.GROUP, \"shake\")\n", {"camera_rig": WORLD}, constants).is_empty(),
+			"a constant group of a lower layer is fine")
+
+
+func test_detects_a_call_group_to_a_group_from_a_scene() -> void:
+	var scene := "[node name=\"Hud\" type=\"Control\" groups=[\"office_hud\", \"screens\"]]\n[node name=\"Label\" type=\"Label\" parent=\".\"]\ntext = \"groups=[\\\"fake\\\"]\"\n"
+	var owners := _scene_group_owners_in("res://ui/hud.tscn", scene)
+	check_equal(owners, {"office_hud": RULES, "screens": RULES}, "groups on a node line of a scene, not in a property")
+	var found := _group_calls_in("res://world/alarm/fire_alarm.gd", "get_tree().call_group(\"screens\", \"flash\")\n", owners)
+	check_equal(found.size(), 1, "a call to a group set in a higher scene: " + str(found))
+
+
+func test_a_hash_in_a_string_is_no_comment() -> void:
+	var owners := {"office_hud": RULES}
+	var source := "get_tree().call_group(\"office_hud\", \"say\", \"#1\"); get_tree().call_group(\"office_hud\", \"say\") # call_group(\"office_hud\")\n"
+	check_equal(_group_calls_in("res://people/speech.gd", source, owners).size(), 2, "both calls after a # in a string, not the comment")
+	check_equal(_split_comments("var a := \"x # y\" # z\n"), "var a := \"x # y\" \n", "keeps the string, drops the comment")
 
 
 func test_no_fixed_path_into_a_level() -> void:
@@ -229,30 +265,45 @@ func _upward_references() -> Dictionary:
 	return found
 
 
-## Group name -> layer, for every group a file adds itself to with a literal name.
+## Group name -> layer, for every group a file adds itself to (a literal name or
+## a constant, its own or ClassName.CONST) and every group a scene sets on a node.
 ## The lowest layer that adds it owns it.
 func _group_owners() -> Dictionary:
+	var constants := _class_constants()
 	var owners := {}
 	for file in _source_files():
+		var found := {}
 		if file.ends_with(".gd"):
-			for group: String in _group_owners_in(file, FileAccess.get_file_as_string(file)):
-				owners[group] = mini(owners.get(group, LEVELS), layer_of(file))
+			found = _group_owners_in(file, FileAccess.get_file_as_string(file), constants)
+		elif file.ends_with(".tscn"):
+			found = _scene_group_owners_in(file, FileAccess.get_file_as_string(file))
+		for group: String in found:
+			owners[group] = mini(owners.get(group, LEVELS), layer_of(file))
 	return owners
 
 
-static func _group_owners_in(file: String, source: String) -> Dictionary:
+static func _group_owners_in(file: String, source: String, class_constants: Dictionary = {}) -> Dictionary:
 	var owners := {}
-	for result in RegEx.create_from_string("add_to_group\\(&?\"(\\w+)\"").search_all(_split_comments(source)):
-		owners[result.get_string(1)] = layer_of(file)
+	for group in _group_arguments("add_to_group", source, class_constants):
+		owners[group] = layer_of(file)
+	return owners
+
+
+## The groups a scene puts its nodes in: groups=["a", "b"] on a [node] line.
+static func _scene_group_owners_in(file: String, text: String) -> Dictionary:
+	var owners := {}
+	var name := RegEx.create_from_string("\"(\\w+)\"")
+	for result in RegEx.create_from_string("(?m)^\\[node [^\\n]*groups=\\[([^\\]]*)\\]").search_all(text):
+		for group in name.search_all(result.get_string(1)):
+			owners[group.get_string(1)] = layer_of(file)
 	return owners
 
 
 ## Messages for every call_group from this file to a group of a higher layer.
-static func _group_calls_in(file: String, source: String, owners: Dictionary) -> PackedStringArray:
+static func _group_calls_in(file: String, source: String, owners: Dictionary, class_constants: Dictionary = {}) -> PackedStringArray:
 	var found: PackedStringArray = []
 	var own := layer_of(file)
-	for result in RegEx.create_from_string("call_group\\(&?\"(\\w+)\"").search_all(_split_comments(source)):
-		var group := result.get_string(1)
+	for group in _group_arguments("call_group", source, class_constants):
 		var layer: int = owners.get(group, 0)
 		if layer > own:
 			found.append("%s (layer %d) calls group %s of layer %d (%s); send a signal instead" % [
@@ -260,13 +311,67 @@ static func _group_calls_in(file: String, source: String, owners: Dictionary) ->
 	return found
 
 
-## The source without comments, strings kept.
+## The group names passed as first argument to a function, outside comments:
+## a literal, a constant of the file itself, or ClassName.CONST. Names that
+## cannot be resolved (a variable) are left out.
+static func _group_arguments(function: String, source: String, class_constants: Dictionary) -> PackedStringArray:
+	var code := _split_comments(source)
+	var own := _constants_in(source)
+	var groups: PackedStringArray = []
+	var call := RegEx.create_from_string(
+			"\\b%s\\(\\s*(?:&?\"(\\w+)\"|(\\w+)\\.(\\w+)|(\\w+))\\s*[,)]" % function)
+	for result in call.search_all(code):
+		var group := result.get_string(1)
+		if group == "" and result.get_string(2) != "":
+			group = class_constants.get(result.get_string(2), {}).get(result.get_string(3), "")
+		elif group == "":
+			group = own.get(result.get_string(4), "")
+		if group != "":
+			groups.append(group)
+	return groups
+
+
+## Constants with a text value in a script: const NAME := "x", &"x" or : StringName = &"x".
+static func _constants_in(source: String) -> Dictionary:
+	var constants := {}
+	var declaration := RegEx.create_from_string("(?m)^\\s*const\\s+(\\w+)\\s*(?::\\s*\\w*\\s*)?=\\s*&?\"(\\w+)\"\\s*(?:#|$)")
+	for result in declaration.search_all(source):
+		constants[result.get_string(1)] = result.get_string(2)
+	return constants
+
+
+## Class name -> its text constants (see _constants_in).
+func _class_constants() -> Dictionary:
+	var constants := {}
+	var classes := _class_files()
+	for name: String in classes:
+		constants[name] = _constants_in(FileAccess.get_file_as_string(classes[name]))
+	return constants
+
+
+## The source without comments, strings kept. A # inside a string is no comment.
 static func _split_comments(source: String) -> String:
-	var lines: PackedStringArray = []
-	for line in source.split("\n"):
-		var at := line.find("#")
-		lines.append(line if at < 0 else line.substr(0, at))
-	return "\n".join(lines)
+	var code := ""
+	var i := 0
+	var size := source.length()
+	while i < size:
+		var c := source[i]
+		if c == "#":
+			while i < size and source[i] != "\n":
+				i += 1
+			continue
+		if c == "\"" or c == "'":
+			var quote := c.repeat(3) if source.substr(i, 3) == c.repeat(3) else c
+			var start := i
+			i += quote.length()
+			while i < size and source.substr(i, quote.length()) != quote:
+				i += 2 if source[i] == "\\" else 1
+			i = mini(i + quote.length(), size)
+			code += source.substr(start, i - start)
+			continue
+		code += c
+		i += 1
+	return code
 
 
 func _level_paths() -> Dictionary:
