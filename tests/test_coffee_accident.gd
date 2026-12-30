@@ -144,16 +144,17 @@ func test_effect_comes_later_and_elsewhere() -> void:
 	check(person.global_position.distance_to(_spot.global_position) > 2.0, "is somewhere else")
 	check(dose.global_position.distance_to(person.global_position) < 0.1, "accident walks along")
 	check(await until(_is_dead(person), 9.0), "then the blow")
-	var furthest := 0.0
+	var place := person.global_position
 	var highest := 0.0
-	while not dose._flight.is_done():
+	while not dose.is_collapsed():
 		await get_tree().physics_frame
-		furthest = maxf(furthest, dose.global_position.distance_to(person.global_position))
-		highest = maxf(highest, person.look.bone_position("Torso").y)
-	check(furthest < 0.6, "accident stays with the victim (%.2f)" % furthest)
-	check(highest > 1.8, "flies through the room (%.2f)" % highest)
+		highest = maxf(highest, person.look.bone_position("Head").y)
+	check(highest < 1.9, "stays on the floor (%.2f)" % highest)
+	await steps(30)
+	check(person.global_position.distance_to(place) < 0.1, "lies where he collapsed")
+	check(dose.global_position.distance_to(person.global_position) < 0.6, "accident stays with the victim")
 	for bone: String in ["Head", "Hips", "Foot.L"]:
-		check(absf(person.look.bone_position(bone).y) < 0.25, "%s lies flat" % bone)
+		check(absf(person.look.bone_position(bone).y) < 0.3, "%s lies flat" % bone)
 
 
 func test_restoring_before_the_sip_saves() -> void:
@@ -229,24 +230,25 @@ func test_puddle_conducts_power() -> void:
 	_sabotage("Cup")
 	var person := _add_drinker()
 	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "blow")
-	var flight := _dose_of(person)._flight
-	check(await until(func() -> bool: return flight.spill != null, 6.0), "there is a puddle")
-	check(flight.spill.has_trait(Traits.Type.WET), "nat")
+	var dose := _dose_of(person)
+	check(await until(func() -> bool: return dose.spill != null, 6.0), "there is a puddle")
+	check(dose.spill.has_trait(Traits.Type.WET), "wet")
 	var source := Reactive.new()
 	var collision := CollisionShape3D.new()
 	collision.shape = BoxShape3D.new()
 	source.add_child(collision)
 	source.traits = [Traits.Type.POWERED]
-	source.position = flight.spill.global_position
+	source.position = dose.spill.global_position
 	stage.add_child(source)
 	await steps(10)
-	check(flight.spill.has_trait(Traits.Type.POWERED), "is live")
+	check(dose.spill.has_trait(Traits.Type.POWERED), "is live")
 
 
-func test_does_not_fly_through_a_wall() -> void:
+## In a corner, against the walls: he folds up without going through them.
+func test_collapses_inside_walls() -> void:
 	_setup()
-	for wall: Array in [[Vector3(0, 1.5, 3.2), Vector3(6, 3, 0.2)], [Vector3(1.8, 1.5, 0), Vector3(0.2, 3, 8)],
-			[Vector3(-1.8, 1.5, 0), Vector3(0.2, 3, 8)]]:
+	for wall: Array in [[Vector3(0, 1.5, 2.2), Vector3(6, 3, 0.2)], [Vector3(0.7, 1.5, 0), Vector3(0.2, 3, 8)],
+			[Vector3(-0.7, 1.5, 0), Vector3(0.2, 3, 8)]]:
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
 		shape.shape = BoxShape3D.new()
@@ -258,16 +260,11 @@ func test_does_not_fly_through_a_wall() -> void:
 	var person := _add_drinker()
 	check(await until(_is_dead(person), DRINK_TIME + FINALE_TIME), "blow")
 	var dose := _dose_of(person)
-	while not dose._flight.is_done():
-		await get_tree().physics_frame
-		var belly := person.look.bone_position("Torso")
-		if absf(belly.x) > 1.75 or belly.z > 3.15:
-			check(false, "belly through the wall (%s)" % belly)
-			return
-	for bone: String in ["Head", "Hips"]:
+	check(await until(dose.is_collapsed, 4.0), "collapses")
+	await steps(30)
+	for bone: String in ["Head", "Hips", "Foot.L", "Foot.R", "Wrist.L", "Wrist.R"]:
 		var at := person.look.bone_position(bone)
-		check(absf(at.x) < 1.7 and at.z < 3.1, "%s inside the walls (%s)" % [bone, at])
-
+		check(absf(at.x) < 0.62 and at.z < 2.12, "%s inside the walls (%s)" % [bone, at])
 
 
 func test_demo_runs() -> void:
