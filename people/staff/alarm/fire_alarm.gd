@@ -18,11 +18,9 @@ const PRIORITY := 7
 const WALK_SPEED := 2.7
 const BLINK_SECONDS := 0.9
 const LOUD_SECONDS := 9.0
-## Spots against a corridor wall, with the front facing into the corridor.
-const PLACES: Array[Transform3D] = [
-	Transform3D(Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT), Vector3(-12.0, 0.98, -1.55)),
-	Transform3D(Basis.IDENTITY, Vector3(7.7, 0.98, -5.75)),
-]
+## The level marks where call points hang: a Marker3D in this group against a
+## wall, its front (+Z) facing into the room. No markers, no call points.
+const PLACES := &"call_point_places"
 
 var state := State.READY
 
@@ -40,10 +38,10 @@ func _ready() -> void:
 	_gathering.speed = WALK_SPEED
 	_gathering.lines = Texts.all("ALARM_LINE")
 	add_child(_gathering)
-	for place in PLACES:
+	for marker: Node3D in get_tree().get_nodes_in_group(PLACES):
 		var point: Node3D = CALL_POINT.instantiate()
-		point.transform = place
 		add_child(point)
+		point.global_transform = marker.global_transform
 		_lamps.append(point.get_node("Lamp"))
 		_glass.append(point.get_node("Beacon"))
 		var sabotage: AlarmSabotage = point.get_node("Sabotage")

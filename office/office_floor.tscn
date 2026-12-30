@@ -216,5 +216,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 11.0)
 script = ExtResource("loose_place")
 kind = 1
 
+[node name="CallPointPlace" type="Marker3D" parent="." groups=["call_point_places"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0.98, -1.55)
+
+[node name="CallPointPlace2" type="Marker3D" parent="." groups=["call_point_places"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 0.98, -5.75)
+
 [node name="PatchPanelPlace" type="Marker3D" parent="." groups=["patch_panel_places"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.87, 1.05, -4.86)
