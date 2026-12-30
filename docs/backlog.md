@@ -14,10 +14,10 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 017 | Tests die echt spelen: proeflevel, beker, personeel per seed | te spelen |
 | 018 | Opruimen na het splitsen van de ronde | klaar om te bouwen |
 | 019 | Laaguitzonderingen wegwerken | te spelen |
-| 020 | Meldingen naar het scherm via een signaal, niet via call_group | bezig |
+| 020 | Meldingen naar het scherm via een signaal, niet via call_group | te spelen |
 | 021 | Brandmelders op plekken uit het level | klaar om te bouwen |
 | 022 | Proeflevel eerlijk speelbaar | bezig |
-| 023 | Personeel houdt rekening met een koffiestoring | klaar om te bouwen |
+| 023 | Personeel houdt rekening met een koffiestoring | bezig |
 | 024 | Zichtbaar dat de automaat zelf zijn klep opent | klaar om te bouwen |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
