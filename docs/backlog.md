@@ -12,7 +12,7 @@ Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze 
 | 016 | Instabiele test: koffie vliegt door de muur | wacht op besluit |
 | 027 | Handelingen als gegevens | te spelen |
 | 028 | NPC-kaart met drie lagen | te spelen |
-| 029 | Rustige dagindeling, eerst in het proeflevel | bezig |
+| 029 | Rustige dagindeling, eerst in het proeflevel | te spelen |
 | 030 | Kantoor overzetten op de NPC-kaart | wacht op besluit |
 
 **Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
