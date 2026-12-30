@@ -232,8 +232,14 @@ func _drop() -> void:
 	var goal := Transform3D(Basis(Vector3.UP, _yaw), _landing)
 	# Flat on his back in the air, with his belly above the landing spot.
 	var lying := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, PI / 2.0)
-	var fallen := Transform3D(lying, goal.origin + Vector3.UP * 0.15 - lying * Vector3(0, BELLY, 0))
-	_person.global_transform = _drop_from.interpolate_with(fallen, progress * progress)
+	# The belly falls in a straight line and the body turns around it, like _place, so the
+	# belly never swings out of the route that was checked against the walls.
+	var weight := progress * progress
+	var start := _drop_from.basis.orthonormalized()
+	var belly_from := _drop_from.origin + start * Vector3(0, BELLY, 0)
+	var belly := belly_from.lerp(goal.origin + Vector3.UP * 0.15, weight)
+	_basis = Basis(start.get_rotation_quaternion().slerp(lying.get_rotation_quaternion(), weight))
+	_place(belly)
 	_look.amount = lerpf(0.1, -0.2, progress)
 	if progress < 1.0:
 		return
