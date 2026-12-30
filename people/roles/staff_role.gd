@@ -31,6 +31,11 @@ enum Base {
 ## While the office is in a panic (nerves 3) he keeps patrolling.
 @export var patrols_in_panic: bool = false
 
+@export_group("Card")
+## The role layer of his NpcCard: what this role fills in over the default card.
+## Empty: everything from the default card.
+@export var card: NpcCard
+
 @export_group("Reactions")
 ## What watches for him; a script that extends Watcher. Empty: Witness.
 @export var watcher: Script
