@@ -1,29 +1,35 @@
 # Backlog
 
-Lars en Claude bedenken taken in het gesprek op claude.ai, Claude Code voert ze uit.
+Lars en Claude Desktop bedenken de taken, Claude Code voert ze één voor één uit.
 
 | Nr | Taak | Status |
 |---|---|---|
 | 001 | Puzzels beoordelen | te spelen |
 | 003 | Bestelformulier | wacht op besluit |
 | 004 | Gevraagde doodsoorzaak betalen | wacht op besluit |
-| 005 | Dezelfde opdracht opnieuw spelen | klaar om te bouwen |
+| 005 | Dezelfde opdracht opnieuw spelen (na 030) | wacht op besluit |
 | 008 | Los te starten versie | te spelen |
 | 016 | Instabiele test: koffie vliegt door de muur | te spelen |
 | 027 | Handelingen als gegevens | te spelen |
 | 028 | NPC-kaart met drie lagen | te spelen |
 | 029 | Rustige dagindeling, eerst in het proeflevel | te spelen |
 | 030 | Kantoor overzetten op de NPC-kaart | wacht op besluit |
+| 031 | Koffie: de botten lossen op | klaar om te bouwen |
 
-**Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Is een taak af (dat bepaalt Lars), dan gaan de regel en het stuk hieronder weg; git bewaart ze.
+**Volgende taak:** 031.
 
-**Wie werkt de status bij:** het hoofdgesprek in Claude Code, niet de agents. Die werken in een eigen kopie, dus wat zij hier opschrijven ziet niemand tot het is samengevoegd.
+**Werkwijze**
 
-**Volgorde:** 027, 028, 029, één voor één. Daarna speelt Lars het proeflevel en beslist hij over 030. 005 wacht op 030, want die raakt hetzelfde personeel.
+1. Lars en Claude Desktop bedenken een taak, zetten hem hier neer en committen hem.
+2. Lars zegt in Claude Code alleen het nummer, bijvoorbeeld "Bouw 031". Claude Code doet die ene taak van begin tot eind en geeft een samenvatting.
+3. Lars plakt de samenvatting in Claude Desktop en speelt.
+4. Goed: Claude Desktop haalt de taak weg (git bewaart hem). Niet goed: de taak wordt aangepast of er komt een nieuwe.
 
-**Tegelijk te bouwen:** 016 mag naast 027. Verder niets.
+**Een taak is klein:** één ding dat Lars in één keer kan spelen en beoordelen. Is hij groter, dan delen we hem eerst op. Alle keuzes staan erin, zodat Claude Code onderweg niets hoeft te vragen.
 
 **Een taak bevat:** agent, controle (geen, eigen tests, snel of alles), welke bestanden hij raakt, wat de speler merkt, wanneer hij klaar is en wat er niet bij hoort.
+
+**Status:** `wacht op besluit`, `klaar om te bouwen`, `bezig`, `te spelen`. De status staat alleen in deze tabel. Claude Code zet hem op `bezig` en `te spelen`, de rest doet Claude Desktop.
 
 ## 001 Puzzels beoordelen
 
@@ -243,3 +249,36 @@ Dan werkt overal één systeem. Deze taak is te groot voor één keer en wordt n
 - `architectuur.md` bijwerken: rol, persoonlijkheid en kaart.
 
 **Let op:** de puzzels zijn afgestemd op het huidige tempo (hoe lang is de kantoortuin leeg, hoe vaak gaat iemand zitten of koffie halen). Die moeten opnieuw worden gespeeld.
+
+## 031 Koffie: de botten lossen op
+
+- Agent: beeld-en-geluid, daarna nakijker
+- Controle: snel
+- Raakt: accidents/coffee/, de teksten COFFEE_* en REPORT_COFFEE_* in text/, tests
+
+**Waarom**
+
+Lars (30 december 2026): opzwellen en als een ballon door de kamer vliegen is te overdreven. Ontkalker lost kalk op, dus de botten verdwijnen en het slachtoffer zakt in elkaar als een zak met organen en bloed.
+
+**Wat de speler merkt**
+
+Tot en met de slok, het weglopen en de hik blijft alles zoals nu. Daarna:
+
+1. Hij staat stil. Eén been begeeft het, dan het andere, en hij kijkt verbaasd naar beneden.
+2. Zijn armen gaan slap hangen en zijn hoofd zakt weg. Dit duurt samen zo'n 3 tot 4 seconden.
+3. Dan klapt de rest ineens in elkaar tot een slappe, platte zak van kleren en huid, met een nat geluid.
+4. Eronder groeit langzaam een plas bloed met wat koffie erin.
+
+**Klaar als**
+
+- Het opzwellen, de stoom uit de oren, de ballonvlucht en de fontein aan het eind zijn weg, met hun code, geluiden en tests. Kijk eerst of de taart of het kopieerapparaat er iets van gebruikt.
+- Het skelet zakt per bot in, zoals `BloatedLook` het nu per bot laat zwellen. Geen twee keer precies hetzelfde: het eerste been, de richting en het tempo wisselen iets.
+- Het werkt op elke plek waar iemand kan staan of zitten, ook vlak bij een muur of achter een bureau, zonder dat hij erdoorheen zakt.
+- Het lichaam blijft liggen waar hij instortte, kan worden gevonden, versleept en verstopt, en ziet er ook dan uit als een slappe zak.
+- De plas blijft nat, zodat stroom er nog steeds doorheen loopt.
+- Het werkt met de automaat, met het klaargezette kopje en met het kopje op iemands bureau. Moment van overlijden, betaling en getuigen blijven gelijk.
+- De ongevalsmeldingen passen erbij. In elk geval 5 (alle hoeken van het kantoor) en 6 (opgeblazen gevoel) kloppen niet meer. Schrijf nieuwe in het Engels en Nederlands en leg ze in het verslag aan Lars voor.
+
+**Hoort er niet bij**
+
+De drie stappen van de puzzel en hoe je de koffie saboteert.

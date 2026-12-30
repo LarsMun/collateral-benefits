@@ -20,20 +20,34 @@ Choose the lightest form that fits. Lars plays himself and sees more than a test
 - Update documents on a decision or milestone, not on every change.
 - Do not expand unasked. Noticed something? Report it in one line.
 
-## Way of working: backlog and agents
+## Way of working: one task at a time
 
-Lars and Claude come up with tasks in the conversation on claude.ai. They are carried out here.
+Lars and Claude Desktop come up with the tasks, write them in `docs/backlog.md` and commit them. Here they are carried out. Lars says which one ("Bouw 031"). That one task is done from start to finish, without Lars in between:
 
-1. If Lars asks for something small, do it yourself and directly. No task, no agent.
-2. For a task from the backlog: set the status to `bezig` in the table of `docs/backlog.md` and commit that. An agent starts from the latest commit. Only you update the status, agents do not.
-3. Start the agent named in the task (`.claude/agents/`), with the number of the task. At most three builders at once, and never two tasks that touch the same files.
-4. Merge the agent's branch into `kantoor`. If `text/*.csv` conflicts, keep both blocks; recreate `.translation` by importing.
-5. For a large task or shared code, have the `nakijker` review it and run the check from the task.
-6. Set the status to `te spelen` and tell Lars in a few lines how to try it out. Only Lars decides that something is done; then remove the task from the backlog.
+1. Set the status to `bezig` in the table of `docs/backlog.md` and commit that. An agent starts from the latest commit.
+2. Start the agent named in the task (`.claude/agents/`), with the number of the task. One task at a time, even if others are ready.
+3. Have the `nakijker` review it if the task says so or if shared code changed. What he finds within the task is fixed within the task.
+4. Merge the branch into `kantoor` and import. If `text/*.csv` conflicts, keep both blocks; recreate `.translation` by importing.
+5. Run the check from the task, after merging. Fix what fails because of this task.
+6. Set the status to `te spelen`, commit, give the summary below, and stop. Do not start or propose the next task.
 
-- An agent works on a task for at most 20 minutes. If it is not done by then, it commits what works and reports what is left.
+**Summary**, in Dutch, at most 15 lines, because Lars pastes it into Claude Desktop:
+- **Taak:** number, name and commit.
+- **Proberen:** which scene to open, what to do and what he should see. On his Mac: Cmd + R plays the open scene, Cmd + B the office.
+- **Zelf gekozen:** values and small choices that were not in the task.
+- **Tests:** what was run after merging, and the result.
+- **Opgevallen:** bugs and ideas outside the task, one line each. Do not fix them and do not make tasks of them; that happens in Claude Desktop.
+
+**Questions**
+- Is a small choice missing? Take the simplest one that is easy to change later, and list it under "Zelf gekozen".
+- Stop halfway only if the task contradicts the design, if it cannot be carried out as written, or if something would be lost that git cannot bring back. Then say what is missing in the same summary.
+- Never invent new game rules or extras.
+
+**Limits**
+- An agent works on a task for at most 20 minutes. If it is not done by then, it commits what works and reports what is left. Do not merge half work that breaks the game; say in the summary what is left.
 - A task with status `wacht op besluit` is not built.
-- A new idea or a design choice belongs to Lars. Ask the question, do not decide yourself.
+- In `docs/backlog.md` you only change the status to `bezig` or `te spelen`. Claude Desktop adds tasks, changes them and removes them once Lars approves.
+- If Lars asks for something small here himself, do it directly. No task, no agent.
 - Push only when Lars asks.
 
 ## Tests
