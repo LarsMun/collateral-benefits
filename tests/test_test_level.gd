@@ -8,15 +8,16 @@ const FOLDER := "res://levels/test_level/"
 var _level: Node3D
 var _round: OfficeRound
 var _player: Consultant
+var _unwatched_since: int = -1
 
 
-func _start(time_scale: float = 4.0) -> void:
+func _start(time_scale: float = 4.0, staff_seed: int = 7) -> void:
 	for child in stage.get_children():
 		child.free()
 	_level = LEVEL.instantiate()
 	without_cutaway(_level)
 	var spawner := _level.get_node("Staff") as StaffSpawner
-	spawner.staff_seed = 7
+	spawner.staff_seed = staff_seed
 	spawner.time_scale = time_scale
 	(_level.get_node("Assignment") as Assignment).random_seed = 3
 	stage.add_child(_level)
@@ -31,11 +32,6 @@ func _staff() -> Array[Person]:
 	var result: Array[Person] = []
 	result.assign(get_tree().get_nodes_in_group("staff"))
 	return result
-
-
-func _blind_everyone() -> void:
-	for watcher in get_tree().get_nodes_in_group("watchers"):
-		watcher.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func test_has_no_code_of_its_own() -> void:
@@ -67,6 +63,89 @@ func test_three_people_who_keep_busy() -> void:
 	check(await until(busy, 90.0), "everyone walks to at least two other things: %s" % [seen.values()])
 	for person in staff:
 		check(not person.health.is_dead, "%s is alive" % person.display_name)
+
+
+## Unseen stretches of at least `UNSEEN_SECONDS` at the machine, measured with the
+## witnesses' own check, over `SIGHT_MINUTES` per staff seed.
+const SIGHT_SEEDS: Array[int] = [7, 11, 23, 42]
+const SIGHT_MINUTES := 3.0
+const UNSEEN_SECONDS := 5.0
+const SIGHT_WARM_UP := 20.0
+## How long nobody has looked before he starts refilling in the play-through.
+const UNWATCHED_BEFORE := 0.5
+## Walking distance from which nobody reaches him before he is done.
+const CLEAR_DISTANCE := 4.5
+
+
+func test_the_coffee_machine_is_sometimes_unwatched() -> void:
+	var chances := 0
+	var minutes := 0.0
+	var per_seed: Array[String] = []
+	for staff_seed in SIGHT_SEEDS:
+		await _start(1.0, staff_seed)
+		var coffee := CoffeePlan.all_machines(get_tree())[0]
+		var fill: Sabotage = coffee.get_node("DescaleSabotage")
+		# The player waits where he stands to refill it.
+		_player.global_position = _before(coffee, fill, -0.2)
+		var seen := _is_watched.bind(_player)
+		# He needs this long to fetch the descaler and report the fault first.
+		await steps(int(SIGHT_WARM_UP * Engine.physics_ticks_per_second))
+		var found: int = await _unseen_chances(seen, SIGHT_MINUTES * 60.0)
+		per_seed.append("seed %d: %d" % [staff_seed, found])
+		chances += found
+		minutes += SIGHT_MINUTES
+	print("Unwatched coffee machine: ", ", ".join(per_seed))
+	check(chances >= minutes, "at least one unseen moment a minute: %s" % [per_seed])
+
+
+## Does any witness see the player as he would see him sabotage?
+func _is_watched(body: Node3D) -> bool:
+	return get_tree().get_nodes_in_group("watchers").any(func(watcher: Watcher) -> bool:
+		return watcher._sees_sabotage(body))
+
+
+func _walking_distance(from: Vector3, to: Vector3) -> float:
+	var map := _player.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, from),
+			NavigationServer3D.map_get_closest_point(map, to), true)
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += path[i - 1].distance_to(path[i])
+	return length
+
+
+## True once nobody has seen the player for `seconds`, and nobody is close
+## enough to walk up while he is busy.
+func _unwatched(seconds: float) -> bool:
+	var now := Engine.get_physics_frames()
+	var near := _staff().any(func(person: Person) -> bool:
+		return _walking_distance(person.global_position, _player.global_position) < CLEAR_DISTANCE)
+	if near or _is_watched(_player):
+		_unwatched_since = -1
+		return false
+	if _unwatched_since < 0:
+		_unwatched_since = now
+	return now - _unwatched_since >= int(seconds * Engine.physics_ticks_per_second)
+
+
+## Plays on for `seconds` and counts the chances: every stretch of at least
+## UNSEEN_SECONDS in which `seen` is false, one more for every further minute it lasts.
+func _unseen_chances(seen: Callable, seconds: float) -> int:
+	var tick := 1.0 / Engine.physics_ticks_per_second
+	var unseen := 0.0
+	var chances := 0
+	for frame in int(seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+		if seen.call():
+			chances += _chances_in(unseen)
+			unseen = 0.0
+		else:
+			unseen += tick
+	return chances + _chances_in(unseen)
+
+
+func _chances_in(unseen: float) -> int:
+	return 0 if unseen < UNSEEN_SECONDS else ceili(unseen / 60.0)
 
 
 func test_only_what_is_possible_here() -> void:
@@ -145,9 +224,6 @@ func test_played_from_start_to_end() -> void:
 	# At normal speed: he has to stand at the machine long enough to take the sip.
 	await _start(1.0)
 	pocket_pencil(_player, false)
-	# The level is too small to stay out of sight, and getting caught is not what
-	# this is about.
-	_blind_everyone()
 	var target := _round.assignment.targets[0].person
 	check_equal(target.profile.role, Roles.EMPLOYEE, "the target is the employee")
 	var coffee := CoffeePlan.all_machines(get_tree())[0]
@@ -163,7 +239,11 @@ func test_played_from_start_to_end() -> void:
 	check(await until(func() -> bool: return coffee.is_flap_open, 20.0), "the flap opens by itself")
 	check(await until(func() -> bool: return plan.done_count() == 2, 2.0), "descaler and flap")
 	var fill: Sabotage = coffee.get_node("DescaleSabotage")
+	# He waits at the machine until nobody is looking, as a player would.
+	check(await _walk_to(_before(coffee, fill, -0.2)), "at the machine")
+	check(await until(_unwatched.bind(UNWATCHED_BEFORE), 120.0), "a moment nobody looks")
 	check(await _use(fill, _before(coffee, fill, -0.2)), "refilled")
+	check(not _round.is_over and not _player.health.is_dead, "not caught refilling")
 	check(await until(plan.is_complete, 2.0), "plan complete")
 	check_equal(coffee.phase, Accident.Phase.ARMED, "armed")
 	var exit: LiftExit = _level.get_node("LiftExit")
