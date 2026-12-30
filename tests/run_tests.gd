@@ -4,6 +4,9 @@ extends Node
 ## A test only passes if it checked something, gave no engine error and left
 ## no stray nodes behind.
 
+## Engine errors during the current test; TestCase.take_engine_errors empties it.
+var catcher := ErrorCatcher.new()
+
 
 func _ready() -> void:
 	# Never touch the real progress, also with a window (from the editor).
@@ -12,7 +15,6 @@ func _ready() -> void:
 	var wanted := OS.get_cmdline_user_args()
 	var passed := 0
 	var failed := 0
-	var catcher := ErrorCatcher.new()
 	OS.add_logger(catcher)
 	for name in wanted:
 		if not ResourceLoader.exists("res://tests/%s.gd" % name):

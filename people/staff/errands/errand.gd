@@ -16,17 +16,30 @@ const FOLDER := "res://people/staff/errands/"
 @export var action: CharacterLook.Action = CharacterLook.Action.IDLE
 
 static var _all: Dictionary[StringName, Errand] = {}
+static var _is_read: bool = false
 
 
 ## All errands by id, read once from the folder.
 static func all() -> Dictionary[StringName, Errand]:
-	if _all.is_empty():
-		for file in ResourceLoader.list_directory(FOLDER):
-			if file.get_extension() in ["tres", "res"]:
-				var errand := load(FOLDER + file) as Errand
-				if errand != null:
-					_all[StringName(file.get_basename())] = errand
+	if not _is_read:
+		_is_read = true
+		_all = read_folder(FOLDER)
 	return _all
+
+
+## Reads every errand in `folder`, by file name. ResourceLoader.list_directory also
+## sees the files in an exported build, where they are converted and remapped.
+## An empty result is an error: without errands nobody leaves his desk.
+static func read_folder(folder: String) -> Dictionary[StringName, Errand]:
+	var found: Dictionary[StringName, Errand] = {}
+	for file in ResourceLoader.list_directory(folder):
+		if file.get_extension() in ["tres", "res"]:
+			var errand := load(folder.path_join(file)) as Errand
+			if errand != null:
+				found[StringName(file.get_basename())] = errand
+	if found.is_empty():
+		push_error("No errands found in %s: staff have nowhere to go." % folder)
+	return found
 
 
 ## The errand with this id, or null.

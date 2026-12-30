@@ -339,8 +339,9 @@ func _at_desk(scaled: float) -> void:
 		_leave_desk()
 
 
-## The most pressing need that is due and possible; after max_desk_seconds
-## anything free will do. False if he stays.
+## The most pressing need that is due and possible. After max_desk_seconds first
+## a need that would be due within min_desk_seconds, and only then anything free.
+## False if he stays.
 func _leave_desk() -> bool:
 	var wishes := needs.keys()
 	wishes.sort_custom(func(a: StringName, b: StringName) -> bool: return needs[a] > needs[b])
@@ -349,6 +350,12 @@ func _leave_desk() -> bool:
 			return true
 	if _desk_time < day_plan.max_desk_seconds:
 		return false
+	var soon := wishes.filter(func(id: StringName) -> bool:
+		return id != CHAT and _due_in(id) <= day_plan.min_desk_seconds)
+	soon.sort_custom(func(a: StringName, b: StringName) -> bool: return _due_in(a) < _due_in(b))
+	for id: StringName in soon:
+		if _begin(_errand_stop(id)):
+			return true
 	var places := day_plan.roam_errands.duplicate()
 	for i in range(places.size() - 1, 0, -1):
 		var other := _card_rng.randi_range(0, i)
@@ -359,6 +366,14 @@ func _leave_desk() -> bool:
 		if _begin(_errand_stop(id)):
 			return true
 	return false
+
+
+## Seconds of desk time until need `id` is due; 0 if it already is.
+func _due_in(id: StringName) -> float:
+	var rate: float = rates.get(id, 0.0)
+	if rate <= 0.0:
+		return INF
+	return maxf(0.0, (1.0 - needs[id]) / rate)
 
 
 ## Under tension people seek each other out: talking becomes an outing for quiet types too.
