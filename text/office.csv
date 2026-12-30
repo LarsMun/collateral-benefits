@@ -368,6 +368,8 @@ TREAT_CHEER_BIRTHDAY_2,"Wasn't it your birthday in March, {name}?","Was jij niet
 TREAT_CHEER_BIRTHDAY_3,"You first, {name}. It's your day.","Jij eerst, {name}. Het is jouw dag."
 COFFEE_SELF_SERVICE_1,"No engineer available. The coffee machine has opened itself for self-service.","Geen monteur beschikbaar. De koffieautomaat heeft zichzelf geopend voor zelfbediening."
 COFFEE_SELF_SERVICE_2,"Maintenance is now a shared responsibility. The flap is open.","Onderhoud is nu een gedeelde verantwoordelijkheid. Het klepje staat open."
+COFFEE_SELF_OPENED_1,"Self-service activated. I have opened myself.","Zelfbediening geactiveerd. Ik heb mezelf geopend."
+COFFEE_SELF_OPENED_2,"No engineer came. I took the initiative.","Er kwam geen monteur. Ik heb het initiatief genomen."
 CUP_LINE_1,"Oh. Someone got me coffee.","O. Iemand heeft koffie gehaald."
 CUP_LINE_2,"For me? Finally.","Voor mij? Eindelijk."
 CUP_LINE_3,"I didn't order this. Fine.","Niet besteld. Ook goed."

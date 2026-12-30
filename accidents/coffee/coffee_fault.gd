@@ -74,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	if _alone >= SELF_SERVICE_TIME or _waited >= PATIENCE:
 		close()
 		coffee.open_flap()
+		coffee.announce_self_service()
 		Events.announced.emit(Texts.pick("COFFEE_SELF_SERVICE"))
 
 

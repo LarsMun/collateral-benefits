@@ -163,9 +163,28 @@ func test_handyman_dies_after_opening_the_flap() -> void:
 	var coffee := CoffeePlan.all_machines(get_tree())[0]
 	check(await until(func() -> bool: return coffee.is_flap_open, 120.0), "the handyman opens the flap")
 	check(_fault.is_in_group(FaultReport.GROUP), "the fault is still open while he works")
+	check(not _shows_self_service(coffee), "no self-service text when the handyman opens the flap")
 	handyman.health.take_damage(INF, &"test")
 	check(await until(func() -> bool: return not _machine_spot.out_of_order, 2.0),
 			"the machine is no longer out of order")
 	_want_coffee()
 	check(await until(func() -> bool: return Person.using(_machine_spot) == _person, 60.0),
 			"staff fetch coffee there again")
+
+
+## The machine says itself that it opened its flap, when no handyman comes.
+func test_machine_says_it_opened_itself() -> void:
+	await _start(LEVELS[1], true)
+	for person: Person in get_tree().get_nodes_in_group("staff"):
+		check(not person.profile.role.repairs_faults, "no handyman in the test level")
+	var coffee := CoffeePlan.all_machines(get_tree())[0]
+	check(not _shows_self_service(coffee), "no self-service text before the fault")
+	_open_fault()
+	check(await until(func() -> bool: return coffee.is_flap_open, CoffeeFault.SELF_SERVICE_TIME + 3.0),
+			"the machine opens its flap itself")
+	check(_shows_self_service(coffee), "the machine shows the self-service text")
+
+
+func _shows_self_service(coffee: CoffeeAccident) -> bool:
+	var text := coffee._popup.current_text()
+	return text != "" and (text == Texts.one("COFFEE_SELF_OPENED_1") or text == Texts.one("COFFEE_SELF_OPENED_2"))

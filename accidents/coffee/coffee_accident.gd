@@ -252,6 +252,13 @@ func _pour_can(on: bool) -> void:
 	_can_tween.tween_property(_can, "transform", goal, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## The machine opened its own flap because no handyman came: it says so
+## itself, so that it does not look as if an employee did it.
+func announce_self_service() -> void:
+	Sfx.play(self, &"button", global_position + Vector3.UP * 1.5, -6.0, 0.8)
+	_say(Texts.pick("COFFEE_SELF_OPENED"), 5.0)
+
+
 func _say(text: String, seconds: float) -> void:
 	_popup.say(text, seconds)
 	Sfx.play(self, &"hack", global_position + Vector3.UP * 1.5, -16.0)
