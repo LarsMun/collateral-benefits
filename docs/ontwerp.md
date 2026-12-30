@@ -42,6 +42,30 @@ Casual puzzelgame met actie, realtime en isometrisch. Een mengeling van Hitman, 
 - Bedragen nu: doelwit €1.000, toeslag €250 bij een ongeval of €500 via het complete plan, extra slachtoffer €250.
 - Met het geld koop je hints of sla je puzzelstappen over.
 
+### Levels samenstellen (30 december 2026, nog niet gebouwd)
+Doel: een level en een missie in elkaar zetten met instellingen, zonder code. Onderdelen: plattegrond (kamers en gangen), inrichting, props, NPC's, reacties en situaties.
+
+**Inrichting**
+- Elk stuk inrichting waar iemand iets mee kan doen, is een soort met exemplaren. De soort bepaalt de handelingen, de duur (van minimaal tot maximaal) en het aantal plaatsen.
+- Elk exemplaar heeft een eigen plek en toestand (vrij, bezet, kapot, gesaboteerd) en kan instellingen van de soort overschrijven.
+
+**NPC-kaart**
+- Elke NPC heeft een kaart: rol, eigenschappen (zoals paniekpersoon), behoeften (koffie, roken, wc), grilligheid, tempo en de gebeurtenissen waaraan hij meedoet. Eigenschappen zijn vrij te combineren.
+- Drie lagen: standaard, rol, persoonlijk. De meest specifieke wint. Een leeg veld neemt de waarde van de laag erboven over; dat is iets anders dan 0.
+- Behoeften, eigenschappen, grilligheid en tempo zijn een getal van 0 tot 10. Meedoen aan een gebeurtenis is ja of nee.
+- Bij behoeften en eigenschappen is 0 nooit of helemaal niet. Wat een getal betekent, bijvoorbeeld hoe vaak iemand koffie haalt, staat per behoefte op één plek.
+- Grilligheid is hoeveel hij van zijn instellingen afwijkt: 0 is een klok, 10 is nauwelijks te voorspellen.
+- Tempo is hoe snel hij handelingen doet: 0 is een treuzelaar, 5 is normaal, 10 is gehaast. Per handeling kan hij ook een eigen duur krijgen.
+
+**Koppelen**
+- De vaste plek is een koppeling aan één exemplaar (bureau, balie, bank) of een ronde langs meerdere (bewaker, schoonmaker, klusjesman). Die stel je in het level in, niet op de kaart. De inrichting bepaalt wat hij daar doet.
+- Een behoefte is een koppeling aan een soort: de NPC kiest zelf het dichtstbijzijnde exemplaar dat vrij is en werkt.
+- Valt zijn vaste plek weg, dan zoekt hij een vrije plek van dezelfde soort, en anders gaat hij naar de kantine.
+
+**Dagindeling**
+- Een NPC is het grootste deel van de tijd op zijn vaste plek. Die tijd stel je niet in: het is wat overblijft naast behoeften en gebeurtenissen.
+- Gebeurtenissen gaan voor behoeften.
+
 ### Techniek
 - Strikte scheiding tussen alle onderdelen, zodat ze herbruikbaar zijn in elk level. Uitgewerkt in `architectuur.md`.
 - Elke NPC is dezelfde persoon met een rol, een persoonlijkheid, een toestand en wat hij weet. Nieuwe rollen zijn een invulblad.
@@ -53,6 +77,8 @@ Casual puzzelgame met actie, realtime en isometrisch. Een mengeling van Hitman, 
 4. Op welke lullige manier wordt de consultant zelf weggesaneerd?
 5. Hoeveel levels horen er bij rond de €9,99? Ruwe schatting tot nu toe: 15 tot 20.
 6. Speel je iets vrij, zoals uitrusting of achievements?
+7. Blijven persoonlijkheid, uiterlijk en doelwit elke keer anders (zie Een ronde), of leg je ze met de NPC-kaart vast? Voorstel van Claude: "willekeurig" als waarde die je op elke laag kunt invullen.
+8. Hoe lang wacht een speler hooguit tot zijn doelwit van zijn plek komt? Dat bepaalt welke tijden bij de getallen op de NPC-kaart horen.
 
 ## Ideeën van Lars, nog niet uitgewerkt
 - Woekerende kantoorplant die iemand wurgt.
@@ -62,6 +88,9 @@ Casual puzzelgame met actie, realtime en isometrisch. Een mengeling van Hitman, 
 - Een slot waarin de speler onbedoeld zichzelf uitschakelt, bijvoorbeeld omdat hij denkt dat hij de AI te pakken heeft.
 
 ## Voorstellen van Claude, niet besloten
+- De missie is een apart onderdeel, los van het level: doelwitten, voorwaarden, moeilijkheid en beloning.
+- Een gebeurtenis (vergadering, taart) heeft een eigen kaart met wat, waar, wanneer en hoe lang.
+- Opvallend hoge waarden op een NPC-kaart leveren aanwijzingen op voor het dossier.
 - De schoonmaker wordt steeds bozer als mensen over zijn natte vloer lopen; de speler kan dat uitlokken.
 - Losse vellen en een te harde airco maken samen een papierstorm.
 - Combinaties van ongevallen, zoals over zeepsop door het losse raam glijden.
